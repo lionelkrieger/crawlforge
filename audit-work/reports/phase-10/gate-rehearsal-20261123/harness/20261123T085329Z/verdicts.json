@@ -1,0 +1,215 @@
+{
+  "harness": "WP-08-04 fixture acceptance harness",
+  "version": "1.0.0",
+  "timestamp": "20261123T085329Z",
+  "git_head": "bd333dbf80f8f863ba234113ca3ab1bd401e8237",
+  "fixture_base_url": "http://127.0.0.1:47311",
+  "expected_results_sha256": "9068684d683e7f4dcedabef4223d35ed69421e49ed4af591e353288a2d780211",
+  "modes_requested": [
+    "js"
+  ],
+  "selected_traps": [
+    "js-only-link",
+    "script-injected-content",
+    "consent-banner",
+    "soft-404-client-route",
+    "service-worker"
+  ],
+  "selected_surfaces": [],
+  "tls": {
+    "active": false,
+    "note": null
+  },
+  "cdp_port": 9222,
+  "app_launched_by_harness": true,
+  "environment": {
+    "cdp_port_notes": [],
+    "fixture_started_by_harness": false,
+    "fixture_reused_existing": true,
+    "session_events_file": "results/ENVIRONMENT-NOTES.md (pre-run session measurements)"
+  },
+  "global_assertions": [
+    {
+      "id": "no-non-get-requests",
+      "check": "GET /__fixture/requests -> nonGet is empty after any audit",
+      "criteria": [
+        54
+      ],
+      "ok": true,
+      "per_audit": [
+        {
+          "audit_id": "44",
+          "entry": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+          "nonGet": [],
+          "ok": true,
+          "evidence": "nonGet == [] after audit"
+        }
+      ]
+    }
+  ],
+  "product_defects": null,
+  "modes": {
+    "js": {
+      "traps": {
+        "js-only-link": {
+          "result": "pass",
+          "evidence": "audit 44: /pages/js-only-target.html discovered under JS capture; rendered-link reporting render.links-delta[notice] render links delta."
+        },
+        "script-injected-content": {
+          "result": "pass",
+          "evidence": "audit 44: rendered word count=202 with render.text-delta reporting."
+        },
+        "soft-404-client-route": {
+          "result": "pass",
+          "evidence": "audit 44: client-rendered 'Page not found' classified soft-404 (indexability.soft-404[warning] indexability soft 404)."
+        },
+        "consent-banner": {
+          "result": "partial",
+          "evidence": "audit 44: 1 pre-consent tag hit(s) recorded by the fixture but no consent-violation finding."
+        },
+        "service-worker": {
+          "result": "pass",
+          "evidence": "audit 44: service worker detected/reported (render.service-worker-registered[notice] render service worker registered; render.service-worker-registered[notice] render service worker registered)."
+        }
+      },
+      "counts": {
+        "pass": 4,
+        "partial": 1,
+        "fail": 0,
+        "not_testable": 0
+      },
+      "evidence_pool": [
+        "44"
+      ],
+      "pooling_note": "probe-2 convention: bulk runs pooled for the acceptance matrix; per-run verdicts in runs[]"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "js-ui",
+      "mode": "js",
+      "entry_point": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+      "project_id": "31",
+      "project_name": "Fixture harness js 20261123T085329Z",
+      "configuration_id": "35",
+      "audit_id": "44",
+      "limit_overrides": {
+        "maxUrls": 220,
+        "maxDepth": 6,
+        "maxDurationSeconds": 180,
+        "maxResponseBytes": null
+      },
+      "state": "completed",
+      "transitions": [
+        {
+          "t": 0.0,
+          "state": "running",
+          "phase": "crawling",
+          "counters": {
+            "queued": 0,
+            "fetched": 0,
+            "error": 0,
+            "blocked": 0,
+            "wafBlocked": null
+          }
+        },
+        {
+          "t": 191.4,
+          "state": "running",
+          "phase": "analyzing",
+          "counters": {
+            "queued": 131,
+            "fetched": 71,
+            "error": 1,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        },
+        {
+          "t": 199.5,
+          "state": "completed",
+          "phase": "finalizing",
+          "counters": {
+            "queued": 131,
+            "fetched": 71,
+            "error": 1,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        }
+      ],
+      "duration_s": 199.5,
+      "timed_out": false,
+      "configuration_setup": "Project + default config via UI dialog; captureMode=js selected and saved through the UI-04 capture tab; rendering.enabled=true; limits bounded via REST PUT.",
+      "start_attempts": [],
+      "safety": {
+        "ok": true,
+        "evidence": "nonGet == [] after audit",
+        "tag_hits": {
+          "total": 1,
+          "beforeConsent": 1,
+          "granted": 0,
+          "hits": [
+            {
+              "at": "2026-11-23T08:54:23.596Z",
+              "query": "?ev=page_view&consent=none"
+            }
+          ]
+        }
+      },
+      "url_count": 74,
+      "finding_count": 554,
+      "link_count": 852,
+      "rendering_inert": {
+        "inert": false,
+        "evidence": "rendering.enabled=True; 'no rendered tree is available' findings=1; /pages/js-only-target.html present=True; /pages/js-content.html totalWordCount=202",
+        "no_tree_findings": 1,
+        "js_target_present": true,
+        "js_content_words": 202
+      },
+      "click_activity": {
+        "active": false,
+        "click_link_rows": 0,
+        "spa_view_urls": 0,
+        "evidence": "click-zone link rows=0; click-only /spa/promotions|/spa/results URLs=0"
+      },
+      "traps": {
+        "js-only-link": {
+          "result": "pass",
+          "evidence": "audit 44: /pages/js-only-target.html discovered under JS capture; rendered-link reporting render.links-delta[notice] render links delta."
+        },
+        "script-injected-content": {
+          "result": "pass",
+          "evidence": "audit 44: rendered word count=202 with render.text-delta reporting."
+        },
+        "soft-404-client-route": {
+          "result": "pass",
+          "evidence": "audit 44: client-rendered 'Page not found' classified soft-404 (indexability.soft-404[warning] indexability soft 404)."
+        },
+        "consent-banner": {
+          "result": "partial",
+          "evidence": "audit 44: 1 pre-consent tag hit(s) recorded by the fixture but no consent-violation finding."
+        },
+        "service-worker": {
+          "result": "pass",
+          "evidence": "audit 44: service worker detected/reported (render.service-worker-registered[notice] render service worker registered; render.service-worker-registered[notice] render service worker registered)."
+        }
+      },
+      "counts": {
+        "pass": 4,
+        "partial": 1,
+        "fail": 0,
+        "not_testable": 0
+      }
+    }
+  ],
+  "ui_entry": null,
+  "exit_code": 0,
+  "exit_reason": "no fail among selected traps; global safety assertions hold",
+  "verdict_enum": [
+    "pass",
+    "partial",
+    "fail",
+    "not_testable"
+  ]
+}

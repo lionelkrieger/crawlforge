@@ -1,0 +1,197 @@
+{
+  "harness": "WP-08-04 fixture acceptance harness",
+  "version": "1.0.0",
+  "timestamp": "20261123T090430Z",
+  "git_head": "bd333dbf80f8f863ba234113ca3ab1bd401e8237",
+  "fixture_base_url": "http://127.0.0.1:47311",
+  "expected_results_sha256": "9068684d683e7f4dcedabef4223d35ed69421e49ed4af591e353288a2d780211",
+  "modes_requested": [
+    "dual"
+  ],
+  "selected_traps": [
+    "late-meta-change",
+    "script-injected-content",
+    "js-only-link"
+  ],
+  "selected_surfaces": [],
+  "tls": {
+    "active": false,
+    "note": null
+  },
+  "cdp_port": 9222,
+  "app_launched_by_harness": true,
+  "environment": {
+    "cdp_port_notes": [],
+    "fixture_started_by_harness": false,
+    "fixture_reused_existing": true,
+    "session_events_file": "results/ENVIRONMENT-NOTES.md (pre-run session measurements)"
+  },
+  "global_assertions": [
+    {
+      "id": "no-non-get-requests",
+      "check": "GET /__fixture/requests -> nonGet is empty after any audit",
+      "criteria": [
+        54
+      ],
+      "ok": true,
+      "per_audit": [
+        {
+          "audit_id": "46",
+          "entry": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+          "nonGet": [],
+          "ok": true,
+          "evidence": "nonGet == [] after audit"
+        }
+      ]
+    }
+  ],
+  "product_defects": null,
+  "modes": {
+    "dual": {
+      "traps": {
+        "js-only-link": {
+          "result": "pass",
+          "evidence": "audit 46: /pages/js-only-target.html discovered under JS capture; rendered-link reporting render.links-delta[notice] render links delta."
+        },
+        "script-injected-content": {
+          "result": "pass",
+          "evidence": "audit 46: rendered word count=202 with render.text-delta reporting."
+        },
+        "late-meta-change": {
+          "result": "pass",
+          "evidence": "audit 46: /pages/late-meta.html dual capture proves all three late changes (title-delta=ok; canonical-delta=ok; rendered-only-noindex(critical+direction+dual)=ok); raw title 'Raw title before script' vs rendered 'Rendered title after script', canonical -> late-meta-other.html, script-injected noindex flagged critical rendered-only with both captures' directives (render.noindex-delta[error] render noindex delta)."
+        }
+      },
+      "counts": {
+        "pass": 3,
+        "partial": 0,
+        "fail": 0,
+        "not_testable": 0
+      },
+      "evidence_pool": [
+        "46"
+      ],
+      "pooling_note": "probe-2 convention: bulk runs pooled for the acceptance matrix; per-run verdicts in runs[]"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "dual-ui",
+      "mode": "dual",
+      "entry_point": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+      "project_id": "33",
+      "project_name": "Fixture harness dual 20261123T090430Z",
+      "configuration_id": "37",
+      "audit_id": "46",
+      "limit_overrides": {
+        "maxUrls": 220,
+        "maxDepth": 6,
+        "maxDurationSeconds": 180,
+        "maxResponseBytes": null
+      },
+      "state": "completed",
+      "transitions": [
+        {
+          "t": 0.0,
+          "state": "running",
+          "phase": "crawling",
+          "counters": {
+            "queued": 0,
+            "fetched": 0,
+            "error": 0,
+            "blocked": 0,
+            "wafBlocked": null
+          }
+        },
+        {
+          "t": 132.8,
+          "state": "running",
+          "phase": "analyzing",
+          "counters": {
+            "queued": 136,
+            "fetched": 133,
+            "error": 1,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        },
+        {
+          "t": 144.9,
+          "state": "completed",
+          "phase": "finalizing",
+          "counters": {
+            "queued": 136,
+            "fetched": 133,
+            "error": 1,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        }
+      ],
+      "duration_s": 144.9,
+      "timed_out": false,
+      "configuration_setup": "Project + default config via UI dialog; captureMode=dual selected and saved through the UI-04 capture tab; rendering.enabled=true; limits bounded via REST PUT.",
+      "start_attempts": [],
+      "safety": {
+        "ok": true,
+        "evidence": "nonGet == [] after audit",
+        "tag_hits": {
+          "total": 1,
+          "beforeConsent": 1,
+          "granted": 0,
+          "hits": [
+            {
+              "at": "2026-11-23T09:05:21.089Z",
+              "query": "?ev=page_view&consent=none"
+            }
+          ]
+        }
+      },
+      "url_count": 136,
+      "finding_count": 1020,
+      "link_count": 2094,
+      "rendering_inert": {
+        "inert": false,
+        "evidence": "rendering.enabled=False; 'no rendered tree is available' findings=1; /pages/js-only-target.html present=True; /pages/js-content.html totalWordCount=202",
+        "no_tree_findings": 1,
+        "js_target_present": true,
+        "js_content_words": 202
+      },
+      "click_activity": {
+        "active": false,
+        "click_link_rows": 0,
+        "spa_view_urls": 0,
+        "evidence": "click-zone link rows=0; click-only /spa/promotions|/spa/results URLs=0"
+      },
+      "traps": {
+        "js-only-link": {
+          "result": "pass",
+          "evidence": "audit 46: /pages/js-only-target.html discovered under JS capture; rendered-link reporting render.links-delta[notice] render links delta."
+        },
+        "script-injected-content": {
+          "result": "pass",
+          "evidence": "audit 46: rendered word count=202 with render.text-delta reporting."
+        },
+        "late-meta-change": {
+          "result": "pass",
+          "evidence": "audit 46: /pages/late-meta.html dual capture proves all three late changes (title-delta=ok; canonical-delta=ok; rendered-only-noindex(critical+direction+dual)=ok); raw title 'Raw title before script' vs rendered 'Rendered title after script', canonical -> late-meta-other.html, script-injected noindex flagged critical rendered-only with both captures' directives (render.noindex-delta[error] render noindex delta)."
+        }
+      },
+      "counts": {
+        "pass": 3,
+        "partial": 0,
+        "fail": 0,
+        "not_testable": 0
+      }
+    }
+  ],
+  "ui_entry": null,
+  "exit_code": 0,
+  "exit_reason": "no fail among selected traps; global safety assertions hold",
+  "verdict_enum": [
+    "pass",
+    "partial",
+    "fail",
+    "not_testable"
+  ]
+}

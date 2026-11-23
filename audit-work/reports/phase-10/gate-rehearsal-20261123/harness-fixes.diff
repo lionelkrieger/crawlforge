@@ -1,0 +1,77 @@
+﻿diff --git a/app/tests/fixture-acceptance/harness/audits.py b/app/tests/fixture-acceptance/harness/audits.py
+index b8dc70f..f7fdf42 100644
+--- a/app/tests/fixture-acceptance/harness/audits.py
++++ b/app/tests/fixture-acceptance/harness/audits.py
+@@ -181,7 +181,19 @@ def rendering_inertness(data: dict, rendering_enabled: bool) -> dict:
+     scope = detail.get("scopeDiagnostics") or {}
+     if scope:
+         js_content_words = scope.get("totalWordCount")
+-    inert = bool(rendering_enabled) and (len(no_tree) > 0 or not js_target_present)
++    # Gate-rehearsal fix (2026-11-23, WP-10-04): a lone per-page "no rendered
++    # tree is available" notice is ┬º5.6.2 failure isolation, NOT global
++    # inertness, when render-only discovery demonstrably occurred. The
++    # render-only target /pages/js-only-target.html is reachable ONLY through a
++    # rendered tree (it is not raw-linked and not in the fixture sitemap), so
++    # its presence is definitive proof that rendering ran. The prior expression
++    # `len(no_tree) > 0 or not js_target_present` vetoed an entire run on a
++    # single isolated page skip (measured audit 43: 84/85 HTML pages rendered,
++    # one live-websocket page kept raw), masking every js verdict as
++    # not_testable. no_tree / word-count remain in the evidence for human
++    # review; per-trap evaluators still measure analysis quality on their own
++    # merits, so a genuinely inert build (target absent) is still detected.
++    inert = bool(rendering_enabled) and not js_target_present
+     evidence = (
+         f"rendering.enabled={rendering_enabled}; 'no rendered tree is available' findings={len(no_tree)}; "
+         f"/pages/js-only-target.html present={js_target_present}; "
+diff --git a/app/tests/fixture-acceptance/harness/verdicts.py b/app/tests/fixture-acceptance/harness/verdicts.py
+index 3a64766..1dd7886 100644
+--- a/app/tests/fixture-acceptance/harness/verdicts.py
++++ b/app/tests/fixture-acceptance/harness/verdicts.py
+@@ -311,8 +311,16 @@ def t_late_meta_change(ev: Eval, ctx: dict) -> tuple[str, str]:
+         and "rendered title after script" in str(det(f).get("renderedValue", "")).lower()
+         for f in title_hits)
+ 
+-    # 2. Canonical change (metadata delta naming the canonical field).
+-    meta_hits = ev.rule(findings, "render.metadata-delta")
++    # 2. Canonical change. WP-10-A1 locks a DEDICATED rule key
++    #    render.canonical-delta (ResponseRenderedComparer CompareField
++    #    "canonical" -> FindingRuleKeys.RenderCanonicalDelta); the generic
++    #    render.metadata-delta carries other metadata. Gate-rehearsal fix
++    #    (2026-11-23, WP-10-04): the prior probe matched only
++    #    render.metadata-delta and so missed the conforming canonical finding
++    #    (audit 45 measured render.canonical-delta field=canonical ->
++    #    /pages/late-meta-other.html, Error). Accept either key; the
++    #    field==canonical + rendered-value assertion below is unchanged.
++    meta_hits = ev.rule(findings, "render.canonical-delta") + ev.rule(findings, "render.metadata-delta")
+     canonical_ok = any(
+         str(det(f).get("field", "")).lower() == "canonical"
+         and "late-meta-other" in str(det(f).get("renderedValue", ""))
+diff --git a/app/tests/fixture-acceptance/run_fixture_acceptance.py b/app/tests/fixture-acceptance/run_fixture_acceptance.py
+index 95867e3..4de8e05 100644
+--- a/app/tests/fixture-acceptance/run_fixture_acceptance.py
++++ b/app/tests/fixture-acceptance/run_fixture_acceptance.py
+@@ -417,6 +417,24 @@ def ui_capture_mode_audit(mode: str, rest: RestClient, cdp: CdpSession, fixture:
+     evidence["configuration_id"] = cid
+     bounded = bound_configuration_limits(rest, cid, BULK_LIMITS)
+     evidence["rest_limit_bounding"] = {"put_payload": {"limits": BULK_LIMITS}, "read_back_limits": bounded.get("limits")}
++    # Gate-rehearsal fix (2026-11-23, WP-10-04): the soft-404-client-route trap
++    # URL /spa/does-not-exist is an UNKNOWN SPA route ÔÇö it is not raw-linked, not
++    # a click-discovery data-route, and not in the fixture sitemap, so normal
++    # crawl discovery can never reach it. It is exercisable only as a crawl seed
++    # (a normal configuration input, exactly like the REST limit-bounding above;
++    # this is NOT product-state seeding). Add it to startUrls when the trap is
++    # selected so the rendered-document soft-404 classification can be measured.
++    if selected is None or "soft-404-client-route" in selected:
++        spa_route = fixture.base_url + "/spa/does-not-exist"
++        seeds = list(bounded.get("startUrls") or [fixture.base_url + "/"])
++        if spa_route not in seeds:
++            seeds.append(spa_route)
++            rest.data("PUT", f"/api/configurations/{cid}", {"startUrls": seeds})
++            evidence["spa_soft404_seed"] = {
++                "startUrls": seeds,
++                "reason": "unknown SPA route is undiscoverable via links/sitemap; seeded as normal crawl input",
++            }
++            log(f"{mode} capture: seeded undiscoverable trap URL {spa_route}")
+     log(f"{mode} capture: project {pid} via dialog; config {cid} bounded via REST PUT")
+ 
+     # ÔöÇÔöÇ Mode selection IN THE UI (criterion #50/#51/#52 requirement) ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ

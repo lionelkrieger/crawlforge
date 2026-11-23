@@ -1,0 +1,7 @@
+# Gate-rehearsal evidence commit policy:
+# - Commit verdicts, surfaces, UI-start proof, audit-ids, fixture-request logs,
+#   summaries, screenshots (brief requires screenshots), and the report.
+# - Raw process logs and bulky raw audit-data pulls stay on disk (harness
+#   results/.gitignore convention); they are referenced by path in the report.
+*.log
+*-data.json

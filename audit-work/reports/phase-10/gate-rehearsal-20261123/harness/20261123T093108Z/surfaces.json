@@ -1,0 +1,44 @@
+{
+  "UI-11": {
+    "id": "UI-11",
+    "surface": "Report › Dashboard",
+    "spec_path": "Audits › open audit (report window opens on Dashboard)",
+    "status": "reachable_and_functional",
+    "evidence": "Dashboard grids/charts render real aggregate data. Category score rows present: [].",
+    "screenshot": "E:\\Crawlforge\\audit-work\\reports\\phase-10\\gate-rehearsal-20261123\\harness\\20261123T093108Z\\screenshots\\UI-11-report-dashboard.png",
+    "attempts": [],
+    "category_scores": {}
+  },
+  "UI-12": {
+    "id": "UI-12",
+    "surface": "Report › Issue explorer",
+    "spec_path": "Report window navigation",
+    "status": "reachable_and_functional",
+    "evidence": "Report navigation entries present: ['Issue explorer', 'Issues']. Category-filter probe — images: needle_present=False rows=0; internationalization: needle_present=False rows=0.",
+    "screenshot": "E:\\Crawlforge\\audit-work\\reports\\phase-10\\gate-rehearsal-20261123\\harness\\20261123T093108Z\\screenshots\\UI-12-attempt.png",
+    "attempts": [],
+    "category_probe": {
+      "steps": [
+        {
+          "category": "images",
+          "needle": "accessibility.image-alt",
+          "select_value": "images",
+          "grid_mounted": true,
+          "needle_present": false,
+          "row_count": 0,
+          "screenshot": "E:\\Crawlforge\\audit-work\\reports\\phase-10\\gate-rehearsal-20261123\\harness\\20261123T093108Z\\screenshots\\UI-12-category-images.png"
+        },
+        {
+          "category": "internationalization",
+          "needle": "hreflang",
+          "select_value": "internationalization",
+          "grid_mounted": true,
+          "needle_present": false,
+          "row_count": 0,
+          "screenshot": "E:\\Crawlforge\\audit-work\\reports\\phase-10\\gate-rehearsal-20261123\\harness\\20261123T093108Z\\screenshots\\UI-12-category-internationalization.png"
+        }
+      ],
+      "reachable": true
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "note": "Deep rendered-surface UI walk over CDP (custom walker using the harness CdpSession), supplementing the harness ui_walker surface verdicts. Screenshots in ./ (ui-walk/). Audits: 44=js, 46=dual, 47=adaptive, 48=http regression.",
+  "UI-10_capture_mode_indicator": {
+    "audit44_js": {"data-mode": "js", "value": "JavaScript rendered"},
+    "audit46_dual": {"data-mode": "dual", "value": "Dual (raw + rendered)"},
+    "audit47_adaptive": {"data-mode": "adaptive", "value": "Adaptive sampling"},
+    "verdict": "pass — data-mode matches each audit's configuration captureMode",
+    "screenshots": ["UI-10-run-view-audit44-js.png", "UI-10-run-view-audit46-dual.png", "UI-10-run-view-audit47-adaptive.png"]
+  },
+  "UI-16_rendered_comparison_audit46": {
+    "rendered_comparison_mounted": true,
+    "count_label": "7 pages with response-vs-rendered differences",
+    "finding_count_label": "16 render findings",
+    "row_late_meta_7924_present": true,
+    "row_js_content_7923_present": true,
+    "row_late_meta_data_critical": "true",
+    "verdict": "pass — lists both done_when pages; severity-sorted; critical flag on late-meta",
+    "screenshot": "UI-16-rendered-comparison-audit46.png"
+  },
+  "UI-13_url_detail_late_meta_rendered_tab": {
+    "drill_down": "rendered-comparison-url-7924 row click opens URL detail (onOpenUrl handoff)",
+    "url_detail_rendered_section": true,
+    "rendered_tab": true,
+    "rendered-diff-title-raw": "Raw title before script",
+    "rendered-diff-title-rendered": "Rendered title after script",
+    "rendered-diff-canonical-raw": "/pages/late-meta.html",
+    "rendered-diff-canonical-rendered": "/pages/late-meta-other.html",
+    "rendered-diff-noindex-direction": "rendered-only",
+    "rendered-diff-critical_badge": true,
+    "verdict": "pass — WP-10-03 done_when raw vs rendered title + canonical change + critical rendered-only noindex",
+    "screenshot": "UI-13-url-detail-late-meta-rendered.png",
+    "known_accepted_empty_viewers": "DOM/screenshot/waterfall viewers empty in full audits (no artifact read route at test time; WP-10-A2/D-023 amendment added during rehearsal). Not reported as defect per brief."
+  },
+  "UI-13_url_detail_js_content_rendered_tab": {
+    "drill_down": "rendered-comparison-url-7923 row click opens URL detail",
+    "rendered-diff-wordcount-raw": "2",
+    "rendered-diff-wordcount-rendered": "202",
+    "rendered-diff-wordcount-delta": "+200 words",
+    "verdict": "pass — WP-10-03 done_when ~0 vs ~200 word counts",
+    "screenshot": "UI-13-url-detail-js-content-rendered.png"
+  },
+  "UI-04_capture_tab": {
+    "config-capture-mode_value_dual": "dual",
+    "config-capture-mode_value_adaptive": "adaptive",
+    "knobs_present_dual": ["config-capture-dual-storage-threshold", "config-capture-render-wait-quiet-ms", "config-capture-render-wait-hard-cap-ms", "config-capture-rendering-pool-size", "config-capture-pattern-overrides", "config-capture-override-add"],
+    "knobs_present_adaptive_only": ["config-capture-adaptive-sample-size (value 4)", "config-capture-material-threshold"],
+    "cr029_redirect_toggles": {"crossHost": true, "temporaryStatus": true, "nonIndexableTarget": true, "httpsDowngrade": true},
+    "verdict": "pass — native mode select, per-mode knobs, pattern overrides, and all four CR-029 redirect toggles present and on by default",
+    "screenshots": ["UI-04-capture-tab-dual.png", "UI-04-capture-tab-adaptive.png", "UI-04-analysis-redirect-toggles.png"]
+  },
+  "UI-19_render_tester": {
+    "url": "http://127.0.0.1:47311/pages/js-content.html",
+    "rendered-output_mounted": true,
+    "waterfall_count_label": "2 network requests",
+    "console_count_label": "0 console messages",
+    "screenshot_img_present": true,
+    "waterfall_present": true,
+    "dom_present": true,
+    "verdict": "pass — real rendered output from the CDP pool with waterfall + screenshot + DOM",
+    "screenshot": "UI-19-render-tester-js-content.png"
+  },
+  "UI-21_settings_browser": {
+    "settings-browser-section_present": true,
+    "browser_status": "Chrome 157.0.8103.80",
+    "browser_path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "browser_pin": "Pinned Chrome for Testing: 131.0.6778.85 (manifest present; binary not yet bundled)",
+    "verdict": "pass — browser section populated; local Chrome fallback resolved (O-006 CfT not bundled)",
+    "screenshot": "UI-21-settings-browser.png"
+  },
+  "UI-11_dashboard_category_labels_audit48": {
+    "readable_labels_present": ["Indexability", "Content", "Linking", "Structured data", "Accessibility", "Performance", "Crawl health", "Custom extraction and search", "Log intelligence", "AI search (GEO)", "Analytics and tagging", "Images", "Security & protocol", "Internationalization"],
+    "new_category_scores": {"Images": "98.91 (5 findings)", "Security & protocol": "100 (0 findings)", "Internationalization": "99.77 (2 findings)"},
+    "verdict": "pass — readable category labels incl. the three D-021 categories with real scores",
+    "screenshot": "UI-11-dashboard-category-labels-audit48.png",
+    "note": "harness ui_walker ui_11 category_scores returned {} due to under-wait; manual CDP probe (this evidence) confirms the score rows render."
+  },
+  "UI-12_issue_explorer_category_probe_audit48": {
+    "images_filter": {"distinctRows": 5, "includes": "accessibility.image-alt | Image has no alt attribute.", "verdict": "missing-alt under Images — pass"},
+    "internationalization_filter": {"distinctRows": 2, "includes": "i18n.hreflang-missing-reciprocity", "verdict": "hreflang-no-return under Internationalization — pass"},
+    "screenshots": ["UI-12-images-missing-alt-audit48.png", "UI-12-internationalization-hreflang-audit48.png"],
+    "note": "harness ui_walker ui_12_category_probe returned needle_present=false/row_count=0 due to a 1200ms under-wait on the virtualized grid and a projectId-dependent suppress-button row selector. Manual CDP probe with a 2800ms wait and a data-cf-row cell selector confirms the rows render. Harness observation, not a product defect."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "harness": "WP-08-04 fixture acceptance harness",
+  "version": "1.0.0",
+  "timestamp": "20261123T091328Z",
+  "git_head": "bd333dbf80f8f863ba234113ca3ab1bd401e8237",
+  "fixture_base_url": "http://127.0.0.1:47311",
+  "expected_results_sha256": "9068684d683e7f4dcedabef4223d35ed69421e49ed4af591e353288a2d780211",
+  "modes_requested": [
+    "http"
+  ],
+  "selected_traps": [],
+  "selected_surfaces": [
+    "UI-04",
+    "UI-10",
+    "UI-13",
+    "UI-16",
+    "UI-19",
+    "UI-21"
+  ],
+  "tls": {
+    "active": false,
+    "note": null
+  },
+  "cdp_port": 9222,
+  "app_launched_by_harness": true,
+  "environment": {
+    "cdp_port_notes": [],
+    "fixture_started_by_harness": false,
+    "fixture_reused_existing": true,
+    "session_events_file": "results/ENVIRONMENT-NOTES.md (pre-run session measurements)"
+  },
+  "global_assertions": [
+    {
+      "id": "no-non-get-requests",
+      "check": "GET /__fixture/requests -> nonGet is empty after any audit",
+      "criteria": [
+        54
+      ],
+      "ok": true,
+      "per_audit": []
+    }
+  ],
+  "product_defects": null,
+  "modes": {},
+  "runs": [],
+  "ui_entry": null,
+  "exit_code": 0,
+  "exit_reason": "no fail among selected traps; global safety assertions hold",
+  "verdict_enum": [
+    "pass",
+    "partial",
+    "fail",
+    "not_testable"
+  ]
+}

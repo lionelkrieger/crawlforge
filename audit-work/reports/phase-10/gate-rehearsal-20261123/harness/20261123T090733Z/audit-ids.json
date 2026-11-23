@@ -1,0 +1,24 @@
+{
+  "projects": [
+    {
+      "id": "34",
+      "name": "Fixture harness adaptive 20261123T090733Z",
+      "run": "adaptive-ui"
+    }
+  ],
+  "configurations": [
+    {
+      "id": "38",
+      "run": "adaptive-ui"
+    }
+  ],
+  "audits": [
+    {
+      "id": "47",
+      "run": "adaptive-ui",
+      "entry": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+      "state": "completed"
+    }
+  ],
+  "schedules": []
+}

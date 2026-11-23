@@ -1,0 +1,24 @@
+{
+  "projects": [
+    {
+      "id": "33",
+      "name": "Fixture harness dual 20261123T090430Z",
+      "run": "dual-ui"
+    }
+  ],
+  "configurations": [
+    {
+      "id": "37",
+      "run": "dual-ui"
+    }
+  ],
+  "audits": [
+    {
+      "id": "46",
+      "run": "dual-ui",
+      "entry": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+      "state": "completed"
+    }
+  ],
+  "schedules": []
+}

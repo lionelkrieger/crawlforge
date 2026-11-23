@@ -1,0 +1,107 @@
+{
+  "readback": {
+    "id": "35",
+    "projectId": "31",
+    "name": "Default configuration",
+    "description": null,
+    "createdAt": "2026-11-23T08:53:39.2243084+00:00",
+    "updatedAt": "2026-11-23T08:53:41.4244205+00:00",
+    "startUrls": [
+      "http://127.0.0.1:47311/",
+      "http://127.0.0.1:47311/spa/does-not-exist"
+    ],
+    "limits": {
+      "maxUrls": 220,
+      "maxDepth": 6,
+      "maxDurationSeconds": 180,
+      "maxResponseBytes": null
+    },
+    "aimd": {
+      "initialRateR0": 2,
+      "alpha": 0.5,
+      "beta": 0.5,
+      "kappa": 4,
+      "ewmaTtfbWeight": 0.2
+    },
+    "rendering": {
+      "enabled": true,
+      "deviceProfile": null,
+      "infiniteScroll": false,
+      "captureConsole": false
+    },
+    "respectRobotsTxt": true,
+    "virtualRobotsTxt": null,
+    "contentScope": null,
+    "rewrite": {
+      "rules": [],
+      "hostMappings": []
+    },
+    "consent": null,
+    "zoneWeights": null,
+    "scopeRules": {
+      "respectRobotsTxt": true,
+      "rendering": {
+        "deviceProfile": null,
+        "infiniteScroll": false,
+        "captureConsole": false
+      },
+      "canonicalization": {
+        "queryPolicy": "keepAll",
+        "queryWhitelist": [],
+        "trailingSlash": "preserve",
+        "stripCookielessSessionSegments": true,
+        "additionalSessionParameters": []
+      },
+      "scope": {
+        "mode": "hostOnly",
+        "includePatterns": [],
+        "excludePatterns": [],
+        "pathPrefixes": [],
+        "assetDomains": [],
+        "checkExternalLinks": true,
+        "regexTimeoutMs": 250
+      },
+      "directives": {
+        "followPageNofollow": false,
+        "followLinkNofollow": false,
+        "crawlNoindexPages": true,
+        "useCanonicalDiscovery": true,
+        "useHreflangAndPaginationDiscovery": true,
+        "followMetaRefresh": true,
+        "followIframes": false
+      },
+      "resources": {
+        "fetchScripts": false,
+        "fetchStylesheets": false,
+        "fetchImages": false,
+        "fetchFonts": false,
+        "fetchOtherFiles": false
+      },
+      "cookieJar": {
+        "enabled": true
+      },
+      "userAgent": {
+        "customUserAgent": null,
+        "simulateGooglebot": false
+      },
+      "userAgentComparison": {
+        "enabled": false,
+        "sampleSize": 50
+      },
+      "headers": {},
+      "cookies": {}
+    },
+    "enabledCategories": null,
+    "captureMode": "js",
+    "captureSettings": {
+      "adaptiveSampleSizePerGroup": 4,
+      "materialChangeWordCountThreshold": 0.2,
+      "dualStorageWarningThresholdBytes": 1073741824,
+      "renderWaitQuietMs": 500,
+      "renderWaitHardCapMs": 20000,
+      "renderingPoolSize": null,
+      "patternOverrides": null
+    },
+    "redirectChecks": null
+  }
+}

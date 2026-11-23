@@ -1,0 +1,15 @@
+[
+  {
+    "audit_id": "43",
+    "entry": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+    "nonGet": [],
+    "tagHits": [
+      {
+        "at": "2026-11-23T08:28:59.561Z",
+        "query": "?ev=page_view&consent=none"
+      }
+    ],
+    "ok": true,
+    "evidence": "nonGet == [] after audit"
+  }
+]
