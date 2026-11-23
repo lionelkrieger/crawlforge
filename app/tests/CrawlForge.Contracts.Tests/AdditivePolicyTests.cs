@@ -96,6 +96,11 @@ public class AdditivePolicyTests
         Assert.NotNull(typeof(UrlRecordDto).GetProperty(nameof(UrlRecordDto.CaptureSource)));
         Assert.NotNull(typeof(ApplicationSettingsDto).GetProperty(nameof(ApplicationSettingsDto.AimdDefaults)));
         Assert.NotNull(typeof(ApplicationSettingsDto).GetProperty(nameof(ApplicationSettingsDto.EmbeddingProvider)));
+        // WP-10-A2 (D-023): persisted rendering-browser identity (§5.6.3).
+        Assert.NotNull(typeof(AuditDto).GetProperty(nameof(AuditDto.RenderBrowserProduct)));
+        Assert.NotNull(typeof(AuditDto).GetProperty(nameof(AuditDto.RenderBrowserVersion)));
+        Assert.NotNull(typeof(UrlRecordDto).GetProperty(nameof(UrlRecordDto.RenderBrowserProduct)));
+        Assert.NotNull(typeof(UrlRecordDto).GetProperty(nameof(UrlRecordDto.RenderBrowserVersion)));
     }
 
     [Fact]
@@ -106,6 +111,8 @@ public class AdditivePolicyTests
         Assert.Null(baseline.WafProvider);
         Assert.Null(baseline.ChallengeClass);
         Assert.Null(baseline.CaptureSource);
+        Assert.Null(baseline.RenderBrowserProduct);
+        Assert.Null(baseline.RenderBrowserVersion);
 
         LinkEdgeDto edge = new(1, 1, 1, "https://example.test/", null, null, Enums.LinkRelationFlags.None, true);
         Assert.Null(edge.DomZone);
@@ -118,6 +125,11 @@ public class AdditivePolicyTests
         Assert.Null(configuration.CaptureMode);
         Assert.Null(configuration.CaptureSettings);
         Assert.Null(configuration.RedirectChecks);
+
+        // WP-10-A2 (D-023): baseline audits carry no browser identity (§5.6.3).
+        AuditDto audit = NewBaselineAudit();
+        Assert.Null(audit.RenderBrowserProduct);
+        Assert.Null(audit.RenderBrowserVersion);
     }
 
     [Fact]
@@ -232,6 +244,45 @@ public class AdditivePolicyTests
     }
 
     [Fact]
+    public void RenderBrowserIdentityExtendsAuditAndUrlRecordsWithoutMutatingParents()
+    {
+        // WP-10-A2 (D-023): architecture 03/03 §5.6.3 — every audit and every
+        // rendered URL record records the browser product and version used.
+        // Baseline rows keep the positional shape and carry no identity.
+        AuditDto baselineAudit = NewBaselineAudit();
+        Assert.Null(baselineAudit.RenderBrowserProduct);
+        Assert.Null(baselineAudit.RenderBrowserVersion);
+
+        AuditDto renderedAudit = baselineAudit with
+        {
+            RenderBrowserProduct = "Chrome",
+            RenderBrowserVersion = "141.0.7390.54",
+        };
+        Assert.Null(baselineAudit.RenderBrowserProduct);
+        Assert.Null(baselineAudit.RenderBrowserVersion);
+        Assert.Equal("Chrome", renderedAudit.RenderBrowserProduct);
+        Assert.Equal("141.0.7390.54", renderedAudit.RenderBrowserVersion);
+        Assert.Equal(baselineAudit.EngineVersion, renderedAudit.EngineVersion);
+
+        UrlRecordDto baselineUrl = NewBaselineUrlRecord();
+        Assert.Null(baselineUrl.RenderBrowserProduct);
+        Assert.Null(baselineUrl.RenderBrowserVersion);
+
+        UrlRecordDto renderedUrl = baselineUrl with
+        {
+            CaptureSource = Enums.CaptureSource.Rendered,
+            RenderBrowserProduct = "Chrome",
+            RenderBrowserVersion = "141.0.7390.54",
+        };
+        Assert.Null(baselineUrl.RenderBrowserProduct);
+        Assert.Null(baselineUrl.RenderBrowserVersion);
+        Assert.Equal("Chrome", renderedUrl.RenderBrowserProduct);
+        Assert.Equal("141.0.7390.54", renderedUrl.RenderBrowserVersion);
+        Assert.Equal(Enums.CaptureSource.Rendered, renderedUrl.CaptureSource);
+        Assert.Equal(baselineUrl.CanonicalUrl, renderedUrl.CanonicalUrl);
+    }
+
+    [Fact]
     public void WithExpressionsExtendDtosWithoutMutatingParents()
     {
         UrlRecordDto baseline = NewBaselineUrlRecord();
@@ -284,6 +335,19 @@ public class AdditivePolicyTests
         RobotsState: Enums.RobotsState.Allowed,
         IndexabilityFlags: Enums.IndexabilityFlags.None,
         IsIndexable: true);
+
+    private static AuditDto NewBaselineAudit() => new(
+        Id: 1,
+        ProjectId: 1,
+        ConfigurationId: 1,
+        ConfigurationSnapshotJson: "{}",
+        Status: Enums.AuditStatus.Completed,
+        Phase: Enums.AuditPhase.Finished,
+        StartedAt: DateTimeOffset.UnixEpoch,
+        FinishedAt: DateTimeOffset.UnixEpoch,
+        CountersJson: "{}",
+        EngineVersion: "1.0.0",
+        IsDeleted: false);
 
     private static CrawlConfigurationDto NewBaselineConfiguration() => new(
         Id: 1,

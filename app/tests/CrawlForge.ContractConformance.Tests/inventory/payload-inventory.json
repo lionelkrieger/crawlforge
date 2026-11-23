@@ -9,8 +9,8 @@
     "storage": "architecture/02-data-and-persistence/02-complete-schema-catalog.md §9.2 + Appendix A; app/src/backend/CrawlForge.Data.Repositories/SchemaNames.cs + EntityMapping.cs"
   },
   "rest": {
-    "expectedGroups": 89,
-    "expectedOperations": 109,
+    "expectedGroups": 90,
+    "expectedOperations": 110,
     "operations": [
       {
         "key": "health.get",
@@ -1234,6 +1234,20 @@
         "enveloped": true,
         "coveredBy": [
           "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"
+        ]
+      },
+      {
+        "key": "audits.getUrlArtifacts",
+        "method": "GET",
+        "path": "/api/audits/{id}/urls/{urlId}/artifacts",
+        "group": "audits-url-artifacts",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": [
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "UrlArtifactsWireConformanceTests.StoredArtifacts_ReachTheRealRouteWire",
+          "UrlArtifactsWireConformanceTests.MissingArtifacts_AreAllNull",
+          "UrlArtifactsWireConformanceTests.UnknownAuditAndUrl_UseSiblingNotFoundEnvelope"
         ]
       }
     ]

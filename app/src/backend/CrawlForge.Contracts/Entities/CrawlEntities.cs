@@ -59,6 +59,19 @@ public sealed record UrlRecordDto(
     /// baseline raw (non-JS) capture. Wire field: captureSource.</summary>
     [AdditiveMember]
     public CaptureSource? CaptureSource { get; init; }
+
+    /// <summary>Additive (WP-10-A2, D-023): product of the browser that rendered
+    /// this URL (architecture 03/03 §5.6.3: "every rendered URL record records
+    /// the browser product and version used"). Null for non-rendered URLs. Wire
+    /// record field: renderBrowser.product.</summary>
+    [AdditiveMember]
+    public string? RenderBrowserProduct { get; init; }
+
+    /// <summary>Additive (WP-10-A2, D-023): version of the browser that rendered
+    /// this URL (architecture 03/03 §5.6.3). Null for non-rendered URLs. Wire
+    /// record field: renderBrowser.version.</summary>
+    [AdditiveMember]
+    public string? RenderBrowserVersion { get; init; }
 }
 
 /// <summary>

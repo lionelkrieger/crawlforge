@@ -378,4 +378,31 @@ public static partial class SchemaCatalog
                 Col("capture_source", LogicalType.Int32, nullable: true),
             ],
         };
+
+    /// <summary>
+    /// WP-10-A2 (D-023) rendering-browser identity columns, applied by migration
+    /// version 6. Architecture 03/03 §5.6.3: every audit and every rendered URL
+    /// record records the browser product and version used. Kept SEPARATE from
+    /// both the version-3 additive set and the version-5 capture-mode set:
+    /// existing databases already have those ledger versions recorded, so the
+    /// new nullable columns must ride a NEW version. A fresh database applies
+    /// version 6 after version 5; <see cref="BuildAdditiveVersionTables"/> still
+    /// describes only the version-3 shape used by the embedded foreign-key
+    /// table rebuild. All columns are nullable — null = baseline/non-rendered.
+    /// </summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>> BuildRenderBrowserColumns() =>
+        new Dictionary<string, IReadOnlyList<ColumnDefinition>>(StringComparer.Ordinal)
+        {
+            ["audits"] =
+            [
+                Col("render_browser_product", LogicalType.Varchar, length: 191, nullable: true),
+                Col("render_browser_version", LogicalType.Varchar, length: 191, nullable: true),
+            ],
+
+            ["url_records"] =
+            [
+                Col("render_browser_product", LogicalType.Varchar, length: 191, nullable: true),
+                Col("render_browser_version", LogicalType.Varchar, length: 191, nullable: true),
+            ],
+        };
 }

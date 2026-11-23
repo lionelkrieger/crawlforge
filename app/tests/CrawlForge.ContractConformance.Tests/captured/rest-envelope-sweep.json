@@ -1,6 +1,6 @@
 {
-  "operations": 109,
-  "routeGroups": 89,
+  "operations": 110,
+  "routeGroups": 90,
   "violations": [],
   "results": [
     {
@@ -977,6 +977,16 @@
       "key": "analytics.coverage",
       "method": "GET",
       "path": "/api/audits/1/analytics/coverage",
+      "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "audits.getUrlArtifacts",
+      "method": "GET",
+      "path": "/api/audits/1/urls/2/artifacts",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,

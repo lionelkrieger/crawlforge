@@ -56,6 +56,11 @@ public sealed class AuditCountersWireConformanceTests
             Assert.Equal(JsonValueKind.Number, value.ValueKind);
         }
 
+        // WP-10-A2 (D-023): additive audit-level browser identity (§5.6.3).
+        // HTTP-mode fixture audit is non-rendered, so null here; shape only.
+        Assert.True(data.TryGetProperty("renderBrowser", out var browser), "audit detail missing renderBrowser");
+        Assert.True(browser.ValueKind is JsonValueKind.Null or JsonValueKind.Object);
+
         await _fixture.SaveCaptureAsync("rest-counters.json", counters);
     }
 

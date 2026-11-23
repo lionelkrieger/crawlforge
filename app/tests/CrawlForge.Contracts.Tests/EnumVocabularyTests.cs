@@ -243,12 +243,37 @@ public class EnumVocabularyTests
     {
         // Amendment WP-10-A1 (D-021): the rendered-capture network waterfall is
         // stored as its own artifact kind (§5.6.2; WP-10-01 render result).
+        // WP-10-A2 (D-023) appended ConsoleLog = 4, so the catalog holds five.
         Assert.Equal(0, (int)ContentArtifactKind.Body);
         Assert.Equal(1, (int)ContentArtifactKind.Screenshot);
         Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
-        Assert.Equal(4, Enum.GetValues<ContentArtifactKind>().Length);
+        Assert.Equal(5, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("networkwaterfall", EnumWireNames.ToWireValue(ContentArtifactKind.NetworkWaterfall));
+    }
+
+    [Fact]
+    public void ContentArtifactKindAppendsConsoleLogWithoutMovingParentValues()
+    {
+        // Amendment WP-10-A2 (D-023): rendered-capture console messages are
+        // stored as their own artifact kind (architecture 03/03 §5.6.2), one
+        // JSON array per URL. The new member is the next free value after
+        // NetworkWaterfall = 3; parent numbers and wire tokens stay frozen.
+        Assert.Equal(0, (int)ContentArtifactKind.Body);
+        Assert.Equal(1, (int)ContentArtifactKind.Screenshot);
+        Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
+        Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
+        Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
+        Assert.Equal(5, Enum.GetValues<ContentArtifactKind>().Length);
+        Assert.Equal("consolelog", EnumWireNames.ToWireValue(ContentArtifactKind.ConsoleLog));
+        Assert.Equal("body", EnumWireNames.ToWireValue(ContentArtifactKind.Body));
+        Assert.Equal("screenshot", EnumWireNames.ToWireValue(ContentArtifactKind.Screenshot));
+        Assert.Equal("rendereddom", EnumWireNames.ToWireValue(ContentArtifactKind.RenderedDom));
+        Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("consolelog", out var consoleLog));
+        Assert.Equal(ContentArtifactKind.ConsoleLog, consoleLog);
+        Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("CONSOLELOG", out var upper));
+        Assert.Equal(ContentArtifactKind.ConsoleLog, upper);
+        Assert.False(EnumWireNames.TryParse<ContentArtifactKind>("console-log", out _));
     }
 
     [Fact]

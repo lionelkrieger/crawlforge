@@ -260,7 +260,12 @@ public sealed class AuditExplorerController : ApiControllerBase
                     urlMap.GetValueOrDefault(s.TargetUrlId) ?? string.Empty,
                     s.Similarity,
                     "link-opportunity")).ToList()
-                : null);
+                : null)
+        {
+            // WP-10-A2 (D-023): rendered-browser identity (§5.6.3). Kept as a
+            // trailing init member so every positional argument keeps its ordinal.
+            RenderBrowser = AuditWireMapper.ToRenderBrowserWire(url.RenderBrowserProduct, url.RenderBrowserVersion)
+        };
 
         return OkEnvelope(detail);
     }
@@ -665,7 +670,8 @@ public sealed class AuditExplorerController : ApiControllerBase
             // capture source stays null (baseline raw capture); the discovery
             // source is always present on the DTO.
             url.CaptureSource is { } capture ? ApiEnumConverter<CaptureSource>.ToWireValue(capture) : null,
-            ApiEnumConverter<DiscoverySource>.ToWireValue(url.DiscoverySource));
+            ApiEnumConverter<DiscoverySource>.ToWireValue(url.DiscoverySource),
+            AuditWireMapper.ToRenderBrowserWire(url.RenderBrowserProduct, url.RenderBrowserVersion));
 
     /// <summary>
     /// Derives the wire status class: from the final status code when present,

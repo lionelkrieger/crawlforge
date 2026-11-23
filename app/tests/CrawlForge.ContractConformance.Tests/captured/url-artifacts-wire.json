@@ -1,0 +1,30 @@
+{
+  "renderedDom": "\u003Chtml\u003E\u003Cbody\u003ERendered by CDP\u003C/body\u003E\u003C/html\u003E",
+  "screenshotBase64": "iVBORw0KGgo=",
+  "consoleMessages": [
+    {
+      "level": "warn",
+      "text": "deprecated API called",
+      "timestamp": "2026-11-23T00:00:00\u002B00:00"
+    }
+  ],
+  "networkWaterfall": [
+    {
+      "url": "http://127.0.0.1:47311/app.js",
+      "resourceType": "script",
+      "method": "GET",
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "transferredBytes": 1234,
+      "encodedDataLength": 0,
+      "timingJson": null,
+      "fromCache": false,
+      "fromServiceWorker": false
+    }
+  ],
+  "captureSource": "both",
+  "renderBrowser": {
+    "product": "Chrome",
+    "version": "141.0.7390.54"
+  }
+}

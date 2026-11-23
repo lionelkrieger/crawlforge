@@ -1,8 +1,10 @@
 /**
- * Frozen loopback REST route catalog — the contract lock for all 88 route
+ * Frozen loopback REST route catalog — the contract lock for all 90 route
  * groups of the REST contract (51 baseline rows of FS-CRAWL-001 §10.2 +
- * 37 additive rows of FS-CRAWL-002 Appendix B). Multi-method spec rows
- * expand to one entry per method+path operation (109 operations total).
+ * 37 additive rows of FS-CRAWL-002 Appendix B + 2 amendment rows:
+ * settings.browser from WP-10-04, audits.getUrlArtifacts from WP-10-A2).
+ * Multi-method spec rows expand to one entry per method+path operation
+ * (110 operations total).
  *
  * This catalog is declarative contract metadata (no behavior): it locks the
  * exact method/path surface and feeds the typed client contract map.
@@ -18,7 +20,7 @@ export interface ApiRouteDefinition {
   readonly method: HttpMethod;
   /** Path template; `{name}` segments are path parameters. */
   readonly path: string;
-  /** Spec row identifier (88 unique groups: 51 baseline + 37 additive). */
+  /** Spec row identifier (90 unique groups: 51 baseline + 39 additive). */
   readonly group: string;
   /** True for FS-CRAWL-002 Appendix B additive routes. */
   readonly additive: boolean;
@@ -142,13 +144,15 @@ export const API_ROUTES = {
   'tools.llmsGenerate': { method: 'POST', path: '/api/tools/llms-generate', group: 'tools-llms-generate', additive: true, enveloped: true },
   'tools.llmsValidate': { method: 'POST', path: '/api/tools/llms-validate', group: 'tools-llms-validate', additive: true, enveloped: true },
   'analytics.list': { method: 'GET', path: '/api/audits/{id}/analytics', group: 'analytics', additive: true, enveloped: true },
-  'analytics.coverage': { method: 'GET', path: '/api/audits/{id}/analytics/coverage', group: 'analytics-coverage', additive: true, enveloped: true }
+  'analytics.coverage': { method: 'GET', path: '/api/audits/{id}/analytics/coverage', group: 'analytics-coverage', additive: true, enveloped: true },
+  // Additive — per-URL render artifacts (WP-10-A2 amendment, §5.6.3/§5.6.2)
+  'audits.getUrlArtifacts': { method: 'GET', path: '/api/audits/{id}/urls/{urlId}/artifacts', group: 'audits-url-artifacts', additive: true, enveloped: true }
 } as const satisfies Record<string, ApiRouteDefinition>;
 
 /** Stable identifier of one method+path operation. */
 export type ApiRouteKey = keyof typeof API_ROUTES;
 
-/** Spec row identifier (88 unique groups). */
+/** Spec row identifier (90 unique groups). */
 export type ApiRouteGroup = (typeof API_ROUTES)[ApiRouteKey]['group'];
 
 /** HTTP method of a route. */

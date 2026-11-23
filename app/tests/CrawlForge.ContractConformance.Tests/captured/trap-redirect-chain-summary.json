@@ -26,12 +26,12 @@
     "fetched": 132,
     "errorCount": 1,
     "blockedCount": 0,
-    "averageTtfbMs": 0.599
+    "averageTtfbMs": 0.709
   },
   "waf": null,
   "throttle": {
     "throttledHostCount": 1,
-    "meanEffectiveRate": 5.3864,
-    "adjustmentCount": 22
+    "meanEffectiveRate": 6.25,
+    "adjustmentCount": 16
   }
 }

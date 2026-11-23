@@ -74,6 +74,16 @@ public static partial class SchemaCatalog
         CaptureModeColumnsLazy.Value;
 
     /// <summary>
+    /// WP-10-A2 (D-023) rendering-browser identity columns (architecture 03/03
+    /// §5.6.3), applied by migration version 6 and merged into the final catalog
+    /// shape. Separate from the version-3 and version-5 sets so existing
+    /// databases receive the columns through the new ledger version; the
+    /// version-3 FK-rebuild shape deliberately excludes them.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>> RenderBrowserColumnsByTable =>
+        RenderBrowserColumnsLazy.Value;
+
+    /// <summary>
     /// All 40 logical schema objects in their final shape: baseline tables with
     /// additive columns merged, followed by the additive tables and the
     /// materialized read model.
@@ -111,6 +121,7 @@ public static partial class SchemaCatalog
     private static readonly Lazy<IReadOnlyList<TableDefinition>> ReadModelTablesLazy = new(BuildReadModelTables);
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> AdditiveColumnsLazy = new(BuildAdditiveColumns);
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> CaptureModeColumnsLazy = new(BuildCaptureModeColumns);
+    private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> RenderBrowserColumnsLazy = new(BuildRenderBrowserColumns);
     private static readonly Lazy<IReadOnlyList<TableDefinition>> AllTablesLazy = new(BuildAllTables);
     private static readonly Lazy<IReadOnlyList<TableDefinition>> AdditiveVersionTablesLazy = new(BuildAdditiveVersionTables);
     private static readonly Lazy<IReadOnlyList<MigrationDefinition>> MigrationsLazy = new(BuildMigrations);
@@ -182,6 +193,11 @@ public static partial class SchemaCatalog
                 merged = merged with { Columns = [.. merged.Columns, .. captureColumns] };
             }
 
+            if (RenderBrowserColumnsByTable.TryGetValue(baseline.Name, out var browserColumns))
+            {
+                merged = merged with { Columns = [.. merged.Columns, .. browserColumns] };
+            }
+
             if (AdditiveForeignKeysByTable.TryGetValue(baseline.Name, out var additiveKeys))
             {
                 merged = merged with { ForeignKeys = [.. merged.ForeignKeys, .. additiveKeys] };
@@ -198,8 +214,9 @@ public static partial class SchemaCatalog
     private static IReadOnlyList<TableDefinition> BuildAdditiveVersionTables()
     {
         // Version-3 shape only: baseline + additive columns + additive foreign
-        // keys. Later-version column sets (e.g. CaptureModeColumnsByTable,
-        // version 5) are deliberately excluded — see AdditiveVersionTables.
+        // keys. Later-version column sets (CaptureModeColumnsByTable v5 and
+        // RenderBrowserColumnsByTable v6) are deliberately excluded — see
+        // AdditiveVersionTables.
         var result = new List<TableDefinition>(BaselineTables.Count + AdditiveTables.Count + ReadModelTables.Count);
         foreach (var baseline in BaselineTables)
         {

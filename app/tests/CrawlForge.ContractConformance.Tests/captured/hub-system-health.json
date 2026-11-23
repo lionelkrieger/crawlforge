@@ -1,66 +1,66 @@
 [
   {
-    "receivedAt": "2026-11-22T17:23:19.1515965\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:28.7779154\u002B00:00",
     "payload": {
-      "timestamp": "2026-11-22T17:23:19.1458998\u002B00:00",
-      "backendWorkingSetBytes": 114540544,
-      "managedHeapBytes": 3389568,
+      "timestamp": "2026-11-23T12:14:28.7729879\u002B00:00",
+      "backendWorkingSetBytes": 119029760,
+      "managedHeapBytes": 3489040,
       "gcGen0Count": 3,
       "gcGen1Count": 1,
       "gcGen2Count": 0,
-      "sqliteWalBytes": 638632,
+      "sqliteWalBytes": 667472,
       "auditId": "1"
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:21.1448195\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:30.7711645\u002B00:00",
     "payload": {
-      "timestamp": "2026-11-22T17:23:21.1440572\u002B00:00",
-      "backendWorkingSetBytes": 145092608,
-      "managedHeapBytes": 11158840,
+      "timestamp": "2026-11-23T12:14:30.770545\u002B00:00",
+      "backendWorkingSetBytes": 144932864,
+      "managedHeapBytes": 11815400,
       "gcGen0Count": 4,
       "gcGen1Count": 1,
       "gcGen2Count": 0,
-      "sqliteWalBytes": 1458512,
+      "sqliteWalBytes": 1516192,
       "auditId": "1"
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:24.366364\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:33.3869308\u002B00:00",
     "payload": {
-      "timestamp": "2026-11-22T17:23:23.1510542\u002B00:00",
-      "backendWorkingSetBytes": 154144768,
-      "managedHeapBytes": 11158840,
+      "timestamp": "2026-11-23T12:14:32.771889\u002B00:00",
+      "backendWorkingSetBytes": 151420928,
+      "managedHeapBytes": 11815400,
       "gcGen0Count": 4,
       "gcGen1Count": 1,
       "gcGen2Count": 0,
-      "sqliteWalBytes": 1796352,
+      "sqliteWalBytes": 1821072,
       "auditId": "1"
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:25.1786862\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:34.7741226\u002B00:00",
     "payload": {
-      "timestamp": "2026-11-22T17:23:25.1555227\u002B00:00",
-      "backendWorkingSetBytes": 159969280,
-      "managedHeapBytes": 11158840,
+      "timestamp": "2026-11-23T12:14:34.7734775\u002B00:00",
+      "backendWorkingSetBytes": 158674944,
+      "managedHeapBytes": 11815400,
       "gcGen0Count": 4,
       "gcGen1Count": 1,
       "gcGen2Count": 0,
-      "sqliteWalBytes": 2121832,
+      "sqliteWalBytes": 2146552,
       "auditId": "1"
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:27.1503012\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:36.7762014\u002B00:00",
     "payload": {
-      "timestamp": "2026-11-22T17:23:27.1498816\u002B00:00",
-      "backendWorkingSetBytes": 177344512,
-      "managedHeapBytes": 16873616,
+      "timestamp": "2026-11-23T12:14:36.7756584\u002B00:00",
+      "backendWorkingSetBytes": 174931968,
+      "managedHeapBytes": 17123312,
       "gcGen0Count": 5,
       "gcGen1Count": 2,
       "gcGen2Count": 1,
-      "sqliteWalBytes": 2570912,
+      "sqliteWalBytes": 2859312,
       "auditId": "1"
     }
   }

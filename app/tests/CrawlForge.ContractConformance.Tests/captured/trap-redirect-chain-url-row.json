@@ -10,5 +10,6 @@
   "blockReason": null,
   "wafProvider": null,
   "captureSource": null,
-  "discoverySource": "seed"
+  "discoverySource": "seed",
+  "renderBrowser": null
 }

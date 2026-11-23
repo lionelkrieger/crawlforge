@@ -190,6 +190,55 @@ public class FrontendMirrorParityTests
         }
     }
 
+    [Fact]
+    public void AuditAndUrlWireShapesCarryTheRenderBrowserIdentity()
+    {
+        // WP-10-A2 (D-023): the frontend mirror carries the renderBrowser
+        // object (architecture 03/03 §5.6.3 browser product and version) on
+        // both the audit summary and the URL record summary; AuditDetail and
+        // UrlDetail inherit it.
+        string audits = File.ReadAllText(AuditsTs);
+        Assert.Contains("export interface RenderBrowser", audits, StringComparison.Ordinal);
+        Assert.Contains("readonly product: string;", audits, StringComparison.Ordinal);
+        Assert.Contains("readonly version: string;", audits, StringComparison.Ordinal);
+        Assert.Contains("readonly renderBrowser?: RenderBrowser | null;", audits, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UrlArtifactsRouteAndResponseMirrorsTheContract()
+    {
+        // WP-10-A2 (D-023): read-only per-URL render-artifact route and its
+        // response DTO exist in the frontend mirrors (UI-13 rendered tab).
+        string routes = File.ReadAllText(Path.Combine(ContractsDir, "routes.ts"));
+        Assert.Contains(
+            "'audits.getUrlArtifacts': { method: 'GET', path: '/api/audits/{id}/urls/{urlId}/artifacts', group: 'audits-url-artifacts', additive: true, enveloped: true }",
+            routes,
+            StringComparison.Ordinal);
+
+        string map = File.ReadAllText(Path.Combine(ContractsDir, "contracts-map.ts"));
+        Assert.Contains(
+            "'audits.getUrlArtifacts': RouteContract<EmptyRequest, UrlArtifactsResponse, IdParams & { readonly urlId: string }>;",
+            map,
+            StringComparison.Ordinal);
+        Assert.Contains("UrlArtifactsResponse,", map, StringComparison.Ordinal);
+
+        // The response DTO mirrors every stored artifact + provenance member.
+        string audits = File.ReadAllText(AuditsTs);
+        Assert.Contains("export interface UrlArtifactsResponse", audits, StringComparison.Ordinal);
+        foreach (string field in new[]
+        {
+            "readonly renderedDom?: string | null;",
+            "readonly screenshotBase64?: string | null;",
+            "readonly consoleMessages?: readonly ConsoleMessage[] | null;",
+            "readonly networkWaterfall?: readonly RenderedNetworkEntry[] | null;",
+            "readonly captureSource?: CaptureSourceWire | null;",
+            "readonly renderBrowser?: RenderBrowser | null;",
+        })
+        {
+            Assert.Contains(field, audits, StringComparison.Ordinal);
+        }
+    }
+
     /// <summary>Extracts the quoted strings of a frozen `export const NAME = [...] as const` array.</summary>
     private static string[] ExtractConstArray(string source, string constName)
     {

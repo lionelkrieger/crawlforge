@@ -33,6 +33,11 @@ public enum ContentArtifactKind
     /// (FS-CRAWL-001 §5.6.2; WP-10-01 render result). One JSON payload per
     /// rendered URL listing every observed request/response entry.</summary>
     NetworkWaterfall = 3,
+
+    /// <summary>Additive (WP-10-A2, D-023): rendered-capture console messages,
+    /// one JSON array per URL (architecture 03/03 §5.6.2; the UI-13 rendered
+    /// tab's console viewer).</summary>
+    ConsoleLog = 4,
 }
 
 /// <summary>

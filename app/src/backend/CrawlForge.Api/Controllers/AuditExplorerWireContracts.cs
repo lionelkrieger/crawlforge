@@ -1,3 +1,5 @@
+using CrawlForge.Contracts.Crawl;
+
 namespace CrawlForge.Api.Controllers;
 
 /// <summary>Wire URL record summary row.</summary>
@@ -15,6 +17,8 @@ namespace CrawlForge.Api.Controllers;
 /// (raw/rendered/both); null = baseline raw (non-JS) capture.</param>
 /// <param name="DiscoverySource">Additive (WP-10-A1): how the URL entered the crawl;
 /// "render" marks JS-only links discovered from the rendered DOM.</param>
+/// <param name="RenderBrowser">Additive (WP-10-A2, D-023): browser that rendered this
+/// URL (§5.6.3); null = baseline/non-rendered.</param>
 public sealed record UrlRecordSummaryWire(
     string Id,
     string CanonicalUrl,
@@ -27,7 +31,8 @@ public sealed record UrlRecordSummaryWire(
     string? BlockReason,
     string? WafProvider,
     string? CaptureSource = null,
-    string? DiscoverySource = null);
+    string? DiscoverySource = null,
+    RenderBrowserWire? RenderBrowser = null);
 
 /// <summary>One hop in a redirect chain.</summary>
 /// <param name="Url">Hop URL.</param>
@@ -158,7 +163,30 @@ public sealed record UrlDetailWire(
     IReadOnlyList<NgramRowWire>? TopNgrams,
     SerpMetricsWire? SerpMetrics,
     IReadOnlyList<HeaderConflictDetailWire>? HeaderConflicts,
-    IReadOnlyList<SemanticRelationWire>? SemanticRelations);
+    IReadOnlyList<SemanticRelationWire>? SemanticRelations)
+{
+    /// <summary>
+    /// Additive (WP-10-A2, D-023): browser that rendered this URL (§5.6.3);
+    /// null = baseline/non-rendered. Kept as a trailing init member so every
+    /// existing positional argument keeps its ordinal.
+    /// </summary>
+    public RenderBrowserWire? RenderBrowser { get; init; }
+}
+
+/// <summary>
+/// Additive (WP-10-A2, D-023): per-URL stored render artifacts returned by
+/// GET /api/audits/{id}/urls/{urlId}/artifacts. Every member is nullable; an
+/// artifact that was never captured (or a baseline non-JS run) is null, never
+/// an empty fabricated payload. This is structurally assignable to the
+/// frontend `RenderedUrlArtifacts` loader contract (WP-10-03 handoff §4.1).
+/// </summary>
+public sealed record UrlArtifactsWire(
+    string? RenderedDom,
+    string? ScreenshotBase64,
+    IReadOnlyList<ConsoleMessageWire>? ConsoleMessages,
+    IReadOnlyList<RenderedNetworkEntry>? NetworkWaterfall,
+    string? CaptureSource,
+    RenderBrowserWire? RenderBrowser);
 
 /// <summary>Wire crawl health card.</summary>
 /// <param name="TotalUrls">Total URL records.</param>

@@ -31,8 +31,9 @@ public sealed class RestEnvelopeConformanceTests
     public async Task EveryCatalogOperation_ConformsToUniformEnvelope()
     {
         var catalog = RouteCatalog.ParseFrozenCatalog();
-        // WP-10-04 (UI-21 amendment): +settings.browser (GET /api/settings/browser).
-        Assert.Equal(109, catalog.Count);
+        // WP-10-04: +settings.browser; WP-10-A2: +audits.getUrlArtifacts
+        // (GET /api/audits/{id}/urls/{urlId}/artifacts).
+        Assert.Equal(110, catalog.Count);
 
         // Disposable entities created BY this sweep (only these are deleted).
         var sweepProject = await Rest.PostDataAsync(_fixture.Http, "/api/projects", new
@@ -495,6 +496,7 @@ public sealed class RestEnvelopeConformanceTests
             case "audits.get":
             case "audits.listUrls":
             case "audits.getUrl":
+            case "audits.getUrlArtifacts":
             case "audits.listLinks":
             case "audits.listFindings":
             case "audits.summary":

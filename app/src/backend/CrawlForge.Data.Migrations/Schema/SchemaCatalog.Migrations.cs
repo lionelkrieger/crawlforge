@@ -86,6 +86,23 @@ public static partial class SchemaCatalog
             }
         }
 
+        // Version 6 — WP-10-A2 (D-023) rendering-browser identity columns:
+        // audits.render_browser_product/render_browser_version and the same two
+        // on url_records (architecture 03/03 §5.6.3). A NEW version because
+        // versions 1-5 are already recorded in existing ledgers; fresh databases
+        // apply it after version 5. Both columns are nullable on both tables —
+        // null keeps the baseline non-rendered behaviour. The version-3
+        // foreign-key rebuild continues to use AdditiveVersionTables, which
+        // excludes these columns (WP-10-A1 lesson).
+        var renderBrowserOperations = new List<MigrationOperation>();
+        foreach (var (tableName, columns) in RenderBrowserColumnsByTable)
+        {
+            foreach (var column in columns)
+            {
+                renderBrowserOperations.Add(new AddColumnOperation(tableName, column));
+            }
+        }
+
         return
         [
             new MigrationDefinition(1, "baseline-schema", baselineOperations),
@@ -93,6 +110,7 @@ public static partial class SchemaCatalog
             new MigrationDefinition(3, "additive-columns", additiveColumnOperations),
             new MigrationDefinition(4, "ngram-site-summaries-read-model", readModelOperations),
             new MigrationDefinition(5, "capture-mode-columns", captureModeOperations),
+            new MigrationDefinition(6, "render-browser-columns", renderBrowserOperations),
         ];
     }
 }

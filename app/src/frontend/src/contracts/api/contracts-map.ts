@@ -63,6 +63,7 @@ import type {
   LinkListQuery,
   ReauditRequest,
   ReauditResponse,
+  UrlArtifactsResponse,
   UrlDetail,
   UrlListQuery,
   UrlRecordSummary
@@ -201,7 +202,7 @@ export interface RouteContract<
 /** Path parameters for routes addressing a single entity by id. */
 export type IdParams = { readonly id: string };
 
-/** Complete route-key -> DTO contract mapping (109 operations / 89 spec rows). */
+/** Complete route-key -> DTO contract mapping (110 operations / 90 spec rows). */
 export interface ApiRouteContracts {
   // Baseline — system
   'health.get': RouteContract<EmptyRequest, HealthResponse>;
@@ -336,6 +337,8 @@ export interface ApiRouteContracts {
   // Additive — MarTech analytics (§14.5)
   'analytics.list': RouteContract<AnalyticsQuery, AnalyticsResponse, IdParams>;
   'analytics.coverage': RouteContract<AnalyticsCoverageQuery, readonly ContainerCoverage[], IdParams>;
+  // Additive — per-URL render artifacts (WP-10-A2 amendment, §5.6.3/§5.6.2)
+  'audits.getUrlArtifacts': RouteContract<EmptyRequest, UrlArtifactsResponse, IdParams & { readonly urlId: string }>;
 }
 
 /** Request payload type of a route (query for GET/DELETE, body for POST/PUT). */

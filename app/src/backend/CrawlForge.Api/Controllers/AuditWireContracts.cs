@@ -22,6 +22,15 @@ public sealed record AuditStartRequest(string ConfigurationId, CrawlLimitsWire? 
 /// <param name="State">Initial lifecycle state.</param>
 public sealed record AuditStartResponse(string AuditId, string State);
 
+/// <summary>
+/// Additive (WP-10-A2, D-023): identity of the browser that performed a rendered
+/// capture (architecture 03/03 §5.6.3). Never fabricated: emitted only when both
+/// persisted product and version values are present on the DTO.
+/// </summary>
+/// <param name="Product">Browser product (for example Chrome, HeadlessChrome).</param>
+/// <param name="Version">Resolved browser version.</param>
+public sealed record RenderBrowserWire(string Product, string Version);
+
 /// <summary>Wire audit summary row.</summary>
 /// <param name="Id">Audit identifier.</param>
 /// <param name="ProjectId">Owning project identifier.</param>
@@ -43,6 +52,12 @@ public sealed record AuditSummaryWire(
 {
     /// <summary>HOTFIX-01: failure reason persisted with the run, when present.</summary>
     public string? ErrorMessage { get; init; }
+
+    /// <summary>
+    /// Additive (WP-10-A2, D-023): rendering browser identity; null for a
+    /// non-rendered audit or when only one persisted value is available.
+    /// </summary>
+    public RenderBrowserWire? RenderBrowser { get; init; }
 }
 
 /// <summary>Wire audit detail with derived progress fields.</summary>
@@ -72,6 +87,12 @@ public sealed record AuditDetailWire(
 {
     /// <summary>HOTFIX-01: failure reason persisted with the run, when present.</summary>
     public string? ErrorMessage { get; init; }
+
+    /// <summary>
+    /// Additive (WP-10-A2, D-023): rendering browser identity; null for a
+    /// non-rendered audit or when only one persisted value is available.
+    /// </summary>
+    public RenderBrowserWire? RenderBrowser { get; init; }
 }
 
 /// <summary>Lifecycle transition response.</summary>

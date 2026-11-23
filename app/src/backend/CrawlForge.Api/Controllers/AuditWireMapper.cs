@@ -69,6 +69,17 @@ internal static class AuditWireMapper
     private static string? ErrorMessage(string? countersJson) =>
         ProjectWireMapper.ParseObject(countersJson)["errorMessage"]?.GetValue<string>();
 
+    /// <summary>
+    /// WP-10-A2 (D-023): projects persisted browser identity onto the wire.
+    /// A partial identity (only product or only version) stays null — the wire
+    /// never fabricates a browser for baseline/non-rendered rows.
+    /// </summary>
+    /// <param name="product">Persisted browser product, when present.</param>
+    /// <param name="version">Persisted browser version, when present.</param>
+    /// <returns>The wire identity or null.</returns>
+    public static RenderBrowserWire? ToRenderBrowserWire(string? product, string? version) =>
+        product is not null && version is not null ? new RenderBrowserWire(product, version) : null;
+
     public static AuditSummaryWire ToSummary(AuditDto audit) =>
         new(
             audit.Id.ToString(),
@@ -80,7 +91,8 @@ internal static class AuditWireMapper
             audit.FinishedAt,
             ParseCounters(audit.CountersJson))
         {
-            ErrorMessage = ErrorMessage(audit.CountersJson)
+            ErrorMessage = ErrorMessage(audit.CountersJson),
+            RenderBrowser = ToRenderBrowserWire(audit.RenderBrowserProduct, audit.RenderBrowserVersion)
         };
 
     public static AuditDetailWire ToDetail(AuditDto audit)
@@ -104,7 +116,8 @@ internal static class AuditWireMapper
             Math.Round(throughput, 3),
             remainder is { } value ? Math.Round(value, 3) : null)
         {
-            ErrorMessage = ErrorMessage(audit.CountersJson)
+            ErrorMessage = ErrorMessage(audit.CountersJson),
+            RenderBrowser = ToRenderBrowserWire(audit.RenderBrowserProduct, audit.RenderBrowserVersion)
         };
     }
 

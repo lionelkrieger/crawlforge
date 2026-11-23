@@ -22,6 +22,7 @@ import type { WafDetection } from './waf';
 import type { NgramRow } from './ngrams';
 import type { SemanticRelation } from './semantics';
 import type { CaptureSourceWire, DiscoverySourceWire } from './vocabulary';
+import type { ConsoleMessage, RenderedNetworkEntry } from './tools';
 
 /** Audit lifecycle states (start/pause/resume/cancel + terminal outcomes). */
 export type AuditState = 'queued' | 'running' | 'paused' | 'completed' | 'failed' | 'cancelled';
@@ -59,6 +60,18 @@ export interface AuditStartResponse {
   readonly state: AuditState;
 }
 
+/**
+ * Identity of the browser that rendered an audit or URL (additive WP-10-A2,
+ * D-023; architecture 03/03 §5.6.3: every audit and every rendered URL record
+ * records the browser product and version used). Null/absent for
+ * non-rendered records. Mirrors the renderBrowser wire object fed from
+ * AuditDto/UrlRecordDto.RenderBrowserProduct/RenderBrowserVersion.
+ */
+export interface RenderBrowser {
+  readonly product: string;
+  readonly version: string;
+}
+
 /** Audit summary row with counters (GET /api/audits). */
 export interface AuditSummary {
   readonly id: EntityId;
@@ -72,6 +85,9 @@ export interface AuditSummary {
   readonly counters: AuditCounters;
   /** HOTFIX-01: failure reason persisted with the run, when present. */
   readonly errorMessage?: string | null;
+  /** Additive (WP-10-A2, D-023): browser that rendered the audit (§5.6.3);
+   * null/absent = non-rendered audit. */
+  readonly renderBrowser?: RenderBrowser | null;
 }
 
 /** GET /api/audits — project filter, status filter, pagination. */
@@ -126,6 +142,9 @@ export interface UrlRecordSummary {
   /** Additive (WP-10-A1): how the URL entered the crawl; "render" marks
    * JS-only links discovered from the rendered DOM (§5.6.1). */
   readonly discoverySource?: DiscoverySourceWire | null;
+  /** Additive (WP-10-A2, D-023): browser that rendered this URL (§5.6.3);
+   * null/absent = non-rendered URL. */
+  readonly renderBrowser?: RenderBrowser | null;
 }
 
 /**
@@ -261,6 +280,31 @@ export interface UrlDetail extends UrlRecordSummary {
   readonly headerConflicts?: readonly HeaderConflictDetail[];
   /** Additive: semantic relations from local embeddings. */
   readonly semanticRelations?: readonly SemanticRelation[];
+}
+
+/**
+ * GET /api/audits/{id}/urls/{urlId}/artifacts — per-URL stored render
+ * artifacts (additive route `audits.getUrlArtifacts`, WP-10-A2/D-023;
+ * architecture 06/02 §8.2, UI-13 rendered tab). Every member is optional or
+ * null when the artifact was not captured (baseline non-JS capture).
+ *
+ * Structurally assignable to the rendered-tab loader contract
+ * (surfaces/explorers/rendered/renderedArtifacts.RenderedUrlArtifacts), so a
+ * loader bound to this route can return the response directly.
+ */
+export interface UrlArtifactsResponse {
+  /** Post-render serialized DOM (ContentArtifactKind.RenderedDom). */
+  readonly renderedDom?: string | null;
+  /** Base64 PNG screenshot (ContentArtifactKind.Screenshot). */
+  readonly screenshotBase64?: string | null;
+  /** Console messages captured during rendering (ContentArtifactKind.ConsoleLog). */
+  readonly consoleMessages?: readonly ConsoleMessage[] | null;
+  /** Network waterfall (ContentArtifactKind.NetworkWaterfall). */
+  readonly networkWaterfall?: readonly RenderedNetworkEntry[] | null;
+  /** Which capture produced the stored documents (§5.6.1); null/absent = raw. */
+  readonly captureSource?: CaptureSourceWire | null;
+  /** Browser that rendered this URL (§5.6.3); null/absent = non-rendered. */
+  readonly renderBrowser?: RenderBrowser | null;
 }
 
 /** Crawl health card of the dashboard summary. */

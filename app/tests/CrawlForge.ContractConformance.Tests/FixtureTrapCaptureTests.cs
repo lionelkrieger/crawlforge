@@ -37,6 +37,11 @@ public sealed class FixtureTrapCaptureTests
         // observed true despite meta robots noindex; cf-wp-08-04 owns trap
         // semantics via the indexability.noindex finding) — not asserted here.
         Assert.True(row.GetProperty("indexable").ValueKind is JsonValueKind.True or JsonValueKind.False);
+        // WP-10-A2 (D-023): additive renderBrowser member on every URL row.
+        // This HTTP-mode fixture audit is non-rendered, so its value is null;
+        // shape-only assertion keeps the capture independent of test order.
+        Assert.True(row.TryGetProperty("renderBrowser", out var rowBrowser), "URL row missing renderBrowser");
+        Assert.True(rowBrowser.ValueKind is JsonValueKind.Null or JsonValueKind.Object);
 
         var detail = Capture("trap-noindex-url-detail.json");
         Assert.Equal(row.GetProperty("id").GetString(), detail.GetProperty("id").GetString());
@@ -48,6 +53,9 @@ public sealed class FixtureTrapCaptureTests
         Assert.Equal(JsonValueKind.Array, detail.GetProperty("outboundLinks").ValueKind);
         Assert.Equal(JsonValueKind.Array, detail.GetProperty("redirectChain").ValueKind);
         Assert.Equal(JsonValueKind.Object, detail.GetProperty("responseHeaders").ValueKind);
+        // WP-10-A2 (D-023): the URL detail carries the same additive identity.
+        Assert.True(detail.TryGetProperty("renderBrowser", out var detailBrowser), "URL detail missing renderBrowser");
+        Assert.True(detailBrowser.ValueKind is JsonValueKind.Null or JsonValueKind.Object);
         AssertFindingsShape(detail.GetProperty("findings"));
 
         var findings = Capture("trap-noindex-findings.json");

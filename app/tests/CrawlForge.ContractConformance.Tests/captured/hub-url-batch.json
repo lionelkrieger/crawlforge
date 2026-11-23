@@ -1,6 +1,6 @@
 [
   {
-    "receivedAt": "2026-11-22T17:23:19.6526713\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:29.2717546\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -13,7 +13,7 @@
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:20.7510395\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:30.3474236\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -36,7 +36,7 @@
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:21.9558356\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:31.5471249\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -59,7 +59,7 @@
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:24.3664355\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:33.3870348\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -77,7 +77,7 @@
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:24.3699596\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:33.9551384\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -100,7 +100,7 @@
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:25.3891965\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:35.1455473\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -118,20 +118,20 @@
           "urlId": "17",
           "canonicalUrl": "http://127.0.0.1:47312/pages/js-redirect.html",
           "statusClass": "2xx"
+        },
+        {
+          "urlId": "18",
+          "canonicalUrl": "http://127.0.0.1:47312/pages/postback.aspx",
+          "statusClass": "2xx"
         }
       ]
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:26.6945149\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:36.2055177\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
-        {
-          "urlId": "18",
-          "canonicalUrl": "http://127.0.0.1:47312/pages/postback.aspx",
-          "statusClass": "2xx"
-        },
         {
           "urlId": "19",
           "canonicalUrl": "http://127.0.0.1:47312/pages/viewstate-large.aspx",
@@ -141,15 +141,7 @@
           "urlId": "20",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:27.8336331\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "21",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2026/11",
@@ -164,7 +156,7 @@
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:28.960305\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:37.4236122\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -177,15 +169,7 @@
           "urlId": "24",
           "canonicalUrl": "http://127.0.0.1:47312/sw-app/",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:30.1094462\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "25",
           "canonicalUrl": "http://127.0.0.1:47312/pages/structured-data.html",
@@ -195,33 +179,25 @@
           "urlId": "26",
           "canonicalUrl": "http://127.0.0.1:47312/pages/images.html",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:31.2620275\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "27",
           "canonicalUrl": "http://127.0.0.1:47312/pages/mixed-content.html",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "28",
-          "canonicalUrl": "http://127.0.0.1:47312/pages/hreflang-en.html",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:32.3925677\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:38.4463735\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "28",
+          "canonicalUrl": "http://127.0.0.1:47312/pages/hreflang-en.html",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "29",
           "canonicalUrl": "http://127.0.0.1:47312/pages/dup-title-a.html",
@@ -231,15 +207,7 @@
           "urlId": "30",
           "canonicalUrl": "http://127.0.0.1:47312/pages/dup-title-b.html",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:33.5442162\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "31",
           "canonicalUrl": "http://127.0.0.1:47312/pages/thin.html",
@@ -254,7 +222,7 @@
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:34.6820837\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:39.4820943\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -267,15 +235,7 @@
           "urlId": "34",
           "canonicalUrl": "http://127.0.0.1:47312/pages/session.aspx",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:35.8176858\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "35",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue",
@@ -285,33 +245,25 @@
           "urlId": "36",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:36.9676034\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "37",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=s",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "38",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=m",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:38.1192082\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:40.5875317\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "38",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=m",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "39",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=l",
@@ -321,15 +273,7 @@
           "urlId": "40",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026sort=price",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:39.1351672\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "41",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026sort=name",
@@ -339,20 +283,20 @@
           "urlId": "42",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=1",
           "statusClass": "2xx"
+        },
+        {
+          "urlId": "43",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=2",
+          "statusClass": "2xx"
         }
       ]
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:40.4695073\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:41.6073523\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
-        {
-          "urlId": "43",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=2",
-          "statusClass": "2xx"
-        },
         {
           "urlId": "44",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=3",
@@ -362,15 +306,7 @@
           "urlId": "45",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2026/10",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:41.6385459\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "46",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2026/12",
@@ -385,20 +321,20 @@
           "urlId": "48",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=s",
           "statusClass": "2xx"
+        },
+        {
+          "urlId": "49",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=m",
+          "statusClass": "2xx"
         }
       ]
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:42.723031\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:42.6556494\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
-        {
-          "urlId": "49",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=m",
-          "statusClass": "2xx"
-        },
         {
           "urlId": "50",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=l",
@@ -408,15 +344,7 @@
           "urlId": "51",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026sort=price",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:43.9567472\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "52",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026sort=name",
@@ -436,20 +364,20 @@
           "urlId": "55",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=3",
           "statusClass": "2xx"
+        },
+        {
+          "urlId": "56",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=s",
+          "statusClass": "2xx"
         }
       ]
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:45.0597842\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:43.7570938\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
-        {
-          "urlId": "56",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=s",
-          "statusClass": "2xx"
-        },
         {
           "urlId": "57",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=m",
@@ -464,15 +392,7 @@
           "urlId": "59",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026sort=price",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:46.3106367\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "60",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026sort=name",
@@ -502,7 +422,7 @@
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:47.4007186\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:44.8565422\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -530,15 +450,7 @@
           "urlId": "69",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=m\u0026sort=price",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:48.5963185\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "70",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=m\u0026sort=name",
@@ -558,7 +470,15 @@
           "urlId": "73",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=3\u0026size=m",
           "statusClass": "2xx"
-        },
+        }
+      ]
+    }
+  },
+  {
+    "receivedAt": "2026-11-23T12:14:45.9397621\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "urls": [
         {
           "urlId": "74",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=l\u0026sort=price",
@@ -568,15 +488,7 @@
           "urlId": "75",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=l\u0026sort=name",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:49.6457777\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "76",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=1\u0026size=l",
@@ -606,15 +518,7 @@
           "urlId": "81",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=3\u0026sort=price",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:50.7462534\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "82",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=1\u0026sort=name",
@@ -624,7 +528,15 @@
           "urlId": "83",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=2\u0026sort=name",
           "statusClass": "2xx"
-        },
+        }
+      ]
+    }
+  },
+  {
+    "receivedAt": "2026-11-23T12:14:46.9444351\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "urls": [
         {
           "urlId": "84",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=3\u0026sort=name",
@@ -649,15 +561,7 @@
           "urlId": "88",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=s\u0026sort=name",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:51.747725\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "89",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=1\u0026size=s",
@@ -682,7 +586,15 @@
           "urlId": "93",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=m\u0026sort=name",
           "statusClass": "2xx"
-        },
+        }
+      ]
+    }
+  },
+  {
+    "receivedAt": "2026-11-23T12:14:48.0462739\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "urls": [
         {
           "urlId": "94",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=1\u0026size=m",
@@ -692,15 +604,7 @@
           "urlId": "95",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=2\u0026size=m",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:52.764859\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "96",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=3\u0026size=m",
@@ -740,20 +644,20 @@
           "urlId": "103",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=2\u0026sort=price",
           "statusClass": "2xx"
+        },
+        {
+          "urlId": "104",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=3\u0026sort=price",
+          "statusClass": "2xx"
         }
       ]
     }
   },
   {
-    "receivedAt": "2026-11-22T17:23:53.8014874\u002B00:00",
+    "receivedAt": "2026-11-23T12:14:49.0517947\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
-        {
-          "urlId": "104",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=3\u0026sort=price",
-          "statusClass": "2xx"
-        },
         {
           "urlId": "105",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=1\u0026sort=name",
@@ -793,15 +697,7 @@
           "urlId": "112",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=3\u0026size=s",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:54.8509223\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "113",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=m\u0026sort=price",
@@ -811,7 +707,15 @@
           "urlId": "114",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=m\u0026sort=name",
           "statusClass": "2xx"
-        },
+        }
+      ]
+    }
+  },
+  {
+    "receivedAt": "2026-11-23T12:14:50.1449071\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "urls": [
         {
           "urlId": "115",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=1\u0026size=m",
@@ -851,15 +755,7 @@
           "urlId": "122",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=3\u0026size=l",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:55.950577\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "123",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=1\u0026sort=price",
@@ -874,7 +770,15 @@
           "urlId": "125",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=3\u0026sort=price",
           "statusClass": "2xx"
-        },
+        }
+      ]
+    }
+  },
+  {
+    "receivedAt": "2026-11-23T12:14:51.0420415\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "urls": [
         {
           "urlId": "126",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=1\u0026sort=name",
@@ -914,15 +818,7 @@
           "urlId": "133",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2026/6",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "receivedAt": "2026-11-22T17:23:56.0496127\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "134",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2027/4",

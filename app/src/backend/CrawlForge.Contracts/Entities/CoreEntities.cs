@@ -304,6 +304,19 @@ public sealed record AuditDto(
     /// <summary>Additive: GEO toggles snapshot (FS-CRAWL-002 §13.4).</summary>
     [AdditiveMember]
     public string? GeoTogglesJson { get; init; }
+
+    /// <summary>Additive (WP-10-A2, D-023): product of the browser that rendered
+    /// the audit (architecture 03/03 §5.6.3: "every audit ... records the
+    /// browser product and version used"). Null for non-rendered audits. Wire
+    /// record field: renderBrowser.product.</summary>
+    [AdditiveMember]
+    public string? RenderBrowserProduct { get; init; }
+
+    /// <summary>Additive (WP-10-A2, D-023): version of the browser that
+    /// rendered the audit (architecture 03/03 §5.6.3). Null for non-rendered
+    /// audits. Wire record field: renderBrowser.version.</summary>
+    [AdditiveMember]
+    public string? RenderBrowserVersion { get; init; }
 }
 
 /// <summary>

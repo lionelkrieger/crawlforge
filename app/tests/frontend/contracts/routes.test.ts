@@ -1,9 +1,10 @@
 /**
  * Route catalog contract tests: the frozen catalog must mirror the REST
- * spec exactly — 89 route groups (51 baseline rows of FS-CRAWL-001 §10.2 +
- * 38 additive rows of FS-CRAWL-002 Appendix B), expanding to 109
- * method+path operations. Expected paths below are transcribed verbatim
- * from the spec tables. WP-10-04 (UI-21 amendment) added settings.browser.
+ * spec exactly — 90 route groups (51 baseline rows of FS-CRAWL-001 §10.2 +
+ * 39 additive rows: FS-CRAWL-002 Appendix B plus amendment rows), expanding
+ * to 110 method+path operations. Expected paths below are transcribed
+ * verbatim from the spec tables. WP-10-04 (UI-21 amendment) added
+ * settings.browser; WP-10-A2 (D-023) added audits.getUrlArtifacts.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -15,6 +16,7 @@ import type {
   ApiCallResult,
   ApiEnvelope,
   ApiRouteKey,
+  ApiRouteResponse,
   AssertAllRoutesCovered,
   AssertNoOrphanContracts,
   AuditStartRequest,
@@ -22,8 +24,13 @@ import type {
   HealthResponse,
   IsRouteInitRequired,
   IsRoutePayloadRequired,
-  ResolveApiPath
+  ResolveApiPath,
+  UrlArtifactsResponse
 } from '../../../src/frontend/src/contracts';
+import type {
+  RenderedArtifactLoader,
+  RenderedUrlArtifacts
+} from '../../../src/frontend/src/surfaces/explorers/rendered/renderedArtifacts';
 import { Equal, Expect } from './helpers';
 
 /** Baseline method+path pairs — FS-CRAWL-001 §10.2 (51 rows, 71 operations). */
@@ -101,7 +108,7 @@ const BASELINE_OPERATIONS: readonly string[] = [
   'DELETE /api/queries'
 ];
 
-/** Additive method+path pairs — FS-CRAWL-002 Appendix B (38 rows). */
+/** Additive method+path pairs — FS-CRAWL-002 Appendix B + amendment rows (39 rows). */
 const ADDITIVE_OPERATIONS: readonly string[] = [
   'GET /api/audits/{id}/waf-blocks',
   'GET /api/audits/{id}/waf-blocks/summary',
@@ -140,17 +147,18 @@ const ADDITIVE_OPERATIONS: readonly string[] = [
   'POST /api/tools/llms-generate',
   'POST /api/tools/llms-validate',
   'GET /api/audits/{id}/analytics',
-  'GET /api/audits/{id}/analytics/coverage'
+  'GET /api/audits/{id}/analytics/coverage',
+  'GET /api/audits/{id}/urls/{urlId}/artifacts'
 ];
 
 const routeKeys = Object.keys(API_ROUTES) as ApiRouteKey[];
 const operationOf = (key: ApiRouteKey): string => `${API_ROUTES[key].method} ${API_ROUTES[key].path}`;
 
-describe('route catalog coverage (89 routes: 51 baseline + 38 additive)', () => {
-  it('expands to exactly 109 unique method+path operations', () => {
-    expect(routeKeys).toHaveLength(109);
+describe('route catalog coverage (90 routes: 51 baseline + 39 additive)', () => {
+  it('expands to exactly 110 unique method+path operations', () => {
+    expect(routeKeys).toHaveLength(110);
     const operations = routeKeys.map(operationOf);
-    expect(new Set(operations).size).toBe(109);
+    expect(new Set(operations).size).toBe(110);
   });
 
   it('mirrors every baseline operation verbatim', () => {
@@ -161,11 +169,11 @@ describe('route catalog coverage (89 routes: 51 baseline + 38 additive)', () => 
 
   it('mirrors every additive operation verbatim', () => {
     const additive = routeKeys.filter((key) => API_ROUTES[key].additive).map(operationOf);
-    expect(additive).toHaveLength(38);
+    expect(additive).toHaveLength(39);
     expect(new Set(additive)).toEqual(new Set(ADDITIVE_OPERATIONS));
   });
 
-  it('groups operations into exactly 89 spec rows (51 baseline + 38 additive)', () => {
+  it('groups operations into exactly 90 spec rows (51 baseline + 39 additive)', () => {
     const baselineGroups = new Set(
       routeKeys.filter((key) => !API_ROUTES[key].additive).map((key) => API_ROUTES[key].group)
     );
@@ -173,12 +181,12 @@ describe('route catalog coverage (89 routes: 51 baseline + 38 additive)', () => 
       routeKeys.filter((key) => API_ROUTES[key].additive).map((key) => API_ROUTES[key].group)
     );
     expect(baselineGroups.size).toBe(51);
-    expect(additiveGroups.size).toBe(38);
+    expect(additiveGroups.size).toBe(39);
     // No group mixes baseline and additive operations.
     for (const group of additiveGroups) {
       expect(baselineGroups.has(group)).toBe(false);
     }
-    expect(baselineGroups.size + additiveGroups.size).toBe(89);
+    expect(baselineGroups.size + additiveGroups.size).toBe(90);
   });
 
   it('marks exactly the two non-JSON routes as non-enveloped', () => {
@@ -265,5 +273,60 @@ describe('typed client surface', () => {
     expect(request.listMode).toBe(true);
     // The envelope guard accepts a well-formed start response.
     expect(isApiEnvelope({ data: { auditId: 'audit-1', state: 'queued' } })).toBe(true);
+  });
+});
+
+describe('audits.getUrlArtifacts render-artifact contract (WP-10-A2, D-023)', () => {
+  it('binds the additive route to the URL-artifacts response (compile-time lock)', () => {
+    type Checks = [
+      Expect<Equal<ApiRouteResponse<'audits.getUrlArtifacts'>, UrlArtifactsResponse>>,
+      Expect<Equal<ApiCallResult<'audits.getUrlArtifacts'>, ApiEnvelope<UrlArtifactsResponse>>>,
+      Expect<Equal<HasRouteParams<'audits.getUrlArtifacts'>, true>>,
+      Expect<Equal<IsRoutePayloadRequired<'audits.getUrlArtifacts'>, false>>
+    ];
+    const checks: Checks = [true, true, true, true];
+    expect(checks.every(Boolean)).toBe(true);
+  });
+
+  it('is structurally assignable to the rendered-tab loader contract (type-level)', () => {
+    // UrlArtifactsResponse adds captureSource/renderBrowser on top of the
+    // loader's four artifact members. The response must stay assignable to
+    // RenderedUrlArtifacts so a loader bound to this route can return it
+    // directly (UI-13 rendered tab wiring handoff).
+    type Checks = [Expect<UrlArtifactsResponse extends RenderedUrlArtifacts ? true : false>];
+    const checks: Checks = [true];
+    expect(checks.every(Boolean)).toBe(true);
+  });
+
+  it('returns stored artifacts, capture provenance and browser identity', async () => {
+    const response: UrlArtifactsResponse = {
+      renderedDom: '<html><body>Rendered</body></html>',
+      screenshotBase64: 'iVBORw0KGgo=',
+      consoleMessages: [{ level: 'error', text: 'boom', timestamp: null }],
+      networkWaterfall: [
+        { url: 'http://127.0.0.1:47311/app.js', resourceType: 'script', method: 'GET', statusCode: 200 }
+      ],
+      captureSource: 'both',
+      renderBrowser: { product: 'Chrome', version: '141.0.7390.54' }
+    };
+    // Compile-time proof the loader can return the response directly.
+    const loader: RenderedArtifactLoader = async () => response;
+    const loaded: RenderedUrlArtifacts | null = await loader('audit-1', 'url-1');
+    expect(loaded?.renderedDom).toBe('<html><body>Rendered</body></html>');
+    expect(loaded?.networkWaterfall?.[0].resourceType).toBe('script');
+    expect(response.captureSource).toBe('both');
+    expect(response.renderBrowser?.product).toBe('Chrome');
+
+    // Baseline (non-rendered) URLs: every member may be null.
+    const baseline: UrlArtifactsResponse = {
+      renderedDom: null,
+      screenshotBase64: null,
+      consoleMessages: null,
+      networkWaterfall: null,
+      captureSource: null,
+      renderBrowser: null
+    };
+    expect(baseline.renderedDom).toBeNull();
+    expect(baseline.renderBrowser).toBeNull();
   });
 });

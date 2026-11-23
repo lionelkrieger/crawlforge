@@ -172,8 +172,10 @@ export function isDiscoverySourceWire(value: unknown): value is DiscoverySourceW
  * ContentArtifactKind REST wire values (lowercase convention). WP-10-A1
  * appends networkwaterfall: the rendered-capture network waterfall stored per
  * rendered URL (§5.6.2; WP-10-01 render result, CR-031 image sizes).
+ * WP-10-A2 (D-023) appends consolelog: rendered-capture console messages,
+ * one JSON array per URL (§5.6.2).
  */
-export const CONTENT_ARTIFACT_KIND_WIRE_VALUES = ['body', 'screenshot', 'rendereddom', 'networkwaterfall'] as const;
+export const CONTENT_ARTIFACT_KIND_WIRE_VALUES = ['body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog'] as const;
 
 /** Content-store artifact kind wire value. */
 export type ContentArtifactKindWire = (typeof CONTENT_ARTIFACT_KIND_WIRE_VALUES)[number];

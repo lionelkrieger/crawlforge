@@ -40,7 +40,7 @@ import type {
   ConfigurationCreateRequest,
   ConfigurationUpdateRequest
 } from './projects';
-import type { UrlRecordSummary } from './audits';
+import type { AuditSummary, RenderBrowser, UrlArtifactsResponse, UrlRecordSummary } from './audits';
 import type { RenderTestResponse, RenderedNetworkEntry } from './tools';
 
 describe('AuditCategory mirror (WP-10-A1)', () => {
@@ -139,8 +139,10 @@ describe('capture-mode vocabularies (§5.6.1)', () => {
     expect(isDiscoverySourceWire('crawler')).toBe(false);
   });
 
-  it('appends the network-waterfall artifact kind without moving baseline kinds', () => {
-    expect(CONTENT_ARTIFACT_KIND_WIRE_VALUES).toEqual(['body', 'screenshot', 'rendereddom', 'networkwaterfall']);
+  it('appends the network-waterfall and console-log artifact kinds without moving baseline kinds', () => {
+    expect(CONTENT_ARTIFACT_KIND_WIRE_VALUES).toEqual([
+      'body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog'
+    ]);
     expect(isContentArtifactKindWire('networkwaterfall')).toBe(true);
     expect(isContentArtifactKindWire('rendereddom')).toBe(true);
     expect(isContentArtifactKindWire('rendered-dom')).toBe(false);
@@ -334,5 +336,66 @@ describe('configuration wire shapes accept the additive fields', () => {
     expect(isDiscoverySourceWire(row.discoverySource)).toBe(true);
     const baselineRow: UrlRecordSummary = { ...row, captureSource: undefined, discoverySource: undefined };
     expect(baselineRow.captureSource).toBeUndefined();
+  });
+});
+
+describe('rendered-artifact mirrors (WP-10-A2, D-023)', () => {
+  it('accepts the consolelog artifact kind and rejects hyphenated drift', () => {
+    expect(CONTENT_ARTIFACT_KIND_WIRE_VALUES).toContain('consolelog');
+    expect(isContentArtifactKindWire('consolelog')).toBe(true);
+    expect(isContentArtifactKindWire('console-log')).toBe(false);
+    expect(isContentArtifactKindWire('consoleLog')).toBe(false);
+  });
+
+  it('carries renderBrowser on audit and URL wire rows additively', () => {
+    const browser: RenderBrowser = { product: 'Chrome', version: '141.0.7390.54' };
+    const row: UrlRecordSummary = {
+      id: 'u1',
+      canonicalUrl: 'http://127.0.0.1:47311/pages/late-meta.html',
+      statusCode: 200,
+      statusClass: '2xx',
+      contentType: 'text/html',
+      depth: 1,
+      indexable: true,
+      title: null,
+      renderBrowser: browser
+    };
+    expect(row.renderBrowser?.product).toBe('Chrome');
+
+    const audit: AuditSummary = {
+      id: 'a1',
+      projectId: 'p1',
+      configurationId: 'c1',
+      state: 'completed',
+      phase: 'finished',
+      startedAt: '2026-11-23T00:00:00Z',
+      completedAt: '2026-11-23T00:05:00Z',
+      counters: { queued: 1, fetched: 1, error: 0, blocked: 0 },
+      renderBrowser: browser
+    };
+    expect(audit.renderBrowser?.version).toBe('141.0.7390.54');
+
+    // Non-rendered records: absent or null, never a fabricated identity.
+    const baselineRow: UrlRecordSummary = { ...row, renderBrowser: null };
+    expect(baselineRow.renderBrowser).toBeNull();
+    const absentRow: UrlRecordSummary = { ...row, renderBrowser: undefined };
+    expect(absentRow.renderBrowser).toBeUndefined();
+  });
+
+  it('accepts the URL-artifacts response with every stored artifact kind', () => {
+    const response: UrlArtifactsResponse = {
+      renderedDom: '<html></html>',
+      screenshotBase64: 'iVBORw0KGgo=',
+      consoleMessages: [{ level: 'warn', text: 'deprecated API', timestamp: null }],
+      networkWaterfall: [
+        { url: 'http://127.0.0.1:47311/app.js', resourceType: 'script', method: 'GET', statusCode: 200 }
+      ],
+      captureSource: 'rendered',
+      renderBrowser: { product: 'Chrome', version: '141.0.7390.54' }
+    };
+    expect(isCaptureSourceWire(response.captureSource)).toBe(true);
+    expect(response.consoleMessages?.[0].level).toBe('warn');
+    expect(response.networkWaterfall?.[0].statusCode).toBe(200);
+    expect(response.renderBrowser?.product).toBe('Chrome');
   });
 });
