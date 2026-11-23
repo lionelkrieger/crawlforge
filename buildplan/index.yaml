@@ -145,9 +145,13 @@ phases:
     workpiece_ids: ["WP-16-01", "WP-16-02"]
     gated_acceptance_criteria: []
 
-# Criteria #1-#48 were declared complete by v1.1 without runtime verification; they are
-# re-owned by the phase-15 re-baselining pass. #49-#58 (CR-015) are owned by the flow
-# that first proves them and re-verified in phase-15.
+# Criteria #1-#48 were declared complete by v1.1 without runtime verification and are reopened.
+# A criterion is closed at the earliest phase gate whose UI/MCP fixture evidence proves its surface;
+# the ledger row's phase_id/workpiece_id/status is updated at that point by the orchestrator (§5.4).
+# Anything still pending enters phase-15, which runs parallel tracks (air-gap, scale/performance,
+# MySQL parity if un-deferred, remaining) before the final acceptance report.
+# #49-#58 (CR-015) are owned by the flow that first proves them and re-verified in phase-15.
+# Criterion #18 remains deferred per D-020 until the owner lifts the deferral.
 acceptance_criteria_ledger:
   - { criterion_id: 1,  title: "Offline first launch completes initialization and opens main hub", phase_id: "phase-15", workpiece_id: "WP-15-01", status: "pending" }
   - { criterion_id: 2,  title: "No OS identity stores read at any point", phase_id: "phase-15", workpiece_id: "WP-15-01", status: "pending" }
