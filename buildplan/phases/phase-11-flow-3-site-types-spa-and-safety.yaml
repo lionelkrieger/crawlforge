@@ -15,6 +15,42 @@ parallel_waves:
     workpiece_ids: ["WP-11-04"]
   - wave_id: "wave-11C"
     workpiece_ids: ["WP-11-05"]
+# D-025(a)/A3: one owner per shared seam per wave. "n/a" = no workpiece of that wave
+# edits the seam (hand-off or not applicable); comments record where the work lives.
+seam_owners:
+  wave-11A:
+    host_execution: "n/a"             # WP-11-05 owns it in wave-11C
+    host_composition: "n/a"           # WP-11-05 owns it in wave-11C
+    audit_pipeline: "n/a"             # rule registration runs in wave-11C (WP-11-05)
+    frontend_shell: "n/a"             # WP-11-05 owns it in wave-11C
+    contracts: "n/a"                  # serialized amendment WP-11-A1 (blocked: Q11-01-2, Q11-02-1, Q11-02-4)
+    data_migrations: "n/a"            # only if the config carrier needs a column (Q11-01-3, Q11-03-2, Q11-04-3)
+    crawler_rendering: "WP-11-02"     # shared CDP files; WP-11-03 hands off on CdpPageSession.cs/CdpConnection.cs
+    crawler_capture: "n/a"            # unowned seam — Q11-05-1 (default routing: WP-11-05 Host/Execution)
+    surfaces_project: "n/a"           # UI-04 tabs — dispatch-packet decision (Q11-04-3)
+    surfaces_url_detail_panel: "n/a"  # unowned — Q11-04-1/Q11-04-2
+  wave-11B:
+    host_execution: "n/a"
+    host_composition: "n/a"
+    audit_pipeline: "n/a"
+    frontend_shell: "n/a"
+    contracts: "n/a"                  # WP-11-04 needs no contract change (Q11-04-3 config fields block it)
+    data_migrations: "n/a"
+    crawler_rendering: "n/a"
+    crawler_capture: "n/a"
+    surfaces_project: "n/a"           # UI-04 editor tabs — dispatch-packet decision, no wave-11B owner yet
+    surfaces_url_detail_panel: "n/a"  # unowned — new explorer seam owner named in the dispatch packet (Q11-04-1/Q11-04-2)
+  wave-11C:
+    host_execution: "WP-11-05"
+    host_composition: "WP-11-05"
+    audit_pipeline: "WP-11-05"
+    frontend_shell: "WP-11-05"
+    contracts: "n/a"                  # WP-11-A1 re-locks contracts before/with this wave if answers arrive
+    data_migrations: "n/a"            # serialized migration owner only if a new column is required
+    crawler_rendering: "n/a"          # WP-11-05 wires engines via Host/Composition, never edits Crawler/Rendering
+    crawler_capture: "n/a"            # Q11-05-1 unresolved
+    surfaces_project: "n/a"
+    surfaces_url_detail_panel: "n/a"
 gated_acceptance_criteria: [53, 54]
 
 orchestrator_gates:
