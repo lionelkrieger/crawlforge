@@ -6,7 +6,9 @@
 phase_id: "phase-14"
 name: "Flow 6 — Google Integrations"
 status: "pending"
-depends_on_phases: ["phase-09", "phase-12"]
+# D-025(a): no longer waits for all of phase-12 — WP-14-01 needs only WP-12-10
+# (approved slice, index cross_phase_dependency_note); WP-14-04 waits for WP-12-16.
+depends_on_phases: ["phase-09"]
 max_parallel_agents: 3
 parallel_waves:
   - wave_id: "wave-14A"
@@ -39,7 +41,7 @@ workpieces:
     phase_id: "phase-14"
     status: "pending"
     parallel_group: "wave-14A"
-    depends_on_workpieces: ["WP-12-16"]
+    depends_on_workpieces_cross_phase: ["WP-12-10", "WP-10-A2"]   # D-025(a)/A2: settings/configuration surface only (not WP-12-16) + the phase-10 contract re-lock baseline
     context_files:
       - "E:\\Crawlforge\\architecture\\08-integrations\\01-google-integrations.md"
       - "E:\\Crawlforge\\architecture\\01-foundation-and-governance\\03-network-boundary-and-security.md"
@@ -161,6 +163,7 @@ workpieces:
     status: "pending"
     parallel_group: "wave-14C"
     depends_on_workpieces: ["WP-14-02", "WP-14-03"]
+    depends_on_workpieces_cross_phase: ["WP-12-16"]   # D-025(a)/A2: waits for the full phase-12 surface set (criterion #58)
     context_files:
       - "E:\\Crawlforge\\architecture\\08-integrations\\01-google-integrations.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\01-master-acceptance-criteria.md"

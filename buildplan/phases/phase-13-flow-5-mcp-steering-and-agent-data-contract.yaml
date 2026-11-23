@@ -6,7 +6,9 @@
 phase_id: "phase-13"
 name: "Flow 5 — MCP Steering and Agent Data Contract"
 status: "pending"
-depends_on_phases: ["phase-09", "phase-12"]
+# D-025(a): no longer waits for all of phase-12 — wave-13A starts beside it;
+# WP-13-03 waits for WP-12-10 and WP-13-04 (gate) waits for WP-12-16.
+depends_on_phases: ["phase-09"]
 max_parallel_agents: 3
 parallel_waves:
   - wave_id: "wave-13A"
@@ -36,7 +38,7 @@ workpieces:
     phase_id: "phase-13"
     status: "pending"
     parallel_group: "wave-13A"
-    depends_on_workpieces: ["WP-09-11"]
+    depends_on_workpieces_cross_phase: ["WP-09-11"]
     context_files:
       - "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\03-local-mcp-server-and-agents.md"
     architecture_sections:
@@ -71,7 +73,7 @@ workpieces:
     phase_id: "phase-13"
     status: "pending"
     parallel_group: "wave-13A"
-    depends_on_workpieces: ["WP-09-10"]
+    depends_on_workpieces_cross_phase: ["WP-09-10"]
     context_files:
       - "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\03-local-mcp-server-and-agents.md"
     architecture_sections:
@@ -109,7 +111,7 @@ workpieces:
     phase_id: "phase-13"
     status: "pending"
     parallel_group: "wave-13A"
-    depends_on_workpieces: ["WP-12-10"]
+    depends_on_workpieces_cross_phase: ["WP-12-10"]
     context_files:
       - "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\03-local-mcp-server-and-agents.md"
       - "E:\\Crawlforge\\architecture\\01-foundation-and-governance\\03-network-boundary-and-security.md"
@@ -158,6 +160,7 @@ workpieces:
     status: "pending"
     parallel_group: "wave-13B"
     depends_on_workpieces: ["WP-13-01", "WP-13-02", "WP-13-03"]
+    depends_on_workpieces_cross_phase: ["WP-12-16"]   # D-025(a): the gate needs the full phase-12 surface set (UI-21)
     context_files:
       - "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\03-local-mcp-server-and-agents.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\01-master-acceptance-criteria.md"

@@ -99,7 +99,7 @@ phases:
     name: "Flow 4 — Report Surfaces and Specialist Analysis"
     file: "phases/phase-12-flow-4-report-surfaces-and-specialist-analysis.yaml"
     status: "pending"
-    depends_on_phases: ["phase-08", "phase-09", "phase-10", "phase-11"]
+    depends_on_phases: ["phase-08", "phase-09", "phase-10"]   # D-025(a): no whole-phase wait on phase-11; engines start beside it
     max_parallel_agents: 7
     workpiece_ids: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-10", "WP-12-11", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-15", "WP-12-16"]
     gated_acceptance_criteria: []   # re-delivers the v1.1 surfaces; criteria re-verified in phase-15
@@ -112,7 +112,7 @@ phases:
     name: "Flow 5 — MCP Steering and Agent Data Contract"
     file: "phases/phase-13-flow-5-mcp-steering-and-agent-data-contract.yaml"
     status: "pending"
-    depends_on_phases: ["phase-08", "phase-09", "phase-12"]
+    depends_on_phases: ["phase-08", "phase-09"]   # D-025(a): WP-13-03 -> WP-12-10, WP-13-04 -> WP-12-16 (cross-phase)
     max_parallel_agents: 3
     workpiece_ids: ["WP-13-01", "WP-13-02", "WP-13-03", "WP-13-04"]
     gated_acceptance_criteria: [57]
@@ -121,11 +121,11 @@ phases:
     name: "Flow 6 — Google Integrations"
     file: "phases/phase-14-flow-6-google-integrations.yaml"
     status: "pending"
-    depends_on_phases: ["phase-08", "phase-09", "phase-12"]
+    depends_on_phases: ["phase-08", "phase-09"]   # D-025(a): WP-14-01 -> WP-12-10 + contract baseline, WP-14-04 -> WP-12-16
     max_parallel_agents: 3
     workpiece_ids: ["WP-14-01", "WP-14-02", "WP-14-03", "WP-14-04"]
     gated_acceptance_criteria: [58]
-    cross_phase_dependency_note: "Approved slice: WP-14-01 (OAuth/connections) and the recorded test double need only the settings/configuration surface (WP-12-10) and the phase-10/phase-11 contract baseline, not WP-12-16 serial wiring; WP-14-02/03 may run beside phase-12 UI slices. WP-14-04 and criterion #58 still wait for the full phase-12 surface set. Exact depends_on_* values to be written in the phase-14 YAML by orchestrator amendment §11."
+    cross_phase_dependency_note: "Approved slice: WP-14-01 (OAuth/connections) and the recorded test double need only the settings/configuration surface (WP-12-10) and the phase-10/phase-11 contract baseline, not WP-12-16 serial wiring; WP-14-02/03 may run beside phase-12 UI slices. WP-14-04 and criterion #58 still wait for the full phase-12 surface set. Exact depends_on_* values are recorded in the phase-14 YAML (D-025 step 3.2): WP-14-01 waits for WP-12-10 and the WP-10-A2 contract baseline; WP-14-04 waits for WP-12-16; the phase-14 outer gate no longer waits for all of phase-12."
 
   - phase_id: "phase-15"
     name: "Re-baselining and Acceptance"
