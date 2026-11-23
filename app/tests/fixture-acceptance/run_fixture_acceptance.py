@@ -417,6 +417,24 @@ def ui_capture_mode_audit(mode: str, rest: RestClient, cdp: CdpSession, fixture:
     evidence["configuration_id"] = cid
     bounded = bound_configuration_limits(rest, cid, BULK_LIMITS)
     evidence["rest_limit_bounding"] = {"put_payload": {"limits": BULK_LIMITS}, "read_back_limits": bounded.get("limits")}
+    # Gate-rehearsal fix (2026-11-23, WP-10-04): the soft-404-client-route trap
+    # URL /spa/does-not-exist is an UNKNOWN SPA route — it is not raw-linked, not
+    # a click-discovery data-route, and not in the fixture sitemap, so normal
+    # crawl discovery can never reach it. It is exercisable only as a crawl seed
+    # (a normal configuration input, exactly like the REST limit-bounding above;
+    # this is NOT product-state seeding). Add it to startUrls when the trap is
+    # selected so the rendered-document soft-404 classification can be measured.
+    if selected is None or "soft-404-client-route" in selected:
+        spa_route = fixture.base_url + "/spa/does-not-exist"
+        seeds = list(bounded.get("startUrls") or [fixture.base_url + "/"])
+        if spa_route not in seeds:
+            seeds.append(spa_route)
+            rest.data("PUT", f"/api/configurations/{cid}", {"startUrls": seeds})
+            evidence["spa_soft404_seed"] = {
+                "startUrls": seeds,
+                "reason": "unknown SPA route is undiscoverable via links/sitemap; seeded as normal crawl input",
+            }
+            log(f"{mode} capture: seeded undiscoverable trap URL {spa_route}")
     log(f"{mode} capture: project {pid} via dialog; config {cid} bounded via REST PUT")
 
     # ── Mode selection IN THE UI (criterion #50/#51/#52 requirement) ─────────

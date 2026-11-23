@@ -311,8 +311,16 @@ def t_late_meta_change(ev: Eval, ctx: dict) -> tuple[str, str]:
         and "rendered title after script" in str(det(f).get("renderedValue", "")).lower()
         for f in title_hits)
 
-    # 2. Canonical change (metadata delta naming the canonical field).
-    meta_hits = ev.rule(findings, "render.metadata-delta")
+    # 2. Canonical change. WP-10-A1 locks a DEDICATED rule key
+    #    render.canonical-delta (ResponseRenderedComparer CompareField
+    #    "canonical" -> FindingRuleKeys.RenderCanonicalDelta); the generic
+    #    render.metadata-delta carries other metadata. Gate-rehearsal fix
+    #    (2026-11-23, WP-10-04): the prior probe matched only
+    #    render.metadata-delta and so missed the conforming canonical finding
+    #    (audit 45 measured render.canonical-delta field=canonical ->
+    #    /pages/late-meta-other.html, Error). Accept either key; the
+    #    field==canonical + rendered-value assertion below is unchanged.
+    meta_hits = ev.rule(findings, "render.canonical-delta") + ev.rule(findings, "render.metadata-delta")
     canonical_ok = any(
         str(det(f).get("field", "")).lower() == "canonical"
         and "late-meta-other" in str(det(f).get("renderedValue", ""))

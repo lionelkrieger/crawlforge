@@ -181,7 +181,19 @@ def rendering_inertness(data: dict, rendering_enabled: bool) -> dict:
     scope = detail.get("scopeDiagnostics") or {}
     if scope:
         js_content_words = scope.get("totalWordCount")
-    inert = bool(rendering_enabled) and (len(no_tree) > 0 or not js_target_present)
+    # Gate-rehearsal fix (2026-11-23, WP-10-04): a lone per-page "no rendered
+    # tree is available" notice is §5.6.2 failure isolation, NOT global
+    # inertness, when render-only discovery demonstrably occurred. The
+    # render-only target /pages/js-only-target.html is reachable ONLY through a
+    # rendered tree (it is not raw-linked and not in the fixture sitemap), so
+    # its presence is definitive proof that rendering ran. The prior expression
+    # `len(no_tree) > 0 or not js_target_present` vetoed an entire run on a
+    # single isolated page skip (measured audit 43: 84/85 HTML pages rendered,
+    # one live-websocket page kept raw), masking every js verdict as
+    # not_testable. no_tree / word-count remain in the evidence for human
+    # review; per-trap evaluators still measure analysis quality on their own
+    # merits, so a genuinely inert build (target absent) is still detected.
+    inert = bool(rendering_enabled) and not js_target_present
     evidence = (
         f"rendering.enabled={rendering_enabled}; 'no rendered tree is available' findings={len(no_tree)}; "
         f"/pages/js-only-target.html present={js_target_present}; "
