@@ -351,7 +351,10 @@ workpieces:
   - workpiece_id: "WP-10-A2"
     title: "Contract Amendment — Per-URL Render-Artifact Read Route and Persisted Browser Identity (D-023)"
     phase_id: "phase-10"
-    status: "pending"
+    status: "completed"
+    assigned_agent: "cf-wp-10-a2"
+    started_at: "2026-11-23T11:25:00Z"
+    completed_at: "2026-11-23T13:07:49Z"
     parallel_group: "wave-10C0"
     depends_on_workpieces: ["WP-10-03"]
     context_files:
