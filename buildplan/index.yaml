@@ -35,6 +35,8 @@ metadata:
     build_isolation: "CF_AGENT_ID-scoped obj/bin via Directory.Build.props (AGENT-INSTRUCTIONS.md §10.2)"
     wave_gates: "orchestrator_gates in each phase file; canonical surface, CF_AGENT_ID unset (§5.5)"
     amendment_protocol: "serialized contract/dependency workpieces WP-<phase>-A<n> / WP-<phase>-D<n> (§11); fast track for additive-only amendments with schema_migration: false (light gate + ContractConformance), migrations always serialized"
+    cross_phase_dependencies: "A later phase may name individual earlier workpieces as dispatch prerequisites instead of waiting for the whole earlier phase, recorded per workpiece as depends_on_workpieces_cross_phase in the phase YAML (orchestrator amendment §11). Phase-level depends_on_phases remains the outer gate."
+    seam_ownership: "For every wave the dispatch packet names exactly one owner for each shared seam (Host/Execution, Host/Composition, Audit/Pipeline, frontend App.tsx/store/shell, CrawlForge.Contracts + frontend contracts, Data.Migrations, Crawler/Rendering, Crawler/Capture, surfaces/project, surfaces/explorers/UrlDetailPanel). Other builders in that wave hand off; they never edit a seam they do not own."
     completion_rule: "in_progress -> verifying when the builder finishes; completed only after done_when (fixture acceptance harness + UI path walk) passes, run by the orchestrator after the phase's serial wiring workpiece (AGENT-INSTRUCTIONS.md §5.6)"
     discovery_protocol: "tiered — Tier 1 (spec/spec, spec/contract or expected-results mismatch, negative requirement) stops the affected item; Tier 2 (missing field, unowned seam, stale note, wiring decision) continues in owned_paths and is handed off; the orchestrator logs every in-flight discovery in audit-work/decisions-log.md the same working day (§12.4); builders never edit architecture, register, decisions log or buildplan files"
 
@@ -119,6 +121,7 @@ phases:
     max_parallel_agents: 3
     workpiece_ids: ["WP-14-01", "WP-14-02", "WP-14-03", "WP-14-04"]
     gated_acceptance_criteria: [58]
+    cross_phase_dependency_note: "Approved slice: WP-14-01 (OAuth/connections) and the recorded test double need only the settings/configuration surface (WP-12-10) and the phase-10/phase-11 contract baseline, not WP-12-16 serial wiring; WP-14-02/03 may run beside phase-12 UI slices. WP-14-04 and criterion #58 still wait for the full phase-12 surface set. Exact depends_on_* values to be written in the phase-14 YAML by orchestrator amendment §11."
 
   - phase_id: "phase-15"
     name: "Re-baselining and Acceptance"
