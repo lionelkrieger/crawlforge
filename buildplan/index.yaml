@@ -36,7 +36,7 @@ metadata:
     wave_gates: "orchestrator_gates in each phase file; canonical surface, CF_AGENT_ID unset (§5.5)"
     amendment_protocol: "serialized contract/dependency workpieces WP-<phase>-A<n> / WP-<phase>-D<n> (§11); fast track for additive-only amendments with schema_migration: false (light gate + ContractConformance), migrations always serialized"
     completion_rule: "in_progress -> verifying when the builder finishes; completed only after done_when (fixture acceptance harness + UI path walk) passes, run by the orchestrator after the phase's serial wiring workpiece (AGENT-INSTRUCTIONS.md §5.6)"
-    discovery_protocol: "builders stop the affected item and raise a discovery per audit-work/SOURCE-OF-TRUTH-LOOP.md §8; never edit architecture or buildplan files"
+    discovery_protocol: "tiered — Tier 1 (spec/spec, spec/contract or expected-results mismatch, negative requirement) stops the affected item; Tier 2 (missing field, unowned seam, stale note, wiring decision) continues in owned_paths and is handed off; the orchestrator logs every in-flight discovery in audit-work/decisions-log.md the same working day (§12.4); builders never edit architecture, register, decisions log or buildplan files"
 
 status_summary:
   phases:

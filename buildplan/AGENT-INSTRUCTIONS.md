@@ -144,12 +144,12 @@ Per-agent build artifacts live in each project's `obj\<CF_AGENT_ID>\` and `bin\<
 
 ## 3. Context-Isolation Rule (mandatory)
 
-1. Before writing any code, load **only** the files listed in your workpiece's `context_files` array. Every entry is an exact path inside `E:\Crawlforge\architecture\`. Workpieces list 1–3 files; that is the complete specification surface for your task.
+1. Before writing any code, load the files listed in your workpiece's `context_files` array; every entry is an exact path inside `E:\Crawlforge\architecture\`. Builders may also read other **living** architecture domain files (anything outside `architecture\baseline\`) when a cross-reference or a neighbouring capability needs checking; record the extra file and the reason in the builder report. Baseline masters remain forbidden (item 2).
 2. **Never open** `E:\Crawlforge\architecture\baseline\functional-specification.md` or `E:\Crawlforge\architecture\baseline\crawlforge-extensions-and-ui-stack.md` (the monolithic masters FS-CRAWL-001 / FS-CRAWL-002, frozen as history). They are reserved for auditors and change-record authors, not builders.
-3. Do not read architecture folders or domain files outside your `context_files`. If you believe a task needs an additional file, **stop and raise a blocker** (§7) — do not self-expand context.
+3. Reading a living architecture file outside `context_files` is not a blocker; acting on a contradiction is. If a file outside your context changes your understanding of the requirement, report the citation in your handoff and ask the orchestrator to confirm before writing code that depends on it.
 4. `E:\Crawlforge\architecture\README.md` may be consulted **only** to resolve a path ambiguity, never as a substitute for the domain files (it is a summary; the domain files are normative).
 5. The living architecture files are the v2.0 specification: the masters' content plus applied change records CR-001…CR-018 (see `architecture\changes\INDEX.md`, read-only). Where a domain file quotes a cross-reference (e.g. "§9.2"), the content you need is already inside your listed files or in the locked contracts. Treat the contracts as the compiled form of cross-module agreements. If a domain file appears to conflict with a locked contract, that is a discovery (§12.4) — stop and report; never pick a side yourself.
-6. The orchestrator-built **dispatch packet** (§5.1) is the builder's complete task definition. Builders load nothing beyond the packet, this manual, and their `context_files`.
+6. The orchestrator-built **dispatch packet** (§5.1) is the builder's complete task definition. Builders load nothing beyond the packet, this manual, their `context_files`, and — per item 1 (D-025e) — living architecture files consulted for cross-references, recorded in the builder report.
 
 ---
 
@@ -359,9 +359,10 @@ These four rules exist because v1.1 checked workpieces in isolation with unit te
 
 ### 12.4 Discovery protocol (SOURCE-OF-TRUTH-LOOP §8)
 
-- When a builder finds that the spec is ambiguous, the spec conflicts with a locked contract, a trap expectation is wrong, or reality differs from the plan: **stop, write nothing outside owned_paths, and report a discovery** to the orchestrator with exact file/section citations and observed evidence.
-- The orchestrator records it in `audit-work\decisions-log.md` workflow: discoveries that change the specification become **change records** (`architecture\changes\CR-xxx`) approved by the product owner and applied to the living architecture **before** building continues; plan corrections go through orchestrator amendments (§11). Builders never edit the architecture, the register, the baseline, or the plan.
-- A discovery is not a failure. Concealing one (working around it, guessing, weakening a test) invalidates the workpiece.
+- Discoveries are tiered. **Tier 1 (stop work):** the living spec contradicts itself or a locked contract, a `fixture-site/expected-results.json` expectation mismatches the product, or a negative requirement or safety gate would be weakened. Stop the affected item, write nothing outside `owned_paths`, report with exact citations and evidence.
+- **Tier 2 (continue and log):** a missing field, an unowned seam, a stale register note, a wiring/UI-mounting decision or a plan/leadership ambiguity that does not change a requirement. Continue only in `owned_paths`, use baseline-preserving defaults where the spec already defines them, and raise the item in the handoff. No builder may guess at a Tier 1 answer.
+- The orchestrator logs **every** in-flight discovery — both tiers — in `audit-work\decisions-log.md` workflow **the same working day**, with its tier, citations, interim ruling and owner. Tier 1 items that change the specification become **change records** (`architecture\changes\CR-xxx`) approved by the product owner and applied to the living architecture **before** building continues; plan corrections go through orchestrator amendments (§11). Builders never edit the architecture, the register, the baseline, the decisions log or the plan.
+- A discovery is not a failure. Concealing one (working around it, guessing, weakening a test or an expectation) invalidates the workpiece.
 
 ---
 
