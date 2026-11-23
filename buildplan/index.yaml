@@ -34,7 +34,7 @@ metadata:
     agent_naming: "cf-wp-xx-yy per workpiece where slots allow; under the runtime team-member cap (8) idle builders are reused and assigned_agent records the actual teammate"
     build_isolation: "CF_AGENT_ID-scoped obj/bin via Directory.Build.props (AGENT-INSTRUCTIONS.md §10.2)"
     wave_gates: "orchestrator_gates in each phase file; canonical surface, CF_AGENT_ID unset (§5.5)"
-    amendment_protocol: "serialized contract/dependency workpieces WP-<phase>-A<n> / WP-<phase>-D<n> (§11)"
+    amendment_protocol: "serialized contract/dependency workpieces WP-<phase>-A<n> / WP-<phase>-D<n> (§11); fast track for additive-only amendments with schema_migration: false (light gate + ContractConformance), migrations always serialized"
     completion_rule: "in_progress -> verifying when the builder finishes; completed only after done_when (fixture acceptance harness + UI path walk) passes, run by the orchestrator after the phase's serial wiring workpiece (AGENT-INSTRUCTIONS.md §5.6)"
     discovery_protocol: "builders stop the affected item and raise a discovery per audit-work/SOURCE-OF-TRUTH-LOOP.md §8; never edit architecture or buildplan files"
 

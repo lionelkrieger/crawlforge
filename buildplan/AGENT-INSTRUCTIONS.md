@@ -3,14 +3,26 @@
 | Document control | Value |
 |---|---|
 | Identifier | CF-BUILD-OPS |
-| Version | 2.0 |
+| Version | 2.1 |
 | Applies to | Every agent (orchestrator and builders) dispatching or executing workpieces in `E:\Crawlforge\buildplan\phases\` (phase-08 onward; phases 00–07 are frozen history in `buildplan\v1.1\`) |
 | Build root | `E:\Crawlforge\app\` |
 | Specification root (read-only) | `E:\Crawlforge\architecture\` (26 domain files + README) |
 | Orchestration ledger | `E:\Crawlforge\buildplan\index.yaml` |
-| Amendment record | v2.0 (2026-11-17): plan rebuilt around end-to-end flows after runtime-probe-2 disproved the v1.1 completion claims (43/43 workpieces, 48/48 criteria declared complete while no audit could run from the UI and 16/24 surfaces were unreachable). Carried over unchanged from v1.1: orchestrator-only ledger (section 5), blocker reporting (section 7), CF_AGENT_ID build isolation + team execution (section 10), serialized contract/dependency amendments (section 11), orchestrator wave gates (section 5.5). New in v2.0: capability baseline with evidence levels (capability-baseline.yaml), fixture acceptance rule (section 12.1), contract-conformance rule (section 12.2), UI reachability rule (section 12.3), discovery protocol (section 12.4), done_when completion gate (section 5.6), serial shared-wiring workpiece per phase. The full v1.1 amendment history (WP-00-01 scope corrections, WP-02-D1/A1 through WP-07 defect ledger D1-D15, the ratified criterion-#40 composite gate) is preserved verbatim in buildplan\v1.1\AGENT-INSTRUCTIONS.md and remains binding precedent where referenced. HOTFIX-01 (commit db53378) and HOTFIX-01b (commit fc9ac0f) are recorded as completed workpieces WP-08-01/WP-08-02. |
+| Amendment record | v2.1 (2026-11-23): D-025 process changes adopted — fast-track additive amendments (§11), tiered discoveries with same-day ruling log (§12.4), living-architecture reading beyond `context_files` (§3), workpiece-level cross-phase dependencies + one seam owner per wave (§4, §5.1), phase-12 vertical slices with per-slice wiring/smoke (§5.5, §9), criteria #1–#48 close at their earliest proving gate + parallel phase-15 tracks (§8); **phase 10 completes under the previous (v2.0) rules**. v2.0 (2026-11-17): plan rebuilt around end-to-end flows after runtime-probe-2 disproved the v1.1 completion claims (43/43 workpieces, 48/48 criteria declared complete while no audit could run from the UI and 16/24 surfaces were unreachable). Carried over unchanged from v1.1: orchestrator-only ledger (section 5), blocker reporting (section 7), CF_AGENT_ID build isolation + team execution (section 10), serialized contract/dependency amendments (section 11), orchestrator wave gates (section 5.5). New in v2.0: capability baseline with evidence levels (capability-baseline.yaml), fixture acceptance rule (section 12.1), contract-conformance rule (section 12.2), UI reachability rule (section 12.3), discovery protocol (section 12.4), done_when completion gate (section 5.6), serial shared-wiring workpiece per phase. The full v1.1 amendment history (WP-00-01 scope corrections, WP-02-D1/A1 through WP-07 defect ledger D1-D15, the ratified criterion-#40 composite gate) is preserved verbatim in buildplan\v1.1\AGENT-INSTRUCTIONS.md and remains binding precedent where referenced. HOTFIX-01 (commit db53378) and HOTFIX-01b (commit fc9ac0f) are recorded as completed workpieces WP-08-01/WP-08-02. |
 
 This manual is **mandatory**. An agent that violates the Context-Isolation Rule, the File-Ownership Rule, the Clean-Room Guardrails, or the v2.0 Proof Rules (§12) invalidates its workpiece regardless of test results.
+
+> **Changes adopted by D-025 (2026-11-23) — manual version 2.0 → 2.1.** This revision adopts the
+> owner's D-025 process changes: fast-track additive contract amendments (§11), tiered discoveries
+> with a same-day orchestrator ruling log (§12.4), reading living architecture files beyond
+> `context_files` (§3), workpiece-level cross-phase dependencies and one seam owner per wave (§4,
+> §5.1), phase-12 vertical slices with per-slice wiring and smoke tests (§5.5, §9), and criteria
+> #1–#48 closing at the earliest gate that proves their surface with parallel phase-15 tracks (§8).
+> **Phase 10 completes under the previous rules (v2.0):** its entries, statuses, counts and gate
+> cadence are unchanged by this revision. Guardrails are unchanged: fixture harness + CDP UI walker,
+> contract-conformance suite, clean-room/governance analyzer, disjoint `owned_paths` + `CF_AGENT_ID`
+> isolation, orchestrator-only ledger with wave gates, crawl-safety assertions (`nonGet == []`,
+> never-place-bet).
 
 ---
 
@@ -315,7 +327,7 @@ orchestrator_gates:
 
 ## 11. Contract & Dependency Amendment Protocol (v1.1)
 
-1. Amendments are dedicated serialized workpieces created by orchestrator amendment: `WP-<phase>-A<n>` (contract) or `WP-<phase>-D<n>` (dependency), with `owned_paths` limited to the shared surface being changed (e.g. `CrawlForge.Contracts\` + its test folder) and explicit deliverables and `verification_commands`.
+1. Amendments are dedicated serialized workpieces created by orchestrator amendment: `WP-<phase>-A<n>` (contract) or `WP-<phase>-D<n>` (dependency), with `owned_paths` limited to the shared surface being changed (e.g. `CrawlForge.Contracts\` + its test folder) and explicit deliverables and `verification_commands`. **Fast track (D-025c):** an amendment that adds only new optional enum members, DTO properties or wire fields, with **no schema migration and no rename/renumber/removal**, may run as a single-wave `WP-<phase>-A<n>` with the light inter-wave gate plus the ContractConformance suite, instead of holding all dispatch in the phase. The orchestrator must record `additive_only: true, schema_migration: false` in the workpiece; any migration, wire-token change or parent-member change disqualifies it and the full serialized block (items 2–4) applies. Migrations are always serialized.
 2. While an amendment runs, the orchestrator holds new dispatch in that phase; running builders finish their current verification or hold at a safe point. No builder writes against a contract surface mid-amendment.
 3. After the amendment passes its verification and the wave gate, the orchestrator re-locks the contracts, resets affected blocked workpieces to `pending`, and re-dispatches. Additive-only evolution (precedence rule 3) applies to every amendment.
 4. Amendments are recorded in the phase YAML and `index.yaml` like any workpiece; they count against `max_parallel_agents` (they run alone).
