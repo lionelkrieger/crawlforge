@@ -1,6 +1,28 @@
 [
   {
-    "id": "20",
+    "id": "8",
+    "ruleKey": "sitemap.non-indexable",
+    "severity": "warning",
+    "category": "indexability",
+    "urlId": "2",
+    "message": "sitemap non indexable",
+    "evidence": {
+      "snippet": null,
+      "selector": null,
+      "details": {
+        "url": "http://127.0.0.1:47312/pages/noindex.html",
+        "urlId": 2,
+        "reasons": [
+          "noindex"
+        ],
+        "finalStatusCode": 200,
+        "robotsState": "Allowed",
+        "indexabilityFlags": 1
+      }
+    }
+  },
+  {
+    "id": "23",
     "ruleKey": "accessibility.color-contrast",
     "severity": "notice",
     "category": "accessibility",
@@ -24,7 +46,7 @@
     }
   },
   {
-    "id": "21",
+    "id": "24",
     "ruleKey": "accessibility.landmark-main",
     "severity": "warning",
     "category": "accessibility",
@@ -44,7 +66,7 @@
     }
   },
   {
-    "id": "22",
+    "id": "25",
     "ruleKey": "content.thin-text",
     "severity": "notice",
     "category": "content",
@@ -71,7 +93,7 @@
     }
   },
   {
-    "id": "23",
+    "id": "26",
     "ruleKey": "content.metrics",
     "severity": "notice",
     "category": "content",
@@ -107,7 +129,7 @@
     }
   },
   {
-    "id": "24",
+    "id": "27",
     "ruleKey": "mobile.responsive-signals-missing",
     "severity": "notice",
     "category": "structureddata",
@@ -123,7 +145,7 @@
     }
   },
   {
-    "id": "25",
+    "id": "28",
     "ruleKey": "mobile.render-required",
     "severity": "notice",
     "category": "structureddata",
@@ -145,7 +167,7 @@
     }
   },
   {
-    "id": "26",
+    "id": "29",
     "ruleKey": "indexability.noindex",
     "severity": "notice",
     "category": "indexability",
@@ -162,6 +184,26 @@
           "follow"
         ],
         "raw": "noindex, follow",
+        "firstSeenAuditId": 1
+      }
+    }
+  },
+  {
+    "id": "30",
+    "ruleKey": "analytics.requires-rendering",
+    "severity": "notice",
+    "category": "analyticstagging",
+    "urlId": "2",
+    "message": "The \u0027consent-timeline\u0027 pass requires rendering mode and was not evaluated: rendering mode is disabled for this audit; static consent signals and capture timestamps were used where available. Static inventory signals remain available.",
+    "evidence": {
+      "snippet": null,
+      "selector": null,
+      "details": {
+        "ruleKey": "analytics.requires-rendering",
+        "details": {
+          "pass": "consent-timeline",
+          "requiresRendering": "true"
+        },
         "firstSeenAuditId": 1
       }
     }

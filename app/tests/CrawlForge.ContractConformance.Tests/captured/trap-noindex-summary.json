@@ -6,18 +6,19 @@
     "4xx": 1
   },
   "countsBySeverity": {
-    "warning": 370,
+    "warning": 372,
     "error": 6,
-    "notice": 744,
+    "notice": 874,
     "pass": 131
   },
   "countsByCategory": {
-    "indexability": 269,
+    "indexability": 271,
     "crawl": 1,
     "linking": 1,
     "accessibility": 258,
     "content": 452,
     "structureddata": 263,
+    "analyticstagging": 130,
     "images": 5,
     "internationalization": 2
   },
@@ -26,12 +27,12 @@
     "fetched": 132,
     "errorCount": 1,
     "blockedCount": 0,
-    "averageTtfbMs": 0.709
+    "averageTtfbMs": 0.617
   },
   "waf": null,
   "throttle": {
     "throttledHostCount": 1,
-    "meanEffectiveRate": 6.25,
-    "adjustmentCount": 16
+    "meanEffectiveRate": 2.8242,
+    "adjustmentCount": 24
   }
 }
