@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using CrawlForge.Contracts.Audit;
 using CrawlForge.Contracts.Constants;
 using CrawlForge.Contracts.Crawl;
@@ -62,8 +63,14 @@ public sealed class ConsentModeAnalyzer : IConsentModeAnalyzer
         var (platformHints, markers) = await ReadConsentGroupAsync(document, cancellationToken).ConfigureAwait(false);
         var captures = context.CapturedRequests;
         var consentLoads = FindConsentPlatformLoads(captures);
+        // D-026 (WP-10-04 finish): analytics hits include vendor-marked hits AND
+        // user-configured custom beacon NETWORK patterns (FS-CRAWL-002 §14.1/§14.4),
+        // so a first-party measurement beacon (e.g. the fixture /collect) is
+        // sequenced against consent exactly like a vendor hit. The vendor marker
+        // list itself (NetworkHitClassifier) is unchanged.
         var analyticsHits = (captures ?? [])
-            .Where(request => NetworkHitClassifier.IsAnalyticsHit(request.Url))
+            .Where(request => NetworkHitClassifier.IsAnalyticsHit(request.Url)
+                || IsCustomBeaconNetworkHit(request.Url, options))
             .ToList();
 
         var findings = new List<FindingDraft>();
@@ -135,6 +142,42 @@ public sealed class ConsentModeAnalyzer : IConsentModeAnalyzer
         }, PayloadOptions);
 
         return new ConsentModeAnalysisResult(consentStateJson, consentModePresent, findings);
+    }
+
+    /// <summary>
+    /// D-026: whether a captured request URL matches a user-configured custom
+    /// beacon whose target is <c>network</c> (§14.1/§14.4). Patterns are local
+    /// regular expressions evaluated under the §7.16 per-pattern time bound; a
+    /// slow or malformed pattern is skipped, never blocking the audit.
+    /// </summary>
+    private static bool IsCustomBeaconNetworkHit(string url, MarTechOptions options)
+    {
+        foreach (var beacon in options.CustomBeacons)
+        {
+            if (!string.Equals(beacon.Target, "network", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            try
+            {
+                if (Regex.IsMatch(url, beacon.Pattern, RegexOptions.None,
+                    TimeSpan.FromMilliseconds(options.PatternTimeoutMs)))
+                {
+                    return true;
+                }
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                // §7.16 time bounds: a slow pattern never blocks the audit.
+            }
+            catch (ArgumentException)
+            {
+                // Malformed local pattern: skip (baseline-preserving).
+            }
+        }
+
+        return false;
     }
 
     private static object ProjectCommand(ConsentCommand command) => new

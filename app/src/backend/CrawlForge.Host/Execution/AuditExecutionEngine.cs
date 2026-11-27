@@ -29,6 +29,7 @@ using CrawlForge.Crawler.Traps;
 using CrawlForge.Crawler.Waf;
 using CrawlForge.Host.Hosting;
 using CrawlForge.Intelligence.Geo;
+using CrawlForge.Intelligence.MarTech;
 using CrawlForge.Intelligence.NGrams;
 using CrawlForge.Mcp;
 using Microsoft.Extensions.Logging;
@@ -109,6 +110,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
     private readonly AuditScoreRecorder _scoreRecorder;
     private readonly FindingEmitter _findings;
     private readonly IMarTechAuditor _martech;
+    private readonly IConsentModeAnalyzer _consentMode;
     private readonly ITechnologyDetector _technologies;
     private readonly IHostThrottleEventStore _throttleStore;
     private readonly AimdMetricSummarizer _aimdSummarizer;
@@ -164,6 +166,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         AuditScoreRecorder scoreRecorder,
         FindingEmitter findings,
         IMarTechAuditor martech,
+        IConsentModeAnalyzer consentMode,
         ITechnologyDetector technologies,
         IHostThrottleEventStore throttleStore,
         AimdMetricSummarizer aimdSummarizer,
@@ -215,6 +218,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         _scoreRecorder = scoreRecorder;
         _findings = findings;
         _martech = martech;
+        _consentMode = consentMode;
         _technologies = technologies;
         _throttleStore = throttleStore;
         _aimdSummarizer = aimdSummarizer;
@@ -1824,9 +1828,13 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         var targets = new Dictionary<long, string>();
         await using var connection = await _provider.OpenConnectionAsync(ct);
         await using var command = connection.CreateCommand();
+        // D3 (WP-10-04 finish): the baseline column is canonical_target_url
+        // (SchemaCatalog.Baseline.cs link_edges); the prior target_canonical_url
+        // name made every correlation query fail and the post-crawl try/catch
+        // swallowed it as a warning. LinkRelationFlags.Canonical = 64.
         command.CommandText =
-            "SELECT `source_url_id`, `target_canonical_url` FROM `link_edges` " +
-            "WHERE `audit_id` = @auditId AND (`relation_flags` & 64) <> 0 AND `target_canonical_url` IS NOT NULL";
+            "SELECT `source_url_id`, `canonical_target_url` FROM `link_edges` " +
+            "WHERE `audit_id` = @auditId AND (`relation_flags` & 64) <> 0 AND `canonical_target_url` IS NOT NULL";
         var parameter = command.CreateParameter();
         parameter.ParameterName = "@auditId";
         parameter.Value = auditId;
@@ -2314,6 +2322,31 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         if (martech.Findings.Count > 0)
         {
             await _findings.EmitAsync(auditId, projectId, martech.Findings, ct);
+        }
+
+        // D1/D-026 (WP-10-04 finish): Consent Mode v2 analysis runs beside the
+        // MarTech auditor over the SAME page context (whose CapturedRequests now
+        // carry the rendered network waterfall). Findings route through the
+        // shared emitter; consent state routes through the locked
+        // consent-compliance / consent-violations metric keys. Failure-isolated
+        // like the other additive surfaces — a consent fault never fails the page.
+        try
+        {
+            var consent = await _consentMode.AnalyzeAsync(context, ct);
+            if (consent.Findings.Count > 0)
+            {
+                await _findings.EmitAsync(auditId, projectId, consent.Findings, ct);
+            }
+
+            foreach (var metric in MarTechMetricContributions.FromConsent(consent, urlId))
+            {
+                await _metricWrites.CreateAsync(
+                    new MetricSummaryDto(0, auditId, metric.MetricKey, metric.DimensionsJson, metric.Value), ct);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Consent Mode analysis failed for URL {UrlId}; the page analysis continues.", urlId);
         }
 
         foreach (var tech in await _technologies.DetectAsync(context, ct))
@@ -2886,7 +2919,105 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             }
         }
 
-        return new PageAuditContext(auditId, url, configuration, fetch, document, renderedDocument, null, null);
+        // D1 (WP-10-04 finish): the rendered network waterfall the capture
+        // coordinator persisted (CR-006, direct CDP capture) reaches analysis as
+        // PageAuditContext.CapturedRequests, so the Consent Mode v2 analyzer can
+        // sequence tag fires against consent-platform loads. Previously this was
+        // always null, leaving the consent analyzer dead. Only URLs with a
+        // rendered capture carry a waterfall; non-JS audits keep null.
+        IReadOnlyList<ProxyCapturedRequest>? capturedRequests = null;
+        var waterfall = artifacts.Items.FirstOrDefault(a => a.Kind == ContentArtifactKind.NetworkWaterfall);
+        if (waterfall is not null)
+        {
+            await using var waterfallStream = await _contentStore.OpenReadAsync(waterfall.StorageKey, ct);
+            if (waterfallStream is not null)
+            {
+                using var waterfallMemory = new MemoryStream();
+                await waterfallStream.CopyToAsync(waterfallMemory, ct);
+                capturedRequests = BuildCapturedRequests(waterfallMemory.ToArray());
+            }
+        }
+
+        return new PageAuditContext(auditId, url, configuration, fetch, document, renderedDocument, null, capturedRequests);
+    }
+
+    /// <summary>
+    /// D1: maps the persisted rendered network waterfall (CR-006 CDP capture)
+    /// onto the locked <see cref="ProxyCapturedRequest"/> shape the Consent Mode
+    /// analyzer consumes. The capture timestamp is derived from the CDP
+    /// resource timing (<c>requestTime</c>, seconds since epoch, plus the
+    /// relative <c>receiveHeadersEnd</c> milliseconds); entries without a
+    /// derivable absolute timestamp are skipped rather than assigned a
+    /// fabricated time, so consent sequencing never fires on invented ordering.
+    /// Malformed payloads yield an empty list (baseline-preserving).
+    /// </summary>
+    private static IReadOnlyList<ProxyCapturedRequest> BuildCapturedRequests(byte[] waterfallJson)
+    {
+        List<RenderedNetworkEntry>? entries;
+        try
+        {
+            entries = JsonSerializer.Deserialize<List<RenderedNetworkEntry>>(
+                waterfallJson, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+
+        if (entries is null)
+        {
+            return [];
+        }
+
+        var requests = new List<ProxyCapturedRequest>();
+        foreach (var entry in entries)
+        {
+            if (TryDeriveCapturedAt(entry.TimingJson) is not { } capturedAt)
+            {
+                continue;
+            }
+
+            requests.Add(new ProxyCapturedRequest(
+                entry.Url, entry.Method, entry.StatusCode, entry.MimeType, capturedAt));
+        }
+
+        return requests;
+    }
+
+    /// <summary>
+    /// Derives an absolute capture timestamp from a CDP <c>Network.Response.timing</c>
+    /// payload: <c>requestTime</c> is a wall-clock baseline in seconds since the
+    /// epoch; <c>receiveHeadersEnd</c> is milliseconds relative to it. Returns
+    /// null when no absolute baseline is present (the entry cannot be sequenced).
+    /// </summary>
+    private static DateTimeOffset? TryDeriveCapturedAt(string? timingJson)
+    {
+        if (string.IsNullOrWhiteSpace(timingJson))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(timingJson);
+            var root = document.RootElement;
+            if (!root.TryGetProperty("requestTime", out var requestTime) || !requestTime.TryGetDouble(out var seconds))
+            {
+                return null;
+            }
+
+            var baseline = DateTimeOffset.FromUnixTimeMilliseconds((long)(seconds * 1000));
+            if (root.TryGetProperty("receiveHeadersEnd", out var headersEnd) && headersEnd.TryGetDouble(out var ms) && ms >= 0)
+            {
+                baseline = baseline.AddMilliseconds(ms);
+            }
+
+            return baseline;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static (TimeSpan Ttfb, TimeSpan Total, IReadOnlyDictionary<string, string> Headers) ParseTiming(string? timingJson)
