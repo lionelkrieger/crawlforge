@@ -404,9 +404,10 @@ workpieces:
   - workpiece_id: "WP-10-A3"
     title: "Contract Amendment — Additive Beacon-Pattern Content on the Consent Settings Write Wire (D-027)"
     phase_id: "phase-10"
-    status: "in_progress"
+    status: "completed"
     assigned_agent: "cf-wp-10-04"
     started_at: "2026-11-27T19:57:00Z"
+    completed_at: "2026-11-27T20:25:00Z"
     parallel_group: "wave-10C1"
     depends_on_workpieces: ["WP-10-A2"]
     additive_only: true
