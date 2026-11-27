@@ -19,6 +19,8 @@ parallel_waves:
     workpiece_ids: ["WP-10-03"]
   - wave_id: "wave-10C0"
     workpiece_ids: ["WP-10-A2"]   # contract amendment, runs alone (AGENT-INSTRUCTIONS §11)
+  - wave_id: "wave-10C1"
+    workpiece_ids: ["WP-10-A3"]   # contract amendment (D-027), runs alone; inserted mid-phase before the WP-10-04 gate proof
   - wave_id: "wave-10C"
     workpiece_ids: ["WP-10-04"]
 gated_acceptance_criteria: [50, 51, 52]
@@ -199,10 +201,10 @@ workpieces:
     title: "Phase 10 Serial Wiring — Rendering DI, Pipeline Integration & Flow-2 Gate"
     phase_id: "phase-10"
     status: "in_progress"
-    assigned_agent: "coordinator (claude.ai chat) with LongCat/MiMo builders"
+    assigned_agent: "cf-wp-10-04"
     started_at: "2026-11-22T14:00:00Z"
     parallel_group: "wave-10C"
-    depends_on_workpieces: ["WP-10-01", "WP-10-02", "WP-10-03", "WP-10-05", "WP-10-A2"]
+    depends_on_workpieces: ["WP-10-01", "WP-10-02", "WP-10-03", "WP-10-05", "WP-10-A2", "WP-10-A3"]
     context_files:
       - "E:\\Crawlforge\\architecture\\03-crawl-engine\\03-rendering-and-proxy-routing.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
@@ -398,3 +400,51 @@ workpieces:
       - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
     done_when: "Contracts, migration, repository and conformance tests green including the additive policy; full solution and frontend build; coordinator re-locks contracts; the WP-10-04 phase-gate UI walk shows the rendered DOM, screenshot, console and waterfall for /pages/late-meta.html and the resolved browser on the audit and URL records."
     acceptance_criteria_refs: [50, 51]
+
+  - workpiece_id: "WP-10-A3"
+    title: "Contract Amendment — Additive Beacon-Pattern Content on the Consent Settings Write Wire (D-027)"
+    phase_id: "phase-10"
+    status: "in_progress"
+    assigned_agent: "cf-wp-10-04"
+    started_at: "2026-11-27T19:57:00Z"
+    parallel_group: "wave-10C1"
+    depends_on_workpieces: ["WP-10-A2"]
+    additive_only: true
+    schema_migration: false
+    context_files:
+      - "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\01-rest-api-contract.md"
+      - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\06-ai-geo-and-martech-auditing.md"
+    architecture_sections:
+      - file: "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\01-rest-api-contract.md"
+        sections: ["10.2"]
+      - file: "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\06-ai-geo-and-martech-auditing.md"
+        sections: ["14.1", "14.4", "14.6"]
+    capabilities:
+      - { id: "CAP-H-X06", baseline_state: "partial" }   # beacon-pattern content write path (spec-required, under-built)
+    ui_surfaces: ["UI-04"]
+    fixture_traps: ["consent-banner"]
+    contract_tests:
+      - payload: "consent settings write wire += optional beaconPatterns [{name,pattern,target}]; POST/PUT configuration routes and PUT /api/projects/{id} accept pattern content and persist it to BeaconPatternsJson; absent member preserves stored value; frontend ConsentSettings mirror matches"
+        test: "ConsentBeaconWireConformanceTests; FrontendMirrorParityTests; AdditivePolicyTests"
+    reopens: []
+    owned_paths:
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\ProjectWireContracts.cs"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\ProjectWireMapper.cs"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\ConfigurationsController.cs"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\ProjectsController.cs"
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests\\"
+      - "E:\\Crawlforge\\app\\tests\\frontend\\contracts\\"
+    deliverables:
+      - "Additive optional beaconPatterns member on ConsentSettingsWire (new BeaconPatternWire record {name,pattern,target}); no existing member renamed or renumbered; two existing bools unchanged"
+      - "ProjectWireMapper.ApplyExtensions accepts pattern content and persists it to the existing BeaconPatternsJson column (no schema migration); absent/null member preserves the stored value; beaconDetectionEnabled semantics unchanged"
+      - "Frontend ConsentSettings mirror gains the optional member; parity and additive-policy tests updated; payload-inventory pins updated for the added member"
+      - "Conformance test feeding the real configuration write path (create + update) through the real mapper/repository round-trip; no UI form (the §14.6 form remains phase-11/12 scope)"
+    verification_commands:
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
+      - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln -c Debug"
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
+    done_when: "Contracts and conformance tests green including the additive policy; full solution and frontend build; coordinator re-locks contracts; WP-10-04 can set beaconPatternsJson through the real configuration write path and the fixture consent-banner finding appears in a live UI-started js audit."
+    acceptance_criteria_refs: [50]
