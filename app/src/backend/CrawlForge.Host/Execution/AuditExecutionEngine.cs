@@ -829,6 +829,20 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                 _logger.LogInformation(
                     "Audit {AuditId}: rendering pre-flight resolved {Product} {Version} ({Source})",
                     auditId, browser.Product, browser.Version, browser.Source);
+
+                // A2a (§5.6.3): every audit records the browser product/version
+                // used. The pre-flight resolution is the single source of truth
+                // for the audit-level identity (the coordinator stamps the same
+                // identity on each rendered URL record via its lazy resolver).
+                var auditRow = await _auditReads.GetByIdAsync(auditId, ct).ConfigureAwait(false);
+                if (auditRow is not null)
+                {
+                    await _auditWrites.UpdateAsync(auditRow with
+                    {
+                        RenderBrowserProduct = browser.Product,
+                        RenderBrowserVersion = browser.Version,
+                    }, ct).ConfigureAwait(false);
+                }
             }
         }
         var renderingBehavior = behavior?["rendering"] as System.Text.Json.Nodes.JsonObject;

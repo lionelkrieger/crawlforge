@@ -62,6 +62,13 @@ public sealed class CaptureModeCoordinator : ICaptureModeCoordinator, IAsyncDisp
     private bool _dualStorageWarned;
     private bool _poolDisposed;
 
+    // A2a (§5.6.3): lazy browser-identity resolver for the per-URL stamp. The
+    // local fallback chain is deterministic, so resolving once per coordinator
+    // (audit) yields the same identity the rendering pre-flight recorded on the
+    // audit row. Null when no local browser resolves (baseline-preserving).
+    private ResolvedBrowser? _resolvedBrowser;
+    private bool _browserResolved;
+
     /// <inheritdoc />
     public CaptureMode Mode { get; }
 
@@ -359,6 +366,17 @@ public sealed class CaptureModeCoordinator : ICaptureModeCoordinator, IAsyncDisp
             bytes += row.SizeBytes;
         }
 
+        // A2a (WP-10-04 finish): persist the captured console messages as the
+        // ConsoleLog artifact so the URL-detail artifact loader can surface them
+        // (AuditArtifactsController reads this kind). Empty capture writes nothing
+        // (baseline-preserving; no artifact row for a silent page).
+        if (page.ConsoleMessages.Count > 0)
+        {
+            using var consoleStream = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(page.ConsoleMessages, JsonOptions));
+            ContentArtifactDto row = await _contentStore.PutAsync(request.AuditId, request.UrlId, ContentArtifactKind.ConsoleLog, consoleStream, ct).ConfigureAwait(false);
+            bytes += row.SizeBytes;
+        }
+
         return bytes;
     }
 
@@ -376,8 +394,48 @@ public sealed class CaptureModeCoordinator : ICaptureModeCoordinator, IAsyncDisp
         }
 
         UrlRecordDto updated = row with { CaptureSource = source };
+
+        // A2a (§5.6.3): every RENDERED URL record records the browser product and
+        // version used. Raw captures keep the null sentinel (no browser involved).
+        if (source is CaptureSource.Rendered or CaptureSource.Both)
+        {
+            ResolvedBrowser? browser = ResolveBrowserIdentity();
+            if (browser is not null)
+            {
+                updated = updated with
+                {
+                    RenderBrowserProduct = browser.Product,
+                    RenderBrowserVersion = browser.Version,
+                };
+            }
+        }
+
         await _urlWrites.UpdateAsync(updated, ct).ConfigureAwait(false);
         return updated;
+    }
+
+    /// <summary>
+    /// A2a: lazily resolves the local browser identity once per coordinator.
+    /// Mirrors the rendering pre-flight fallback chain (bundled CfT → user path →
+    /// Chrome → Edge); a resolution failure yields null and never blocks capture.
+    /// </summary>
+    private ResolvedBrowser? ResolveBrowserIdentity()
+    {
+        if (!_browserResolved)
+        {
+            _browserResolved = true;
+            try
+            {
+                _resolvedBrowser = BrowserProvisioning.TryResolve();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _logger?.LogWarning(ex, "Browser identity resolution failed; URL records keep a null browser identity.");
+                _resolvedBrowser = null;
+            }
+        }
+
+        return _resolvedBrowser;
     }
 
     private async Task<IReadOnlyList<CaptureSnippetOutcome>> RunSnippetsAsync(
