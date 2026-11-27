@@ -15,7 +15,8 @@ import type { UrlDetailWireView } from '../../../src/frontend/src/surfaces/explo
 import type { UrlArtifactsResponse } from '../../../src/frontend/src/contracts/api/audits';
 import { createLoopbackApiClient } from '../../../src/frontend/src/store/apiClient';
 import { renderTool, fakeServices } from '../tools/helpers';
-import { ok, fakeFetch, flush, byTestId, textOf, installDomStubs } from '../shell/helpers';
+import { ok, fakeFetch, flush, byTestId, installDomStubs } from '../shell/helpers';
+import { textOf } from './helpers';
 import { lateMetaDetail, lateMetaArtifacts } from '../rendered/helpers';
 
 afterEach(() => {
