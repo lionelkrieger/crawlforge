@@ -42,6 +42,7 @@ using CrawlForge.Intelligence.MarTech;
 using CrawlForge.Intelligence.NGrams;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace CrawlForge.Host.Composition;
 
@@ -113,6 +114,10 @@ public sealed class EngineServicesModule : IHostModule
                 p.GetRequiredService<IReadRepository<UrlRecordDto>>(),
                 p.GetRequiredService<IWriteRepository<UrlRecordDto>>(),
                 p.GetRequiredService<Crawler.Capture.ICaptureSnippetExecutor>(),
+                // D2 (WP-10-04 finish): pass the factory logger so per-URL render
+                // failures (raw-capture fallback, §5.6.2 isolation) are visible in
+                // the audit log instead of being swallowed silently.
+                logger: p.GetRequiredService<ILogger<Crawler.Capture.CaptureModeCoordinatorFactory>>(),
                 // WP-10-04: rendering-dependent audits build a per-audit pool from
                 // RenderingPoolOptions.FromCaptureSettings(snapshot.CaptureSettings)
                 // (WP-10-01 handoff §4.1) with the same WAF hook as the shared
@@ -511,6 +516,13 @@ public sealed class EngineServicesModule : IHostModule
             p.GetRequiredService<IDbProvider>(),
             p.GetRequiredService<IBotVerifier>()));
         services.AddSingleton<IMarTechAuditor>(_ => new MarTechAuditor());
+        // D1/D-026 (WP-10-04 finish): the Consent Mode v2 analyzer was accepted
+        // but never registered or invoked (dead code). Register it beside the
+        // MarTech auditor; the engine invokes it per page over the same context
+        // (CapturedRequests now carries the rendered waterfall). Per-audit §14.4
+        // fields (consent toggle, beacon patterns) resolve via WithConfiguration.
+        services.AddSingleton<IConsentModeAnalyzer>(p => new ConsentModeAnalyzer(
+            p.GetRequiredService<IElementInventoryExtractor>()));
     }
 
     private static void RegisterExports(IServiceCollection services)

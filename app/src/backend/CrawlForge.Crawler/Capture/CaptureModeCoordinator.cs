@@ -30,6 +30,22 @@ public sealed class CaptureModeCoordinator : ICaptureModeCoordinator, IAsyncDisp
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    /// <summary>
+    /// D2 (WP-10-04 finish): headroom added to the render-wait hard cap when
+    /// composing the overall render budget. <see cref="HeadlessRenderingPool"/>
+    /// applies <see cref="RenderRequest.TimeoutSeconds"/> to the WHOLE render —
+    /// cold browser launch + context + navigation + the wait rule + capture —
+    /// not just the wait phase. Setting the budget equal to the hard cap made
+    /// every page that settles AT the hard cap (e.g. a live-websocket page whose
+    /// DOM mutates faster than the quiet window, so the wait always runs to the
+    /// cap) exceed the budget once launch/navigation overhead is added, time
+    /// out, and silently keep its raw capture. The shared pool's 30s default
+    /// rendered the same page (~20.8s) because 30 > 20s cap + overhead. This
+    /// headroom restores that margin for the per-audit pool while keeping the
+    /// wait rule itself (quiet/hard cap) untouched (§5.6.2).
+    /// </summary>
+    private const int RenderBudgetHeadroomSeconds = 10;
+
     private readonly IRenderingPool _pool;
     private readonly ITolerantDomParser _parser;
     private readonly IContentStore _contentStore;
@@ -152,7 +168,9 @@ public sealed class CaptureModeCoordinator : ICaptureModeCoordinator, IAsyncDisp
                 request.InfiniteScroll,
                 request.CaptureConsole,
                 request.Stealth,
-                TimeoutSeconds: Math.Max(1, _settings.RenderWaitHardCapMs / 1000));
+                // D2: the overall render budget must exceed the wait-rule hard
+                // cap by the launch/navigation/capture headroom (see constant).
+                TimeoutSeconds: Math.Max(1, _settings.RenderWaitHardCapMs / 1000) + RenderBudgetHeadroomSeconds);
             page = await _pool.RenderAsync(renderRequest, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
