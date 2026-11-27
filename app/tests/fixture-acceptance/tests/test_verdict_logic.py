@@ -52,6 +52,24 @@ class VerdictLogicTests(unittest.TestCase):
         verdicts = evaluate_matrix(TRAPS, "js", build_ctx("js", inert=False), data)
         self.assertEqual(verdicts["js-only-link"]["result"], "pass")
 
+    def test_js_only_link_not_testable_in_adaptive(self):
+        # D-024 (S1): adaptive renders a sample per pattern group and switches
+        # only on material change, so it cannot guarantee a rendered capture of
+        # /pages/js-link.html. js-only-link is not_testable in adaptive even when
+        # the target WAS discovered (the gate is mode-based, not evidence-based);
+        # JS mode still proves JS-only-link discovery for criterion #50.
+        data = build_data(
+            extra_urls=[(40, "/pages/js-only-target.html", 200, "JS-only target", None)],
+            extra_findings=[_f(200, "render.links-delta", 22, "rendered-only link", "notice", {})],
+        )
+        ctx = build_ctx("adaptive", inert=False)
+        ctx.pop("wire_probe_evidence", None)  # real adaptive audit, not a legacy wire probe
+        v = evaluate_matrix(TRAPS, "adaptive", ctx, data)
+        self.assertEqual(v["js-only-link"]["result"], "not_testable")
+        self.assertIn("D-024", v["js-only-link"]["evidence"])
+        jsv = evaluate_matrix(TRAPS, "js", build_ctx("js", inert=False), data)
+        self.assertEqual(jsv["js-only-link"]["result"], "pass")
+
     def test_orphan_flips_to_pass_when_discovered_and_reported(self):
         data = build_data(
             extra_urls=[(41, "/pages/orphan.html", 200, "Orphan page", None)],

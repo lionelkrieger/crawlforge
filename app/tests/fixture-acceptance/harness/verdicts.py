@@ -700,6 +700,15 @@ def evaluate_trap(trap: dict, mode: str, ctx: dict, data: dict) -> dict:
     if "requires_tls" in flags and not ctx.get("tls_active"):
         return nt("trap flags requires_tls; the fixture is served over plain HTTP (no --tls-cert/--tls-key), so mixed content cannot exist.")
 
+    # 2b. D-024 (S1): adaptive mode renders only a SAMPLE per URL-path-pattern
+    # group and switches a group to rendered capture only on a material change
+    # (architecture 03/03 §5.6.1). The js-only-link trap needs a GUARANTEED
+    # rendered capture of /pages/js-link.html to discover /pages/js-only-target.html;
+    # adaptive sampling does not guarantee that, so the trap is not_testable in
+    # adaptive. JS mode proves JS-only-link discovery for criterion #50.
+    if tid == "js-only-link" and mode == "adaptive":
+        return nt("D-024 (S1): adaptive mode renders a sample per pattern group and switches only on material change (03/03 §5.6.1), so it does not guarantee a rendered capture of /pages/js-link.html; js-only-link is not_testable in adaptive. JS mode proves JS-only-link discovery for criterion #50.")
+
     # 3. Detected rendering inertness (js mode only — evidence-driven).
     inert = ctx.get("rendering_inert") or {}
     if capture == "js" and mode == "js" and inert.get("inert"):
