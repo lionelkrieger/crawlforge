@@ -93,10 +93,30 @@ export interface RewriteSettings {
   readonly hostMappings: readonly HostMapping[];
 }
 
+/**
+ * User-defined beacon pattern (FS-CRAWL-002 §14.1/§14.4; WP-10-A3, D-027).
+ * A local regular expression over script sources, inline markers, or network
+ * hit URLs. Mirrors the API BeaconPatternWire record.
+ */
+export interface BeaconPattern {
+  /** User-facing beacon label. */
+  readonly name: string;
+  /** Regular expression. */
+  readonly pattern: string;
+  /** Match target: script-src | inline | network. */
+  readonly target: string;
+}
+
 /** Consent / beacon detection settings (MarTech, Consent Mode v2). */
 export interface ConsentSettings {
   readonly consentModeV2Enabled: boolean;
   readonly beaconDetectionEnabled: boolean;
+  /**
+   * Additive (WP-10-A3, D-027): user-defined beacon pattern content persisted
+   * to the existing BeaconPatternsJson column. Absent/null preserves the stored
+   * value; an empty array clears it. The two existing bools are unchanged.
+   */
+  readonly beaconPatterns?: readonly BeaconPattern[] | null;
 }
 
 /**

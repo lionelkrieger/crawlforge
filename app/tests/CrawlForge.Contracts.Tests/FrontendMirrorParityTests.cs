@@ -158,6 +158,22 @@ public class FrontendMirrorParityTests
     }
 
     [Fact]
+    public void ConsentSettingsWireShapeCarriesTheAdditiveBeaconPatterns()
+    {
+        // WP-10-A3 (D-027): the consent settings mirror gains the optional
+        // beaconPatterns content member and the BeaconPattern interface; the two
+        // existing bools are unchanged.
+        string projects = File.ReadAllText(ProjectsTs);
+        Assert.Contains("export interface BeaconPattern", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly name: string;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly pattern: string;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly target: string;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly consentModeV2Enabled: boolean;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly beaconDetectionEnabled: boolean;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly beaconPatterns?: readonly BeaconPattern[] | null;", projects, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void UrlRecordWireShapeCarriesCaptureProvenance()
     {
         string audits = File.ReadAllText(AuditsTs);

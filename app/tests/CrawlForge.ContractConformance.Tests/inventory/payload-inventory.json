@@ -145,7 +145,8 @@
         "additive": false,
         "enveloped": true,
         "coveredBy": [
-          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "ConsentBeaconWireConformanceTests.ProjectUpdate_PersistsBeaconPatternContent_RoundTripsThroughRealRoute"
         ]
       },
       {
@@ -178,7 +179,8 @@
         "additive": false,
         "enveloped": true,
         "coveredBy": [
-          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "ConsentBeaconWireConformanceTests.ConfigurationCreate_PersistsBeaconPatternContent_RoundTripsThroughRealRoute"
         ]
       },
       {
@@ -200,7 +202,8 @@
         "additive": false,
         "enveloped": true,
         "coveredBy": [
-          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "ConsentBeaconWireConformanceTests.ConfigurationUpdate_ReplacesContent_AndAbsentMemberPreservesStored"
         ]
       },
       {

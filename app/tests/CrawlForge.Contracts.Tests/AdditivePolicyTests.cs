@@ -104,6 +104,23 @@ public class AdditivePolicyTests
     }
 
     [Fact]
+    public void BeaconPatternContentReusesTheExistingConfigurationColumn()
+    {
+        // WP-10-A3 (D-027): the additive beacon-pattern CONTENT write wire
+        // persists to the EXISTING BeaconPatternsJson column — no schema
+        // migration, no new entity member. The consent toggle and the pattern
+        // column already exist on both the configuration and project DTOs.
+        Assert.NotNull(typeof(CrawlConfigurationDto).GetProperty(nameof(CrawlConfigurationDto.BeaconPatternsJson)));
+        Assert.NotNull(typeof(CrawlConfigurationDto).GetProperty(nameof(CrawlConfigurationDto.ConsentModeEnabled)));
+        Assert.NotNull(typeof(ProjectDto).GetProperty(nameof(ProjectDto.BeaconPatternsJson)));
+        Assert.NotNull(typeof(ProjectDto).GetProperty(nameof(ProjectDto.ConsentModeEnabled)));
+
+        // Baseline construction leaves the pattern column null (absent content).
+        CrawlConfigurationDto configuration = NewBaselineConfiguration();
+        Assert.Null(configuration.BeaconPatternsJson);
+    }
+
+    [Fact]
     public void AdditiveMembersDefaultToNullOnBaselineConstruction()
     {
         UrlRecordDto baseline = NewBaselineUrlRecord();

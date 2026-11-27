@@ -252,7 +252,50 @@ internal static class ProjectWireMapper
     public static ConsentSettingsWire? ToConsent(bool? consentModeEnabled, string? beaconPatternsJson) =>
         consentModeEnabled is null && beaconPatternsJson is null
             ? null
-            : new ConsentSettingsWire(consentModeEnabled ?? false, beaconPatternsJson is not null);
+            : new ConsentSettingsWire(
+                consentModeEnabled ?? false,
+                beaconPatternsJson is not null,
+                DeserializeBeaconPatterns(beaconPatternsJson));
+
+    /// <summary>
+    /// WP-10-A3 (D-027): serializes wire beacon patterns to the canonical
+    /// camelCase array persisted in the existing <c>BeaconPatternsJson</c> column
+    /// (consumed by MarTechOptions.ParseBeacons). An empty list serializes to
+    /// <c>[]</c> (content cleared, column still present).
+    /// </summary>
+    public static string SerializeBeaconPatterns(IReadOnlyList<BeaconPatternWire> patterns) =>
+        JsonSerializer.Serialize(
+            patterns.Select(p => new { name = p.Name, pattern = p.Pattern, target = p.Target }).ToList(),
+            ApiJsonOptions.Default);
+
+    /// <summary>
+    /// WP-10-A3 (D-027): projects the stored beacon-pattern column back onto the
+    /// wire. Null column → null member (absent); a present column (including
+    /// <c>[]</c>) → a list. Malformed payloads yield an empty list rather than
+    /// failing the read (baseline-preserving).
+    /// </summary>
+    public static IReadOnlyList<BeaconPatternWire>? DeserializeBeaconPatterns(string? beaconPatternsJson)
+    {
+        if (beaconPatternsJson is null)
+        {
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(beaconPatternsJson))
+        {
+            return [];
+        }
+
+        try
+        {
+            var patterns = JsonSerializer.Deserialize<List<BeaconPatternWire>>(beaconPatternsJson, ApiJsonOptions.Default);
+            return patterns ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
 
     public static ZoneWeightSettingsWire? ToZoneWeights(string? zoneWeightsJson, SerpBudgetSettings? serpBudgets)
     {
@@ -355,10 +398,17 @@ internal static class ProjectWireMapper
 
         if (consent is not null)
         {
+            // WP-10-A3 (D-027): additive beaconPatterns content persists to the
+            // existing column; absent/null member preserves the prior
+            // beaconDetectionEnabled behaviour (bool semantics unchanged).
+            string? beaconPatternsJson = consent.BeaconPatterns is not null
+                ? SerializeBeaconPatterns(consent.BeaconPatterns)
+                : consent.BeaconDetectionEnabled ? project.BeaconPatternsJson ?? "[]" : null;
+
             project = project with
             {
                 ConsentModeEnabled = consent.ConsentModeV2Enabled,
-                BeaconPatternsJson = consent.BeaconDetectionEnabled ? project.BeaconPatternsJson ?? "[]" : null,
+                BeaconPatternsJson = beaconPatternsJson,
             };
         }
 
@@ -405,10 +455,19 @@ internal static class ProjectWireMapper
 
         if (consent is not null)
         {
+            // WP-10-A3 (D-027): when the additive beaconPatterns member is
+            // present its content is persisted to the EXISTING BeaconPatternsJson
+            // column (no schema migration); an empty array clears the content.
+            // When the member is absent/null the prior beaconDetectionEnabled
+            // behaviour is preserved verbatim (bool semantics unchanged).
+            string? beaconPatternsJson = consent.BeaconPatterns is not null
+                ? SerializeBeaconPatterns(consent.BeaconPatterns)
+                : consent.BeaconDetectionEnabled ? configuration.BeaconPatternsJson ?? "[]" : null;
+
             configuration = configuration with
             {
                 ConsentModeEnabled = consent.ConsentModeV2Enabled,
-                BeaconPatternsJson = consent.BeaconDetectionEnabled ? configuration.BeaconPatternsJson ?? "[]" : null,
+                BeaconPatternsJson = beaconPatternsJson,
             };
         }
 

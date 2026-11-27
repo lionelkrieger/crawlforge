@@ -51,10 +51,26 @@ public sealed record HostMappingWire(string FromHost, string ToHost);
 /// <param name="HostMappings">Host mappings.</param>
 public sealed record RewriteSettingsWire(IReadOnlyList<UrlRewriteRuleWire> Rules, IReadOnlyList<HostMappingWire> HostMappings);
 
+/// <summary>Wire user-defined beacon pattern (FS-CRAWL-002 §14.1/§14.4;
+/// WP-10-A3, D-027). A local regular expression over script sources, inline
+/// markers, or network hit URLs; mirrors Contracts intelligence
+/// <c>CustomBeaconPattern</c> and the frontend BeaconPattern interface.</summary>
+/// <param name="Name">User-facing beacon label.</param>
+/// <param name="Pattern">Regular expression.</param>
+/// <param name="Target">Match target: script-src | inline | network.</param>
+public sealed record BeaconPatternWire(string Name, string Pattern, string Target);
+
 /// <summary>Wire consent / beacon detection settings.</summary>
 /// <param name="ConsentModeV2Enabled">Whether Consent Mode v2 detection is enabled.</param>
 /// <param name="BeaconDetectionEnabled">Whether beacon detection is enabled.</param>
-public sealed record ConsentSettingsWire(bool ConsentModeV2Enabled, bool BeaconDetectionEnabled);
+/// <param name="BeaconPatterns">Additive (WP-10-A3, D-027): user-defined beacon
+/// pattern content persisted to the existing <c>BeaconPatternsJson</c> column.
+/// Absent/null preserves the stored value; an empty array clears it. The two
+/// existing bools are unchanged.</param>
+public sealed record ConsentSettingsWire(
+    bool ConsentModeV2Enabled,
+    bool BeaconDetectionEnabled,
+    IReadOnlyList<BeaconPatternWire>? BeaconPatterns = null);
 
 /// <summary>Wire DOM-zone link-equity weights and SERP options.</summary>
 /// <param name="ZoneWeights">Zone key → weight map.</param>
