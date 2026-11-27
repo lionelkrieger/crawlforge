@@ -17,6 +17,21 @@ BULK_LIMITS = {"maxUrls": 220, "maxDepth": 6, "maxDurationSeconds": 180, "maxRes
 MCP_LIMITS = {"maxUrls": 40, "maxDepth": 3, "maxDurationSeconds": 90, "maxResponseBytes": None}
 TERMINAL_STATES = {"completed", "failed", "cancelled", "canceled"}
 
+# WP-10-04 / D-024 (S2) / D-027 (WP-10-A3): the fixture consent-banner proof needs
+# the first-party measurement beacon configured as a custom NETWORK beacon so the
+# ConsentModeAnalyzer sequences it against consent (the vendor marker list does
+# not classify the fixture /collect hit). The fixture fake-tag.js fires
+# /collect?ev=page_view&consent=none|granted; this pattern matches that hit. The
+# content travels through the REAL configuration write wire (consent.beaconPatterns,
+# WP-10-A3) — no product-state seeding, no expected-results.json change.
+CONSENT_BEACON_SETTINGS = {
+    "consentModeV2Enabled": True,
+    "beaconDetectionEnabled": True,
+    "beaconPatterns": [
+        {"name": "fixture-tag", "pattern": r"/collect\?ev=page_view", "target": "network"},
+    ],
+}
+
 
 class SnapshotRaceError(RuntimeError):
     """PRODUCT DEFECT (measured 2026-11-18, audit 18): AuditsController.StartAsync
@@ -53,7 +68,7 @@ def create_project(rest: RestClient, name: str, description: str) -> dict:
 
 def create_configuration(rest: RestClient, project_id, name: str, start_urls: list[str],
                          rendering: dict | None = None, limits: dict | None = None,
-                         description: str | None = None) -> dict:
+                         description: str | None = None, consent: dict | None = None) -> dict:
     body: dict = {"name": name, "startUrls": start_urls, "respectRobotsTxt": True}
     if description is not None:
         body["description"] = description
@@ -61,6 +76,13 @@ def create_configuration(rest: RestClient, project_id, name: str, start_urls: li
         body["rendering"] = rendering
     if limits is not None:
         body["limits"] = limits
+    # WP-10-04 / D-027 (WP-10-A3): consent settings now carry beacon-pattern
+    # CONTENT through the real configuration write wire. The fixture consent
+    # proof passes consent={"consentModeV2Enabled": True, "beaconDetectionEnabled":
+    # True, "beaconPatterns": [{"name": "fixture-tag", "pattern": ..., "target":
+    # "network"}]} so the first-party /collect beacon is sequenced against consent.
+    if consent is not None:
+        body["consent"] = consent
     return rest.data("POST", f"/api/projects/{project_id}/configurations", body)
 
 

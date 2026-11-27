@@ -48,7 +48,7 @@ HARNESS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(HARNESS_DIR))
 
 from harness import HARNESS_VERSION, WORKPIECE  # noqa: E402
-from harness.audits import (BULK_LIMITS, MCP_LIMITS, SnapshotRaceError,  # noqa: E402
+from harness.audits import (BULK_LIMITS, MCP_LIMITS, CONSENT_BEACON_SETTINGS, SnapshotRaceError,  # noqa: E402
                             bound_configuration_limits, click_discovery_activity,
                             create_configuration, create_project, is_snapshot_race,
                             poll_audit, pull_audit_data, rendering_inertness,
@@ -144,7 +144,8 @@ def rest_bulk_audit(mode: str, rest: RestClient, fixture: FixtureServer, results
                  {"enabled": False, "deviceProfile": None, "infiniteScroll": False, "captureConsole": False})
     config = create_configuration(
         rest, pid, f"Fixture harness {mode}", [fixture.base_url + "/"], rendering=rendering,
-        description=f"{mode} capture; rendering.enabled={rendering['enabled']}; no UI capture-mode control exists (UI-04 absent)")
+        description=f"{mode} capture; rendering.enabled={rendering['enabled']}; no UI capture-mode control exists (UI-04 absent)",
+        consent=CONSENT_BEACON_SETTINGS if mode == "js" else None)
     cid = config["id"]
     audit_id, polled, attempts = start_with_retry(
         lambda: start_audit_rest(rest, cid, BULK_LIMITS),
@@ -435,6 +436,21 @@ def ui_capture_mode_audit(mode: str, rest: RestClient, cdp: CdpSession, fixture:
                 "reason": "unknown SPA route is undiscoverable via links/sitemap; seeded as normal crawl input",
             }
             log(f"{mode} capture: seeded undiscoverable trap URL {spa_route}")
+    # WP-10-04 / D-024 (S2) / D-027 (WP-10-A3): configure the fixture first-party
+    # measurement beacon as a custom NETWORK beacon through the REAL configuration
+    # write wire (consent.beaconPatterns) so the consent-banner trap's /collect hit
+    # is sequenced against consent and analytics.consent-mode-missing fires in the
+    # live js audit. The UI has no consent form yet (phase 11/12), so this is a
+    # normal REST subset update exactly like the limit bounding above — not
+    # product-state seeding; expected-results.json is untouched.
+    if mode in ("js", "dual", "adaptive"):
+        rest.data("PUT", f"/api/configurations/{cid}", {"consent": CONSENT_BEACON_SETTINGS})
+        consent_readback = rest.data("GET", f"/api/configurations/{cid}")
+        evidence["consent_beacon_config"] = {
+            "put_payload": {"consent": CONSENT_BEACON_SETTINGS},
+            "read_back_consent": (consent_readback or {}).get("consent"),
+        }
+        log(f"{mode} capture: fixture beacon configured via REST consent.beaconPatterns (WP-10-A3 write path)")
     log(f"{mode} capture: project {pid} via dialog; config {cid} bounded via REST PUT")
 
     # ── Mode selection IN THE UI (criterion #50/#51/#52 requirement) ─────────
