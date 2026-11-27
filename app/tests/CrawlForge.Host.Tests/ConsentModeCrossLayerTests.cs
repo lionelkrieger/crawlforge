@@ -75,7 +75,7 @@ public sealed class ConsentModeCrossLayerTests : IDisposable
         var configurations = backend.App.Services.GetRequiredService<IWriteRepository<CrawlConfigurationDto>>();
         var configuration = await configurations.CreateAsync(new CrawlConfigurationDto(
             0, project.Id, "default", JsonSerializer.Serialize(new[] { "https://fixture.test/consent.html" }),
-            null, null, null, RenderMode.Full, null, null, null, null, null,
+            null, null, null, RenderMode.Always, null, null, null, null, null,
             DateTimeOffset.UtcNow, DateTimeOffset.UtcNow)
         {
             ConsentModeEnabled = true,
@@ -114,8 +114,8 @@ public sealed class ConsentModeCrossLayerTests : IDisposable
         await NetworkWaterfallArtifactWriter.PersistAsync(store, source.Id, url.Id, entries);
 
         // Consumer side: offline re-audit over the stored dataset.
-        var execution = backend.App.Services.GetRequiredService<IAuditExecutionService>();
-        var reAuditId = await execution.ReAuditAsync(source.Id, refresh: false);
+        var reAuditPort = backend.App.Services.GetRequiredService<IReAuditExecutionPort>();
+        var reAuditId = await reAuditPort.ReAuditAsync(source.Id, refresh: false);
         var reAudit = await WaitForStatusAsync(backend, reAuditId, AuditStatus.Completed, TimeSpan.FromSeconds(60));
         Assert.Equal(AuditStatus.Completed, reAudit.Status);
 
