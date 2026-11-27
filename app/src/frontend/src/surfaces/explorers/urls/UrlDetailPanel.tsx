@@ -18,10 +18,11 @@
 
 import { useContext, useMemo, useState } from 'react';
 import { MantineContext } from '@mantine/core';
-import type { LinkEdge } from '../../../contracts/api/audits';
+import type { LinkEdge, UrlArtifactsResponse } from '../../../contracts/api/audits';
 import type { LoopbackApiClient } from '../../../contracts/api/client';
+import type { ApiEnvelope } from '../../../contracts/common/envelope';
 import { useShell } from '../../../shell/ShellContext';
-import { RenderedTab } from '../rendered';
+import { RenderedTab, type RenderedArtifactLoader } from '../rendered';
 import {
   analyzeSerp,
   DESKTOP_BUDGET,
@@ -127,6 +128,23 @@ function LinkRow({ edge, auditId, onOpenUrl, direction }: {
 export function UrlDetailPanel({ detail, auditId, api, onOpenUrl, onClose }: UrlDetailPanelProps) {
   const [device, setDevice] = useState<SerpDevice>('desktop');
   const rendered = useRenderedTabMount(api);
+
+  // A2b (WP-10-04 finish): bind the rendered-tab artifact loader to the REAL
+  // additive route audits.getUrlArtifacts (WP-10-A2/D-023). The response is
+  // structurally assignable to RenderedUrlArtifacts, so it is returned directly;
+  // an error/absent envelope yields null (honest "not captured" viewers).
+  const renderedClient = rendered.client;
+  const loadArtifacts = useMemo<RenderedArtifactLoader | undefined>(() => {
+    if (!renderedClient) return undefined;
+    return async (artifactAuditId, artifactUrlId, signal) => {
+      const envelope = (await renderedClient.request('audits.getUrlArtifacts', {
+        params: { id: artifactAuditId, urlId: artifactUrlId },
+        signal
+      })) as ApiEnvelope<UrlArtifactsResponse>;
+      if (envelope.error || !envelope.data) return null;
+      return envelope.data;
+    };
+  }, [renderedClient]);
 
   const chain = useMemo(
     () => normalizeRedirectChain(detail.redirectChain, {
@@ -437,8 +455,13 @@ export function UrlDetailPanel({ detail, auditId, api, onOpenUrl, onClose }: Url
       {/* ── Rendered vs raw (UI-13 rendered tab, WP-10-03 mounting) ───── */}
       <section className="cf-url-detail-section" data-testid="url-detail-rendered" aria-label="Rendered vs raw">
         <h4>Rendered vs raw</h4>
+        {detail.renderBrowser ? (
+          <p className="cf-url-render-browser" data-testid="url-detail-render-browser">
+            Rendered with {detail.renderBrowser.product} {detail.renderBrowser.version}
+          </p>
+        ) : null}
         {rendered.mountable ? (
-          <RenderedTab api={rendered.client} auditId={auditId} urlId={detail.id} />
+          <RenderedTab api={rendered.client} auditId={auditId} urlId={detail.id} loadArtifacts={loadArtifacts} />
         ) : (
           <p className="cf-url-detail-empty" data-testid="url-detail-rendered-unavailable">
             Rendered capture is unavailable in this view.
