@@ -36,7 +36,7 @@ public sealed class ConsentBeaconWireConformanceTests
             var create = await Rest.SendAsync(_fixture.Http, "POST", $"/api/projects/{projectId}/configurations", new
             {
                 name = "beacon-create",
-                seeds = new[] { "http://127.0.0.1:47312/" },
+                startUrls = new[] { "http://127.0.0.1:47312/" },
                 consent = new
                 {
                     consentModeV2Enabled = true,
@@ -84,7 +84,7 @@ public sealed class ConsentBeaconWireConformanceTests
             var create = await Rest.SendAsync(_fixture.Http, "POST", $"/api/projects/{projectId}/configurations", new
             {
                 name = "beacon-update",
-                seeds = new[] { "http://127.0.0.1:47312/" },
+                startUrls = new[] { "http://127.0.0.1:47312/" },
                 consent = new
                 {
                     consentModeV2Enabled = true,
@@ -99,7 +99,7 @@ public sealed class ConsentBeaconWireConformanceTests
             var replace = await Rest.SendAsync(_fixture.Http, "PUT", $"/api/configurations/{configurationId}", new
             {
                 name = "beacon-update",
-                seeds = new[] { "http://127.0.0.1:47312/" },
+                startUrls = new[] { "http://127.0.0.1:47312/" },
                 consent = new
                 {
                     consentModeV2Enabled = true,
@@ -114,7 +114,7 @@ public sealed class ConsentBeaconWireConformanceTests
             var absentConsent = await Rest.SendAsync(_fixture.Http, "PUT", $"/api/configurations/{configurationId}", new
             {
                 name = "beacon-update",
-                seeds = new[] { "http://127.0.0.1:47312/" },
+                startUrls = new[] { "http://127.0.0.1:47312/" },
             });
             Assert.Equal(200, absentConsent.Status);
             Assert.Equal("second", await ReadFirstPatternNameAsync(configurationId));
@@ -124,7 +124,7 @@ public sealed class ConsentBeaconWireConformanceTests
             var absentPatterns = await Rest.SendAsync(_fixture.Http, "PUT", $"/api/configurations/{configurationId}", new
             {
                 name = "beacon-update",
-                seeds = new[] { "http://127.0.0.1:47312/" },
+                startUrls = new[] { "http://127.0.0.1:47312/" },
                 consent = new { consentModeV2Enabled = true, beaconDetectionEnabled = true },
             });
             Assert.Equal(200, absentPatterns.Status);
@@ -134,7 +134,7 @@ public sealed class ConsentBeaconWireConformanceTests
             var clear = await Rest.SendAsync(_fixture.Http, "PUT", $"/api/configurations/{configurationId}", new
             {
                 name = "beacon-update",
-                seeds = new[] { "http://127.0.0.1:47312/" },
+                startUrls = new[] { "http://127.0.0.1:47312/" },
                 consent = new { consentModeV2Enabled = true, beaconDetectionEnabled = true, beaconPatterns = Array.Empty<object>() },
             });
             Assert.Equal(200, clear.Status);
