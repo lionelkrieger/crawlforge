@@ -7,7 +7,7 @@
 # of rendered documents is delivered by WP-10-02 against the pool contract and connected in wiring.
 phase_id: "phase-10"
 name: "Flow 2 — Rendering and Capture Modes"
-status: "in_progress"
+status: "completed"
 depends_on_phases: ["phase-08", "phase-09"]
 max_parallel_agents: 3
 parallel_waves:
@@ -156,9 +156,10 @@ workpieces:
   - workpiece_id: "WP-10-03"
     title: "Rendered Comparison UI — Rendered Tab, Comparison Surface, Render Artifacts"
     phase_id: "phase-10"
-    status: "verifying"
+    status: "completed"
     assigned_agent: "cf-wp-10-03"
     started_at: "2026-11-20T07:40:00Z"
+    completed_at: "2026-11-27T21:40:00Z"
     parallel_group: "wave-10B"
     depends_on_workpieces: ["WP-10-01", "WP-10-02"]
     context_files:
@@ -200,9 +201,10 @@ workpieces:
   - workpiece_id: "WP-10-04"
     title: "Phase 10 Serial Wiring — Rendering DI, Pipeline Integration & Flow-2 Gate"
     phase_id: "phase-10"
-    status: "in_progress"
+    status: "completed"
     assigned_agent: "cf-wp-10-04"
     started_at: "2026-11-22T14:00:00Z"
+    completed_at: "2026-11-27T21:40:00Z"
     parallel_group: "wave-10C"
     depends_on_workpieces: ["WP-10-01", "WP-10-02", "WP-10-03", "WP-10-05", "WP-10-A2", "WP-10-A3"]
     context_files:
