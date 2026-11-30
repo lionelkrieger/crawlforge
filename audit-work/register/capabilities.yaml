@@ -528,7 +528,7 @@ capabilities:
   discovered_in:
   - doc: project-configuration-review.md
     locator: §5.5
-  notes: Optional bounded click-discovery mode is a later extension of this capability.
+  notes: Bounded click-discovery mode is in scope from the start (D-016, CR-009 §5.6.4) with mandatory safety (non-GET/HEAD blocked, destructive-action patterns never triggered); delivered by phase 11 (WP-11-02, D-028). Supersedes the earlier "later extension" note.
 - id: CAP-A-X18
   section: A
   section_title: Crawl engine
