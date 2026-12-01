@@ -5,7 +5,7 @@
 | Workpiece | WP-11-01 (wave 11A, phase 11) |
 | Builder | `cf-wp-11-01` |
 | Date | 2026-12-01 |
-| Status | **Code-complete — producers accepted pending lead proof pass; D1/D2/D3 routed to WP-11-05 (D-031)** |
+| Status | **PROOF GREEN (lead: SiteTypes filter 82 passed / 0 failed, build 0/0) — ACCEPTED pending wave-11A gate; D1/D2/D3 routed to WP-11-05 (D-031)** |
 | Authority | D-028 (R2 locked keys, R4 carriers, R9 re-verification), D-029; AGENT-INSTRUCTIONS §4/§5/§10.2/§12.4 |
 | owned_paths | `app/src/backend/CrawlForge.Audit/Indexability/SiteTypes/` + `app/tests/CrawlForge.Audit.Tests/SiteTypes/` (NEW folders; nothing else touched) |
 
@@ -40,11 +40,12 @@ All paths relative to `E:\Crawlforge`. Production folder:
 
 ## 3. Test inventory (NEW — all in `app/tests/CrawlForge.Audit.Tests/SiteTypes/`)
 
-72 test methods (81 cases incl. Theory expansion). No existing test was changed.
+72 test methods (82 cases incl. Theory expansion — lead proof pass measured
+82 passed / 0 failed). No existing test was changed.
 
 | File | Methods | Coverage |
 |---|---|---|
-| `SiteTypeConfigReaderTests.cs` | 9 (18 cases) | carrier absent/null/false/non-bool/malformed → off; explicit true → on; coexistence with other behavior keys; option bounds |
+| `SiteTypeConfigReaderTests.cs` | 9 (19 cases) | carrier absent/null/false/non-bool/malformed → off; explicit true → on; coexistence with other behavior keys; option bounds |
 | `HashRouteDetectorTests.cs` | 11 | fixture `#/products`+`#!/about` distinct routes; always-reported + suggestion; mode-on evidence; plain anchors negative; rendered-only/both sources; absolute-ref resolution; bounded evidence; null docs; determinism; invalid options |
 | `ClientSideRedirectDetectorTests.cs` | 13 | fixture waterfall 300 ms target+timing; meta-refresh delay/target (quoted, fractional); meta+waterfall merge; iframe exclusion; fragment-only negative; pre-load negative; non-HTML/non-GET negative; healthy negative; bare reload negative; same-document negative; multi-target order; null waterfall |
 | `PostbackNavigationDetectorTests.cs` | 11 | fixture two links + control ids; uncrawlable finding + urlPattern; **locked-shape camelCase inventory round-trip** (producer JSON → `NavigationInventoryRow[]` read-shape deserialize); non-postback javascript negative; onclick trigger; both-capture dedup; rendered-only; missing-id fallback; bounded evidence vs complete inventory; null docs; determinism |
