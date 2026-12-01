@@ -400,7 +400,9 @@ workpieces:
   - workpiece_id: "WP-11-05"
     title: "Phase 11 Serial Wiring — Site-Type/Click/Consent Integration & Flow-3 Gate"
     phase_id: "phase-11"
-    status: "pending"
+    status: "in_progress"
+    assigned_agent: "cf-wp-11-a1"
+    started_at: "2026-12-01T06:00:00Z"
     parallel_group: "wave-11C"
     depends_on_workpieces: ["WP-11-01", "WP-11-02", "WP-11-03", "WP-11-04"]
     context_files:
@@ -429,8 +431,18 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\App.tsx"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\store\\"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\shell\\"
+      # D-031: additive hash-route capture (PreserveHashRouteFragments) + through-real-REST conformance
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Canonicalization\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests\\"
     deliverables:
-      - "Site-type rule registration, click-discovery dispatch in the render loop, wait-rule replacement, consent-state capture wiring; frontend tab wiring; flow-3 gate execution and evidence"
+      - "Site-type rule registration (DI + AuditRuleHost adapter + AuditRuleCatalog Seed for the 4 keys, per WP-11-01 report §4) + NavigationInventory merge of postback rows (WP-11-01) with click rows (WP-11-02) persisted per-URL"
+      - "Click-discovery dispatch at the engine render-loop call site (ClickDiscoveryScope.Begin around the existing capture call; result.DiscoveredRoutes -> frontier with DiscoverySource.Click; per-audit dedup), per WP-11-02 hand-off — no Crawler/Capture edit"
+      - "Consent multi-state dispatch (ConsentStatePlanner.Assignments sampling -> ApplyConsentStateAsync before capture -> per-state waterfalls -> ToCapturedRequests -> single ConsentModeAnalyzer -> ConsentStateComparison rows), per WP-11-03 hand-off; content analysis uses the none-state render"
+      - "D-031 hash-route capture: additive CanonicalizationOptions.PreserveHashRouteFragments (keep #/ #! fragments) + engine consumption of behavior.hashRouteMode + distinct frontier fragment keys (fetch/render resolves the base document)"
+      - "D-031 client-redirect: engine consumes PageCapture.FinalUrl -> post-render target URL row + redirect-chain hop with timing"
+      - "D-031 through-real-REST SiteTypeFindingConformanceTests + HashRouteCaptureConformanceTests (ContractConformance.Tests)"
+      - "Frontend mounting: App/store/shell mount NavigationInventoryPanel (UI-12) + SiteTypeFindingsPanel (UI-16) standalone, no ExplorerId change (per WP-11-04 hand-off)"
+      - "Wait-rule DOM-streaming exemption ALREADY landed (WP-11-02, D-030/D-032) — do NOT replace or re-edit RenderWaitRule/CdpPageSession; flow-3 gate evidence (lead runs the UI-started js audit, authoritative 11-trap list per D-028 R12)"
     verification_commands:
       - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln"
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --mode js --traps soft-404-client-route,hash-route,client-side-redirect,postback-links,large-viewstate,live-websocket,click-only-navigation,never-place-bet,consent-banner"
