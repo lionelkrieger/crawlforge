@@ -205,9 +205,10 @@ workpieces:
   - workpiece_id: "WP-11-01"
     title: "Site-Type Rules — Hash Routes, Client Redirects, Postbacks, ViewState, Rendered Soft-404"
     phase_id: "phase-11"
-    status: "in_progress"
+    status: "completed"
     assigned_agent: "cf-wp-11-01"
     started_at: "2026-12-01T04:10:00Z"
+    completed_at: "2026-12-01T05:00:00Z"
     parallel_group: "wave-11A"
     depends_on_workpieces: ["WP-10-04", "WP-11-A1"]
     context_files:
@@ -252,9 +253,10 @@ workpieces:
   - workpiece_id: "WP-11-02"
     title: "Click Discovery & Safety Rules — Non-Crawlable Navigation Inventory"
     phase_id: "phase-11"
-    status: "in_progress"
+    status: "completed"
     assigned_agent: "cf-wp-11-02"
     started_at: "2026-12-01T04:10:00Z"
+    completed_at: "2026-12-01T05:00:00Z"
     parallel_group: "wave-11A"
     depends_on_workpieces: ["WP-10-04", "WP-11-A1"]
     context_files:
@@ -297,9 +299,10 @@ workpieces:
   - workpiece_id: "WP-11-03"
     title: "Websocket-Tolerant Wait Rule & Consent-State Rendering"
     phase_id: "phase-11"
-    status: "in_progress"
+    status: "completed"
     assigned_agent: "cf-wp-11-a1"
     started_at: "2026-12-01T04:10:00Z"
+    completed_at: "2026-12-01T05:00:00Z"
     parallel_group: "wave-11A"
     depends_on_workpieces: ["WP-10-04", "WP-11-A1", "WP-11-A2"]
     context_files:
