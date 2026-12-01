@@ -385,10 +385,10 @@ workpieces:
       - "E:\\Crawlforge\\app\\tests\\frontend\\sitetypes\\"
       # D-028 R7: wave-11B editor + explorer seam owner (mounted by WP-11-05 in wave-11C)
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\project\\"
-      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\UrlDetailPanel.tsx"
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\urls\\UrlDetailPanel.tsx"
       - "E:\\Crawlforge\\app\\tests\\frontend\\project\\"
     deliverables:
-      - "UI-04 Click discovery and site types tab: click-discovery toggle, hash-route mode, site-type rule toggles, safety exclusions display; Consent states tab: state definitions and banner handling"
+      - "UI-04 Click discovery and site types tab: click-discovery toggle + budget + extendable safety exclusions, hash-route mode toggle (the only site-type wire toggle), always-on site-type rules shown read-only (D-033); Consent states tab: state definitions and banner handling"
       - "UI-13 non-crawlable navigation inventory per page (postbacks, click-only controls, skipped destructive controls with reasons); UI-12/UI-16 site-type and consent findings with evidence"
     verification_commands:
       - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
