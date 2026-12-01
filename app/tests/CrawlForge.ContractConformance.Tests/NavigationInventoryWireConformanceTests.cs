@@ -14,12 +14,22 @@ namespace CrawlForge.ContractConformance.Tests;
 /// <summary>
 /// WP-11-A1 (D-028 R3) navigation-inventory wire conformance. The producer side
 /// uses the REAL content-store write path (the same <c>PutAsync</c> the
-/// click-discovery producer WP-11-02/05 will call) against the harness's own
+/// click-discovery producer WP-11-02/05 calls) against the harness's own
 /// scratch database; the consumer is the REAL live route
 /// <c>GET /api/audits/{id}/navigation-inventory</c>. The exact (control, reason,
 /// page) row shape, cross-URL concatenation, offset/limit paging, the empty
 /// baseline case and the sibling 404 envelope are asserted here, not in
 /// builder-supplied unit tests. Mirrors WP-10-A2 UrlArtifactsWireConformanceTests.
+/// <para>
+/// WP-11-05 isolation: the seeded-row tests run against a DEDICATED synthetic
+/// audit record, not the shared fixture audit. The fixture audit's real analysis
+/// pass now persists postback NavigationInventory rows (the WP-11-01/05 merge,
+/// §7.19 — postbacks are detectable from static HTML, so HTTP-mode included),
+/// which would otherwise concatenate with the seeded synthetic rows on the
+/// audit-wide route. A fresh synthetic audit returns ONLY its seeded rows; the
+/// empty-baseline test uses a fresh synthetic audit with no inventory. The
+/// wire-shape / paging / empty / 404 assertions are unchanged.
+/// </para>
 /// </summary>
 [Collection(LiveBackendCollection.Name)]
 public sealed class NavigationInventoryWireConformanceTests
@@ -42,9 +52,11 @@ public sealed class NavigationInventoryWireConformanceTests
         var store = new CompressedContentStore(Path.Combine(_fixture.DataDirectory, "content-store"), provider);
         var urls = new SqlRepository<UrlRecordDto>(provider);
         var artifacts = new SqlRepository<ContentArtifactDto>(provider);
+        var audits = new SqlRepository<AuditDto>(provider);
 
-        var urlA = await CreateSyntheticUrlAsync(urls, _fixture.AuditId, "wp11a1-nav-a");
-        var urlB = await CreateSyntheticUrlAsync(urls, _fixture.AuditId, "wp11a1-nav-b");
+        var auditId = await CreateSyntheticAuditAsync(audits);
+        var urlA = await CreateSyntheticUrlAsync(urls, auditId, "wp11a1-nav-a");
+        var urlB = await CreateSyntheticUrlAsync(urls, auditId, "wp11a1-nav-b");
         var storedIds = new List<long>();
         try
         {
@@ -59,9 +71,9 @@ public sealed class NavigationInventoryWireConformanceTests
             };
 
             // REAL write path: the canonical camelCase array the producer persists.
-            var artifactA = await store.PutAsync(_fixture.AuditId, urlA.Id, ContentArtifactKind.NavigationInventory,
+            var artifactA = await store.PutAsync(auditId, urlA.Id, ContentArtifactKind.NavigationInventory,
                 new MemoryStream(Serialize(rowsA)));
-            var artifactB = await store.PutAsync(_fixture.AuditId, urlB.Id, ContentArtifactKind.NavigationInventory,
+            var artifactB = await store.PutAsync(auditId, urlB.Id, ContentArtifactKind.NavigationInventory,
                 new MemoryStream(Serialize(rowsB)));
             storedIds.Add(artifactA.Id);
             storedIds.Add(artifactB.Id);
@@ -70,8 +82,8 @@ public sealed class NavigationInventoryWireConformanceTests
             var reread = await artifacts.GetByIdAsync(artifactA.Id);
             Assert.Equal(ContentArtifactKind.NavigationInventory, reread!.Kind);
 
-            // Consumer: the REAL audit-wide read route.
-            var exchange = await Rest.SendAsync(_fixture.Http, "GET", $"/api/audits/{_fixture.AuditId}/navigation-inventory");
+            // Consumer: the REAL audit-wide read route (isolated synthetic audit).
+            var exchange = await Rest.SendAsync(_fixture.Http, "GET", $"/api/audits/{auditId}/navigation-inventory");
             Assert.Equal(200, exchange.Status);
             Rest.AssertSuccessEnvelope(exchange);
 
@@ -100,6 +112,7 @@ public sealed class NavigationInventoryWireConformanceTests
 
             await urls.DeleteAsync(urlA.Id);
             await urls.DeleteAsync(urlB.Id);
+            await audits.DeleteAsync(auditId);
         }
     }
 
@@ -111,8 +124,10 @@ public sealed class NavigationInventoryWireConformanceTests
         var store = new CompressedContentStore(Path.Combine(_fixture.DataDirectory, "content-store"), provider);
         var urls = new SqlRepository<UrlRecordDto>(provider);
         var artifacts = new SqlRepository<ContentArtifactDto>(provider);
+        var audits = new SqlRepository<AuditDto>(provider);
 
-        var url = await CreateSyntheticUrlAsync(urls, _fixture.AuditId, "wp11a1-nav-paged");
+        var auditId = await CreateSyntheticAuditAsync(audits);
+        var url = await CreateSyntheticUrlAsync(urls, auditId, "wp11a1-nav-paged");
         long artifactId = 0;
         try
         {
@@ -122,12 +137,12 @@ public sealed class NavigationInventoryWireConformanceTests
                 new NavigationInventoryRow("Control one", "postback", url.CanonicalUrl),
                 new NavigationInventoryRow("Control two", "click-only route", url.CanonicalUrl),
             };
-            var artifact = await store.PutAsync(_fixture.AuditId, url.Id, ContentArtifactKind.NavigationInventory,
+            var artifact = await store.PutAsync(auditId, url.Id, ContentArtifactKind.NavigationInventory,
                 new MemoryStream(Serialize(rows)));
             artifactId = artifact.Id;
 
             var exchange = await Rest.SendAsync(_fixture.Http, "GET",
-                $"/api/audits/{_fixture.AuditId}/navigation-inventory?offset=1&limit=1");
+                $"/api/audits/{auditId}/navigation-inventory?offset=1&limit=1");
             Assert.Equal(200, exchange.Status);
             Rest.AssertSuccessEnvelope(exchange);
 
@@ -148,6 +163,7 @@ public sealed class NavigationInventoryWireConformanceTests
             }
 
             await urls.DeleteAsync(url.Id);
+            await audits.DeleteAsync(auditId);
         }
     }
 
@@ -155,16 +171,27 @@ public sealed class NavigationInventoryWireConformanceTests
     [Fact]
     public async Task EmptyInventory_ReturnsEmptyPage()
     {
-        // The fixture audit is an HTTP-mode crawl; no NavigationInventory artifact
-        // exists (the producer is WP-11-02/05). The route must report an empty page.
-        var exchange = await Rest.SendAsync(_fixture.Http, "GET", $"/api/audits/{_fixture.AuditId}/navigation-inventory");
-        Assert.Equal(200, exchange.Status);
-        Rest.AssertSuccessEnvelope(exchange);
+        // WP-11-05: a FRESH synthetic audit with no NavigationInventory artifact.
+        // (The shared fixture audit now carries real postback rows from the
+        // WP-11-01/05 analysis merge, so it is no longer an empty baseline.)
+        using var provider = new SqliteDbProvider(new SqliteProviderOptions { DatabasePath = _fixture.DbPath });
+        var audits = new SqlRepository<AuditDto>(provider);
+        var auditId = await CreateSyntheticAuditAsync(audits);
+        try
+        {
+            var exchange = await Rest.SendAsync(_fixture.Http, "GET", $"/api/audits/{auditId}/navigation-inventory");
+            Assert.Equal(200, exchange.Status);
+            Rest.AssertSuccessEnvelope(exchange);
 
-        var data = exchange.Root.GetProperty("data");
-        Assert.Equal(JsonValueKind.Array, data.ValueKind);
-        Assert.Equal(0, data.GetArrayLength());
-        Assert.Equal(0, exchange.Root.GetProperty("pagination").GetProperty("total").GetInt32());
+            var data = exchange.Root.GetProperty("data");
+            Assert.Equal(JsonValueKind.Array, data.ValueKind);
+            Assert.Equal(0, data.GetArrayLength());
+            Assert.Equal(0, exchange.Root.GetProperty("pagination").GetProperty("total").GetInt32());
+        }
+        finally
+        {
+            await audits.DeleteAsync(auditId);
+        }
     }
 
     /// <summary>An unknown audit uses the identical sibling URL-detail 404 envelope.</summary>
@@ -187,6 +214,28 @@ public sealed class NavigationInventoryWireConformanceTests
         Assert.Equal(control, row.GetProperty("control").GetString());
         Assert.Equal(reason, row.GetProperty("reason").GetString());
         Assert.Equal(page, row.GetProperty("page").GetString());
+    }
+
+    /// <summary>
+    /// Creates a dedicated synthetic audit record (real repository write) so the
+    /// audit-wide navigation-inventory route returns only this test's seeded rows,
+    /// isolated from the shared fixture audit's real postback inventory.
+    /// </summary>
+    private async Task<long> CreateSyntheticAuditAsync(SqlRepository<AuditDto> audits)
+    {
+        var created = await audits.CreateAsync(new AuditDto(
+            Id: 0,
+            ProjectId: _fixture.ProjectId,
+            ConfigurationId: _fixture.ConfigurationId,
+            ConfigurationSnapshotJson: "{}",
+            Status: AuditStatus.Completed,
+            Phase: AuditPhase.Finished,
+            StartedAt: DateTimeOffset.UtcNow,
+            FinishedAt: DateTimeOffset.UtcNow,
+            CountersJson: "{}",
+            EngineVersion: "conformance-isolated",
+            IsDeleted: false));
+        return created.Id;
     }
 
     private static async Task<UrlRecordDto> CreateSyntheticUrlAsync(SqlRepository<UrlRecordDto> urls, long auditId, string slug) =>
