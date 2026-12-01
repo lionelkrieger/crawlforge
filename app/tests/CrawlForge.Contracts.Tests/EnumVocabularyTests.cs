@@ -430,7 +430,7 @@ public class EnumVocabularyTests
     public void FindingRuleKeysStayUniqueAndKeepTheBaselineVocabulary()
     {
         // Additive-only evolution: baseline keys are frozen, the catalog grows
-        // to 65 keys (30 baseline + 35 amendment) and no value repeats.
+        // to 69 keys (30 baseline + 39 amendment) and no value repeats.
         Assert.Equal("waf-challenge-detected", Constants.FindingRuleKeys.WafChallengeDetected);
         Assert.Equal("waf-block-rate", Constants.FindingRuleKeys.WafBlockRate);
         Assert.Equal("redirect-matrix.pass", Constants.FindingRuleKeys.RedirectMatrixPass);
@@ -441,7 +441,19 @@ public class EnumVocabularyTests
             .Where(f => f.IsLiteral && f.FieldType == typeof(string))
             .Select(f => (string)f.GetRawConstantValue()!)
             .ToArray();
-        Assert.Equal(65, values.Length);
+        Assert.Equal(69, values.Length);
         Assert.Equal(values.Length, values.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void FindingRuleKeysLockThePhase11SiteTypeKeys()
+    {
+        // Amendment WP-11-A1 (D-028 R2): FS-CRAWL-001 §7.19 site-type rules —
+        // hash routing, client-side redirects, postback navigation, ViewState
+        // weight. Wire strings are locked verbatim; existing keys stay frozen.
+        Assert.Equal("spa.hash-route", Constants.FindingRuleKeys.SpaHashRoute);
+        Assert.Equal("redirect.client-side", Constants.FindingRuleKeys.RedirectClientSide);
+        Assert.Equal("navigation.postback", Constants.FindingRuleKeys.NavigationPostback);
+        Assert.Equal("performance.viewstate-weight", Constants.FindingRuleKeys.PerformanceViewstateWeight);
     }
 }

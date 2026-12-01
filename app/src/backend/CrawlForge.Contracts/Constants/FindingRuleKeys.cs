@@ -263,4 +263,22 @@ public static class FindingRuleKeys
     /// <summary>Notice: a service worker registration was observed; every render
     /// bypasses it (FS-CRAWL-001 §7.19 site-type rules; fixture trap service-worker).</summary>
     public const string RenderServiceWorkerRegistered = "render.service-worker-registered";
+
+    // ── WP-11-A1 (D-028 R2): site-type rules (FS-CRAWL-001 §7.19) ─────────────
+
+    /// <summary>Hash routing detected: search engines do not index hash routes;
+    /// the finding suggests enabling hash-route mode (§7.19; CAP-A-X16).</summary>
+    public const string SpaHashRoute = "spa.hash-route";
+
+    /// <summary>A client-side (script-performed) redirect was observed after load
+    /// — frame navigation or history change (§7.19; CAP-B-X05).</summary>
+    public const string RedirectClientSide = "redirect.client-side";
+
+    /// <summary>Uncrawlable postback navigation detected per page / URL pattern
+    /// (§7.19, §5.5; CAP-A-X15).</summary>
+    public const string NavigationPostback = "navigation.postback";
+
+    /// <summary>ASP.NET __VIEWSTATE / __EVENTVALIDATION weight exceeds the
+    /// configurable threshold (default 100 KB) (§7.19; CAP-C-X05).</summary>
+    public const string PerformanceViewstateWeight = "performance.viewstate-weight";
 }

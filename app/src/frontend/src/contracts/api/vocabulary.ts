@@ -301,7 +301,12 @@ export const FINDING_RULE_KEYS = {
   RenderMetaRobotsDelta: 'render.meta-robots-delta',
   RenderNoindexDelta: 'render.noindex-delta',
   // WP-10-A1: service-worker registration informational finding (§7.19).
-  RenderServiceWorkerRegistered: 'render.service-worker-registered'
+  RenderServiceWorkerRegistered: 'render.service-worker-registered',
+  // WP-11-A1 (D-028 R2): site-type rules (§7.19).
+  SpaHashRoute: 'spa.hash-route',
+  RedirectClientSide: 'redirect.client-side',
+  NavigationPostback: 'navigation.postback',
+  PerformanceViewstateWeight: 'performance.viewstate-weight'
 } as const;
 
 /** FindingRuleKeys member name (mirror of the C# constant identifier). */

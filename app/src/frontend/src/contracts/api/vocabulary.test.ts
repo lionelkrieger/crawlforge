@@ -217,7 +217,7 @@ describe('IndexabilityFlags mirror (CR-024)', () => {
   });
 });
 
-describe('FindingRuleKeys mirror (gap 6 + CR-029/CR-030 + phase 10)', () => {
+describe('FindingRuleKeys mirror (gap 6 + CR-029/CR-030 + phase 10 + phase 11 site types)', () => {
   it('mirrors every new key with its exact stable string', () => {
     expect(FINDING_RULE_KEYS.CrawlerTrapDetected).toBe('crawler-trap.detected');
     expect(FINDING_RULE_KEYS.CanonicalizationSessionSegmentRemoved).toBe('canonicalization.session-segment-removed');
@@ -247,13 +247,18 @@ describe('FindingRuleKeys mirror (gap 6 + CR-029/CR-030 + phase 10)', () => {
     expect(FINDING_RULE_KEYS.RenderMetaRobotsDelta).toBe('render.meta-robots-delta');
     expect(FINDING_RULE_KEYS.RenderNoindexDelta).toBe('render.noindex-delta');
     expect(FINDING_RULE_KEYS.RenderServiceWorkerRegistered).toBe('render.service-worker-registered');
+    // WP-11-A1 (D-028 R2): site-type rules (§7.19).
+    expect(FINDING_RULE_KEYS.SpaHashRoute).toBe('spa.hash-route');
+    expect(FINDING_RULE_KEYS.RedirectClientSide).toBe('redirect.client-side');
+    expect(FINDING_RULE_KEYS.NavigationPostback).toBe('navigation.postback');
+    expect(FINDING_RULE_KEYS.PerformanceViewstateWeight).toBe('performance.viewstate-weight');
   });
 
   it('keeps the baseline keys frozen and the catalog duplicate-free', () => {
     expect(FINDING_RULE_KEYS.WafChallengeDetected).toBe('waf-challenge-detected');
     expect(FINDING_RULE_KEYS.RedirectMatrixPass).toBe('redirect-matrix.pass');
     expect(FINDING_RULE_KEYS.HreflangHeaderHtmlConflict).toBe('hreflang.header-html-conflict');
-    expect(FINDING_RULE_KEY_VALUES).toHaveLength(65);
+    expect(FINDING_RULE_KEY_VALUES).toHaveLength(69);
     expect(new Set(FINDING_RULE_KEY_VALUES).size).toBe(FINDING_RULE_KEY_VALUES.length);
   });
 
