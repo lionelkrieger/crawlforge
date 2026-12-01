@@ -135,7 +135,8 @@ public sealed class SiteTypeReVerificationTests
             canonicalizer.CanonicalizeDetailed(SiteTypeFixturePages.CookielessSessionUrl);
 
         Assert.Equal(SiteTypeFixturePages.SessionPageUrl, outcome.CanonicalUrl);
-        Assert.Equal(new[] { "(S(abc123xyz))" }, outcome.RemovedSessionSegments);
+        Assert.Single(outcome.RemovedSessionSegments);
+        Assert.Equal("(S(abc123xyz))", outcome.RemovedSessionSegments[0]);
 
         FindingDraft? finding = CanonicalizationFindingFactory.CreateSessionSegmentFinding(1, outcome);
         Assert.NotNull(finding);

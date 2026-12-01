@@ -48,20 +48,20 @@ public sealed class SiteTypeRuleAnalyzerTests
             url: IndexabilityContextFactory.UrlRecord(canonicalUrl: url))
         with { CapturedRequests = capturedRequests };
 
+    private static readonly string[] ExpectedRuleKeys =
+    [
+        FindingRuleKeys.SpaHashRoute,
+        FindingRuleKeys.RedirectClientSide,
+        FindingRuleKeys.NavigationPostback,
+        FindingRuleKeys.PerformanceViewstateWeight,
+    ];
+
     [Fact]
     public void SupportedRuleKeys_ExactlyTheFourLockedKeys()
     {
         var analyzer = new SiteTypeRuleAnalyzer();
 
-        Assert.Equal(
-            new[]
-            {
-                FindingRuleKeys.SpaHashRoute,
-                FindingRuleKeys.RedirectClientSide,
-                FindingRuleKeys.NavigationPostback,
-                FindingRuleKeys.PerformanceViewstateWeight,
-            },
-            analyzer.SupportedRuleKeys);
+        Assert.Equal(ExpectedRuleKeys, analyzer.SupportedRuleKeys);
     }
 
     [Fact]
