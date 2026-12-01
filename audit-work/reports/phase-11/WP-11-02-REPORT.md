@@ -3,7 +3,7 @@
 **Builder:** cf-wp-11-02 · **Workpiece:** WP-11-02 · **Seam:** SINGLE wave-11A rendering seam owner (D-028 R5)
 **Brief:** `audit-work/coordination/prompt-07-wp-11-02.md` · **Authority:** D-016/CR-009 §5.6.4, D-028 R5/R6, D-029
 **Division of labour:** builder writes code via file tools and commits per item; **lead runs every build/test/typecheck**. This session started NO builds/tests/audits/fixture runs/app launches.
-**Owned paths exercised:** `CrawlForge.Crawler/Rendering/ClickDiscovery/` + `tests/CrawlForge.Crawler.Tests/ClickDiscovery/` + `Crawler/Rendering/CdpPageSession.cs`. **Zero edits to `CdpConnection.cs`** (the gate lives entirely in the session). No `Crawler/Capture`, `Host/Execution`, contracts, shell, or peer (WP-11-01/03) edits.
+**Owned paths exercised:** `CrawlForge.Crawler/Rendering/ClickDiscovery/` + `tests/CrawlForge.Crawler.Tests/ClickDiscovery/` + `Crawler/Rendering/CdpPageSession.cs` + ONE additive read-only property on `Crawler/Rendering/NetworkWaterfallRecorder.cs` (lead grant D-032 for D-030). **Zero edits to `CdpConnection.cs`** (the gate lives entirely in the session). `RenderWaitRule.cs` untouched. No `Crawler/Capture`, `Host/Execution`, contracts, shell, or peer (WP-11-01/03) edits.
 
 ## Commits (one per item, prefix `WP-11-02:`)
 
@@ -13,7 +13,12 @@
 | 2 | `feeec19` | NavigationInventory artifact writer (camelCase, read-authority parity) + shape/round-trip tests |
 | 3 | `7a6c63e` | bounded click-discovery engine + ambient scope/runner + conformance tests |
 | 4 | `7fe36e8` | CDP non-GET/HEAD safety gate + consent-state hook + lifecycle hook in CdpPageSession + safety/lifecycle tests |
-| 5 | _(this report)_ | report + WP-11-05 dispatch hand-off |
+| 5 | `a13b5f2` | report + WP-11-05 dispatch hand-off |
+| fix | `a09a1a4` | analyzer hygiene (CA1861 constant-array argument; sync evaluate core) |
+| fix | `b470edd` | InMemoryContentStore corrected to the real IContentStore contract (PutAsync/OpenReadAsync/DeleteAsync) + positional ContentArtifactDto |
+| fix | `0937841` | build fix — import peer Rendering harness namespace for FakeBundleLayout (CS0246) |
+| fix | `70d7769` | 4 proof failures — form-submit reason precedes destructive match; scripted CDP server commits navigation so the pool settles |
+| 6 | `566b029` | D-030 (option a, grant D-032) DOM-streaming settle exemption + 4 conformance tests |
 
 ## Item 1 — settings + safety list + carrier parser
 
@@ -106,11 +111,23 @@ WP-11-05 owns `Host/Execution` + `Host/Composition`. **No `Crawler/Rendering` or
 - `ClickDiscoveryConformanceTests.cs` — 10 facts + 8 theory cases (discovery, OFF inventory, budget, dedup, state-change, destructive never-clicked, form-submit, safety facts, page url).
 - `ClickSafetyConformanceTests.cs` — 5 + 2 theory cases (non-GET block, GET/HEAD allow) + 6 facts (baseline opt-in, idempotent enable, consent none/accepted/destructive/null).
 - `ClickDiscoveryLifecycleTests.cs` — 3 (ambient flow through real pool, OFF, no-scope baseline).
+- `DomStreamingSettleExemptionTests.cs` — 4 (D-030: streaming-only settles without cap; non-streaming-in-flight waits; baseline no-streaming unaffected; pure-DOM-churn-no-streaming goes to cap).
 - Support: `Support/InMemoryContentStore.cs`, `Support/ScriptedClickPage.cs`, `Support/ScriptedCdpServer.cs`.
+
+## Item 6 — DOM-streaming settle exemption (D-030 option a; grant D-032)
+
+The `/live/odds.html` websocket feed mutates the DOM every 300 ms (< the 500 ms quiet window), so the pure wait rule never sees DOM quiescence and the render runs to the 20 s hard cap (criterion #54). Owner-approved exemption (D-030 option a): when streaming is the SOLE ongoing activity, treat the page as settled without the cap.
+
+- `app/src/backend/CrawlForge.Crawler/Rendering/NetworkWaterfallRecorder.cs` — ONE additive public read-only property `InFlightStreamingCount`, mirroring `InFlightNonStreamingCount` but counting `IsStreaming` entries (the recorder's existing websocket/SSE/chunked/long-poll authority). Zero change to `IsStreaming` or any existing member (lead grant D-032).
+- `app/src/backend/CrawlForge.Crawler/Rendering/CdpPageSession.cs` (`WaitForSettleAsync`) — snapshots `InFlightNonStreamingCount` + `LastActivityAgeMs` once per poll; computes `effectiveDomQuietMs = QuietMs` when `domReady && mutations >= 0 && domQuietMs < QuietMs && inFlightNonStreaming == 0 && networkQuietAgeMs >= QuietMs && InFlightStreamingCount > 0`; passes that to the UNCHANGED `_waitRule.Evaluate` → `Settled`. The observer-absent / navigation-activity / scroll-baseline gates still apply afterward.
+- `RenderWaitRule.cs` UNCHANGED (not owned; the pure rule is intact).
+- Safety: fires ONLY when streaming is the sole ongoing activity (non-streaming network quiet first). A genuinely-loading page (non-streaming in flight) still waits; pure client-side DOM churn with NO streaming still goes to the cap (`InFlightStreamingCount == 0`); baseline no-streaming pages are unaffected.
+- Tests: `ClickDiscovery/DomStreamingSettleExemptionTests.cs` (real session + scripted CDP): streaming-only settles without cap; non-streaming-in-flight still waits to cap; baseline no-streaming quiet DOM settles normally; pure-DOM-churn-no-streaming still goes to cap.
+- Regression check: the existing `WaitRules/LiveWebsocketWaitRuleReVerificationTests` drive the PURE rule directly (unchanged) and `CaptureModes/RenderBudgetHeadroomTests` use a fake pool (not the real session) — both unaffected. WP-11-03 adds the settled-without-cap re-verification assertion in its own `WaitRules/` path after this commit (coordinated via lead).
 
 ## Deferrals / discoveries
 
-1. **Wait-rule DOM-streaming exemption — NOT started.** The lead flagged a possible `WaitForSettleAsync` exemption for the `/live/odds.html` websocket feed (DOM mutates every 300 ms; #54 requires settle without the 20 s cap), pending an owner ruling. Per the lead's instruction this session did NOT touch `WaitForSettleAsync`. Awaiting the owner ruling + design boundary.
+1. **Wait-rule DOM-streaming exemption — IMPLEMENTED** (item 6, D-030 option a / grant D-032). Was on HOLD pending the owner ruling; the lead relayed approval and it is now committed (`566b029`). `RenderWaitRule.cs` untouched; WP-11-03 adds the session-level re-verify assertion in its path.
 2. **MaxClickDepth is single-pass (depth 1).** The engine enumerates candidates once from the crawled page and clicks them (all depth 1), which discovers the fixture's three routes and is conservatively bounded. `MaxClickDepth` is carried in settings; multi-depth re-enumeration is a future extension (not required by §5.6.4's fixture proof). Flagged for lead awareness — not a blocker.
 3. **Hash-route anchors excluded from click discovery.** Anchors with a hash href (`#/products`) are left to WP-11-01's hash-route capture (no double-discovery / no peer-path overlap). Click discovery targets buttons / ARIA roles / router-link data attributes / non-crawlable anchors — the `click-only-navigation` trap's controls.
 4. **Fixture gate is downstream of WP-11-05.** The `click-only-navigation` / `never-place-bet` traps pass end-to-end only after WP-11-05 wires the engine call site (D-028 R6). This workpiece proves the component via unit/conformance tests; the lead's live fixture run at the phase gate is the acceptance proof.
@@ -128,4 +145,4 @@ WP-11-05 owns `Host/Execution` + `Host/Composition`. **No `Crawler/Rendering` or
 - Regression: `dotnet test E:\Crawlforge\app\tests\CrawlForge.Crawler.Tests --filter "FullyQualifiedName~Rendering"` (gate is opt-in; phase-10 CDP/pool suite stays green).
 - Phase gate (after WP-11-05 dispatch): `python app/tests/fixture-acceptance/run_fixture_acceptance.py --mode js --traps click-only-navigation,never-place-bet` + the global `nonGet == []` assertion.
 
-**Status:** items 1–4 code-complete and committed; report committed. Lead to run all proofs and return compiler/test errors verbatim for fast fixes. Consent hook ready for WP-11-03; dispatch contract ready for WP-11-05.
+**Status:** items 1–6 code-complete and committed (incl. the 4 proof-failure fixes and the D-030 DOM-streaming exemption). Lead to run all proofs and return compiler/test errors verbatim for fast fixes. Consent hook ready for WP-11-03; dispatch contract ready for WP-11-05; D-030 session exemption ready for WP-11-03's settled-without-cap re-verify.
