@@ -3,7 +3,7 @@
 **Builder:** cf-wp-11-a1 · **Wave:** 11A (concurrent with cf-wp-11-01, cf-wp-11-02) · **Owner rulings:** D-028 R5/R8/R9/R12, D-029
 **Spec:** architecture 03/03 §5.6.2 (wait rule) · architecture 04/06 §14.2/§14.2.1 (consent states)
 **Acceptance:** criterion #54 (live-websocket); #50 owned/closed by phase-10 WP-10-04 (D-028 R8) — WP-11-03 re-verifies consent only.
-**Status:** CODE-COMPLETE — Consent 86/0 + build 0/0 accepted; WaitRules Item A accepted. Tier-2 RESOLVED: D-030 exemption landed (WP-11-02 `566b029`) + WP-11-03 settled-without-cap follow-up `326ce4e`. Awaiting wave-gate proof.
+**Status:** ACCEPTED in wave-11A — light inter-wave gate GREEN (lead `22f53fb`). Consent 86/0, Crawler 262/0 (incl. WaitRules Item A + conformance + D-030 session follow-up), build 0/0. Tier-2 RESOLVED: D-030 exemption (WP-11-02 `566b029`) + WP-11-03 settled-without-cap follow-up `326ce4e`. Builder scope complete; full `done_when` (phase-gate fixture js run + UI-04→UI-16 walk) awaits WP-11-04 UI + WP-11-05 engine dispatch (wave 11C).
 
 ## Commits (per item)
 
