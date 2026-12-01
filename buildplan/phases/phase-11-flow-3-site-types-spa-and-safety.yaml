@@ -156,9 +156,10 @@ workpieces:
   - workpiece_id: "WP-11-A2"
     title: "Contract Amendment — Consent-State Persistence (schema v7 consent_states_json) & ConsentStates Wire (D-029)"
     phase_id: "phase-11"
-    status: "in_progress"
+    status: "completed"
     assigned_agent: "cf-wp-11-a1"
     started_at: "2026-12-01T03:40:00Z"
+    completed_at: "2026-12-01T04:05:00Z"
     parallel_group: "wave-11A0b"
     depends_on_workpieces: ["WP-11-A1"]
     additive_only: true
