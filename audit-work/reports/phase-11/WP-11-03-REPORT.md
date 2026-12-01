@@ -13,6 +13,7 @@
 | B | `57e8cdc` | consent-state plan + platform selectors + application abstraction (D-029) |
 | C | `75b052b` | consent provenance from stored CDP waterfall + per-state comparison (D-028 R12, R8) |
 | conformance | `5dcab47` | canonical contract conformance classes (phase-11 YAML `contract_tests`) |
+| self-review | `176509d` | avoid constant-array arguments (CA1861, `TreatWarningsAsErrors`) |
 
 Depends on WP-11-A1 (accepted, ledger `43cd7f9`) + WP-11-A2 (accepted, ledger `e5ec085`; carrier `consent_states_json` schema v7).
 
@@ -87,13 +88,16 @@ The phase-11 YAML `contract_tests` names two classes; both now exist with the ex
 
 ## CDP / engine hand-off (NOT built here — D-028 R5)
 
-WP-11-03 supplies the consent-state **selection, sampling, selectors, script and provenance**; the execution seams belong to peers:
+WP-11-03 supplies the consent-state **selection, sampling, selectors, script and provenance**; the execution seams belong to peers. **The WP-11-02 CDP hook has already landed** (`7fe36e8`):
 
-1. **WP-11-02 (`CdpPageSession`, single rendering seam owner):** implement `IConsentStateApplier` (or expose a public evaluate hook) to run `ConsentSelectorScript.BuildApplyScript` / `BuildBannerDetectionScript` against the live page before capture, and return `{ applied, reason }` / banner boolean. Also owns any owner-approved DOM-streaming wait-rule exemption (Tier-2 above).
-2. **WP-11-05 (engine render-loop dispatch, wave 11C):** consume `ConsentStatePlan.Assignments` to render each sampled URL in its planned states; per state, read the stored `NetworkWaterfall` artifact → `ConsentStateProvenanceReader.ToCapturedRequests` → populate `PageAuditContext.CapturedRequests` → call the **single** `ConsentModeAnalyzer`; assemble `ConsentStateComparison` rows for UI-16.
+1. **WP-11-02 (`CdpPageSession`, single rendering seam owner) — DONE:** [CdpPageSession.cs:465](app/src/backend/CrawlForge.Crawler/Rendering/CdpPageSession.cs#L465) `ApplyConsentStateAsync(state, acceptSelector, rejectSelector, ct) → Task<bool>` (documented "WP-11-03 hand-off, D-028 R5") + public [:432](app/src/backend/CrawlForge.Crawler/Rendering/CdpPageSession.cs#L432) `EvaluateAsync(expression) → Task<JsonElement>`. The hook signature **matches `IConsentStateApplier` exactly**; it applies the click through its OWN safety-gated `ClickDiscoveryDomScripts.BuildClickScript` (non-GET/HEAD gate layer 2 + destructive-target refusal layer 1), not through `ConsentSelectorScript`. So:
+   - An `IConsentStateApplier` adapter can delegate straight to `ApplyConsentStateAsync` (bool → `ConsentApplyResult`); the lead routes the `Crawler`→`Intelligence` reference/DI wiring if that adapter is wanted.
+   - `ConsentSelectorScript.BuildApplyScript` is the Intelligence-side reference script (the seam chose its own safety-gated equivalent — no conflict). `BuildBannerDetectionScript` remains usable via `EvaluateAsync` to produce the `bannerDetected` fact per state.
+   - WP-11-02 also owns any owner-approved DOM-streaming wait-rule exemption (Tier-2 above).
+2. **WP-11-05 (engine render-loop dispatch, wave 11C):** consume `ConsentStatePlan.Assignments` to render each sampled URL in its planned states (calling `ApplyConsentStateAsync` before capture); per state, read the stored `NetworkWaterfall` artifact → `ConsentStateProvenanceReader.ToCapturedRequests` → populate `PageAuditContext.CapturedRequests` → call the **single** `ConsentModeAnalyzer`; assemble `ConsentStateComparison` rows for UI-16.
 3. **UI-04 / UI-16 (WP-11-04):** Consent-states tab selects states (the locked carrier); the finding surfaces in Analytics & tagging from the single producer.
 
-`Intelligence` references only `Contracts` (csproj is lead-managed; SDK auto-includes the new `Consent/` subfolder — **no csproj edit**). If `IConsentStateApplier` is implemented in `Crawler`, the lead routes the project-reference/DI wiring.
+`Intelligence` references only `Contracts` (csproj is lead-managed; SDK auto-includes the new `Consent/` subfolder — **no csproj edit**).
 
 ## Owned-path compliance
 - Created only under the four YAML `owned_paths` (`Crawler/Rendering/WaitRules/` is tests-only re-verify; `Intelligence/MarTech/Consent/` new product; the two test subfolders). **No** parent `Rendering/`/`MarTech/` file, `CdpPageSession`/`CdpConnection`, engine, peer path, `architecture/`, `register/`, `buildplan/`, `decisions-log.md`, `expected-results.json`, or locked-contract edit. `WaitRules/` product dir intentionally untouched (HOLD).
