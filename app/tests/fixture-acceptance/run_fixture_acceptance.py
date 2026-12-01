@@ -49,9 +49,10 @@ sys.path.insert(0, str(HARNESS_DIR))
 
 from harness import HARNESS_VERSION, WORKPIECE  # noqa: E402
 from harness.audits import (BULK_LIMITS, MCP_LIMITS, CONSENT_BEACON_SETTINGS, SnapshotRaceError,  # noqa: E402
+                            SITE_TYPE_CLICK_DISCOVERY, SITE_TYPE_CONSENT_STATES,
                             bound_configuration_limits, click_discovery_activity,
-                            create_configuration, create_project, is_snapshot_race,
-                            poll_audit, pull_audit_data, rendering_inertness,
+                            create_configuration, create_project, enable_site_type_features,
+                            is_snapshot_race, poll_audit, pull_audit_data, rendering_inertness,
                             start_audit_rest, start_with_retry)
 from harness.cdp import CdpSession, CdpError  # noqa: E402
 from harness.evidence import ResultsDir, build_summary  # noqa: E402
@@ -444,13 +445,48 @@ def ui_capture_mode_audit(mode: str, rest: RestClient, cdp: CdpSession, fixture:
     # normal REST subset update exactly like the limit bounding above — not
     # product-state seeding; expected-results.json is untouched.
     if mode in ("js", "dual", "adaptive"):
-        rest.data("PUT", f"/api/configurations/{cid}", {"consent": CONSENT_BEACON_SETTINGS})
-        consent_readback = rest.data("GET", f"/api/configurations/{cid}")
-        evidence["consent_beacon_config"] = {
-            "put_payload": {"consent": CONSENT_BEACON_SETTINGS},
-            "read_back_consent": (consent_readback or {}).get("consent"),
+        # WP-11-05 (D-036): ENABLE the opt-in site-type / click-discovery / consent-state
+        # carriers through the REAL configuration write wire so the WP-11-05 B (click
+        # dispatch), D (hash-route canonicalization) and C2 (consent multi-state) product
+        # wiring is exercised by the js gate. The fixture beacon (WP-10-A3) rides in the
+        # same consent group. This is a normal REST subset update exactly like the limit
+        # bounding above — not product-state seeding; expected-results.json is untouched.
+        # The built-in click safety floor stays (never-place-bet trap). Read back to VERIFY
+        # each carrier took effect, like the captureMode read-back assertion below.
+        feature_readback = enable_site_type_features(rest, cid, CONSENT_BEACON_SETTINGS)
+        click = (feature_readback or {}).get("clickDiscovery") or {}
+        scope_rules = (feature_readback or {}).get("scopeRules") or {}
+        consent_group = (feature_readback or {}).get("consent") or {}
+        consent_states = consent_group.get("consentStates") or {}
+        evidence["site_type_feature_config"] = {
+            "put_payload": {
+                "clickDiscovery": SITE_TYPE_CLICK_DISCOVERY,
+                "hashRouteMode": True,
+                "consent": {**CONSENT_BEACON_SETTINGS, "consentStates": SITE_TYPE_CONSENT_STATES},
+            },
+            "read_back_clickDiscovery": click,
+            "read_back_hashRouteMode": (feature_readback or {}).get("hashRouteMode"),
+            "read_back_scopeRules_hashRouteMode": scope_rules.get("hashRouteMode"),
+            "read_back_consentStates": consent_states,
+            "read_back_consent": consent_group,
         }
-        log(f"{mode} capture: fixture beacon configured via REST consent.beaconPatterns (WP-10-A3 write path)")
+        if not click.get("enabled") or click.get("perPageClickBudget") != SITE_TYPE_CLICK_DISCOVERY["perPageClickBudget"]:
+            evidence["proven"] = False
+            results.write_json(f"ui-capture-{mode}.json", evidence)
+            raise RuntimeError(f"{mode}: clickDiscovery did not take effect (read_back={click!r})")
+        if (feature_readback or {}).get("hashRouteMode") is not True or scope_rules.get("hashRouteMode") is not True:
+            evidence["proven"] = False
+            results.write_json(f"ui-capture-{mode}.json", evidence)
+            raise RuntimeError(
+                f"{mode}: hashRouteMode did not take effect "
+                f"(top={(feature_readback or {}).get('hashRouteMode')!r}, scopeRules={scope_rules.get('hashRouteMode')!r})")
+        if consent_states.get("states") != SITE_TYPE_CONSENT_STATES["states"] or consent_states.get("sampleSize") != SITE_TYPE_CONSENT_STATES["sampleSize"]:
+            evidence["proven"] = False
+            results.write_json(f"ui-capture-{mode}.json", evidence)
+            raise RuntimeError(f"{mode}: consentStates did not take effect (read_back={consent_states!r})")
+        log(f"{mode} capture: opt-in site-type features enabled + verified via REST "
+            f"(clickDiscovery.enabled=true budget={click.get('perPageClickBudget')}, hashRouteMode=true, "
+            f"consentStates={consent_states.get('states')!r} sampleSize={consent_states.get('sampleSize')})")
     log(f"{mode} capture: project {pid} via dialog; config {cid} bounded via REST PUT")
 
     # ── Mode selection IN THE UI (criterion #50/#51/#52 requirement) ─────────

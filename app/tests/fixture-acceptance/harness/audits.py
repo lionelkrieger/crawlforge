@@ -32,6 +32,17 @@ CONSENT_BEACON_SETTINGS = {
     ],
 }
 
+# WP-11-05 (D-036): the opt-in site-type / click-discovery / consent-state carriers
+# the js fixture gate must ENABLE so the WP-11-05 B (click-discovery dispatch),
+# D (hash-route canonicalization) and C2 (consent multi-state comparison) product
+# wiring is exercised. These are normal configuration inputs through the REAL write
+# wire (UI-04 carriers, WP-11-A1/A2) — not product-state seeding. The built-in click
+# safety floor (BUILT_IN_SAFETY_EXCLUSIONS) always applies and is never removable;
+# perPageClickBudget bounds the per-page click engine. consentStates uses a ~20-URL
+# sample (one per URL pattern) to exercise the multi-state pass within the duration cap.
+SITE_TYPE_CLICK_DISCOVERY = {"enabled": True, "perPageClickBudget": 12}
+SITE_TYPE_CONSENT_STATES = {"states": ["none", "accepted", "rejected"], "sampleSize": 20}
+
 
 class SnapshotRaceError(RuntimeError):
     """PRODUCT DEFECT (measured 2026-11-18, audit 18): AuditsController.StartAsync
@@ -91,6 +102,25 @@ def bound_configuration_limits(rest: RestClient, config_id, limits: dict) -> dic
     then read back to verify. Used for the UI-started audit because the UI has
     NO limit controls (UI-04 absent) — recorded as evidence, not hidden."""
     rest.data("PUT", f"/api/configurations/{config_id}", {"limits": limits})
+    return rest.data("GET", f"/api/configurations/{config_id}")
+
+
+def enable_site_type_features(rest: RestClient, config_id, consent_beacon: dict | None = None) -> dict:
+    """PUT the opt-in site-type carriers (subset update, other fields preserved by
+    the mapper), then read back. WP-11-05 (D-036): consistent with the limit-bounding
+    entry point above, this ENABLES clickDiscovery, hashRouteMode and consentStates so
+    the js gate exercises the WP-11-05 B/D/C2 wiring. The fixture consent beacon
+    (WP-10-A3) is carried in the same consent group so both land together. The caller
+    verifies each carrier took effect on the read-back (like the captureMode assertion).
+    Returns the read-back configuration document."""
+    consent = dict(consent_beacon or {})
+    consent["consentStates"] = SITE_TYPE_CONSENT_STATES
+    payload = {
+        "clickDiscovery": SITE_TYPE_CLICK_DISCOVERY,
+        "hashRouteMode": True,
+        "consent": consent,
+    }
+    rest.data("PUT", f"/api/configurations/{config_id}", payload)
     return rest.data("GET", f"/api/configurations/{config_id}")
 
 
