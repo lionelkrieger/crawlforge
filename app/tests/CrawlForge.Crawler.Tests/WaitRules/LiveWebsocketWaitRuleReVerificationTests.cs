@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using CrawlForge.Contracts.Audit;
 using CrawlForge.Contracts.Crawl;
@@ -6,6 +7,7 @@ using CrawlForge.Contracts.Enums;
 using CrawlForge.Crawler.Capture;
 using CrawlForge.Crawler.Rendering;
 using CrawlForge.Crawler.Tests.CaptureModes.TestSupport;
+using CrawlForge.Crawler.Tests.ClickDiscovery;
 using Xunit;
 
 namespace CrawlForge.Crawler.Tests.WaitRules;
@@ -26,11 +28,13 @@ namespace CrawlForge.Crawler.Tests.WaitRules;
 ///     (not a timeout-to-raw).
 /// </para>
 /// <para>
-/// TIER-2 (escalated to owner by lead, 2026-12-01): "settles WITHOUT hitting the cap"
-/// is a currently-unmet requirement on this fixture — the raw MutationObserver in
-/// CdpPageSession has no streaming-DOM exemption. Closing it is a wait-rule
-/// ENHANCEMENT (reverses R9), not a re-verification, and lands in WP-11-02's seam if
-/// approved. When that ruling lands, this suite gains a settled-without-cap assertion.
+/// TIER-2 RESOLVED (D-030 option a, owner approved; grant D-032): WP-11-02 added the
+/// DOM-streaming settle exemption to CdpPageSession.WaitForSettleAsync (additive
+/// NetworkWaterfallRecorder.InFlightStreamingCount; RenderWaitRule.cs unchanged).
+/// Streaming-only activity now settles WITHOUT the cap. The session-level
+/// re-verification below drives the real WaitForSettleAsync for the /live/odds.html
+/// pattern (criterion #54); the pure-rule facts above remain valid — the rule is
+/// unchanged, the session supplies an effective DOM-quiet age upstream of it.
 /// </para>
 /// </summary>
 public sealed class LiveWebsocketWaitRuleReVerificationTests : IClassFixture<CaptureTestStack>
@@ -112,9 +116,13 @@ public sealed class LiveWebsocketWaitRuleReVerificationTests : IClassFixture<Cap
         Assert.Equal(RenderWaitDecision.Settled, decision);
     }
 
-    // (c) The live-websocket DOM mutates every 300 ms (< 500 ms quiet window): the
-    //     network side stays quiet (websocket excluded) but the DOM never settles,
-    //     so the wait runs to the hard cap. Documents the CURRENT behavior honestly.
+    // (c) Pure-rule fact (the rule is UNCHANGED): given NON-exempted DOM input — the
+    //     live-websocket DOM mutates every 300 ms (< 500 ms quiet window) — the
+    //     network side stays quiet (websocket excluded) but the DOM age never reaches
+    //     the window, so the rule runs to the hard cap. The D-030 session exemption
+    //     (WP-11-02) supplies an effective DOM-quiet age UPSTREAM of this rule, so the
+    //     real /live/odds.html session settles without the cap — re-verified in
+    //     LiveOdds_StreamingOnlyActivity_SettlesWithoutCap below.
     [Fact]
     public void LiveOdds_DomMutatesEvery300ms_NetworkQuiet_DrivesToHardCap()
     {
@@ -172,6 +180,65 @@ public sealed class LiveWebsocketWaitRuleReVerificationTests : IClassFixture<Cap
         UrlRecordDto? stored = await _stack.Urls.GetByIdAsync(url.Id);
         Assert.Equal(CaptureSource.Rendered, stored!.CaptureSource);
     }
+
+    // (d) D-030 re-verification (criterion #54): the REAL CdpPageSession.WaitForSettleAsync
+    //     settles the /live/odds.html streaming-only pattern WITHOUT the 20 s cap.
+    //     Complements WP-11-02's DomStreamingSettleExemptionTests from the wait-rule side.
+    [Fact]
+    public async Task LiveOdds_StreamingOnlyActivity_SettlesWithoutCap()
+    {
+        var (server, browser, session, conn, sessionId) = await CreateLiveOddsSessionAsync();
+        await using var _ = browser;
+        await using var __ = server;
+
+        // The fixture feed mutates the DOM every 300 ms (< 500 ms quiet window); the
+        // observer is present and the DOM age never reaches the window.
+        ScriptDom(server, domQuietMs: 50, mutations: 100);
+        // The open /ws/odds websocket is the SOLE ongoing activity.
+        await conn.EmitAsync("Network.requestWillBeSent", OddsWebSocketRequest("ws-odds"), sessionId);
+        await Task.Delay(600); // non-streaming network ages past the 500 ms quiet window
+
+        Assert.Equal(0, session.Recorder.InFlightNonStreamingCount);
+        Assert.True(session.Recorder.InFlightStreamingCount > 0);
+
+        var clock = Stopwatch.StartNew();
+        var settled = await session.WaitForSettleAsync(clock, requireNavigationActivity: false);
+
+        // D-030 exemption: streaming-driven DOM churn no longer holds the page to the cap.
+        Assert.True(settled);
+        Assert.True(clock.ElapsedMilliseconds < 20_000,
+            $"expected /live/odds.html to settle without the 20 s cap, took {clock.ElapsedMilliseconds}ms");
+    }
+
+    private static readonly DeviceProfile Desktop = new("desktop", 1366, 768, "CrawlForge-Render-Desktop", IsMobile: false);
+
+    private static async Task<(ScriptedCdpServer Server, CdpBrowser Browser, CdpPageSession Session, ScriptedCdpServer.FakeConn Conn, string SessionId)> CreateLiveOddsSessionAsync()
+    {
+        var server = ScriptedCdpServer.Start();
+        var browser = await CdpBrowser.ConnectAsync(server.Endpoint);
+        var conn = await server.WaitForConnectionAsync();
+        var contextId = await browser.CreateBrowserContextAsync();
+        var targetId = await browser.CreateTargetAsync(contextId, "about:blank");
+        var sessionId = await browser.AttachAsync(targetId);
+        // Fixture-faithful quiet window + the real 20 s cap.
+        var options = new RenderingPoolOptions { RenderWaitQuietMs = 500, RenderWaitHardCapMs = 20_000 };
+        var session = new CdpPageSession(browser, targetId, sessionId, contextId, options);
+        await session.InitializeAsync(new RenderRequest("http://127.0.0.1:9/live/odds.html", Desktop));
+        return (server, browser, session, conn, sessionId);
+    }
+
+    /// <summary>Scripts the DOM-quiet observation: ready complete, observer present (count&gt;=0).</summary>
+    private static void ScriptDom(ScriptedCdpServer server, long domQuietMs, long mutations) =>
+        server.EvaluateResponder = expression => expression.Contains("domQuietMs", StringComparison.Ordinal)
+            ? new Dictionary<string, object?> { ["ready"] = "complete", ["domQuietMs"] = domQuietMs, ["count"] = mutations }
+            : null;
+
+    private static object OddsWebSocketRequest(string requestId) => new Dictionary<string, object?>
+    {
+        ["requestId"] = requestId,
+        ["request"] = new Dictionary<string, object?> { ["url"] = "ws://127.0.0.1:9/ws/odds", ["method"] = "GET" },
+        ["type"] = "websocket",
+    };
 
     private static CdpEvent Event(string method, string paramsJson) =>
         new(method, JsonDocument.Parse(paramsJson).RootElement.Clone(), "session-waitrules");
