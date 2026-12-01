@@ -48,8 +48,8 @@ status_summary:
     blocked: 0
     unscheduled: 1
   workpieces:
-    pending: 31
-    in_progress: 0
+    pending: 30
+    in_progress: 1
     verifying: 0
     completed: 31
     blocked: 0
