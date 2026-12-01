@@ -180,7 +180,10 @@
         "enveloped": true,
         "coveredBy": [
           "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
-          "ConsentBeaconWireConformanceTests.ConfigurationCreate_PersistsBeaconPatternContent_RoundTripsThroughRealRoute"
+          "ConsentBeaconWireConformanceTests.ConfigurationCreate_PersistsBeaconPatternContent_RoundTripsThroughRealRoute",
+          "SiteTypeConfigWireConformanceTests.ConfigurationCreate_PersistsSiteTypeCarriers_RoundTripsThroughRealRoute",
+          "SiteTypeConfigWireConformanceTests.ConfigurationCreate_AbsentCarriers_ProjectNull_DefaultOff",
+          "SiteTypeConfigWireConformanceTests.ClickDiscovery_InvalidSettings_AreValidationErrors"
         ]
       },
       {
@@ -191,7 +194,8 @@
         "additive": false,
         "enveloped": true,
         "coveredBy": [
-          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "SiteTypeConfigWireConformanceTests.ConfigurationCreate_PersistsSiteTypeCarriers_RoundTripsThroughRealRoute"
         ]
       },
       {
@@ -203,7 +207,9 @@
         "enveloped": true,
         "coveredBy": [
           "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
-          "ConsentBeaconWireConformanceTests.ConfigurationUpdate_ReplacesContent_AndAbsentMemberPreservesStored"
+          "ConsentBeaconWireConformanceTests.ConfigurationUpdate_ReplacesContent_AndAbsentMemberPreservesStored",
+          "SiteTypeConfigWireConformanceTests.ConfigurationUpdate_ReplacesCarriers_AndAbsentMemberPreservesStored",
+          "SiteTypeConfigWireConformanceTests.ClickDiscovery_InvalidSettings_AreValidationErrors"
         ]
       },
       {

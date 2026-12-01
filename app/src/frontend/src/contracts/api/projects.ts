@@ -182,6 +182,24 @@ export interface RedirectCheckSettings {
 }
 
 /**
+ * Click-discovery settings (FS-CRAWL-001 §5.6.4; additive WP-11-A1, D-028 R4).
+ * An optional rendered-capture behavior persisted as an additive member
+ * (`clickDiscovery`) of the EXISTING configuration behavior document
+ * (`scopeRulesJson`) — no schema migration. Every knob optional: null/absent
+ * applies the engine default (the producer WP-11-02/05 owns the defaults).
+ * Mirrors ClickDiscoverySettingsWire; the configuration carrier only.
+ */
+export interface ClickDiscoverySettings {
+  /** Whether click discovery runs after a page settles; null/absent = engine default (off). */
+  readonly enabled?: boolean | null;
+  /** Maximum triggered elements per page (§5.6.4 bounds); null/absent = engine default. */
+  readonly perPageClickBudget?: number | null;
+  /** Destructive-action pattern display data — controls matching these text/label/attribute
+   * substrings are never triggered (§5.6.4); null/absent = the engine's built-in list. */
+  readonly safetyExclusions?: readonly string[] | null;
+}
+
+/**
  * Additive extension settings shared by PUT /api/projects/{id} and the
  * configuration routes (FS-CRAWL-002 Appendix B).
  */
@@ -254,11 +272,26 @@ export interface CaptureConfigurationFields {
 }
 
 /**
+ * Additive site-type configuration fields (WP-11-A1, D-028 R4) shared by the
+ * configuration read/create/update wire shapes. Persisted to the EXISTING
+ * behavior document (`scopeRulesJson`) via ProjectWireMapper.ApplyExtensions —
+ * no schema migration. Absent/null preserves the stored value (hash-route mode
+ * defaults off per §7.19). Mirrors the additive AuditConfigurationWire members
+ * HashRouteMode and ClickDiscovery.
+ */
+export interface SiteTypeConfigurationFields {
+  /** SPA hash-route mode (§7.19); null/absent = off (default). */
+  readonly hashRouteMode?: boolean | null;
+  /** Click-discovery settings (§5.6.4); null/absent = not configured. */
+  readonly clickDiscovery?: ClickDiscoverySettings | null;
+}
+
+/**
  * Full audit configuration. Fields compile the §5.1 configuration surface
  * referenced by the REST contract: seed URLs, limits, AIMD politeness,
  * rendering, robots handling — plus the additive extension settings.
  */
-export interface AuditConfiguration extends ConfigurationSummary, ExtensionSettings, CaptureConfigurationFields {
+export interface AuditConfiguration extends ConfigurationSummary, ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields {
   /** Seed URLs for the crawl. */
   readonly startUrls: readonly string[];
   readonly limits: CrawlLimits;
@@ -271,7 +304,7 @@ export interface AuditConfiguration extends ConfigurationSummary, ExtensionSetti
 }
 
 /** POST /api/projects/{id}/configurations — configuration fields (project from path). */
-export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureConfigurationFields {
+export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields {
   readonly name: string;
   readonly description?: string;
   readonly startUrls: readonly string[];
@@ -283,7 +316,7 @@ export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureCo
 }
 
 /** PUT /api/configurations/{id} — any subset of configuration fields. */
-export interface ConfigurationUpdateRequest extends ExtensionSettings, CaptureConfigurationFields {
+export interface ConfigurationUpdateRequest extends ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields {
   readonly name?: string;
   readonly description?: string | null;
   readonly startUrls?: readonly string[];

@@ -141,9 +141,9 @@ public class FrontendMirrorParityTests
         Assert.Contains("readonly redirectChecks?: RedirectCheckSettings | null;", projects, StringComparison.Ordinal);
 
         // Read, create and update shapes all accept the additive fields.
-        Assert.Contains("export interface AuditConfiguration extends ConfigurationSummary, ExtensionSettings, CaptureConfigurationFields", projects, StringComparison.Ordinal);
-        Assert.Contains("export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureConfigurationFields", projects, StringComparison.Ordinal);
-        Assert.Contains("export interface ConfigurationUpdateRequest extends ExtensionSettings, CaptureConfigurationFields", projects, StringComparison.Ordinal);
+        Assert.Contains("export interface AuditConfiguration extends ConfigurationSummary, ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields", projects, StringComparison.Ordinal);
+        Assert.Contains("export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields", projects, StringComparison.Ordinal);
+        Assert.Contains("export interface ConfigurationUpdateRequest extends ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields", projects, StringComparison.Ordinal);
 
         // The settings document mirrors every §5.6.1/§5.6.2 knob.
         Assert.Contains("readonly adaptiveSampleSizePerGroup?: number;", projects, StringComparison.Ordinal);
@@ -159,6 +159,24 @@ public class FrontendMirrorParityTests
         Assert.Contains("readonly temporaryStatus?: boolean;", projects, StringComparison.Ordinal);
         Assert.Contains("readonly nonIndexableTarget?: boolean;", projects, StringComparison.Ordinal);
         Assert.Contains("readonly httpsDowngrade?: boolean;", projects, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ConfigurationWireShapesCarryTheAdditiveSiteTypeFields()
+    {
+        // WP-11-A1 (D-028 R4): hash-route mode + click-discovery carriers mirror
+        // the additive AuditConfigurationWire/ConfigurationCreateRequest/
+        // ConfigurationUpdateRequest members on the shared site-type base.
+        string projects = File.ReadAllText(ProjectsTs);
+        Assert.Contains("readonly hashRouteMode?: boolean | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly clickDiscovery?: ClickDiscoverySettings | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("export interface SiteTypeConfigurationFields {", projects, StringComparison.Ordinal);
+
+        // The click-discovery document mirrors every §5.6.4 knob.
+        Assert.Contains("export interface ClickDiscoverySettings {", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly enabled?: boolean | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly perPageClickBudget?: number | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly safetyExclusions?: readonly string[] | null;", projects, StringComparison.Ordinal);
     }
 
     [Fact]

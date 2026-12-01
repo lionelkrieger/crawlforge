@@ -329,6 +329,39 @@ describe('configuration wire shapes accept the additive fields', () => {
     expect(update.redirectChecks).toBeNull();
   });
 
+  it('accepts hashRouteMode and clickDiscovery on read/create/update (WP-11-A1)', () => {
+    // Absent/null preserves the stored value; hash-route defaults off (§7.19).
+    expect(baselineConfiguration.hashRouteMode).toBeUndefined();
+    expect(baselineConfiguration.clickDiscovery).toBeUndefined();
+
+    const read: AuditConfiguration = {
+      ...baselineConfiguration,
+      hashRouteMode: true,
+      clickDiscovery: {
+        enabled: true,
+        perPageClickBudget: 25,
+        safetyExclusions: ['logout', 'delete', 'place bet', 'checkout']
+      }
+    };
+    const create: ConfigurationCreateRequest = {
+      name: 'SPA probe',
+      startUrls: ['http://127.0.0.1:47311/'],
+      hashRouteMode: true,
+      clickDiscovery: { enabled: true, perPageClickBudget: 10 }
+    };
+    const update: ConfigurationUpdateRequest = {
+      hashRouteMode: false,
+      clickDiscovery: null
+    };
+    expect(read.hashRouteMode).toBe(true);
+    expect(read.clickDiscovery?.safetyExclusions).toContain('place bet');
+    expect(create.clickDiscovery?.perPageClickBudget).toBe(10);
+    expect(create.clickDiscovery?.safetyExclusions).toBeUndefined();
+    expect(update.hashRouteMode).toBe(false);
+    // Null document preserves the stored click-discovery settings (absent/null semantics).
+    expect(update.clickDiscovery).toBeNull();
+  });
+
   it('accepts captureSource and discoverySource on URL rows', () => {
     const row: UrlRecordSummary = {
       id: 'u1',

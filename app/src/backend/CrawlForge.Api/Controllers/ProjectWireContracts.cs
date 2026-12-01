@@ -118,6 +118,24 @@ public sealed record RedirectCheckSettingsWire(
     bool? NonIndexableTarget = null,
     bool? HttpsDowngrade = null);
 
+/// <summary>Wire click-discovery settings (FS-CRAWL-001 §5.6.4; additive
+/// WP-11-A1, D-028 R4). An optional rendered-capture behavior persisted as an
+/// additive JSON member (<c>clickDiscovery</c>) of the EXISTING configuration
+/// behavior document (<c>ScopeRulesJson</c>) — no schema migration. Every knob
+/// optional: null applies the engine default documented per field (the producer
+/// WP-11-02/05 owns the defaults). This is the configuration carrier only; the
+/// click-discovery producer is out of WP-11-A1 scope.</summary>
+/// <param name="Enabled">Whether click discovery runs after a page settles; null = engine default (off).</param>
+/// <param name="PerPageClickBudget">Maximum triggered elements per page (§5.6.4 bounds); null = engine default.</param>
+/// <param name="SafetyExclusions">Destructive-action pattern display data — text/label/attribute
+/// substrings whose matching controls are never triggered (§5.6.4: logout, delete, deposit,
+/// withdraw, bet, place, buy, checkout, pay, submit, ...); null/empty = the engine's built-in list.
+/// The list is configurable and extendable per project.</param>
+public sealed record ClickDiscoverySettingsWire(
+    bool? Enabled = null,
+    int? PerPageClickBudget = null,
+    IReadOnlyList<string>? SafetyExclusions = null);
+
 /// <summary>Wire project summary row.</summary>
 /// <param name="Id">Project identifier.</param>
 /// <param name="Name">Project name.</param>
@@ -221,6 +239,8 @@ public sealed record ConfigurationSummaryWire(string Id, string ProjectId, strin
 /// (non-js/js/dual/adaptive); null = baseline non-JS behaviour.</param>
 /// <param name="CaptureSettings">Additive (WP-10-A1): capture-mode settings document; null = engine defaults.</param>
 /// <param name="RedirectChecks">Additive (WP-10-A1, CR-029): inappropriate-redirect toggles; null = all four on.</param>
+/// <param name="HashRouteMode">Additive (WP-11-A1, D-028 R4): SPA hash-route mode (§7.19); null = off (default).</param>
+/// <param name="ClickDiscovery">Additive (WP-11-A1, D-028 R4): click-discovery settings (§5.6.4); null = not configured.</param>
 public sealed record AuditConfigurationWire(
     string Id,
     string ProjectId,
@@ -242,7 +262,9 @@ public sealed record AuditConfigurationWire(
     IReadOnlyList<string>? EnabledCategories = null,
     string? CaptureMode = null,
     CaptureSettingsWire? CaptureSettings = null,
-    RedirectCheckSettingsWire? RedirectChecks = null);
+    RedirectCheckSettingsWire? RedirectChecks = null,
+    bool? HashRouteMode = null,
+    ClickDiscoverySettingsWire? ClickDiscovery = null);
 
 /// <summary>POST /api/projects/{id}/configurations — creation payload.</summary>
 /// <param name="Name">Configuration name (required).</param>
@@ -263,6 +285,10 @@ public sealed record AuditConfigurationWire(
 /// <param name="CaptureMode">Additive (WP-10-A1): capture-mode wire token; absent/null = baseline non-JS.</param>
 /// <param name="CaptureSettings">Additive (WP-10-A1): capture settings; absent/null = engine defaults.</param>
 /// <param name="RedirectChecks">Additive (WP-10-A1, CR-029): redirect toggles; absent/null = all four on.</param>
+/// <param name="HashRouteMode">Additive (WP-11-A1, D-028 R4): SPA hash-route mode (§7.19); absent/null = off (default).
+/// Persisted to the existing behavior document (<c>ScopeRulesJson</c>); no schema migration.</param>
+/// <param name="ClickDiscovery">Additive (WP-11-A1, D-028 R4): click-discovery settings (§5.6.4); absent/null = not
+/// configured. Persisted to the existing behavior document (<c>ScopeRulesJson</c>); no schema migration.</param>
 public sealed record ConfigurationCreateRequest(
     string Name,
     string? Description,
@@ -280,7 +306,9 @@ public sealed record ConfigurationCreateRequest(
     IReadOnlyList<string>? EnabledCategories = null,
     string? CaptureMode = null,
     CaptureSettingsWire? CaptureSettings = null,
-    RedirectCheckSettingsWire? RedirectChecks = null);
+    RedirectCheckSettingsWire? RedirectChecks = null,
+    bool? HashRouteMode = null,
+    ClickDiscoverySettingsWire? ClickDiscovery = null);
 
 /// <summary>PUT /api/configurations/{id} — subset payload.</summary>
 /// <param name="Name">Optional name.</param>
@@ -305,6 +333,10 @@ public sealed record ConfigurationCreateRequest(
 /// persisted document (absent knobs take engine defaults); null/omitted = unchanged.</param>
 /// <param name="RedirectChecks">Additive (WP-10-A1, CR-029): redirect toggles; non-null replaces the
 /// persisted document (absent toggles default ON); null/omitted = unchanged.</param>
+/// <param name="HashRouteMode">Additive (WP-11-A1, D-028 R4): SPA hash-route mode (§7.19); non-null replaces the
+/// persisted flag in the behavior document; null/omitted = unchanged (default off).</param>
+/// <param name="ClickDiscovery">Additive (WP-11-A1, D-028 R4): click-discovery settings (§5.6.4); non-null replaces
+/// the persisted document (absent knobs take engine defaults); null/omitted = unchanged.</param>
 public sealed record ConfigurationUpdateRequest(
     string? Name,
     string? Description,
@@ -322,7 +354,9 @@ public sealed record ConfigurationUpdateRequest(
     IReadOnlyList<string>? EnabledCategories = null,
     string? CaptureMode = null,
     CaptureSettingsWire? CaptureSettings = null,
-    RedirectCheckSettingsWire? RedirectChecks = null);
+    RedirectCheckSettingsWire? RedirectChecks = null,
+    bool? HashRouteMode = null,
+    ClickDiscoverySettingsWire? ClickDiscovery = null);
 
 /// <summary>Wire suppression scope.</summary>
 /// <param name="UrlId">Optional URL scope.</param>

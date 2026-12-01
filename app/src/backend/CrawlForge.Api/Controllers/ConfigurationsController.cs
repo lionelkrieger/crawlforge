@@ -143,7 +143,7 @@ public sealed class ConfigurationsController : ApiControllerBase
             now,
             now);
         configuration = ProjectWireMapper.ApplyExtensions(configuration, request.ContentScope, request.Rewrite, request.Consent, request.ZoneWeights,
-            request.CaptureMode, request.CaptureSettings, request.RedirectChecks);
+            request.CaptureMode, request.CaptureSettings, request.RedirectChecks, request.HashRouteMode, request.ClickDiscovery);
 
         var created = await _writes.CreateAsync(configuration, cancellationToken);
         return CreatedEnvelope(ProjectWireMapper.ToConfiguration(created, await LoadProfilesAsync(id, cancellationToken)));
@@ -303,8 +303,14 @@ public sealed class ConfigurationsController : ApiControllerBase
             return captureError;
         }
 
+        // WP-11-A1 (D-028 R4): click-discovery carrier (null = unchanged).
+        if (ValidateClickDiscovery(request.ClickDiscovery) is { } clickError)
+        {
+            return clickError;
+        }
+
         configuration = ProjectWireMapper.ApplyExtensions(configuration, request.ContentScope, request.Rewrite, request.Consent, request.ZoneWeights,
-            request.CaptureMode, request.CaptureSettings, request.RedirectChecks);
+            request.CaptureMode, request.CaptureSettings, request.RedirectChecks, request.HashRouteMode, request.ClickDiscovery);
 
         var updated = await _writes.UpdateAsync(configuration, cancellationToken);
         return OkEnvelope(ProjectWireMapper.ToConfiguration(updated, await LoadProfilesAsync(updated.ProjectId, cancellationToken)));
@@ -358,7 +364,46 @@ public sealed class ConfigurationsController : ApiControllerBase
             }
         }
 
-        return ValidateCaptureFields(request.CaptureMode, request.CaptureSettings);
+        if (ValidateCaptureFields(request.CaptureMode, request.CaptureSettings) is { } captureError)
+        {
+            return captureError;
+        }
+
+        return ValidateClickDiscovery(request.ClickDiscovery);
+    }
+
+    /// <summary>
+    /// WP-11-A1 (D-028 R4): validates the additive click-discovery carrier (§5.6.4).
+    /// The per-page budget must be positive when provided; safety-exclusion entries
+    /// must be non-empty. Null/absent = not configured (no validation).
+    /// </summary>
+    private ObjectResult? ValidateClickDiscovery(ClickDiscoverySettingsWire? clickDiscovery)
+    {
+        if (clickDiscovery is null)
+        {
+            return null;
+        }
+
+        var fieldErrors = new List<ApiFieldError>();
+        if (clickDiscovery.PerPageClickBudget is < 1)
+        {
+            fieldErrors.Add(new ApiFieldError("clickDiscovery.perPageClickBudget", "Must be at least 1."));
+        }
+
+        if (clickDiscovery.SafetyExclusions is not null)
+        {
+            for (var index = 0; index < clickDiscovery.SafetyExclusions.Count; index++)
+            {
+                if (string.IsNullOrWhiteSpace(clickDiscovery.SafetyExclusions[index]))
+                {
+                    fieldErrors.Add(new ApiFieldError($"clickDiscovery.safetyExclusions[{index}]", "Must not be empty."));
+                }
+            }
+        }
+
+        return fieldErrors.Count > 0
+            ? ValidationError("One or more click-discovery settings are invalid.", fieldErrors)
+            : null;
     }
 
     /// <summary>

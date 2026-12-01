@@ -163,7 +163,11 @@ internal static class ProjectWireMapper
             // members stay null on the wire (baseline non-JS behaviour).
             configuration.CaptureMode is { } mode ? EnumWireNames.ToWireValue(mode) : null,
             ToCaptureSettings(configuration.CaptureSettings),
-            ToRedirectChecks(configuration.RedirectChecks));
+            ToRedirectChecks(configuration.RedirectChecks),
+            // WP-11-A1 (D-028 R4): site-type carriers projected from the behavior
+            // document (ScopeRulesJson). Absent members stay null on the wire.
+            behavior["hashRouteMode"]?.GetValue<bool>(),
+            ToClickDiscovery(behavior["clickDiscovery"] as JsonObject));
     }
 
     /// <summary>Projects the capture settings document onto the wire (null stays null).</summary>
@@ -179,6 +183,41 @@ internal static class ProjectWireMapper
                 settings.RenderingPoolSize,
                 settings.PatternOverrides?.Select(o => new CapturePatternOverrideWire(
                     o.Pattern, EnumWireNames.ToWireValue(o.Capture))).ToList());
+
+    /// <summary>
+    /// WP-11-A1 (D-028 R4): projects the click-discovery behavior member
+    /// (<c>clickDiscovery</c> in ScopeRulesJson) onto the wire. Null stays null;
+    /// absent knobs stay null (the producer applies engine defaults).
+    /// </summary>
+    /// <param name="document">Stored click-discovery object, when present.</param>
+    /// <returns>Wire click-discovery settings, or null.</returns>
+    public static ClickDiscoverySettingsWire? ToClickDiscovery(JsonObject? document)
+    {
+        if (document is null)
+        {
+            return null;
+        }
+
+        IReadOnlyList<string>? exclusions = null;
+        if (document["safetyExclusions"] is JsonArray nodes)
+        {
+            var list = new List<string>();
+            foreach (var node in nodes)
+            {
+                if (node is JsonValue value && value.TryGetValue<string>(out var text))
+                {
+                    list.Add(text);
+                }
+            }
+
+            exclusions = list;
+        }
+
+        return new ClickDiscoverySettingsWire(
+            document["enabled"]?.GetValue<bool>(),
+            document["perPageClickBudget"]?.GetValue<int>(),
+            exclusions);
+    }
 
     /// <summary>Projects the CR-029 redirect toggles onto the wire (null stays null).</summary>
     public static RedirectCheckSettingsWire? ToRedirectChecks(RedirectCheckSettings? checks) =>
@@ -437,7 +476,9 @@ internal static class ProjectWireMapper
         ZoneWeightSettingsWire? zoneWeights,
         string? captureMode = null,
         CaptureSettingsWire? captureSettings = null,
-        RedirectCheckSettingsWire? redirectChecks = null)
+        RedirectCheckSettingsWire? redirectChecks = null,
+        bool? hashRouteMode = null,
+        ClickDiscoverySettingsWire? clickDiscovery = null)
     {
         if (contentScope is not null)
         {
@@ -503,7 +544,54 @@ internal static class ProjectWireMapper
             configuration = configuration with { RedirectChecks = ToRedirectChecksDocument(redirectChecks) };
         }
 
+        // WP-11-A1 (D-028 R4): site-type carriers merge into the EXISTING behavior
+        // document (ScopeRulesJson) — no schema migration, no new column. Absent/null
+        // preserves the stored member verbatim; a non-null clickDiscovery document
+        // REPLACES the stored one (absent knobs take engine defaults), mirroring the
+        // capture-settings convention. Sibling behavior keys are preserved (shallow merge).
+        if (hashRouteMode is not null || clickDiscovery is not null)
+        {
+            var behavior = ParseObject(configuration.ScopeRulesJson);
+            if (hashRouteMode is not null)
+            {
+                behavior["hashRouteMode"] = hashRouteMode;
+            }
+
+            if (clickDiscovery is not null)
+            {
+                behavior["clickDiscovery"] = ToClickDiscoveryDocument(clickDiscovery);
+            }
+
+            configuration = configuration with { ScopeRulesJson = behavior.ToJsonString() };
+        }
+
         return configuration;
+    }
+
+    /// <summary>
+    /// WP-11-A1 (D-028 R4): materializes the click-discovery behavior member.
+    /// Only provided knobs are written; absent knobs stay absent so the producer
+    /// (WP-11-02/05) applies its engine defaults (§5.6.4).
+    /// </summary>
+    private static JsonObject ToClickDiscoveryDocument(ClickDiscoverySettingsWire wire)
+    {
+        var document = new JsonObject();
+        if (wire.Enabled is { } enabled)
+        {
+            document["enabled"] = enabled;
+        }
+
+        if (wire.PerPageClickBudget is { } budget)
+        {
+            document["perPageClickBudget"] = budget;
+        }
+
+        if (wire.SafetyExclusions is not null)
+        {
+            document["safetyExclusions"] = new JsonArray(wire.SafetyExclusions.Select(s => (JsonNode)s).ToArray());
+        }
+
+        return document;
     }
 
     /// <summary>Host-mapping storage entry (API-owned payload shape).</summary>
