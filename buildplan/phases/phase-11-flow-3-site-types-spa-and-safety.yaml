@@ -281,9 +281,14 @@ workpieces:
       # files for the mandatory non-GET/HEAD safety gate (§5.6.4). WP-11-03 hands these off.
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Rendering\\CdpPageSession.cs"
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Rendering\\CdpConnection.cs"
+      # D-032: one minimal additive read-only InFlightStreamingCount property for the D-030 wait-rule
+      # DOM-streaming exemption (peer Rendering file granted under the wave-11A rendering-seam ownership).
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Rendering\\NetworkWaterfallRecorder.cs"
     deliverables:
       - "Click discovery (opt-in per configuration): click-only SPA navigation discovered as 'discovered by click' (/spa/markets, /spa/promotions, /spa/results); without it, the same controls reported as non-crawlable navigation"
       - "Safety rules enforced: only GET/HEAD-producing controls clicked; destructive-action patterns (Place bet, Deposit, Logout, buy/delete/pay) never triggered; no form filling; per-page click budget; every skipped control inventoried with reason"
+      - "Wait-rule DOM-streaming exemption (D-030/D-032): CdpPageSession.WaitForSettleAsync settles /live/odds.html without the 20s cap when streaming is the sole ongoing activity; additive InFlightStreamingCount on NetworkWaterfallRecorder; RenderWaitRule.cs unchanged; never fires on pure DOM churn or a genuinely-loading page"
+      - "Consent-state application CDP hook (WP-11-03 hand-off): safety-gated EvaluateAsync / ApplyConsentStateAsync on CdpPageSession; non-GET/HEAD gate active for consent AND click-discovery interaction windows"
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests --filter FullyQualifiedName~ClickDiscovery"
     done_when: "Phase-gate fixture run (js, click discovery on): click-only-navigation passes (three routes discovered by click); never-place-bet passes (nonGet == [] after the audit, no bet/deposit/logout control triggered); with click discovery off the controls appear in the non-crawlable navigation inventory."
