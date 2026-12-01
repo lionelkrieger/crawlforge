@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using CrawlForge.Contracts.Crawl;
+using CrawlForge.Crawler.Rendering.ClickDiscovery;
 using Microsoft.Extensions.Logging;
 using ConsoleMessage = CrawlForge.Contracts.Crawl.ConsoleMessage;
 
@@ -16,7 +17,7 @@ namespace CrawlForge.Crawler.Rendering;
 /// used for rendered traffic). Service workers are bypassed on every render
 /// (§7.19) and the registration fact is exposed.
 /// </summary>
-public sealed class CdpPageSession : IAsyncDisposable
+public sealed class CdpPageSession : IAsyncDisposable, IClickDiscoveryPage
 {
     private const int PollIntervalMs = 50;
 
@@ -76,6 +77,15 @@ public sealed class CdpPageSession : IAsyncDisposable
     private readonly Action<CdpEvent> _eventHandler;
     private bool _sawNavigationActivity;
     private int _disposed;
+
+    // §5.6.4 mandatory safety gate (WP-11-02, D-028 R5): while automated
+    // interaction runs (consent application or click discovery) every request
+    // other than GET/HEAD is blocked at this rendering control layer. The gate
+    // is a per-session instance flag (NOT AsyncLocal) so it is observed on the
+    // CDP receive loop. _fetchEnabled tracks Fetch.enable so it is sent once.
+    private bool _nonGetSafetyGate;
+    private bool _fetchEnabled;
+    private int _blockedNonGetRequests;
 
     /// <summary>Creates the page session (nothing is enabled until InitializeAsync).</summary>
     /// <param name="browser">Owning browser connection.</param>
@@ -222,6 +232,7 @@ public sealed class CdpPageSession : IAsyncDisposable
                     new Dictionary<string, object?> { ["urlPattern"] = "*", ["requestStage"] = "Request" },
                 },
             }, cancellationToken);
+            _fetchEnabled = true;
         }
     }
 
@@ -375,7 +386,118 @@ public sealed class CdpPageSession : IAsyncDisposable
         screenshot = string.IsNullOrEmpty(base64) ? [] : Convert.FromBase64String(base64);
 
         await MergeServiceWorkerRegistrationsAsync(cancellationToken);
-        return new PageCapture(finalUrl, html, screenshot);
+        var capture = new PageCapture(finalUrl, html, screenshot);
+
+        // §5.6.4 click discovery (WP-11-02, D-028 R5/R6): the ambient invocation
+        // flows from the engine call site (WP-11-05 wraps the capture call). Run
+        // AFTER the audit document is snapshotted above so clicking never corrupts
+        // the captured render. Isolated: a click-discovery fault never breaks the
+        // render (§5.6.2 failure isolation).
+        if (ClickDiscoveryScope.Current is { } invocation)
+        {
+            try
+            {
+                await ClickDiscoveryRunner.RunAsync(this, invocation, finalUrl, cancellationToken);
+            }
+            catch (Exception ex) when (ex is CdpCommandException or OperationCanceledException or IOException or ObjectDisposedException or InvalidOperationException)
+            {
+                _logger?.LogDebug(ex, "Click discovery isolated failure on {Url}; render capture preserved.", finalUrl);
+            }
+        }
+
+        return capture;
+    }
+
+    /// <summary>Count of non-GET/HEAD requests blocked by the §5.6.4 safety gate this session.</summary>
+    public int BlockedNonGetRequests => Volatile.Read(ref _blockedNonGetRequests);
+
+    /// <inheritdoc />
+    public async Task EnableNonGetSafetyGateAsync(CancellationToken cancellationToken = default)
+    {
+        _nonGetSafetyGate = true;
+        if (!_fetchEnabled)
+        {
+            await SendAsync("Fetch.enable", new Dictionary<string, object?>
+            {
+                ["patterns"] = new object[]
+                {
+                    new Dictionary<string, object?> { ["urlPattern"] = "*", ["requestStage"] = "Request" },
+                },
+            }, cancellationToken);
+            _fetchEnabled = true;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<JsonElement> EvaluateAsync(string expression, CancellationToken cancellationToken = default)
+    {
+        var result = await SendAsync("Runtime.evaluate", new Dictionary<string, object?>
+        {
+            ["expression"] = expression,
+            ["returnByValue"] = true,
+            ["awaitPromise"] = true,
+        }, cancellationToken);
+        return result.TryGetProperty("result", out var remote) && remote.TryGetProperty("value", out var value)
+            ? value
+            : default;
+    }
+
+    /// <summary>Reads the current <c>location.href</c>.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The current absolute URL.</returns>
+    public Task<string> GetCurrentUrlAsync(CancellationToken cancellationToken = default) =>
+        EvaluateStringAsync("location.href", cancellationToken);
+
+    /// <summary>
+    /// Consent-state application hook (WP-11-03 hand-off, D-028 R5). Applies a
+    /// consent state by clicking the configured accept/reject selector as a
+    /// SAME-DOCUMENT interaction before capture. Safety-compatible: enables the
+    /// non-GET/HEAD gate (layer 2) and refuses any target matching the built-in
+    /// destructive-action list (layer 1). 'none' (or unknown) performs no click.
+    /// WP-11-03 owns the planner/selector script; this is the CDP execution hook.
+    /// Per-state sampling dispatch is WP-11-05 (wave 11C).
+    /// </summary>
+    /// <param name="state">Consent state: none / accepted / rejected.</param>
+    /// <param name="acceptSelector">Selector clicked for 'accepted', when any.</param>
+    /// <param name="rejectSelector">Selector clicked for 'rejected', when any.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>True when a consent click was applied.</returns>
+    public async Task<bool> ApplyConsentStateAsync(string state, string? acceptSelector, string? rejectSelector, CancellationToken cancellationToken = default)
+    {
+        var normalized = (state ?? "none").Trim().ToLowerInvariant();
+        if (normalized is not ("accepted" or "rejected"))
+        {
+            return false;
+        }
+
+        var selector = normalized == "accepted" ? acceptSelector : rejectSelector;
+        if (string.IsNullOrWhiteSpace(selector))
+        {
+            return false;
+        }
+
+        // Layer 2: the gate is active before the consent click.
+        await EnableNonGetSafetyGateAsync(cancellationToken);
+
+        // Layer 1: never click a destructive target.
+        var description = await ReadElementDescriptionAsync(selector, cancellationToken);
+        if (new ClickDiscoverySettings().IsDestructive(description))
+        {
+            return false;
+        }
+
+        var value = await EvaluateAsync(ClickDiscoveryDomScripts.BuildClickScript(selector), cancellationToken);
+        return value.ValueKind == JsonValueKind.Object
+            && value.TryGetProperty("clicked", out var clicked)
+            && clicked.ValueKind == JsonValueKind.True;
+    }
+
+    private async Task<string> ReadElementDescriptionAsync(string selector, CancellationToken cancellationToken)
+    {
+        var script = "(() => { const el = document.querySelector(" + JsonSerializer.Serialize(selector)
+            + "); if (!el) return ''; return [el.textContent, el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('value'), el.id].filter(Boolean).join(' '); })()";
+        var value = await EvaluateAsync(script, cancellationToken);
+        return value.ValueKind == JsonValueKind.String ? value.GetString() ?? string.Empty : string.Empty;
     }
 
     /// <inheritdoc />
@@ -634,6 +756,29 @@ public sealed class CdpPageSession : IAsyncDisposable
                 return;
             }
 
+            var request = parameters.TryGetProperty("request", out var r) ? r : default;
+
+            // §5.6.4 MANDATORY safety gate (WP-11-02, D-028 R5): block EVERY
+            // non-GET/HEAD request while automated interaction runs (consent
+            // application or click discovery). This wins over resource blocking
+            // and the credential-header split — a click can never submit a form,
+            // place a bet, deposit, withdraw, log out or change data.
+            if (_nonGetSafetyGate)
+            {
+                var method = request.TryGetProperty("method", out var m) ? m.GetString() : null;
+                if (!string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(method, "HEAD", StringComparison.OrdinalIgnoreCase))
+                {
+                    Interlocked.Increment(ref _blockedNonGetRequests);
+                    await SendAsync("Fetch.failRequest", new Dictionary<string, object?>
+                    {
+                        ["requestId"] = requestId,
+                        ["errorReason"] = "BlockedByClient",
+                    }, CancellationToken.None);
+                    return;
+                }
+            }
+
             var resourceType = parameters.TryGetProperty("resourceType", out var type) ? type.GetString() ?? "Other" : "Other";
             if (_blockedResourceTypes.Contains(resourceType))
             {
@@ -645,7 +790,6 @@ public sealed class CdpPageSession : IAsyncDisposable
                 return;
             }
 
-            var request = parameters.TryGetProperty("request", out var r) ? r : default;
             var url = request.TryGetProperty("url", out var u) ? u.GetString() : null;
             var isInScope = url is not null
                 && Uri.TryCreate(url, UriKind.Absolute, out var requestUri)
