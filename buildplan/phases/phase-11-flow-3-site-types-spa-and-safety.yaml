@@ -347,9 +347,10 @@ workpieces:
   - workpiece_id: "WP-11-04"
     title: "Site-Type, Click-Discovery & Consent Configuration UI + Safety Inventory Views"
     phase_id: "phase-11"
-    status: "in_progress"
+    status: "completed"
     assigned_agent: "cf-wp-11-04"
     started_at: "2026-12-01T05:15:00Z"
+    completed_at: "2026-12-01T05:50:00Z"
     parallel_group: "wave-11B"
     depends_on_workpieces: ["WP-11-01", "WP-11-02", "WP-11-03", "WP-11-A1", "WP-11-A2"]
     context_files:
