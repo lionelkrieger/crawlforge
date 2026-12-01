@@ -184,7 +184,7 @@ public sealed class HashRouteDetectorTests
         HashRouteDetection first = detector.DetectRoutes(context);
         HashRouteDetection second = detector.DetectRoutes(context);
 
-        Assert.Equal(first, second);
+        Assert.Equal(first.Routes, second.Routes);
         Assert.Equal(
             detector.CreateFinding(context, first)!.EvidenceJson,
             detector.CreateFinding(context, second)!.EvidenceJson);

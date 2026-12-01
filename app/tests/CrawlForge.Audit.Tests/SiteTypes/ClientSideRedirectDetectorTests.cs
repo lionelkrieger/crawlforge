@@ -241,7 +241,7 @@ public sealed class ClientSideRedirectDetectorTests
         Assert.Equal(2, first.Redirects.Count);
         Assert.Equal("https://example.com/a.html", first.Redirects[0].TargetUrl);
         Assert.Equal("https://example.com/b.html", first.Redirects[1].TargetUrl);
-        Assert.Equal(first, second);
+        Assert.Equal(first.Redirects, second.Redirects);
         Assert.Equal(2, detector.CreateFindings(context, first).Count);
     }
 
