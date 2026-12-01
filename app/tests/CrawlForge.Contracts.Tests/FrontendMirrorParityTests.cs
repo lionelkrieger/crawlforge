@@ -196,6 +196,34 @@ public class FrontendMirrorParityTests
     }
 
     [Fact]
+    public void ConsentStateMirrorMatchesTheBackendVocabulary()
+    {
+        // WP-11-A2 (D-029): the consent-state tokens mirror the locked backend set.
+        string[] wire = ExtractConstArray(File.ReadAllText(VocabularyTs), "CONSENT_STATE_WIRE_VALUES");
+        Assert.Equal(ConsentStateTokens.All, wire);
+    }
+
+    [Fact]
+    public void ConsentSettingsWireShapeCarriesTheAdditiveConsentStates()
+    {
+        // WP-11-A2 (D-029): the consent settings mirror gains the optional
+        // consentStates member plus the ConsentStates/ConsentPlatformSelector
+        // interfaces; the beaconPatterns member is untouched.
+        string projects = File.ReadAllText(ProjectsTs);
+        Assert.Contains("readonly consentStates?: ConsentStates | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly beaconPatterns?: readonly BeaconPattern[] | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("export interface ConsentStates {", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly states: readonly ConsentStateWire[];", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly platformSelectors?: readonly ConsentPlatformSelector[] | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly sampleSize?: number | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly sampleEveryUrl?: boolean | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("export interface ConsentPlatformSelector {", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly platform: string;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly acceptSelector?: string | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly rejectSelector?: string | null;", projects, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void UrlRecordWireShapeCarriesCaptureProvenance()
     {
         string audits = File.ReadAllText(AuditsTs);

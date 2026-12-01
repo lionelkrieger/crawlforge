@@ -309,6 +309,12 @@ public sealed class ConfigurationsController : ApiControllerBase
             return clickError;
         }
 
+        // WP-11-A2 (D-029): consent-state definitions (null = unchanged).
+        if (ValidateConsentStates(request.Consent?.ConsentStates) is { Count: > 0 } consentErrors)
+        {
+            return ValidationError("One or more consent-state settings are invalid.", consentErrors);
+        }
+
         configuration = ProjectWireMapper.ApplyExtensions(configuration, request.ContentScope, request.Rewrite, request.Consent, request.ZoneWeights,
             request.CaptureMode, request.CaptureSettings, request.RedirectChecks, request.HashRouteMode, request.ClickDiscovery);
 
@@ -369,7 +375,18 @@ public sealed class ConfigurationsController : ApiControllerBase
             return captureError;
         }
 
-        return ValidateClickDiscovery(request.ClickDiscovery);
+        if (ValidateClickDiscovery(request.ClickDiscovery) is { } clickError)
+        {
+            return clickError;
+        }
+
+        // WP-11-A2 (D-029): consent-state definitions (§14.2.1).
+        if (ValidateConsentStates(request.Consent?.ConsentStates) is { Count: > 0 } consentErrors)
+        {
+            return ValidationError("One or more consent-state settings are invalid.", consentErrors);
+        }
+
+        return null;
     }
 
     /// <summary>

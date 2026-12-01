@@ -156,6 +156,12 @@ public sealed class ProjectsController : ApiControllerBase
             project = project with { ScopeSummary = request.ScopeSummary.Length == 0 ? null : request.ScopeSummary };
         }
 
+        // WP-11-A2 (D-029): consent-state definitions (§14.2.1; null = unchanged).
+        if (ValidateConsentStates(request.Consent?.ConsentStates) is { Count: > 0 } consentErrors)
+        {
+            return ValidationError("One or more consent-state settings are invalid.", consentErrors);
+        }
+
         project = ProjectWireMapper.ApplyExtensions(project, request.ContentScope, request.Rewrite, request.Consent, request.ZoneWeights);
         project = project with { UpdatedAt = DateTimeOffset.UtcNow };
 

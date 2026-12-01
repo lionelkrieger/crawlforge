@@ -77,7 +77,7 @@ internal static class ProjectWireMapper
             project.UpdatedAt,
             ToContentScope(project.ContentScope, profiles),
             ToRewrite(project.RewriteRulesJson, project.HostMappingJson),
-            ToConsent(project.ConsentModeEnabled, project.BeaconPatternsJson),
+            ToConsent(project.ConsentModeEnabled, project.BeaconPatternsJson, project.ConsentStatesJson),
             ToZoneWeights(project.ZoneWeightsJson, project.SerpBudgets));
 
     public static ConfigurationSummaryWire ToConfigurationSummary(CrawlConfigurationDto configuration)
@@ -155,7 +155,7 @@ internal static class ProjectWireMapper
             behavior["virtualRobotsTxt"]?.GetValue<string>(),
             ToContentScope(configuration.ContentScope, profiles),
             ToRewrite(configuration.RewriteRulesJson, configuration.HostMappingJson),
-            ToConsent(configuration.ConsentModeEnabled, configuration.BeaconPatternsJson),
+            ToConsent(configuration.ConsentModeEnabled, configuration.BeaconPatternsJson, configuration.ConsentStatesJson),
             ToZoneWeights(configuration.ZoneWeightsJson, configuration.SerpBudgets),
             scopeRules,
             enabledCategories,
@@ -288,13 +288,72 @@ internal static class ProjectWireMapper
         return new RewriteSettingsWire(rules, mappings);
     }
 
-    public static ConsentSettingsWire? ToConsent(bool? consentModeEnabled, string? beaconPatternsJson) =>
-        consentModeEnabled is null && beaconPatternsJson is null
+    public static ConsentSettingsWire? ToConsent(bool? consentModeEnabled, string? beaconPatternsJson, string? consentStatesJson) =>
+        consentModeEnabled is null && beaconPatternsJson is null && consentStatesJson is null
             ? null
             : new ConsentSettingsWire(
                 consentModeEnabled ?? false,
                 beaconPatternsJson is not null,
-                DeserializeBeaconPatterns(beaconPatternsJson));
+                DeserializeBeaconPatterns(beaconPatternsJson),
+                DeserializeConsentStates(consentStatesJson));
+
+    /// <summary>
+    /// WP-11-A2 (D-029): serializes wire consent-state definitions to the canonical
+    /// camelCase document persisted in the schema-v7 <c>ConsentStatesJson</c> column.
+    /// Only provided knobs are written; absent knobs stay absent so the producer
+    /// (WP-11-03/04) applies its engine defaults (§14.2.1).
+    /// </summary>
+    public static string SerializeConsentStates(ConsentStatesWire states)
+    {
+        var document = new JsonObject
+        {
+            ["states"] = new JsonArray(states.States.Select(s => (JsonNode)s).ToArray()),
+        };
+        if (states.PlatformSelectors is not null)
+        {
+            document["platformSelectors"] = new JsonArray(states.PlatformSelectors
+                .Select(p => (JsonNode)new JsonObject
+                {
+                    ["platform"] = p.Platform,
+                    ["acceptSelector"] = p.AcceptSelector,
+                    ["rejectSelector"] = p.RejectSelector,
+                }).ToArray());
+        }
+
+        if (states.SampleSize is { } sampleSize)
+        {
+            document["sampleSize"] = sampleSize;
+        }
+
+        if (states.SampleEveryUrl is { } everyUrl)
+        {
+            document["sampleEveryUrl"] = everyUrl;
+        }
+
+        return document.ToJsonString();
+    }
+
+    /// <summary>
+    /// WP-11-A2 (D-029): projects the stored consent-state column back onto the
+    /// wire. Null column → null member (absent). Malformed payloads yield null
+    /// rather than failing the read (baseline-preserving, beaconPatterns discipline).
+    /// </summary>
+    public static ConsentStatesWire? DeserializeConsentStates(string? consentStatesJson)
+    {
+        if (string.IsNullOrWhiteSpace(consentStatesJson))
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<ConsentStatesWire>(consentStatesJson, ApiJsonOptions.Default);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>
     /// WP-10-A3 (D-027): serializes wire beacon patterns to the canonical
@@ -444,10 +503,19 @@ internal static class ProjectWireMapper
                 ? SerializeBeaconPatterns(consent.BeaconPatterns)
                 : consent.BeaconDetectionEnabled ? project.BeaconPatternsJson ?? "[]" : null;
 
+            // WP-11-A2 (D-029): consent-state definitions persist to the NEW
+            // schema-v7 consent_states_json column. Absent/null PRESERVES the
+            // stored value (differs from beaconPatterns null-clears); a non-null
+            // document replaces it. beacon_patterns_json is untouched.
+            string? consentStatesJson = consent.ConsentStates is not null
+                ? SerializeConsentStates(consent.ConsentStates)
+                : project.ConsentStatesJson;
+
             project = project with
             {
                 ConsentModeEnabled = consent.ConsentModeV2Enabled,
                 BeaconPatternsJson = beaconPatternsJson,
+                ConsentStatesJson = consentStatesJson,
             };
         }
 
@@ -505,10 +573,19 @@ internal static class ProjectWireMapper
                 ? SerializeBeaconPatterns(consent.BeaconPatterns)
                 : consent.BeaconDetectionEnabled ? configuration.BeaconPatternsJson ?? "[]" : null;
 
+            // WP-11-A2 (D-029): consent-state definitions persist to the NEW
+            // schema-v7 consent_states_json column. Absent/null PRESERVES the
+            // stored value (differs from beaconPatterns null-clears); a non-null
+            // document replaces it. beacon_patterns_json is untouched.
+            string? consentStatesJson = consent.ConsentStates is not null
+                ? SerializeConsentStates(consent.ConsentStates)
+                : configuration.ConsentStatesJson;
+
             configuration = configuration with
             {
                 ConsentModeEnabled = consent.ConsentModeV2Enabled,
                 BeaconPatternsJson = beaconPatternsJson,
+                ConsentStatesJson = consentStatesJson,
             };
         }
 

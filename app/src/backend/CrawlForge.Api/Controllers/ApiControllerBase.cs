@@ -1,4 +1,5 @@
 using CrawlForge.Contracts.Common;
+using CrawlForge.Contracts.Constants;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CrawlForge.Api.Controllers;
@@ -151,5 +152,56 @@ public abstract class ApiControllerBase : ControllerBase
 
         sortBy = sort;
         return true;
+    }
+
+    /// <summary>
+    /// WP-11-A2 (D-029): validates the additive consent-state definitions (§14.2.1).
+    /// At least one locked state token (none/accepted/rejected) is required when the
+    /// member is present; the sampling cap must be positive when provided; platform
+    /// selector entries need a non-empty platform. Null/absent = no validation.
+    /// </summary>
+    /// <param name="states">Wire consent-state definitions, when present.</param>
+    /// <returns>Field-level reasons; empty when valid.</returns>
+    protected static IReadOnlyList<ApiFieldError> ValidateConsentStates(ConsentStatesWire? states)
+    {
+        var errors = new List<ApiFieldError>();
+        if (states is null)
+        {
+            return errors;
+        }
+
+        if (states.States.Count == 0)
+        {
+            errors.Add(new ApiFieldError("consent.consentStates.states", "Select at least one consent state."));
+        }
+
+        for (var index = 0; index < states.States.Count; index++)
+        {
+            if (!ConsentStateTokens.All.Contains(states.States[index], StringComparer.Ordinal))
+            {
+                errors.Add(new ApiFieldError(
+                    $"consent.consentStates.states[{index}]",
+                    $"Unknown consent state '{states.States[index]}'; use none/accepted/rejected."));
+            }
+        }
+
+        if (states.SampleSize is < 1)
+        {
+            errors.Add(new ApiFieldError("consent.consentStates.sampleSize", "Must be at least 1."));
+        }
+
+        if (states.PlatformSelectors is not null)
+        {
+            for (var index = 0; index < states.PlatformSelectors.Count; index++)
+            {
+                if (string.IsNullOrWhiteSpace(states.PlatformSelectors[index].Platform))
+                {
+                    errors.Add(new ApiFieldError(
+                        $"consent.consentStates.platformSelectors[{index}].platform", "Must not be empty."));
+                }
+            }
+        }
+
+        return errors;
     }
 }

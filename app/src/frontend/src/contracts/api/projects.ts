@@ -15,7 +15,7 @@
 
 import type { EntityId, IsoTimestamp } from '../common/primitives';
 import type { ListQuery } from '../common/pagination';
-import type { CaptureModeWire, PatternCaptureWire } from './vocabulary';
+import type { CaptureModeWire, ConsentStateWire, PatternCaptureWire } from './vocabulary';
 
 /**
  * Crawl limit overrides. `null`/absent means unlimited — the Unlimited
@@ -117,6 +117,40 @@ export interface ConsentSettings {
    * value; an empty array clears it. The two existing bools are unchanged.
    */
   readonly beaconPatterns?: readonly BeaconPattern[] | null;
+  /**
+   * Additive (WP-11-A2, D-029): consent-state definitions (§14.2.1) persisted to
+   * the NEW schema-v7 consent_states_json column on both projects and
+   * configurations. Absent/null PRESERVES the stored value (unlike beaconPatterns
+   * null-clears). The beaconPatterns member and beacon_patterns_json are untouched.
+   */
+  readonly consentStates?: ConsentStates | null;
+}
+
+/**
+ * Consent-state definitions (FS-CRAWL-001 §14.2.1; additive WP-11-A2, D-029).
+ * Selects one or more consent states for rendered capture, optional custom
+ * platform selectors, and the multi-state sampling behaviour. Mirrors
+ * ConsentStatesWire; the multi-state producer is WP-11-03/04.
+ */
+export interface ConsentStates {
+  /** Selected consent-state tokens (none/accepted/rejected); at least one required. */
+  readonly states: readonly ConsentStateWire[];
+  /** Custom platform consent selectors (§14.2.1); null/absent = built-in selectors only. */
+  readonly platformSelectors?: readonly ConsentPlatformSelector[] | null;
+  /** Multi-state sampling cap in URLs (§14.2.1: about 20 by default); null/absent = engine default. */
+  readonly sampleSize?: number | null;
+  /** True renders every URL in all selected states; null/absent/false = sample (default). */
+  readonly sampleEveryUrl?: boolean | null;
+}
+
+/** Custom consent selectors for one platform (§14.2.1; WP-11-A2). */
+export interface ConsentPlatformSelector {
+  /** Platform identifier (for example "Cookiebot" or a custom name). */
+  readonly platform: string;
+  /** CSS selector that accepts consent; null/absent = built-in/none. */
+  readonly acceptSelector?: string | null;
+  /** CSS selector that rejects consent; null/absent = built-in/none. */
+  readonly rejectSelector?: string | null;
 }
 
 /**

@@ -67,10 +67,45 @@ public sealed record BeaconPatternWire(string Name, string Pattern, string Targe
 /// pattern content persisted to the existing <c>BeaconPatternsJson</c> column.
 /// Absent/null preserves the stored value; an empty array clears it. The two
 /// existing bools are unchanged.</param>
+/// <param name="ConsentStates">Additive (WP-11-A2, D-029): consent-state definitions
+/// (§14.2.1) persisted to the NEW schema-v7 <c>ConsentStatesJson</c> column on both
+/// projects and configurations. Absent/null PRESERVES the stored value (unlike
+/// beaconPatterns null-clears). The beaconPatterns member and beacon_patterns_json
+/// column are untouched.</param>
 public sealed record ConsentSettingsWire(
     bool ConsentModeV2Enabled,
     bool BeaconDetectionEnabled,
-    IReadOnlyList<BeaconPatternWire>? BeaconPatterns = null);
+    IReadOnlyList<BeaconPatternWire>? BeaconPatterns = null,
+    ConsentStatesWire? ConsentStates = null);
+
+/// <summary>Wire consent-state definitions (FS-CRAWL-001 §14.2.1; additive
+/// WP-11-A2, D-029). Selects one or more consent states for rendered capture,
+/// optional custom platform selectors, and the multi-state sampling behaviour.
+/// Persisted as a camelCase JSON document in the schema-v7 <c>consent_states_json</c>
+/// column. The multi-state rendering producer is WP-11-03/04; this is the carrier.</summary>
+/// <param name="States">Selected consent-state tokens (<see cref="Constants.ConsentStateTokens"/>:
+/// none/accepted/rejected); at least one required when the member is present.</param>
+/// <param name="PlatformSelectors">Custom platform consent selectors (§14.2.1: built-in
+/// selectors operate Cookiebot/OneTrust/CookieYes/Complianz/Agency Support Consent; a custom
+/// selector may be configured for any other platform). Null/empty = built-in selectors only.</param>
+/// <param name="SampleSize">Multi-state sampling cap in URLs (§14.2.1: about 20 by default,
+/// configurable); null = engine default. Ignored when <paramref name="SampleEveryUrl"/> is true.</param>
+/// <param name="SampleEveryUrl">True renders every URL in all selected states; null/false =
+/// sample (the §14.2.1 default).</param>
+public sealed record ConsentStatesWire(
+    IReadOnlyList<string> States,
+    IReadOnlyList<ConsentPlatformSelectorWire>? PlatformSelectors = null,
+    int? SampleSize = null,
+    bool? SampleEveryUrl = null);
+
+/// <summary>Custom consent selectors for one platform (§14.2.1; WP-11-A2).</summary>
+/// <param name="Platform">Platform identifier (for example "Cookiebot" or a custom name).</param>
+/// <param name="AcceptSelector">CSS selector that accepts consent; null = built-in/none.</param>
+/// <param name="RejectSelector">CSS selector that rejects consent; null = built-in/none.</param>
+public sealed record ConsentPlatformSelectorWire(
+    string Platform,
+    string? AcceptSelector = null,
+    string? RejectSelector = null);
 
 /// <summary>Wire DOM-zone link-equity weights and SERP options.</summary>
 /// <param name="ZoneWeights">Zone key → weight map.</param>

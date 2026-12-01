@@ -131,6 +131,23 @@ export function isCaptureModeWire(value: unknown): value is CaptureModeWire {
   return typeof value === 'string' && (CAPTURE_MODE_WIRE_VALUES as readonly string[]).includes(value);
 }
 
+// ── ConsentState (§14.2.1; WP-11-A2, D-029) ──────────────────────────────────
+
+/**
+ * Consent-state REST wire values (FS-CRAWL-001 §14.2.1). A configuration selects
+ * one or more states for rendered capture: none (no interaction), accepted,
+ * rejected. Mirrors the backend ConsentStateTokens vocabulary.
+ */
+export const CONSENT_STATE_WIRE_VALUES = ['none', 'accepted', 'rejected'] as const;
+
+/** One selected consent state (consent.consentStates.states wire field). */
+export type ConsentStateWire = (typeof CONSENT_STATE_WIRE_VALUES)[number];
+
+/** Narrows an unknown wire value to a known consent-state wire value. */
+export function isConsentStateWire(value: unknown): value is ConsentStateWire {
+  return typeof value === 'string' && (CONSENT_STATE_WIRE_VALUES as readonly string[]).includes(value);
+}
+
 /** PatternCaptureMode REST wire values (explicit per-pattern overrides). */
 export const PATTERN_CAPTURE_WIRE_VALUES = ['non-rendered', 'rendered'] as const;
 

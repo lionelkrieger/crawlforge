@@ -16,6 +16,7 @@ import {
   AUDIT_CATEGORY_WIRE_VALUES,
   CAPTURE_MODE_WIRE_VALUES,
   CAPTURE_SOURCE_WIRE_VALUES,
+  CONSENT_STATE_WIRE_VALUES,
   CONTENT_ARTIFACT_KIND_WIRE_VALUES,
   DISCOVERY_SOURCE_WIRE_VALUES,
   FINDING_RULE_KEYS,
@@ -28,6 +29,7 @@ import {
   isAuditCategoryWire,
   isCaptureModeWire,
   isCaptureSourceWire,
+  isConsentStateWire,
   isContentArtifactKindWire,
   isDiscoverySourceWire,
   isKnownFindingRuleKey,
@@ -38,7 +40,8 @@ import {
 import type {
   AuditConfiguration,
   ConfigurationCreateRequest,
-  ConfigurationUpdateRequest
+  ConfigurationUpdateRequest,
+  ConsentStates
 } from './projects';
 import type { AuditSummary, RenderBrowser, UrlArtifactsResponse, UrlRecordSummary } from './audits';
 import type { RenderTestResponse, RenderedNetworkEntry } from './tools';
@@ -360,6 +363,34 @@ describe('configuration wire shapes accept the additive fields', () => {
     expect(update.hashRouteMode).toBe(false);
     // Null document preserves the stored click-discovery settings (absent/null semantics).
     expect(update.clickDiscovery).toBeNull();
+  });
+
+  it('accepts the additive consent-state definitions (§14.2.1, WP-11-A2)', () => {
+    expect(CONSENT_STATE_WIRE_VALUES).toEqual(['none', 'accepted', 'rejected']);
+    for (const token of CONSENT_STATE_WIRE_VALUES) {
+      expect(isConsentStateWire(token)).toBe(true);
+    }
+    expect(isConsentStateWire('dismissed')).toBe(false);
+
+    const consentStates: ConsentStates = {
+      states: ['none', 'accepted', 'rejected'],
+      platformSelectors: [{ platform: 'Cookiebot', acceptSelector: '#accept', rejectSelector: '#reject' }],
+      sampleSize: 20,
+      sampleEveryUrl: false
+    };
+    const create: ConfigurationCreateRequest = {
+      name: 'Fixture consent states',
+      startUrls: ['http://127.0.0.1:47311/'],
+      consent: { consentModeV2Enabled: false, beaconDetectionEnabled: false, consentStates }
+    };
+    const update: ConfigurationUpdateRequest = {
+      consent: { consentModeV2Enabled: false, beaconDetectionEnabled: false, consentStates }
+    };
+    expect(create.consent?.consentStates).toEqual(consentStates);
+    expect(update.consent?.consentStates).toEqual(consentStates);
+    // Absent/null preserves the stored value (carrier semantics).
+    const preserve: ConfigurationUpdateRequest = { consent: { consentModeV2Enabled: false, beaconDetectionEnabled: false, consentStates: null } };
+    expect(preserve.consent?.consentStates).toBeNull();
   });
 
   it('accepts captureSource and discoverySource on URL rows', () => {
