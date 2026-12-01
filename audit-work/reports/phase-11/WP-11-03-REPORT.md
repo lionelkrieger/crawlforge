@@ -3,7 +3,7 @@
 **Builder:** cf-wp-11-a1 · **Wave:** 11A (concurrent with cf-wp-11-01, cf-wp-11-02) · **Owner rulings:** D-028 R5/R8/R9/R12, D-029
 **Spec:** architecture 03/03 §5.6.2 (wait rule) · architecture 04/06 §14.2/§14.2.1 (consent states)
 **Acceptance:** criterion #54 (live-websocket); #50 owned/closed by phase-10 WP-10-04 (D-028 R8) — WP-11-03 re-verifies consent only.
-**Status:** CODE-COMPLETE — awaiting lead build/test verification. Wait-rule product change HELD (Tier-2 owner escalation pending).
+**Status:** CODE-COMPLETE — in lead proof pass. Tier-2 wait-rule enhancement APPROVED (D-030 option a) → WP-11-02 implements; WP-11-03 settled-without-cap assertion HELD until that commit lands.
 
 ## Commits (per item)
 
@@ -36,12 +36,13 @@ Depends on WP-11-A1 (accepted, ledger `43cd7f9`) + WP-11-A2 (accepted, ledger `e
 - [NetworkWaterfallRecorder.cs](app/src/backend/CrawlForge.Crawler/Rendering/NetworkWaterfallRecorder.cs) — `IsStreaming` excludes websocket/eventsource resource types, SSE/ndjson MIME, chunked-no-length, pending-age threshold; `InFlightNonStreamingCount`/`LastActivityAgeMs`.
 - Phase-10 baseline (not owned): `Rendering/Cdp/RenderWaitRuleTests.cs`, `NetworkWaterfallRecorderTests.cs`, `CdpControlLayerConformanceTests.cs:303`, `CaptureModes/RenderBudgetHeadroomTests.cs`.
 
-### ⚠ Tier-2 escalation — "settles WITHOUT hitting the cap" (owner ruling pending)
+### Tier-2 escalation — "settles WITHOUT hitting the cap" (RESOLVED: D-030 approved, option a)
 The brief/deliverable wording "re-verify `/live/odds.html` settles **without hitting the cap**" is **not currently true** on the fixture: `server.mjs:71-74` pushes a websocket frame every 300 ms and `pages.mjs:151-162` writes `#odds.textContent` on each frame → a DOM mutation every 300 ms, faster than the 500 ms quiet window. The network side is quiet (websocket excluded) but the **raw `MutationObserver` in `CdpPageSession` has no streaming-DOM exemption**, so the DOM never settles and the wait runs to the hard cap. Phase-10 D2 only guarantees an at-cap **rendered** capture (not timeout-to-raw); live-websocket is criterion **#54 (phase-11)**, never gated in phase 10.
 
 - Lead independently verified and **escalated to the owner as a wait-rule ENHANCEMENT** (reverses D-028 R9 "re-verify, don't rebuild").
-- **HOLD on any wait-rule product change.** I built provable re-verification only; no second wait rule.
-- **If the owner approves a DOM-streaming exemption**, it lands in **WP-11-02's `CdpPageSession`** (single rendering seam owner, R5), and Item A then gains a `settled-without-cap` assertion. `done_when` ("live-websocket passes — settles, no 20 s cap") is **not met by re-verification alone**; it depends on that ruling + WP-11-02 implementation.
+- **RESOLVED — owner APPROVED the DOM-streaming exemption (D-030, option a).** Routed to **WP-11-02** to implement in `CdpPageSession.WaitForSettleAsync` (`RenderWaitRule.cs` unchanged — the exemption is upstream of the pure rule, in the DOM-quiet observer). Single rendering seam owner, R5.
+- **HOLD on the `settled-without-cap` assertion until WP-11-02's exemption commit lands** (it would fail against the current at-cap behavior). My existing provable Item A facts stay valid. **Follow-up:** once WP-11-02 lands it, add the settled-without-cap re-verification assertion to `LiveWebsocketWaitRuleReVerificationTests` / `WaitRuleConformanceTests` and ping the lead. `done_when` ("live-websocket passes — settles, no 20 s cap") is met by the WP-11-02 exemption + that follow-up assertion, not by re-verification alone.
+- **No wait-rule product change by WP-11-03** — provable re-verification only; no second wait rule.
 
 ---
 
@@ -110,6 +111,6 @@ dotnet test app/tests/CrawlForge.Intelligence.Tests --filter FullyQualifiedName~
 Both filters match the new namespaces (`CrawlForge.Crawler.Tests.WaitRules`, `CrawlForge.Intelligence.Tests.Consent`).
 
 ## Open items
-- **Tier-2 wait-rule enhancement** — owner ruling pending; `done_when` live-websocket "settles, no cap" depends on it + WP-11-02. Item A asserts settled-without-cap once approved.
+- **Tier-2 wait-rule enhancement — D-030 APPROVED (option a).** WP-11-02 implements the DOM-streaming exemption in `CdpPageSession.WaitForSettleAsync`; once landed, WP-11-03 adds the settled-without-cap assertion to Item A (HOLD until then). `done_when` live-websocket "settles, no cap" depends on that commit + the follow-up assertion.
 - **Phase-gate fixture run (js)** + UI walk (UI-04 → UI-16) — lead/acceptance harness; not started by this builder.
 - Per-state engine dispatch + CDP application — WP-11-05 / WP-11-02 (hand-off above).
