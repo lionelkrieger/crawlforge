@@ -115,6 +115,67 @@ public sealed class AuditArtifactsController : ApiControllerBase
         return OkEnvelope(wire);
     }
 
+    /// <summary>
+    /// Reads the non-crawlable navigation inventory of an audit (additive route
+    /// <c>audits.getNavigationInventory</c>, WP-11-A1/D-028 R3; FS-CRAWL-001
+    /// §5.6.4/§7.19, CAP-A-X17; UI-12/13). Every stored
+    /// <see cref="ContentArtifactKind.NavigationInventory"/> artifact's rows are
+    /// concatenated and paged (offset/limit). This is a read-only projection of
+    /// artifacts the click-discovery producer (WP-11-02/05) stored through the
+    /// content store; the route performs no writes and starts no rendering. The
+    /// 404 envelope is identical to the sibling URL-detail/artifact routes.
+    /// </summary>
+    /// <param name="id">Audit identifier.</param>
+    /// <param name="offset">Page offset.</param>
+    /// <param name="limit">Page size.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Enveloped, paged navigation-inventory rows.</returns>
+    [HttpGet("{id:long}/navigation-inventory")]
+    public async Task<ObjectResult> GetNavigationInventoryAsync(
+        long id,
+        [FromQuery] int offset = 0,
+        [FromQuery] int limit = 50,
+        CancellationToken cancellationToken = default)
+    {
+        if (await _audits.GetByIdAsync(id, cancellationToken) is null)
+        {
+            return NotFoundError($"Audit {id} does not exist.");
+        }
+
+        // Gather every NavigationInventory artifact of the audit (paged through
+        // the index so a large audit is never silently truncated), deserializing
+        // each stored camelCase array into the locked row shape.
+        var filters = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["auditId"] = id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["kind"] = nameof(ContentArtifactKind.NavigationInventory),
+        };
+        var rows = new List<NavigationInventoryRow>();
+        var artifactOffset = 0;
+        while (true)
+        {
+            var artifactPage = await _artifacts.ListAsync(
+                BindListQuery(artifactOffset, MaxPageSize, null, false, filters), cancellationToken);
+            foreach (var artifact in artifactPage.Items)
+            {
+                if (await ReadJsonArrayAsync<NavigationInventoryRow>(artifact, cancellationToken) is { } stored)
+                {
+                    rows.AddRange(stored);
+                }
+            }
+
+            artifactOffset += artifactPage.Items.Count;
+            if (artifactPage.Items.Count == 0 || artifactOffset >= artifactPage.TotalCount)
+            {
+                break;
+            }
+        }
+
+        var query = BindListQuery(offset, limit, null, false);
+        var pageRows = rows.Skip(query.Offset).Take(query.Limit).ToList();
+        return OkEnvelope(pageRows, new PaginationMetadata(query.Offset, query.Limit, rows.Count));
+    }
+
     private async Task<string?> ReadTextAsync(ContentArtifactDto artifact, CancellationToken cancellationToken)
     {
         await using var stream = await _contentStore.OpenReadAsync(artifact.StorageKey, cancellationToken);

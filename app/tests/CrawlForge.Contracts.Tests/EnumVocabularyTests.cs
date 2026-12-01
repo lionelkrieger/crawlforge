@@ -265,12 +265,13 @@ public class EnumVocabularyTests
     {
         // Amendment WP-10-A1 (D-021): the rendered-capture network waterfall is
         // stored as its own artifact kind (§5.6.2; WP-10-01 render result).
-        // WP-10-A2 (D-023) appended ConsoleLog = 4, so the catalog holds five.
+        // WP-10-A2 appended ConsoleLog = 4 and WP-11-A1 NavigationInventory = 5,
+        // so the catalog holds six.
         Assert.Equal(0, (int)ContentArtifactKind.Body);
         Assert.Equal(1, (int)ContentArtifactKind.Screenshot);
         Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
-        Assert.Equal(5, Enum.GetValues<ContentArtifactKind>().Length);
+        Assert.Equal(6, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("networkwaterfall", EnumWireNames.ToWireValue(ContentArtifactKind.NetworkWaterfall));
     }
 
@@ -286,7 +287,7 @@ public class EnumVocabularyTests
         Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
         Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
-        Assert.Equal(5, Enum.GetValues<ContentArtifactKind>().Length);
+        Assert.Equal(6, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("consolelog", EnumWireNames.ToWireValue(ContentArtifactKind.ConsoleLog));
         Assert.Equal("body", EnumWireNames.ToWireValue(ContentArtifactKind.Body));
         Assert.Equal("screenshot", EnumWireNames.ToWireValue(ContentArtifactKind.Screenshot));
@@ -296,6 +297,29 @@ public class EnumVocabularyTests
         Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("CONSOLELOG", out var upper));
         Assert.Equal(ContentArtifactKind.ConsoleLog, upper);
         Assert.False(EnumWireNames.TryParse<ContentArtifactKind>("console-log", out _));
+    }
+
+    [Fact]
+    public void ContentArtifactKindAppendsNavigationInventoryWithoutMovingParentValues()
+    {
+        // Amendment WP-11-A1 (D-028 R3): the non-crawlable navigation inventory
+        // (FS-CRAWL-001 §5.6.4/§7.19; CAP-A-X17) is stored as its own artifact
+        // kind, one camelCase JSON array of NavigationInventoryRow per URL. The
+        // new member is the next free value after ConsoleLog = 4; parent numbers
+        // and wire tokens stay frozen (lowercase convention, no hyphen).
+        Assert.Equal(0, (int)ContentArtifactKind.Body);
+        Assert.Equal(1, (int)ContentArtifactKind.Screenshot);
+        Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
+        Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
+        Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
+        Assert.Equal(5, (int)ContentArtifactKind.NavigationInventory);
+        Assert.Equal(6, Enum.GetValues<ContentArtifactKind>().Length);
+        Assert.Equal("navigationinventory", EnumWireNames.ToWireValue(ContentArtifactKind.NavigationInventory));
+        Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("navigationinventory", out var inventory));
+        Assert.Equal(ContentArtifactKind.NavigationInventory, inventory);
+        Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("NAVIGATIONINVENTORY", out var upper));
+        Assert.Equal(ContentArtifactKind.NavigationInventory, upper);
+        Assert.False(EnumWireNames.TryParse<ContentArtifactKind>("navigation-inventory", out _));
     }
 
     [Fact]

@@ -87,6 +87,8 @@ public class FrontendMirrorParityTests
     {
         string[] wire = ExtractConstArray(File.ReadAllText(VocabularyTs), "CONTENT_ARTIFACT_KIND_WIRE_VALUES");
         Assert.Equal(Enum.GetValues<ContentArtifactKind>().Select(EnumWireNames.ToWireValue), wire);
+        // WP-11-A1 (D-028 R3): the navigation-inventory kind joins the frozen mirror.
+        Assert.Contains("navigationinventory", wire);
     }
 
     [Fact]

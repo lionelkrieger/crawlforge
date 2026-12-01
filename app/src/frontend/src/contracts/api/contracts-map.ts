@@ -61,6 +61,7 @@ import type {
   GraphQuery,
   LinkEdge,
   LinkListQuery,
+  NavigationInventoryRow,
   ReauditRequest,
   ReauditResponse,
   UrlArtifactsResponse,
@@ -339,6 +340,8 @@ export interface ApiRouteContracts {
   'analytics.coverage': RouteContract<AnalyticsCoverageQuery, readonly ContainerCoverage[], IdParams>;
   // Additive — per-URL render artifacts (WP-10-A2 amendment, §5.6.3/§5.6.2)
   'audits.getUrlArtifacts': RouteContract<EmptyRequest, UrlArtifactsResponse, IdParams & { readonly urlId: string }>;
+  // Additive — non-crawlable navigation inventory (WP-11-A1 amendment, D-028 R3, §5.6.4/§7.19)
+  'audits.getNavigationInventory': RouteContract<ListQuery, readonly NavigationInventoryRow[], IdParams>;
 }
 
 /** Request payload type of a route (query for GET/DELETE, body for POST/PUT). */

@@ -9,8 +9,8 @@
     "storage": "architecture/02-data-and-persistence/02-complete-schema-catalog.md §9.2 + Appendix A; app/src/backend/CrawlForge.Data.Repositories/SchemaNames.cs + EntityMapping.cs"
   },
   "rest": {
-    "expectedGroups": 90,
-    "expectedOperations": 110,
+    "expectedGroups": 91,
+    "expectedOperations": 111,
     "operations": [
       {
         "key": "health.get",
@@ -1251,6 +1251,21 @@
           "UrlArtifactsWireConformanceTests.StoredArtifacts_ReachTheRealRouteWire",
           "UrlArtifactsWireConformanceTests.MissingArtifacts_AreAllNull",
           "UrlArtifactsWireConformanceTests.UnknownAuditAndUrl_UseSiblingNotFoundEnvelope"
+        ]
+      },
+      {
+        "key": "audits.getNavigationInventory",
+        "method": "GET",
+        "path": "/api/audits/{id}/navigation-inventory",
+        "group": "audits-navigation-inventory",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": [
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "NavigationInventoryWireConformanceTests.StoredInventory_ReachTheRealRouteWire",
+          "NavigationInventoryWireConformanceTests.PagedInventory_RespectsOffsetAndLimit",
+          "NavigationInventoryWireConformanceTests.EmptyInventory_ReturnsEmptyPage",
+          "NavigationInventoryWireConformanceTests.UnknownAudit_UsesSiblingNotFoundEnvelope"
         ]
       }
     ]

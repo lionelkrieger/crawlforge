@@ -1,10 +1,11 @@
 /**
  * Route catalog contract tests: the frozen catalog must mirror the REST
- * spec exactly — 90 route groups (51 baseline rows of FS-CRAWL-001 §10.2 +
- * 39 additive rows: FS-CRAWL-002 Appendix B plus amendment rows), expanding
- * to 110 method+path operations. Expected paths below are transcribed
+ * spec exactly — 91 route groups (51 baseline rows of FS-CRAWL-001 §10.2 +
+ * 40 additive rows: FS-CRAWL-002 Appendix B plus amendment rows), expanding
+ * to 111 method+path operations. Expected paths below are transcribed
  * verbatim from the spec tables. WP-10-04 (UI-21 amendment) added
- * settings.browser; WP-10-A2 (D-023) added audits.getUrlArtifacts.
+ * settings.browser; WP-10-A2 (D-023) added audits.getUrlArtifacts;
+ * WP-11-A1 (D-028 R3) added audits.getNavigationInventory.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -148,17 +149,18 @@ const ADDITIVE_OPERATIONS: readonly string[] = [
   'POST /api/tools/llms-validate',
   'GET /api/audits/{id}/analytics',
   'GET /api/audits/{id}/analytics/coverage',
-  'GET /api/audits/{id}/urls/{urlId}/artifacts'
+  'GET /api/audits/{id}/urls/{urlId}/artifacts',
+  'GET /api/audits/{id}/navigation-inventory'
 ];
 
 const routeKeys = Object.keys(API_ROUTES) as ApiRouteKey[];
 const operationOf = (key: ApiRouteKey): string => `${API_ROUTES[key].method} ${API_ROUTES[key].path}`;
 
-describe('route catalog coverage (90 routes: 51 baseline + 39 additive)', () => {
-  it('expands to exactly 110 unique method+path operations', () => {
-    expect(routeKeys).toHaveLength(110);
+describe('route catalog coverage (91 routes: 51 baseline + 40 additive)', () => {
+  it('expands to exactly 111 unique method+path operations', () => {
+    expect(routeKeys).toHaveLength(111);
     const operations = routeKeys.map(operationOf);
-    expect(new Set(operations).size).toBe(110);
+    expect(new Set(operations).size).toBe(111);
   });
 
   it('mirrors every baseline operation verbatim', () => {
@@ -169,11 +171,11 @@ describe('route catalog coverage (90 routes: 51 baseline + 39 additive)', () => 
 
   it('mirrors every additive operation verbatim', () => {
     const additive = routeKeys.filter((key) => API_ROUTES[key].additive).map(operationOf);
-    expect(additive).toHaveLength(39);
+    expect(additive).toHaveLength(40);
     expect(new Set(additive)).toEqual(new Set(ADDITIVE_OPERATIONS));
   });
 
-  it('groups operations into exactly 90 spec rows (51 baseline + 39 additive)', () => {
+  it('groups operations into exactly 91 spec rows (51 baseline + 40 additive)', () => {
     const baselineGroups = new Set(
       routeKeys.filter((key) => !API_ROUTES[key].additive).map((key) => API_ROUTES[key].group)
     );
@@ -181,12 +183,12 @@ describe('route catalog coverage (90 routes: 51 baseline + 39 additive)', () => 
       routeKeys.filter((key) => API_ROUTES[key].additive).map((key) => API_ROUTES[key].group)
     );
     expect(baselineGroups.size).toBe(51);
-    expect(additiveGroups.size).toBe(39);
+    expect(additiveGroups.size).toBe(40);
     // No group mixes baseline and additive operations.
     for (const group of additiveGroups) {
       expect(baselineGroups.has(group)).toBe(false);
     }
-    expect(baselineGroups.size + additiveGroups.size).toBe(90);
+    expect(baselineGroups.size + additiveGroups.size).toBe(91);
   });
 
   it('marks exactly the two non-JSON routes as non-enveloped', () => {

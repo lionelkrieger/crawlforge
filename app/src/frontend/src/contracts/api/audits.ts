@@ -307,6 +307,23 @@ export interface UrlArtifactsResponse {
   readonly renderBrowser?: RenderBrowser | null;
 }
 
+/**
+ * One non-crawlable navigation inventory row (additive route
+ * `audits.getNavigationInventory`, WP-11-A1/D-028 R3; FS-CRAWL-001 §5.6.4/§7.19,
+ * CAP-A-X17; UI-12/13). Mirrors the backend NavigationInventoryRow record
+ * (Contracts/Crawl/RenderingContracts.cs) and the stored NavigationInventory
+ * artifact payload: a control that changes route/state without a crawlable
+ * `<a href>`. The producer is WP-11-02/05; this is the read contract.
+ */
+export interface NavigationInventoryRow {
+  /** Display description of the triggering control (text, label, role, selector). */
+  readonly control: string;
+  /** Why the control is non-crawlable (e.g. "click-only route", "postback"). */
+  readonly reason: string;
+  /** URL of the page on which the control was inventoried. */
+  readonly page: string;
+}
+
 /** Crawl health card of the dashboard summary. */
 export interface CrawlHealth {
   readonly totalUrls: number;

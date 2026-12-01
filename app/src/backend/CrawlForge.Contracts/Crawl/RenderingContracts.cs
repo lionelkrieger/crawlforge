@@ -115,3 +115,25 @@ public sealed record RenderedNetworkEntry(
 /// <param name="Text">Message text.</param>
 /// <param name="Timestamp">Capture timestamp (UTC).</param>
 public sealed record ConsoleMessage(string Level, string Text, DateTimeOffset Timestamp);
+
+/// <summary>
+/// One non-crawlable navigation inventory row (FS-CRAWL-001 §5.6.4/§7.19;
+/// amendment WP-11-A1, D-028 R3; CAP-A-X17). A control that changes the route or
+/// page state without a crawlable &lt;a href&gt; — click listeners, buttons and
+/// router links, menus, tabs, "load more" controls, postback triggers.
+/// <para>
+/// Storage shape (locked for the WP-11-02/05 producer): a camelCase JSON array of
+/// these rows, one <see cref="Enums.ContentArtifactKind.NavigationInventory"/>
+/// artifact per URL, written through the content store exactly like the
+/// console-log / network-waterfall arrays. The read route
+/// <c>GET /api/audits/{id}/navigation-inventory</c> deserializes the stored arrays
+/// directly into this shape and pages the concatenated rows; the producer's
+/// camelCase serializer options are the read authority (NetworkWaterfall precedent).
+/// </para>
+/// </summary>
+/// <param name="Control">Display description of the triggering control (text,
+/// label, role or selector identifying the element).</param>
+/// <param name="Reason">Why the control is non-crawlable (for example
+/// "click-only route", "postback", "state change without URL change").</param>
+/// <param name="Page">URL of the page on which the control was inventoried.</param>
+public sealed record NavigationInventoryRow(string Control, string Reason, string Page);

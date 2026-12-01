@@ -38,6 +38,13 @@ public enum ContentArtifactKind
     /// one JSON array per URL (architecture 03/03 §5.6.2; the UI-13 rendered
     /// tab's console viewer).</summary>
     ConsoleLog = 4,
+
+    /// <summary>Additive (WP-11-A1, D-028 R3): non-crawlable navigation inventory
+    /// (FS-CRAWL-001 §5.6.4/§7.19; CAP-A-X17). One camelCase JSON array of
+    /// <see cref="Crawl.NavigationInventoryRow"/> per URL, listing the controls
+    /// that change route/state without a crawlable &lt;a href&gt;. The producer is
+    /// WP-11-02/05; the read route is audits.getNavigationInventory (UI-12/13).</summary>
+    NavigationInventory = 5,
 }
 
 /// <summary>

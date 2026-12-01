@@ -141,13 +141,16 @@ describe('capture-mode vocabularies (§5.6.1)', () => {
     expect(isDiscoverySourceWire('crawler')).toBe(false);
   });
 
-  it('appends the network-waterfall and console-log artifact kinds without moving baseline kinds', () => {
+  it('appends the network-waterfall, console-log and navigation-inventory artifact kinds without moving baseline kinds', () => {
     expect(CONTENT_ARTIFACT_KIND_WIRE_VALUES).toEqual([
-      'body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog'
+      'body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory'
     ]);
     expect(isContentArtifactKindWire('networkwaterfall')).toBe(true);
     expect(isContentArtifactKindWire('rendereddom')).toBe(true);
     expect(isContentArtifactKindWire('rendered-dom')).toBe(false);
+    // WP-11-A1 (D-028 R3): non-crawlable navigation inventory (§5.6.4/§7.19).
+    expect(isContentArtifactKindWire('navigationinventory')).toBe(true);
+    expect(isContentArtifactKindWire('navigation-inventory')).toBe(false);
   });
 });
 

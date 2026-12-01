@@ -177,8 +177,10 @@ export function isDiscoverySourceWire(value: unknown): value is DiscoverySourceW
  * rendered URL (§5.6.2; WP-10-01 render result, CR-031 image sizes).
  * WP-10-A2 (D-023) appends consolelog: rendered-capture console messages,
  * one JSON array per URL (§5.6.2).
+ * WP-11-A1 (D-028 R3) appends navigationinventory: the non-crawlable navigation
+ * inventory, one JSON array of rows per URL (§5.6.4/§7.19; CAP-A-X17).
  */
-export const CONTENT_ARTIFACT_KIND_WIRE_VALUES = ['body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog'] as const;
+export const CONTENT_ARTIFACT_KIND_WIRE_VALUES = ['body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory'] as const;
 
 /** Content-store artifact kind wire value. */
 export type ContentArtifactKindWire = (typeof CONTENT_ARTIFACT_KIND_WIRE_VALUES)[number];

@@ -32,8 +32,9 @@ public sealed class RestEnvelopeConformanceTests
     {
         var catalog = RouteCatalog.ParseFrozenCatalog();
         // WP-10-04: +settings.browser; WP-10-A2: +audits.getUrlArtifacts
-        // (GET /api/audits/{id}/urls/{urlId}/artifacts).
-        Assert.Equal(110, catalog.Count);
+        // (GET /api/audits/{id}/urls/{urlId}/artifacts); WP-11-A1:
+        // +audits.getNavigationInventory (GET /api/audits/{id}/navigation-inventory).
+        Assert.Equal(111, catalog.Count);
 
         // Disposable entities created BY this sweep (only these are deleted).
         var sweepProject = await Rest.PostDataAsync(_fixture.Http, "/api/projects", new
@@ -497,6 +498,7 @@ public sealed class RestEnvelopeConformanceTests
             case "audits.listUrls":
             case "audits.getUrl":
             case "audits.getUrlArtifacts":
+            case "audits.getNavigationInventory":
             case "audits.listLinks":
             case "audits.listFindings":
             case "audits.summary":
