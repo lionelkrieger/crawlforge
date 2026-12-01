@@ -6,6 +6,7 @@ using CrawlForge.Api.Controllers;
 using CrawlForge.Api.Hubs;
 using CrawlForge.Audit.ContentQuality;
 using CrawlForge.Audit.Indexability;
+using CrawlForge.Audit.Indexability.SiteTypes;
 using CrawlForge.Audit.LinkGraph;
 using CrawlForge.Audit.Pipeline;
 using CrawlForge.Audit.Scoring;
@@ -24,6 +25,7 @@ using CrawlForge.Crawler.Fetching;
 using CrawlForge.Crawler.Frontier;
 using CrawlForge.Crawler.ListMode;
 using CrawlForge.Crawler.Politeness;
+using CrawlForge.Crawler.Rendering.ClickDiscovery;
 using CrawlForge.Crawler.Sitemaps;
 using CrawlForge.Crawler.Traps;
 using CrawlForge.Crawler.Waf;
@@ -793,6 +795,14 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         var respectRobots = behavior?["respectRobotsTxt"]?.GetValue<bool>() ?? true;
         var maxResponseBytes = behavior?["maxResponseBytes"]?.GetValue<long>() ?? 10L * 1024 * 1024;
         var virtualRobotsBody = behavior?["virtualRobotsTxt"]?.GetValue<string>();
+
+        // WP-11-05 B (WP-11-02 dispatch contract): project the additive
+        // behavior["clickDiscovery"] carrier onto the engine settings (absent/null
+        // → discovery OFF, the §5.6 baseline). ONE per-audit DOM-signature dedup
+        // set lives for the whole audit (repeated components triggered once).
+        var clickDiscoverySettings = ClickDiscoverySettings.FromBehaviorDocument(behavior?["clickDiscovery"] as JsonObject);
+        var clickDedup = new ClickDiscoveryDedup();
+
         var scopeConfig = scopeParse.Config;
         var canonicalizer = new UrlCanonicalizer(scopeConfig.Canonicalization);
         var profile = CrawlRequestProfile.Create(scopeConfig.UserAgent, scopeConfig.Headers, scopeConfig.Cookies);
@@ -1483,10 +1493,23 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                 // artifacts and stamps CaptureSource. Render failures are
                 // isolated — the URL keeps its raw capture (§5.6.2). Rendered
                 // traffic is CDP-direct (CR-006); the proxy stays non-rendered.
-                var captureOutcome = await capture.CaptureAsync(new Crawler.Capture.RenderedCaptureRequest(
-                    auditId, urlId, urlRecord.CanonicalUrl, urlRecord.Path, entry.Depth,
-                    document, bodyBytes.Length, configuration,
-                    captureDevice, captureInfiniteScroll, captureConsole), ct);
+                // WP-11-05 B (WP-11-02 dispatch contract): wrap the EXISTING capture
+                // call in the ambient click-discovery scope. The invocation flows via
+                // AsyncLocal into the frozen pool's CdpPageSession.CaptureAsync, which
+                // runs the engine AFTER the document snapshot (clicking never corrupts
+                // the captured render) and persists the click inventory rows. The
+                // discovered routes are enqueued below with DiscoverySource.Click.
+                var clickInvocation = new ClickDiscoveryInvocation(
+                    clickDiscoverySettings, auditId, urlId, urlRecord.CanonicalUrl, _contentStore, clickDedup);
+                Crawler.Capture.RenderedCaptureOutcome captureOutcome;
+                using (ClickDiscoveryScope.Begin(clickInvocation))
+                {
+                    captureOutcome = await capture.CaptureAsync(new Crawler.Capture.RenderedCaptureRequest(
+                        auditId, urlId, urlRecord.CanonicalUrl, urlRecord.Path, entry.Depth,
+                        document, bodyBytes.Length, configuration,
+                        captureDevice, captureInfiniteScroll, captureConsole), ct);
+                }
+
                 if (captureOutcome.Rendered && captureOutcome.RenderedDocument is not null)
                 {
                     // JS-only links become discovered-by-render rows; `seen`
@@ -1494,6 +1517,16 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                     // render-only targets carry DiscoverySource.Render.
                     await DiscoverLinksAsync(auditId, urlId, entry, captureOutcome.RenderedDocument,
                         seen, frontier, state, maxDepth, ctx, ct, DiscoverySource.Render);
+                }
+
+                // WP-11-05 B: click-discovered routes (history/hash route changes
+                // observed by the bounded click engine) enter the frontier as
+                // DiscoverySource.Click (locked WP-11-A1). `seen` dedupes against
+                // raw/render discovery so only genuinely click-only targets carry it.
+                if (clickInvocation.Result is { DiscoveredRoutes.Count: > 0 } clickResult)
+                {
+                    await EnqueueDiscoveredRoutesAsync(auditId, entry, clickResult.DiscoveredRoutes,
+                        seen, frontier, state, maxDepth, ctx, ct, DiscoverySource.Click);
                 }
                 if (captureOutcome.Findings.Count > 0)
                 {
@@ -2374,6 +2407,78 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         // persist into extracted_content / content_search_results /
         // snippet_results. Failure-isolated like the other additive surfaces.
         await PersistCustomContentAsync(context, ct);
+
+        // WP-11-05 A (WP-11-01 §4.3): merge the postback navigation-inventory rows
+        // (WP-11-01 producer) with the click rows the click-discovery runner persisted
+        // during capture (WP-11-02) into ONE NavigationInventory artifact per URL —
+        // lose neither. Failure-isolated like the other additive surfaces.
+        try
+        {
+            await MergeNavigationInventoryAsync(auditId, urlId, context, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Navigation inventory merge failed for URL {UrlId}; the page analysis continues.", urlId);
+        }
+    }
+
+    /// <summary>
+    /// WP-11-05 A: persists ONE merged <see cref="ContentArtifactKind.NavigationInventory"/>
+    /// artifact per URL. The click-discovery runner already persisted the click rows
+    /// during capture; when the postback detector finds rows, this reads those stored
+    /// click rows, adds the postback rows (deduped by control/reason/page) and
+    /// re-persists the union through the canonical writer (read-authority parity).
+    /// </summary>
+    private async Task MergeNavigationInventoryAsync(
+        long auditId, long urlId, PageAuditContext context, CancellationToken ct)
+    {
+        var postbackRows = new PostbackNavigationDetector().DetectPostbacks(context).InventoryRows;
+        if (postbackRows.Count == 0)
+        {
+            return; // Click rows (if any) were already persisted by the runner.
+        }
+
+        var artifacts = await _artifactReads.ListAsync(
+            new ListQuery(0, 20, new Dictionary<string, string>
+            {
+                ["auditId"] = auditId.ToString(),
+                ["urlId"] = urlId.ToString()
+            }), ct);
+        var inventory = artifacts.Items.FirstOrDefault(a => a.Kind == ContentArtifactKind.NavigationInventory);
+
+        var merged = new List<NavigationInventoryRow>();
+        var seenRows = new HashSet<(string Control, string Reason, string Page)>();
+        if (inventory is not null)
+        {
+            await using var stream = await _contentStore.OpenReadAsync(inventory.StorageKey, ct);
+            if (stream is not null)
+            {
+                using var memory = new MemoryStream();
+                await stream.CopyToAsync(memory, ct);
+                var clickRows = JsonSerializer.Deserialize<NavigationInventoryRow[]>(
+                    memory.ToArray(), NavigationInventoryArtifactWriter.JsonOptions) ?? [];
+                foreach (var row in clickRows)
+                {
+                    if (seenRows.Add((row.Control, row.Reason, row.Page)))
+                    {
+                        merged.Add(row);
+                    }
+                }
+            }
+        }
+
+        foreach (var row in postbackRows)
+        {
+            if (seenRows.Add((row.Control, row.Reason, row.Page)))
+            {
+                merged.Add(row);
+            }
+        }
+
+        if (merged.Count > 0)
+        {
+            await NavigationInventoryArtifactWriter.PersistAsync(_contentStore, auditId, urlId, merged, ct);
+        }
     }
 
     /// <summary>
@@ -2794,6 +2899,62 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             if (!admission.Admit)
             {
                 _logger.LogDebug("Audit {AuditId}: discovery skipped {Url} ({Reason}).", auditId, canonical, admission.SkipReason);
+                continue;
+            }
+
+            await frontier.EnqueueAsync(entry, ct);
+            state.Counters.Discovered++;
+        }
+    }
+
+    /// <summary>
+    /// WP-11-05 B/D: enqueues producer-discovered routes (click-discovery
+    /// <see cref="DiscoverySource.Click"/>; the same path serves hash-route capture)
+    /// into the frontier under the configured scope, canonicalization and per-audit
+    /// <c>seen</c> dedup — mirroring <see cref="DiscoverLinksAsync"/>'s enqueue path.
+    /// The URL row is created when the entry is dequeued (the crawl loop recipe).
+    /// </summary>
+    private async Task EnqueueDiscoveredRoutesAsync(
+        long auditId,
+        FrontierEntry source,
+        IReadOnlyList<ClickDiscoveredRoute> routes,
+        HashSet<string> seen,
+        IPriorityFrontier frontier,
+        AuditRunState state,
+        int maxDepth,
+        CrawlRunContext ctx,
+        CancellationToken ct,
+        DiscoverySource discoverySource)
+    {
+        foreach (var route in routes)
+        {
+            if (string.IsNullOrWhiteSpace(route.Url)
+                || !Uri.TryCreate(route.Url, UriKind.Absolute, out var resolved)
+                || resolved.Scheme is not ("http" or "https"))
+            {
+                continue;
+            }
+
+            var outcome = ctx.Canonicalizer.CanonicalizeDetailed(resolved.ToString(), source.Url);
+            var canonical = outcome.CanonicalUrl;
+            if (outcome.RemovedSessionSegments.Count > 0)
+            {
+                ctx.SessionSegmentPending.TryAdd(canonical, outcome);
+            }
+
+            var verdict = ctx.Scope.Evaluate(canonical);
+            if (verdict.Disposition != CrawlScopeDisposition.Enqueue
+                || source.Depth + 1 > maxDepth
+                || !seen.Add(canonical))
+            {
+                continue;
+            }
+
+            var entry = new FrontierEntry(canonical, new Uri(canonical).Host, source.Depth + 1, 0.5, discoverySource);
+            var admission = ctx.Admission.Admit(entry);
+            if (!admission.Admit)
+            {
+                _logger.LogDebug("Audit {AuditId}: click discovery skipped {Url} ({Reason}).", auditId, canonical, admission.SkipReason);
                 continue;
             }
 
