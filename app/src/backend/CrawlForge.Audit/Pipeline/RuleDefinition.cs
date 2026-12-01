@@ -114,6 +114,15 @@ public sealed class AuditRuleCatalog
         Seed(StructuredDataRuleKeys.HreflangConflict, AuditCategory.Internationalization, FindingSeverity.Warning, priority: 65, "low");
         Seed(StructuredDataRuleKeys.HreflangMissingReciprocity, AuditCategory.Internationalization, FindingSeverity.Warning, priority: 65, "low");
         Seed(StructuredDataRuleKeys.HreflangValid, AuditCategory.Internationalization, FindingSeverity.Pass, priority: 0);
+
+        // Phase 11 (WP-11-05 wiring; WP-11-01 §4): the §7.19 site-type rule family.
+        // Categories/severities match the accepted producers verbatim (locked
+        // WP-11-A1 keys, D-028 R2). Always-on detections (D-033); hash-route mode
+        // is the only wire toggle and gates capture, not the finding.
+        Seed(FindingRuleKeys.SpaHashRoute, AuditCategory.Indexability, FindingSeverity.Warning, priority: 60, "medium");
+        Seed(FindingRuleKeys.RedirectClientSide, AuditCategory.Indexability, FindingSeverity.Warning, priority: 65, "medium");
+        Seed(FindingRuleKeys.NavigationPostback, AuditCategory.Linking, FindingSeverity.Warning, priority: 55, "low");
+        Seed(FindingRuleKeys.PerformanceViewstateWeight, AuditCategory.Performance, FindingSeverity.Warning, priority: 45, "low");
     }
 
     /// <summary>Registers (or replaces) a rule definition additively.</summary>

@@ -4,6 +4,7 @@ using CrawlForge.Audit.Accessibility;
 using CrawlForge.Audit.ContentQuality;
 using CrawlForge.Audit.Custom;
 using CrawlForge.Audit.Indexability;
+using CrawlForge.Audit.Indexability.SiteTypes;
 using CrawlForge.Audit.LinkGraph;
 using CrawlForge.Audit.Pipeline;
 using CrawlForge.Audit.Scoring;
@@ -193,6 +194,11 @@ public sealed class EngineServicesModule : IHostModule
             p.GetRequiredService<IDbProvider>()));
         services.AddSingleton(p => new UrlStructureAnalyzer(
             p.GetRequiredService<IReadRepository<UrlRecordDto>>()));
+        // WP-11-05 (WP-11-01 §4): the §7.19 site-type rule family joins the
+        // per-URL rule host. Resolvable singleton so the engine can also call its
+        // DetectPostbacks/DetectHashRoutes/DetectClientSideRedirects wiring accessors
+        // (inventory merge + hash-route capture + client-redirect chain).
+        services.AddSingleton(p => new SiteTypeRuleAnalyzer());
         services.AddSingleton<IAuditRuleAnalyzer>(p =>
         {
             var scopeResolver = p.GetRequiredService<IContentScopeResolver>();
@@ -221,6 +227,7 @@ public sealed class EngineServicesModule : IHostModule
                 contentStore: p.GetRequiredService<IContentStore>());
             var urlStructure = p.GetRequiredService<UrlStructureAnalyzer>();
             var hreflangReciprocity = p.GetRequiredService<HreflangReciprocityRuleAnalyzer>();
+            var siteTypes = p.GetRequiredService<SiteTypeRuleAnalyzer>();
             return new AuditRuleHost(
             [
                 new AnalyzerRuleAdapter([], accessibility.AnalyzeAsync),
@@ -232,6 +239,7 @@ public sealed class EngineServicesModule : IHostModule
                 images,
                 urlStructure,
                 hreflangReciprocity,
+                siteTypes,
             ]);
         });
 
