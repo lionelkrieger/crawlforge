@@ -437,6 +437,10 @@ workpieces:
       # D-034: narrow additive ambient PRE-capture consent hook (ConsentStateInvocation) only
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Rendering\\CdpPageSession.cs"
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Rendering\\ConsentStateScope.cs"
+      # D-036 (owner): harness js config-setup enablement + t_live_websocket settling verdict (NOT expected-results.json/fixture)
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\harness\\audits.py"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\harness\\verdicts.py"
     deliverables:
       - "Site-type rule registration (DI + AuditRuleHost adapter + AuditRuleCatalog Seed for the 4 keys, per WP-11-01 report §4) + NavigationInventory merge of postback rows (WP-11-01) with click rows (WP-11-02) persisted per-URL"
       - "Click-discovery dispatch at the engine render-loop call site (ClickDiscoveryScope.Begin around the existing capture call; result.DiscoveredRoutes -> frontier with DiscoverySource.Click; per-audit dedup), per WP-11-02 hand-off — no Crawler/Capture edit"
