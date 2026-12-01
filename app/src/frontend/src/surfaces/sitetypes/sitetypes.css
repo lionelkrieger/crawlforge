@@ -1,0 +1,131 @@
+/* Site-type / click-discovery / consent surfaces (WP-11-04).
+   Dependency-free styling in the shell night/ember/signal language; mirrors the
+   explorer section/list idioms (urls.css) so the UI-12/13/16 views read as one
+   instrument. Prefixed cf-sitetypes- to avoid collisions with peer surfaces. */
+
+.cf-sitetypes-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cf-sitetypes-section > h4 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cf-sitetypes-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.cf-sitetypes-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--mantine-color-red-6, #e03131);
+}
+
+.cf-sitetypes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cf-sitetypes-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.cf-sitetypes-control {
+  font-family: var(--mantine-font-family-monospace, monospace);
+  font-size: 0.78rem;
+  word-break: break-word;
+}
+
+.cf-sitetypes-reason {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.cf-sitetypes-page {
+  font-size: 0.72rem;
+  opacity: 0.6;
+  word-break: break-all;
+}
+
+.cf-sitetypes-finding {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+}
+
+.cf-sitetypes-finding-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.cf-sitetypes-finding-rule {
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+.cf-sitetypes-finding-message {
+  font-size: 0.78rem;
+}
+
+.cf-sitetypes-evidence {
+  margin: 0;
+  font-size: 0.72rem;
+  opacity: 0.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cf-sitetypes-rule-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cf-sitetypes-rule-label {
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.cf-sitetypes-rule-description {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.cf-sitetypes-safety-floor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.cf-sitetypes-safety-chip {
+  font-family: var(--mantine-font-family-monospace, monospace);
+  font-size: 0.7rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
