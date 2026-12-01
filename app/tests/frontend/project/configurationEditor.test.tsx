@@ -179,22 +179,105 @@ describe('limits tab', () => {
   });
 });
 
-describe('later-phase controls (CR-022 disabled-with-note)', () => {
-  it('click discovery and site types are disabled with a phase-11 note', async () => {
+describe('phase-11 live tabs (WP-11-04)', () => {
+  it('click discovery toggle + budget + safety exclusions bind to the wire clickDiscovery', async () => {
+    const { container, latest } = await renderEditor();
+    await clickTab(container, 'Click discovery and site types');
+    const toggle = byTestId(container, 'config-click-discovery-enabled') as HTMLInputElement;
+    expect(toggle.disabled).toBe(false);
+    expect(toggle.checked).toBe(false); // spec baseline: OFF
+    click(toggle);
+    await flush();
+    expect(latest.current.clickDiscovery.enabled).toBe(true);
+
+    const budget = byTestId(container, 'config-click-budget') as HTMLInputElement;
+    typeInto(budget, '8');
+    await flush();
+    expect(latest.current.clickDiscovery.perPageClickBudget).toBe(8);
+
+    const exclusions = byTestId(container, 'config-safety-exclusions') as HTMLTextAreaElement;
+    typeInto(exclusions, 'place bet\nconfirm order');
+    await flush();
+    expect(latest.current.clickDiscovery.safetyExclusions).toEqual(['place bet', 'confirm order']);
+
+    // The built-in destructive floor is displayed (30 patterns, never removable).
+    expect(byTestIdAll(container, 'config-safety-builtin-chip')).toHaveLength(30);
+
+    const payload = configurationToUpdateRequest(latest.current);
+    expect(payload.clickDiscovery).toEqual({ enabled: true, perPageClickBudget: 8, safetyExclusions: ['place bet', 'confirm order'] });
+  });
+
+  it('hash-route mode toggle binds to the wire hashRouteMode', async () => {
+    const { container, latest } = await renderEditor();
+    await clickTab(container, 'Click discovery and site types');
+    const toggle = byTestId(container, 'config-hash-route-mode') as HTMLInputElement;
+    expect(toggle.disabled).toBe(false);
+    expect(toggle.checked).toBe(false); // off by default
+    click(toggle);
+    await flush();
+    expect(latest.current.hashRouteMode).toBe(true);
+    expect(configurationToUpdateRequest(latest.current).hashRouteMode).toBe(true);
+  });
+
+  it('site-type rules render read-only always-on (D-033); ViewState threshold stays disabled', async () => {
     const { container } = await renderEditor();
     await clickTab(container, 'Click discovery and site types');
-    expect(byTestId(container, 'config-click-discovery-section-note')!.textContent).toContain('engine lands in phase 11');
-    expect((byTestId(container, 'config-click-inventory') as HTMLInputElement).disabled).toBe(true);
-    expect((byTestId(container, 'config-site-hash-routes') as HTMLInputElement).disabled).toBe(true);
+    const rules = byTestIdAll(container, 'config-site-type-rule');
+    expect(rules).toHaveLength(6);
+    const keys = rules.map((node) => node.getAttribute('data-rule-key'));
+    expect(keys).toContain('spa.hash-route');
+    expect(keys).toContain('navigation.postback');
+    expect(keys).toContain('performance.viewstate-weight');
+    // The phase-12 ViewState threshold control remains disabled-with-note.
+    expect((byTestId(container, 'config-viewstate-threshold') as HTMLInputElement).disabled).toBe(true);
+    expect(byTestId(container, 'config-viewstate-threshold-section-note')!.textContent).toContain('later build');
   });
 
-  it('consent states are disabled with a phase-11 note', async () => {
-    const { container } = await renderEditor();
+  it('consent detection toggles bind to the consent bools (live)', async () => {
+    const { container, latest } = await renderEditor();
     await clickTab(container, 'Consent states');
-    expect(byTestId(container, 'config-consent-section-note')!.textContent).toContain('engine lands in phase 11');
-    expect((byTestId(container, 'config-consent-mode-v2') as HTMLInputElement).disabled).toBe(true);
+    const cm = byTestId(container, 'config-consent-mode-v2') as HTMLInputElement;
+    expect(cm.disabled).toBe(false);
+    expect(cm.checked).toBe(false);
+    click(cm);
+    await flush();
+    expect(latest.current.consent?.consentModeV2Enabled).toBe(true);
+    const beacon = byTestId(container, 'config-beacon-detection') as HTMLInputElement;
+    click(beacon);
+    await flush();
+    expect(latest.current.consent?.beaconDetectionEnabled).toBe(true);
   });
 
+  it('consent state checkboxes + sampling bind to consent.consentStates and merge on emit', async () => {
+    const { container, latest } = await renderEditor();
+    await clickTab(container, 'Consent states');
+    click(byTestId(container, 'config-consent-state-accepted') as HTMLInputElement);
+    await flush();
+    click(byTestId(container, 'config-consent-state-rejected') as HTMLInputElement);
+    await flush();
+    expect(latest.current.consentStates.states).toEqual(['none', 'accepted', 'rejected']);
+
+    click(byTestId(container, 'config-consent-sample-every') as HTMLInputElement);
+    await flush();
+    expect(latest.current.consentStates.sampleEveryUrl).toBe(true);
+
+    const payload = configurationToUpdateRequest(latest.current);
+    expect(payload.consent?.consentStates?.states).toEqual(['none', 'accepted', 'rejected']);
+    expect(payload.consent?.consentStates?.sampleEveryUrl).toBe(true);
+  });
+
+  it('a fresh configuration emits null clickDiscovery/consent (PRESERVE stored, D-029)', async () => {
+    const { container, latest } = await renderEditor();
+    await clickTab(container, 'Click discovery and site types');
+    await waitFor(() => byTestId(container, 'config-click-discovery-enabled') !== null);
+    const payload = configurationToUpdateRequest(latest.current);
+    expect(payload.clickDiscovery).toBeNull();
+    expect(payload.consent).toBeNull();
+    expect(payload.hashRouteMode).toBe(false);
+  });
+});
+
+describe('later-phase controls (CR-022 disabled-with-note)', () => {
   it('thresholds and extraction are disabled with phase-12 notes', async () => {
     const { container } = await renderEditor();
     await clickTab(container, 'Thresholds');
