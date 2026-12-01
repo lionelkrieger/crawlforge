@@ -44,6 +44,17 @@ import type {
   ZoneWeightSettings
 } from '../../contracts/api/projects';
 import type { CaptureModeWire } from '../../contracts/api/vocabulary';
+import {
+  clickDiscoveryFromWire,
+  clickDiscoveryToWire,
+  consentStatesFromWire,
+  consentToWire,
+  hashRouteModeFromWire,
+  DEFAULT_CLICK_DISCOVERY,
+  DEFAULT_CONSENT_STATES,
+  type ClickDiscoveryFormValue,
+  type ConsentStatesFormValue
+} from '../sitetypes/siteTypeModel';
 
 // ── Engine scope-rules document (CrawlScopeConfigParser shape) ──────────────
 
@@ -318,6 +329,24 @@ export interface ConfigurationFormValue {
   readonly captureMode: CaptureModeWire;
   /** §5.6.1/§5.6.2 capture knobs (wire `captureSettings`). */
   readonly captureSettings: CaptureSettingsFormValue;
+  /**
+   * §7.19 SPA hash-route mode (WP-11-A1 wire `hashRouteMode`), normalized
+   * (null/absent wire = off, the spec baseline). The only wire-backed site-type
+   * toggle (D-033); the other §7.19 rules are always-on detections.
+   */
+  readonly hashRouteMode: boolean;
+  /**
+   * §5.6.4 click discovery (WP-11-A1 wire `clickDiscovery`), normalized. The
+   * safetyExclusions member is the user extension list; the built-in destructive
+   * floor (sitetypes/siteTypeRules) is never removable.
+   */
+  readonly clickDiscovery: ClickDiscoveryFormValue;
+  /**
+   * §14.2.1 consent-state definitions (WP-11-A2 wire `consent.consentStates`),
+   * normalized. Absent/null wire PRESERVES the stored document (D-029); the form
+   * baseline is `none` only. Merged back under `consent` on emit.
+   */
+  readonly consentStates: ConsentStatesFormValue;
   readonly contentScope?: ContentScopeSettings;
   readonly rewrite?: RewriteSettings;
   readonly consent?: ConsentSettings;
@@ -364,6 +393,9 @@ export function defaultConfigurationForm(seedUrl?: string): ConfigurationFormVal
     redirectChecks: REDIRECT_CHECKS_ALL_ENABLED,
     captureMode: 'non-js',
     captureSettings: { ...DEFAULT_CAPTURE_SETTINGS, patternOverrides: [] },
+    hashRouteMode: false,
+    clickDiscovery: { ...DEFAULT_CLICK_DISCOVERY, safetyExclusions: [] },
+    consentStates: { ...DEFAULT_CONSENT_STATES, states: ['none'], platformSelectors: [] },
     rewrite: { rules: [], hostMappings: [] }
   };
 }
@@ -421,6 +453,9 @@ export function configurationFromWire(dto: ConfigurationWireDto): ConfigurationF
     redirectChecks: redirectChecksFromWire(dto.redirectChecks),
     captureMode: dto.captureMode ?? 'non-js',
     captureSettings: captureSettingsFromWire(dto.captureSettings),
+    hashRouteMode: hashRouteModeFromWire(dto.hashRouteMode),
+    clickDiscovery: clickDiscoveryFromWire(dto.clickDiscovery),
+    consentStates: consentStatesFromWire(dto.consent?.consentStates),
     ...(dto.contentScope ? { contentScope: dto.contentScope } : {}),
     ...(dto.rewrite ? { rewrite: dto.rewrite } : {}),
     ...(dto.consent ? { consent: dto.consent } : {}),
@@ -450,9 +485,14 @@ export function configurationToCreateRequest(value: ConfigurationFormValue): Con
     redirectChecks: redirectChecksToWire(value.redirectChecks),
     captureMode: value.captureMode,
     captureSettings: captureSettingsToWire(value.captureSettings),
+    hashRouteMode: value.hashRouteMode,
+    clickDiscovery: clickDiscoveryToWire(value.clickDiscovery),
     ...(value.contentScope ? { contentScope: value.contentScope } : {}),
     ...(value.rewrite ? { rewrite: value.rewrite } : {}),
-    ...(value.consent ? { consent: value.consent } : {}),
+    // Consent merges the normalized consent-states group back under `consent`,
+    // preserving the detection bools + beaconPatterns; null when nothing is
+    // configured (absent/null PRESERVES the stored document, D-029 / WP-10-A3).
+    consent: consentToWire(value.consent, value.consentStates),
     ...(value.zoneWeights ? { zoneWeights: value.zoneWeights } : {})
   };
 }
@@ -479,9 +519,14 @@ export function configurationToUpdateRequest(value: ConfigurationFormValue): Con
     redirectChecks: redirectChecksToWire(value.redirectChecks),
     captureMode: value.captureMode,
     captureSettings: captureSettingsToWire(value.captureSettings),
+    hashRouteMode: value.hashRouteMode,
+    clickDiscovery: clickDiscoveryToWire(value.clickDiscovery),
     ...(value.contentScope ? { contentScope: value.contentScope } : {}),
     ...(value.rewrite ? { rewrite: value.rewrite } : {}),
-    ...(value.consent ? { consent: value.consent } : {}),
+    // Consent merges the normalized consent-states group back under `consent`,
+    // preserving the detection bools + beaconPatterns; null when nothing is
+    // configured (absent/null PRESERVES the stored document, D-029 / WP-10-A3).
+    consent: consentToWire(value.consent, value.consentStates),
     ...(value.zoneWeights ? { zoneWeights: value.zoneWeights } : {})
   };
 }

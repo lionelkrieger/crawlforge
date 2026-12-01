@@ -11,26 +11,40 @@
  *  - Limits → wire `limits` (null = unlimited) + `aimd` (§3.8 form group).
  *  - Analysis categories → `enabledCategories` (scoring snapshot convention)
  *    + the four CR-029 redirect toggles → wire `redirectChecks` (WP-10-05).
- *  - Click discovery / Consent states → phase 11; Thresholds / Extraction /
- *    zone weights → phase 12 (disabled-with-note, CR-022).
+ *  - Click discovery and site types → wire `hashRouteMode` + `clickDiscovery`
+ *    (WP-11-A1); the remaining §7.19 site-type rules are always-on detections
+ *    shown read-only (D-033). Consent states → wire `consent.consentStates`
+ *    (WP-11-A2) + the detection bools (WP-11-04 live controls). Thresholds /
+ *    Extraction / zone weights → phase 12 (disabled-with-note, CR-022).
  *
  * @module surfaces/project/editorPanels
  */
 
 import { useState } from 'react';
-import { ActionIcon, Button, Group, NativeSelect, NumberInput, Select, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core';
+import { ActionIcon, Badge, Button, Checkbox, Group, NativeSelect, NumberInput, Select, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core';
 import type { CaptureModeWire, PatternCaptureWire } from '../../contracts/api/vocabulary';
+import type { ConsentPlatformSelector } from '../../contracts/api/projects';
 import type { CaptureSettingsFormValue, ConfigurationFormValue, ScopeRulesDocument } from './configurationModel';
 import {
   ANALYSIS_CATEGORIES,
   CRAWL_AS_PRESETS,
+  joinLines,
   presetFromUserAgent,
   REDIRECT_CHECK_CASES,
+  splitLines,
   toggleCategory,
   toggleRedirectCheck,
   userAgentForPreset,
   validateAimd
 } from './configurationModel';
+import {
+  CONSENT_STATES,
+  CONSENT_STATE_LABELS,
+  DEFAULT_CONSENT_SAMPLE_SIZE,
+  DEFAULT_PER_PAGE_CLICK_BUDGET,
+  toggleConsentState
+} from '../sitetypes/siteTypeModel';
+import { BUILT_IN_SAFETY_EXCLUSIONS, SITE_TYPE_RULES } from '../sitetypes/siteTypeRules';
 import { DisabledSection, FieldSection, KeyValueEditor, LaterPhaseSection, LimitField, PatternListField, ToggleRow } from './editorFields';
 
 /** Panel props: the whole form value + a whole-value change callback. */
@@ -686,20 +700,90 @@ export function AuthPanel({ value, onChange }: PanelProps) {
 
 // ── 8. Click discovery and site types (phase 11) ────────────────────────────
 
-export function ClickDiscoveryPanel({ value: _value, onChange: _onChange }: PanelProps) {
+export function ClickDiscoveryPanel({ value, onChange }: PanelProps) {
+  const click = value.clickDiscovery;
+  const setClick = (patch: Partial<typeof click>) => onChange({ ...value, clickDiscovery: { ...click, ...patch } });
   return (
     <Stack gap="md" data-testid="config-panel-click-discovery">
-      <LaterPhaseSection title="Click discovery" phase={11} feature="Non-crawlable navigation inventory (WP-11-02)" testid="config-click-discovery-section">
-        <ToggleRow label="Inventory clickable elements" checked={false} onChange={() => undefined} testid="config-click-inventory" disabled />
-        <ToggleRow label="Record click handlers" checked={false} onChange={() => undefined} testid="config-click-handlers" disabled />
-      </LaterPhaseSection>
-      <LaterPhaseSection title="Site-type rules" phase={11} feature="Hash routes, client redirects, postbacks, ViewState, rendered soft-404 (WP-11-01)" testid="config-site-types-section">
-        <ToggleRow label="Hash-route handling" checked={false} onChange={() => undefined} testid="config-site-hash-routes" disabled />
-        <ToggleRow label="Client-side redirect detection" checked={false} onChange={() => undefined} testid="config-site-client-redirects" disabled />
-        <ToggleRow label="Postback handling" checked={false} onChange={() => undefined} testid="config-site-postbacks" disabled />
-        <ToggleRow label="ViewState handling" checked={false} onChange={() => undefined} testid="config-site-viewstate" disabled />
-        <ToggleRow label="Rendered soft-404 detection" checked={false} onChange={() => undefined} testid="config-site-soft-404" disabled />
-      </LaterPhaseSection>
+      <FieldSection
+        title="Click discovery (§5.6.4)"
+        note="Opt-in. After a page settles, the engine clicks navigation controls that have no crawlable <a href>, within a per-page budget, and inventories every control. Destructive controls are NEVER triggered; discovered routes are marked discovered-by-click."
+        testid="config-click-discovery-section"
+      >
+        <ToggleRow
+          label="Enable click discovery"
+          description="Inventory and trigger non-crawlable navigation controls in rendered capture. Off by default (the spec baseline)."
+          checked={click.enabled}
+          onChange={(next) => setClick({ enabled: next })}
+          testid="config-click-discovery-enabled"
+        />
+        <NumberInput
+          label="Per-page click budget"
+          description={`Maximum triggered controls per page. Blank = engine default (${DEFAULT_PER_PAGE_CLICK_BUDGET}).`}
+          placeholder={String(DEFAULT_PER_PAGE_CLICK_BUDGET)}
+          min={1}
+          value={click.perPageClickBudget ?? ''}
+          onChange={(next) => setClick({ perPageClickBudget: next === '' ? null : (typeof next === 'number' ? next : Number(next)) })}
+          data-testid="config-click-budget"
+        />
+      </FieldSection>
+
+      <FieldSection
+        title="Safety exclusions (§5.6.4 — mandatory)"
+        note="Controls whose text/label/attributes contain a destructive pattern are never triggered. The built-in floor below always applies and cannot be removed; your patterns EXTEND it."
+        testid="config-safety-section"
+      >
+        <Text size="xs" c="dimmed">Built-in safety floor (never triggered, never removable):</Text>
+        <Group gap={4} data-testid="config-safety-builtin">
+          {BUILT_IN_SAFETY_EXCLUSIONS.map((pattern) => (
+            <Badge key={pattern} variant="light" color="red" size="sm" data-testid="config-safety-builtin-chip">{pattern}</Badge>
+          ))}
+        </Group>
+        <Textarea
+          label="Additional exclusion patterns"
+          description="One pattern per line (case-insensitive containment). Extends the built-in floor; leave empty for the floor only."
+          autosize
+          minRows={2}
+          placeholder="confirm subscription&#10;close account"
+          value={joinLines(click.safetyExclusions)}
+          onChange={(event) => setClick({ safetyExclusions: splitLines(event.currentTarget.value) })}
+          data-testid="config-safety-exclusions"
+        />
+      </FieldSection>
+
+      <FieldSection
+        title="Site-type rules (§7.19)"
+        note="Hash-route mode is the configurable site-type setting. The remaining detections always run in rendered capture and are reported as findings — they have no per-rule off switch (D-033)."
+        testid="config-site-types-section"
+      >
+        <ToggleRow
+          label="Hash-route mode"
+          description="Preserve #/ and #! fragments as distinct routes in rendered capture (off by default). Hash routes are always reported regardless."
+          checked={value.hashRouteMode}
+          onChange={(next) => onChange({ ...value, hashRouteMode: next })}
+          testid="config-hash-route-mode"
+        />
+        <Stack gap="xs" data-testid="config-site-type-rules">
+          {SITE_TYPE_RULES.map((rule) => (
+            <Group key={rule.ruleKey} gap="xs" align="baseline" wrap="nowrap" data-testid="config-site-type-rule" data-rule-key={rule.ruleKey}>
+              <Badge variant="light" color={rule.configurable ? 'blue' : 'gray'} size="sm">
+                {rule.configurable ? 'Mode above' : 'Always on'}
+              </Badge>
+              <div>
+                <Text size="sm" fw={600}>{rule.label}</Text>
+                <Text size="xs" c="dimmed">{rule.description}</Text>
+              </div>
+            </Group>
+          ))}
+        </Stack>
+        <DisabledSection
+          title="ViewState weight threshold"
+          note="The __VIEWSTATE / __EVENTVALIDATION size threshold (default 100 KB) is configurable in the phase-12 Thresholds tab. Available in a later build."
+          testid="config-viewstate-threshold-section"
+        >
+          <NumberInput label="ViewState threshold (KB)" placeholder="100" data-testid="config-viewstate-threshold" disabled />
+        </DisabledSection>
+      </FieldSection>
     </Stack>
   );
 }
@@ -708,24 +792,125 @@ export function ClickDiscoveryPanel({ value: _value, onChange: _onChange }: Pane
 
 export function ConsentPanel({ value, onChange }: PanelProps) {
   const consent = value.consent ?? { consentModeV2Enabled: false, beaconDetectionEnabled: false };
+  const states = value.consentStates;
+  const setStates = (patch: Partial<typeof states>) => onChange({ ...value, consentStates: { ...states, ...patch } });
+  const setSelector = (index: number, patch: Partial<ConsentPlatformSelector>) =>
+    setStates({ platformSelectors: states.platformSelectors.map((row, i) => (i === index ? { ...row, ...patch } : row)) });
   return (
     <Stack gap="md" data-testid="config-panel-consent">
-      <LaterPhaseSection title="Consent states" phase={11} feature="Consent-state rendering and MarTech detection (WP-11-03)" testid="config-consent-section">
+      <FieldSection
+        title="Consent detection (§14.2)"
+        note="Detect Consent Mode v2 signals and analytics/beacon hits, sequenced against the consent state. Detection runs in rendered capture."
+        testid="config-consent-section"
+      >
         <ToggleRow
           label="Consent Mode v2 detection"
+          description="Report a missing Consent Mode v2 default signal before tags fire (analytics.consent-mode-missing)."
           checked={consent.consentModeV2Enabled}
           onChange={(next) => onChange({ ...value, consent: { ...consent, consentModeV2Enabled: next } })}
           testid="config-consent-mode-v2"
-          disabled
         />
         <ToggleRow
           label="Beacon detection"
+          description="Detect analytics / marketing beacon hits and sequence them against consent."
           checked={consent.beaconDetectionEnabled}
           onChange={(next) => onChange({ ...value, consent: { ...consent, beaconDetectionEnabled: next } })}
           testid="config-beacon-detection"
-          disabled
         />
-      </LaterPhaseSection>
+      </FieldSection>
+
+      <FieldSection
+        title="Consent states (§14.2.1)"
+        note="Select the consent states to render each sampled page in. Built-in selectors operate Cookiebot / OneTrust / CookieYes / Complianz / Agency Support Consent; add a custom platform below for any other banner."
+        testid="config-consent-states-section"
+      >
+        <Group gap="md" data-testid="config-consent-states">
+          {CONSENT_STATES.map((state) => (
+            <Checkbox
+              key={state}
+              label={CONSENT_STATE_LABELS[state]}
+              checked={states.states.includes(state)}
+              onChange={(event) => setStates({ states: toggleConsentState(states.states, state, event.currentTarget.checked) })}
+              data-testid={`config-consent-state-${state}`}
+            />
+          ))}
+        </Group>
+
+        <Stack gap="xs" data-testid="config-consent-platforms">
+          <Text size="xs" c="dimmed">Custom platform selectors (empty = built-in selectors only):</Text>
+          {states.platformSelectors.map((selector, index) => (
+            <Group key={index} gap="xs" align="flex-end" wrap="nowrap" data-testid="config-consent-platform" data-platform={selector.platform}>
+              <TextInput
+                label="Platform"
+                placeholder="Cookiebot"
+                value={selector.platform}
+                onChange={(event) => setSelector(index, { platform: event.currentTarget.value })}
+                data-testid={`config-consent-platform-name-${index}`}
+                style={{ flex: 1 }}
+              />
+              <TextInput
+                label="Accept selector"
+                placeholder="#CybotCookiebotDialogBodyButtonAccept"
+                value={selector.acceptSelector ?? ''}
+                onChange={(event) => setSelector(index, { acceptSelector: event.currentTarget.value || null })}
+                data-testid={`config-consent-platform-accept-${index}`}
+                style={{ flex: 2 }}
+              />
+              <TextInput
+                label="Reject selector"
+                placeholder="#CybotCookiebotDialogBodyButtonDecline"
+                value={selector.rejectSelector ?? ''}
+                onChange={(event) => setSelector(index, { rejectSelector: event.currentTarget.value || null })}
+                data-testid={`config-consent-platform-reject-${index}`}
+                style={{ flex: 2 }}
+              />
+              <ActionIcon
+                variant="subtle"
+                color="red"
+                aria-label={`Remove platform ${index + 1}`}
+                onClick={() => setStates({ platformSelectors: states.platformSelectors.filter((_, i) => i !== index) })}
+                data-testid={`config-consent-platform-remove-${index}`}
+              >
+                ×
+              </ActionIcon>
+            </Group>
+          ))}
+          <div>
+            <Button
+              variant="light"
+              size="compact-xs"
+              onClick={() => setStates({ platformSelectors: [...states.platformSelectors, { platform: '', acceptSelector: null, rejectSelector: null }] })}
+              data-testid="config-consent-platform-add"
+            >
+              Add platform
+            </Button>
+          </div>
+        </Stack>
+      </FieldSection>
+
+      <FieldSection
+        title="Multi-state sampling (§14.2.1)"
+        note="By default a sample of pages (about 20) is rendered in every selected state. Render every URL instead for a full multi-state pass."
+        testid="config-consent-sampling-section"
+      >
+        <ToggleRow
+          label="Render every URL in all selected states"
+          description="Off = sample (the spec default). On = every URL is rendered in each selected state."
+          checked={states.sampleEveryUrl}
+          onChange={(next) => setStates({ sampleEveryUrl: next })}
+          testid="config-consent-sample-every"
+        />
+        <NumberInput
+          label="Sample size (URLs)"
+          description={`Blank = engine default (~${DEFAULT_CONSENT_SAMPLE_SIZE}). Ignored when rendering every URL.`}
+          placeholder={String(DEFAULT_CONSENT_SAMPLE_SIZE)}
+          min={1}
+          disabled={states.sampleEveryUrl}
+          value={states.sampleSize ?? ''}
+          onChange={(next) => setStates({ sampleSize: next === '' ? null : (typeof next === 'number' ? next : Number(next)) })}
+          data-testid="config-consent-sample-size"
+        />
+      </FieldSection>
     </Stack>
   );
 }
