@@ -5,7 +5,7 @@
 | Workpiece | WP-11-04 (phase 11, wave 11B) |
 | Builder | `cf-wp-11-04` |
 | Seam | D-028 R7 editor + explorer seam owner (`surfaces/project/` + `explorers/urls/UrlDetailPanel.tsx`) |
-| Status | **Code-complete** — pending lead typecheck/build/test + wave-11C mounting (WP-11-05) |
+| Status | **PROOF GREEN — wave-11B CLOSED** (lead accepted 2026-12-01): frontend typecheck 0, build 0, sitetypes/project/urls 178/178; Host build 0/0; Electron tsc 0; both checkers PASS. Wave-11C mounting = WP-11-05. |
 | Capabilities | CAP-A-X15, CAP-A-X16, CAP-A-X17, CAP-A-X18, CAP-A-X19, CAP-B-X03, CAP-B-X05, CAP-C-X05, CAP-H-X06 (view bindings) |
 | Decisions | D-028 (R7/R11), D-029, D-033 (Tier-2 ruling) |
 
@@ -42,9 +42,13 @@ views + a precise mounting hand-off are delivered for WP-11-05.
 - `app/tests/frontend/sitetypes/{helpers.tsx,siteTypeModel.test.ts,navigationInventory.test.ts,wireConformance.test.ts,inventoryViews.test.tsx}` (new).
 - `app/tests/frontend/project/configurationEditor.test.tsx` — replaced the two phase-11 disabled-with-note tests with live-control proofs; phase-12 thresholds/extraction disabled test kept.
 
-### Item E — hand-off + report · commit (this item; hash in the lead ping)
+### Item E — hand-off + report · commit `7a45cc3`
 - `app/src/frontend/src/surfaces/sitetypes/WP-11-04-HANDOFF.md` — mounting contract for WP-11-05.
 - `audit-work/reports/phase-11/WP-11-04-REPORT.md` — this report.
+
+### Fix — consent wire boundary + stale key list · commit `5014bd6` (lead-verified)
+- `app/src/frontend/src/surfaces/project/configurationModel.ts:495/529` — TS2322 fix: the consent wire field is optional (`ConsentSettings | undefined`, `projects.ts:243`), so the form-side null collapses to undefined at the emit boundary (`consentToWire(...) ?? undefined`); an unconfigured consent member is OMITTED on serialize → absent PRESERVES stored (D-029). `clickDiscovery` stays nullable (null sentinel); `hashRouteMode` bool|null.
+- `app/tests/frontend/project/wireConformance.test.ts:116` — create-payload key list updated to the truthful post-fix 15 keys (+`clickDiscovery`, +`hashRouteMode`; consent absent for a fresh default form) with default-value assertions. `sitetypes/wireConformance.test.ts` + `project/configurationEditor.test.tsx` fresh-config assertions aligned to `toBeUndefined()`. No emitted member removed; no contract edit. Lead confirmed absent-when-unconfigured is the contract-faithful D-029 behavior.
 
 ## 3. New / changed test inventory
 
