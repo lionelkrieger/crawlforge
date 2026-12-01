@@ -18,6 +18,7 @@ build / test / typecheck and the phase-gate UI-started js fixture audit** (autho
 | D — hash-route canonicalization (D-031 D1) | `9824076` | Crawler/Canonicalization, Host/Execution |
 | E — client-redirect target row + chain hop (D-031 D2) | `27a77c5` | Host/Execution |
 | C1 — D-034 ambient pre-capture consent hook | `292e679` | Crawler/Rendering (grant) |
+| C1 follow-up — hook selector-pair list (custom + built-in) | `6530f9b` | Crawler/Rendering (grant) |
 | C2 — consent multi-state comparison dispatch | `9aca36f` | Host/Execution |
 | F — real-REST site-type / hash-route conformance | `5cd4b37` | tests/ContractConformance.Tests |
 | G — UI-12 / UI-16 standalone mount | `184dd4a` | frontend shell/AuditViews.tsx |
@@ -140,7 +141,8 @@ change (not made).
 
 ## Proof handoff (lead runs at code-complete)
 
-All eight commits above are code-complete. Lead to run: full backend build + Crawler/Consent suites +
+All nine commits above are code-complete (the C1 hook lands as `292e679` + selector-pair refinement
+`6530f9b`; C2 `9aca36f` depends on the refined `ConsentSelectorPair` form). Lead to run: full backend build + Crawler/Consent suites +
 frontend typecheck + the ContractConformance suites (F) + the phase-11 UI-started js fixture gate
 (authoritative 11 traps: soft-404-client-route, hash-route, client-side-redirect, postback-links,
 cookieless-session, large-viewstate, live-websocket, click-only-navigation, never-place-bet,
