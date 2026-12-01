@@ -155,8 +155,11 @@ export function isCaptureSourceWire(value: unknown): value is CaptureSourceWire 
 
 // ── DiscoverySource (url_records.discovery_source) ──────────────────────────
 
-/** DiscoverySource REST wire values; WP-10-A1 appends render (discovered-by-render). */
-export const DISCOVERY_SOURCE_WIRE_VALUES = ['seed', 'link', 'sitemap', 'redirect', 'list', 'render'] as const;
+/**
+ * DiscoverySource REST wire values; WP-10-A1 appends render (discovered-by-render),
+ * WP-11-A1 (D-028 R1) appends click (discovered-by-click, FS-CRAWL-001 §5.6.4).
+ */
+export const DISCOVERY_SOURCE_WIRE_VALUES = ['seed', 'link', 'sitemap', 'redirect', 'list', 'render', 'click'] as const;
 
 /** How a URL entered the crawl (discoverySource wire field). */
 export type DiscoverySourceWire = (typeof DISCOVERY_SOURCE_WIRE_VALUES)[number];

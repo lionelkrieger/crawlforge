@@ -104,6 +104,12 @@ public enum DiscoverySource
     /// JS-rendered capture (FS-CRAWL-001 §5.6.1; phase-10 JS-only links are
     /// recorded as discovered-by-render). Wire value: "render".</summary>
     Render = 5,
+
+    /// <summary>Additive (WP-11-A1, D-028 R1): discovered by triggering a
+    /// navigation element during click discovery (FS-CRAWL-001 §5.6.4; the
+    /// resulting history/hash route is recorded as discovered-by-click with the
+    /// triggering element). Wire value: "click".</summary>
+    Click = 6,
 }
 
 /// <summary>

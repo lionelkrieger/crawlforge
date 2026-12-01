@@ -234,8 +234,30 @@ public class EnumVocabularyTests
         Assert.Equal(3, (int)DiscoverySource.Redirect);
         Assert.Equal(4, (int)DiscoverySource.List);
         Assert.Equal(5, (int)DiscoverySource.Render);
-        Assert.Equal(6, Enum.GetValues<DiscoverySource>().Length);
+        Assert.Equal(7, Enum.GetValues<DiscoverySource>().Length);
         Assert.Equal("render", EnumWireNames.ToWireValue(DiscoverySource.Render));
+    }
+
+    [Fact]
+    public void DiscoverySourceAppendsClickWithoutMovingParentValues()
+    {
+        // Amendment WP-11-A1 (D-028 R1): click discovery (FS-CRAWL-001 §5.6.4)
+        // records routes reached only by triggering a navigation element as
+        // discovered-by-click. The new member is the next free value after
+        // Render = 5; parent numbers and wire tokens stay frozen.
+        Assert.Equal(0, (int)DiscoverySource.Seed);
+        Assert.Equal(1, (int)DiscoverySource.Link);
+        Assert.Equal(2, (int)DiscoverySource.Sitemap);
+        Assert.Equal(3, (int)DiscoverySource.Redirect);
+        Assert.Equal(4, (int)DiscoverySource.List);
+        Assert.Equal(5, (int)DiscoverySource.Render);
+        Assert.Equal(6, (int)DiscoverySource.Click);
+        Assert.Equal(7, Enum.GetValues<DiscoverySource>().Length);
+        Assert.Equal("click", EnumWireNames.ToWireValue(DiscoverySource.Click));
+        Assert.True(EnumWireNames.TryParse<DiscoverySource>("click", out var click));
+        Assert.Equal(DiscoverySource.Click, click);
+        Assert.True(EnumWireNames.TryParse<DiscoverySource>("CLICK", out var upper));
+        Assert.Equal(DiscoverySource.Click, upper);
     }
 
     [Fact]

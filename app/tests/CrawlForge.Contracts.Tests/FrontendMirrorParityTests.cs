@@ -78,6 +78,8 @@ public class FrontendMirrorParityTests
     {
         string[] wire = ExtractConstArray(File.ReadAllText(VocabularyTs), "DISCOVERY_SOURCE_WIRE_VALUES");
         Assert.Equal(Enum.GetValues<DiscoverySource>().Select(EnumWireNames.ToWireValue), wire);
+        // WP-11-A1 (D-028 R1): discovered-by-click joins the frozen mirror.
+        Assert.Contains("click", wire);
     }
 
     [Fact]

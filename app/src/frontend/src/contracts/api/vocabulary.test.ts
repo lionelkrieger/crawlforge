@@ -132,10 +132,12 @@ describe('capture-mode vocabularies (§5.6.1)', () => {
     expect(isCaptureSourceWire('dual')).toBe(false);
   });
 
-  it('appends discovered-by-render to the discovery sources', () => {
-    expect(DISCOVERY_SOURCE_WIRE_VALUES).toEqual(['seed', 'link', 'sitemap', 'redirect', 'list', 'render']);
+  it('appends discovered-by-render and discovered-by-click to the discovery sources', () => {
+    expect(DISCOVERY_SOURCE_WIRE_VALUES).toEqual(['seed', 'link', 'sitemap', 'redirect', 'list', 'render', 'click']);
     expect(isDiscoverySourceWire('render')).toBe(true);
     expect(isDiscoverySourceWire('list')).toBe(true);
+    // WP-11-A1 (D-028 R1): click discovery (§5.6.4).
+    expect(isDiscoverySourceWire('click')).toBe(true);
     expect(isDiscoverySourceWire('crawler')).toBe(false);
   });
 
