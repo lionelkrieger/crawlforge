@@ -28,7 +28,9 @@ public sealed class DomStreamingSettleExemptionTests
         var targetId = await browser.CreateTargetAsync(contextId, "about:blank");
         var sessionId = await browser.AttachAsync(targetId);
         // Fast quiet period + short cap so the "still waits" proofs are quick.
-        var options = new RenderingPoolOptions { RenderWaitQuietMs = 100, RenderWaitHardCapMs = 1500 };
+        // StreamingPendingThresholdMs (3000) stays above the cap so a pending
+        // non-streaming xhr is never reclassified as long-poll mid-test.
+        var options = new RenderingPoolOptions { RenderWaitQuietMs = 100, RenderWaitHardCapMs = 1500, StreamingPendingThresholdMs = 3000 };
         var session = new CdpPageSession(browser, targetId, sessionId, contextId, options);
         await session.InitializeAsync(new RenderRequest("http://127.0.0.1:9/live/odds.html", Desktop));
         return (server, browser, session, conn, sessionId);
