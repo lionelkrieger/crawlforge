@@ -59,8 +59,11 @@ public sealed class ConsentSelectorScriptTests
     public void SelectorWithQuotes_IsJsonEscaped()
     {
         var script = ConsentSelectorScript.BuildApplyScript("accepted", "[data-x=\"y\"]", null);
-        // The double quotes inside the selector are escaped, not raw script breakers.
-        Assert.Contains("\\\"", script);
+        // System.Text.Json's default encoder escapes the selector's double quotes as
+        // \u0022 (the injection-safe JSON form), so no raw quote can break out of the
+        // JS string literal.
+        Assert.Contains("\\u0022", script);
+        Assert.DoesNotContain("data-x=\"y\"", script);
         Assert.Contains(".click()", script);
     }
 
