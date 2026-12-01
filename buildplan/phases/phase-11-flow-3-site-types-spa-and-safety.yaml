@@ -434,6 +434,8 @@ workpieces:
       # D-031: additive hash-route capture (PreserveHashRouteFragments) + through-real-REST conformance
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Canonicalization\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests\\"
+      # D-034: narrow additive ambient PRE-capture consent hook (ConsentStateInvocation) only
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Rendering\\CdpPageSession.cs"
     deliverables:
       - "Site-type rule registration (DI + AuditRuleHost adapter + AuditRuleCatalog Seed for the 4 keys, per WP-11-01 report §4) + NavigationInventory merge of postback rows (WP-11-01) with click rows (WP-11-02) persisted per-URL"
       - "Click-discovery dispatch at the engine render-loop call site (ClickDiscoveryScope.Begin around the existing capture call; result.DiscoveredRoutes -> frontier with DiscoverySource.Click; per-audit dedup), per WP-11-02 hand-off — no Crawler/Capture edit"
