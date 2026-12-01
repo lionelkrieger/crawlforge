@@ -43,11 +43,15 @@ import { ReportDashboard } from '../surfaces/dashboards/ReportDashboard';
 import { IssueExplorer } from '../surfaces/explorers/issues/IssueExplorer';
 import { UrlExplorer } from '../surfaces/explorers/urls/UrlExplorer';
 import { CaptureModeIndicator, RenderedComparisonSurface } from '../surfaces/explorers/rendered';
+import { NavigationInventoryPanel, SiteTypeFindingsPanel, loadNavigationInventory } from '../surfaces/sitetypes';
+import type { Finding, NavigationInventoryRow } from '../contracts/api/audits';
 import { ExportDialog } from '../surfaces/export/ExportDialog';
 import { applyChartCrossFilter, selectionToFindingQuery, type ChartSelection } from '../charts/crossFilter';
 
-/** Report workspace panes (WP-09-11 mounting; exact nav labels per UI map). */
-type ReportPane = 'dashboard' | 'issues' | 'urls' | 'rendered';
+/** Report workspace panes (WP-09-11 mounting; exact nav labels per UI map).
+ * WP-11-05 G adds the standalone UI-12 navigation-inventory and UI-16
+ * analytics-and-tagging specialist panes (D-028 R11: no ExplorerId change). */
+type ReportPane = 'dashboard' | 'issues' | 'urls' | 'rendered' | 'navigation' | 'analytics';
 
 /** Lifecycle control for the active audit (real API calls). */
 function LifecycleControls({ auditId, state }: { auditId: string; state: string }) {
@@ -425,6 +429,24 @@ export function ReportView() {
           </Button>
           <Button
             size="compact-xs"
+            variant={pane === 'navigation' ? 'light' : 'subtle'}
+            color="signal"
+            onClick={() => setPane('navigation')}
+            data-testid="report-nav-navigation"
+          >
+            Non-crawlable navigation
+          </Button>
+          <Button
+            size="compact-xs"
+            variant={pane === 'analytics' ? 'light' : 'subtle'}
+            color="signal"
+            onClick={() => setPane('analytics')}
+            data-testid="report-nav-analytics"
+          >
+            Analytics &amp; tagging
+          </Button>
+          <Button
+            size="compact-xs"
             variant="subtle"
             color="ember"
             onClick={() => setExportOpen(true)}
@@ -458,10 +480,100 @@ export function ReportView() {
         {pane === 'rendered' ? (
           <RenderedComparisonSurface api={services.api} auditId={audit.id} onOpenUrl={openUrl} />
         ) : null}
+        {pane === 'navigation' ? (
+          <NavigationInventoryPane auditId={audit.id} />
+        ) : null}
+        {pane === 'analytics' ? (
+          <SiteTypeAnalyticsPane auditId={audit.id} onOpenUrl={openUrl} />
+        ) : null}
       </Paper>
 
       <ExportDialog auditId={audit.id} open={exportOpen} onClose={() => setExportOpen(false)} />
     </Stack>
+  );
+}
+
+/**
+ * UI-12 audit-wide non-crawlable navigation (WP-11-05 G; CAP-A-X17). Standalone
+ * specialist pane: loads the locked navigation-inventory read route through the
+ * real API and renders the audit-wide panel (showPage). Degrades honestly when
+ * the client is absent or the read fails. Mounted from the sitetypes barrel —
+ * no ExplorerId union change (D-028 R11).
+ */
+function NavigationInventoryPane({ auditId }: { auditId: string }) {
+  const { services } = useShell();
+  const [rows, setRows] = useState<readonly NavigationInventoryRow[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const api = services.api;
+    if (!api) {
+      setLoading(false);
+      setRows(null);
+      return;
+    }
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    void (async () => {
+      try {
+        const loaded = await loadNavigationInventory(api, auditId, controller.signal);
+        if (controller.signal.aborted) return;
+        setRows(loaded);
+      } catch {
+        if (!controller.signal.aborted) setError('Navigation inventory unavailable.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => controller.abort();
+  }, [services.api, auditId]);
+
+  return (
+    <NavigationInventoryPanel
+      rows={rows ?? []}
+      loading={loading}
+      error={error}
+      showPage
+      title="Non-crawlable navigation"
+    />
+  );
+}
+
+/**
+ * UI-16 Analytics & tagging consent view (WP-11-05 G; CAP-H-X06 / CAP-A-X19).
+ * Standalone specialist pane: fetches the audit findings through the real
+ * listFindings route and renders the focused site-type & consent findings panel
+ * (the default site-type filter keeps analytics.consent-mode-missing). The
+ * affected-URL drill-down hands the URL to the urls pane via the shared openUrl.
+ */
+function SiteTypeAnalyticsPane({ auditId, onOpenUrl }: { auditId: string; onOpenUrl: (urlId: string) => void }) {
+  const { services } = useShell();
+  const [findings, setFindings] = useState<readonly Finding[]>([]);
+
+  useEffect(() => {
+    const api = services.api;
+    if (!api) return;
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const envelope = await api.request('audits.listFindings', {
+          params: { id: auditId },
+          query: { limit: 1000 },
+          signal: controller.signal
+        });
+        if (controller.signal.aborted || envelope.error || !envelope.data) return;
+        setFindings(envelope.data);
+      } catch {
+        // Honest empty state when the read fails.
+      }
+    })();
+    return () => controller.abort();
+  }, [services.api, auditId]);
+
+  return (
+    <SiteTypeFindingsPanel findings={findings} onOpenUrl={onOpenUrl} title="Consent & tagging" />
   );
 }
 
