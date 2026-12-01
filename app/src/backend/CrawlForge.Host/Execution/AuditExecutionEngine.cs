@@ -25,6 +25,7 @@ using CrawlForge.Crawler.Fetching;
 using CrawlForge.Crawler.Frontier;
 using CrawlForge.Crawler.ListMode;
 using CrawlForge.Crawler.Politeness;
+using CrawlForge.Crawler.Rendering;
 using CrawlForge.Crawler.Rendering.ClickDiscovery;
 using CrawlForge.Crawler.Sitemaps;
 using CrawlForge.Crawler.Traps;
@@ -32,6 +33,7 @@ using CrawlForge.Crawler.Waf;
 using CrawlForge.Host.Hosting;
 using CrawlForge.Intelligence.Geo;
 using CrawlForge.Intelligence.MarTech;
+using CrawlForge.Intelligence.MarTech.Consent;
 using CrawlForge.Intelligence.NGrams;
 using CrawlForge.Mcp;
 using Microsoft.Extensions.Logging;
@@ -1659,6 +1661,250 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         // Completion summary: total adjustments + per-host final state into
         // metric_summaries under the locked host-throttle key (§3.5/§3.6).
         await _aimdSummarizer.WriteCompletionSummaryAsync(aimd, auditId, _metricWrites, ct);
+
+        // WP-11-05 C2 (D-034): consent-state multi-state comparison pass. The
+        // no-interaction render in the crawl loop is the content-analysis baseline
+        // (§14.2.1); sampled URLs are additionally rendered in each selected consent
+        // state through the ambient pre-capture hook and compared as DATA. The single
+        // ConsentModeAnalyzer remains the sole finding producer (D-028 R8). The pass
+        // is failure-isolated like the other additive surfaces.
+        try
+        {
+            await RunConsentStateComparisonPassAsync(
+                auditId, projectId, configuration, capture, captureDevice, captureInfiniteScroll, captureConsole, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Consent-state comparison pass failed for audit {AuditId}; the audit continues.", auditId);
+        }
+    }
+
+    /// <summary>
+    /// WP-11-05 C2 (D-034, FS-CRAWL-002 §14.2.1): the consent-state multi-state
+    /// comparison pass. Builds the sampling plan over the crawled URL set, renders
+    /// each sampled URL in every selected consent state through the ambient
+    /// pre-capture hook, and compares the per-state network provenance as DATA.
+    /// The no-interaction waterfall stays the stored content-analysis artifact;
+    /// the single <c>ConsentModeAnalyzer</c> is fed per state through
+    /// <c>ToCapturedRequests</c> but its findings are not re-emitted (the none-state
+    /// finding is the single producer's output, emitted during page analysis —
+    /// D-028 R8). Failure-isolated by the caller.
+    /// </summary>
+    private async Task RunConsentStateComparisonPassAsync(
+        long auditId,
+        long projectId,
+        CrawlConfigurationDto configuration,
+        Crawler.Capture.ICaptureModeCoordinator capture,
+        DeviceProfile captureDevice,
+        bool captureInfiniteScroll,
+        bool captureConsole,
+        CancellationToken ct)
+    {
+        var definitions = ConsentStateDefinitions.Parse(configuration.ConsentStatesJson);
+        if (definitions is null)
+        {
+            return;
+        }
+
+        // Enumerate the crawled URL set (success rows) in crawl order.
+        var inputs = new List<ConsentStateUrlInput>();
+        var rows = new List<UrlRecordDto>();
+        var offset = 0;
+        while (true)
+        {
+            var page = await _urlReads.ListAsync(
+                new ListQuery(offset, DatasetPageSize, new Dictionary<string, string> { ["auditId"] = auditId.ToString() }), ct);
+            foreach (var url in page.Items)
+            {
+                if (url.StatusClass == CrawlStatusClass.Success)
+                {
+                    inputs.Add(new ConsentStateUrlInput(url.CanonicalUrl, url.Path));
+                    rows.Add(url);
+                }
+            }
+
+            if (page.Items.Count < DatasetPageSize)
+            {
+                break;
+            }
+
+            offset += DatasetPageSize;
+        }
+
+        var plan = ConsentStatePlanner.BuildPlan(definitions, inputs);
+        if (!plan.MultiState)
+        {
+            return;
+        }
+
+        var selectorPairs = BuildConsentSelectorPairs(definitions);
+        for (var index = 0; index < plan.Assignments.Count; index++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var assignment = plan.Assignments[index];
+            if (assignment.States.Count <= 1)
+            {
+                continue;
+            }
+
+            await CaptureConsentStatesAsync(
+                auditId, configuration, capture, rows[index], assignment, selectorPairs,
+                captureDevice, captureInfiniteScroll, captureConsole, ct);
+        }
+    }
+
+    /// <summary>
+    /// Builds the accept/reject selector pairs tried for each consent state: the
+    /// user-configured custom selectors first, then the built-in platform catalog
+    /// (so a custom banner absent from the vendor catalogue is still dismissed).
+    /// </summary>
+    private static IReadOnlyList<ConsentSelectorPair> BuildConsentSelectorPairs(ConsentStateDefinitions definitions)
+    {
+        var pairs = new List<ConsentSelectorPair>();
+        foreach (var custom in definitions.PlatformSelectors)
+        {
+            if (!string.IsNullOrWhiteSpace(custom.AcceptSelector) || !string.IsNullOrWhiteSpace(custom.RejectSelector))
+            {
+                pairs.Add(new ConsentSelectorPair(custom.AcceptSelector, custom.RejectSelector));
+            }
+        }
+
+        foreach (var builtIn in ConsentPlatformSelectors.BuiltIn)
+        {
+            pairs.Add(new ConsentSelectorPair(builtIn.AcceptSelector, builtIn.RejectSelector));
+        }
+
+        return pairs;
+    }
+
+    /// <summary>
+    /// Renders one sampled URL in each selected consent state, feeds the single
+    /// ConsentModeAnalyzer per state through the provenance bridge, builds the
+    /// comparison DATA rows, persists them under the locked consent-compliance
+    /// metric key, and restores the no-interaction waterfall for content analysis.
+    /// </summary>
+    private async Task CaptureConsentStatesAsync(
+        long auditId,
+        CrawlConfigurationDto configuration,
+        Crawler.Capture.ICaptureModeCoordinator capture,
+        UrlRecordDto urlRow,
+        ConsentStateUrlAssignment assignment,
+        IReadOnlyList<ConsentSelectorPair> selectorPairs,
+        DeviceProfile captureDevice,
+        bool captureInfiniteScroll,
+        bool captureConsole,
+        CancellationToken ct)
+    {
+        var context = await BuildStoredContextAsync(auditId, urlRow, configuration, ct);
+        if (context?.Document is null)
+        {
+            return;
+        }
+
+        // Snapshot the no-interaction artifacts (the content-analysis baseline) so
+        // the per-state renders below do not clobber what page analysis consumes.
+        var noneDom = await ReadArtifactBytesAsync(auditId, urlRow.Id, ContentArtifactKind.RenderedDom, ct);
+        var noneWaterfall = await ReadArtifactBytesAsync(auditId, urlRow.Id, ContentArtifactKind.NetworkWaterfall, ct);
+        var noneScreenshot = await ReadArtifactBytesAsync(auditId, urlRow.Id, ContentArtifactKind.Screenshot, ct);
+        var noneJson = noneWaterfall is null ? null : System.Text.Encoding.UTF8.GetString(noneWaterfall);
+        var noneProvenance = ConsentStateProvenanceReader.ReadArtifact(noneJson);
+        var bannerDetected = noneProvenance.ConsentPlatformLoads.Count > 0;
+
+        var comparisonRows = new List<ConsentStateCaptureRow>
+        {
+            ConsentStateComparison.BuildRow(ConsentStateTokens.None, bannerDetected, noneJson, 0),
+        };
+        var perStateConsentFindings = new List<object>();
+
+        foreach (var state in assignment.States)
+        {
+            if (string.Equals(state, ConsentStateTokens.None, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var invocation = new ConsentStateInvocation(state, selectorPairs);
+            Crawler.Capture.RenderedCaptureOutcome outcome;
+            using (ConsentStateScope.Begin(invocation))
+            {
+                outcome = await capture.CaptureAsync(new Crawler.Capture.RenderedCaptureRequest(
+                    auditId, urlRow.Id, urlRow.CanonicalUrl, urlRow.Path, 0,
+                    context.Document, 0, configuration, captureDevice, captureInfiniteScroll, captureConsole), ct);
+            }
+
+            var stateEntries = outcome.RenderedPage?.NetworkWaterfall ?? [];
+            var stateJson = JsonSerializer.Serialize(stateEntries, NetworkWaterfallArtifactWriter.JsonOptions);
+
+            // Persist the per-state waterfall, then feed the SINGLE ConsentModeAnalyzer
+            // through the provenance bridge (D-028 R8/R12). Per-state findings are not
+            // re-emitted: the none-state finding is the single producer's output.
+            await _contentStore.PutAsync(auditId, urlRow.Id, ContentArtifactKind.NetworkWaterfall,
+                new MemoryStream(System.Text.Encoding.UTF8.GetBytes(stateJson)), ct);
+
+            var stateContext = context with { CapturedRequests = ConsentStateProvenanceReader.ToCapturedRequests(stateEntries) };
+            var stateConsent = await _consentMode.AnalyzeAsync(stateContext, ct);
+            perStateConsentFindings.Add(new { state, findingCount = stateConsent.Findings.Count });
+            bannerDetected |= invocation.Applied;
+
+            comparisonRows.Add(ConsentStateComparison.BuildRow(state, invocation.Applied, stateJson, 0));
+        }
+
+        var comparison = ConsentStateComparison.Compare(comparisonRows);
+
+        // Comparison rows are DATA (no findings): persist under the locked
+        // consent-compliance metric key with the per-state summaries in dimensions.
+        await _metricWrites.CreateAsync(new MetricSummaryDto(
+            0, auditId, MetricKeys.ConsentCompliance,
+            JsonSerializer.Serialize(new
+            {
+                urlId = urlRow.Id,
+                url = urlRow.CanonicalUrl,
+                kind = "state-comparison",
+                bannerDetected,
+                statesWithAnalyticsHits = comparison.StatesWithAnalyticsHits,
+                summaries = comparison.Summaries,
+                perStateConsentFindings,
+            }),
+            comparison.StatesWithAnalyticsHits.Count), ct);
+
+        // Restore the no-interaction artifacts so content analysis keeps the baseline.
+        await RestoreArtifactAsync(auditId, urlRow.Id, ContentArtifactKind.RenderedDom, noneDom, ct);
+        await RestoreArtifactAsync(auditId, urlRow.Id, ContentArtifactKind.NetworkWaterfall, noneWaterfall, ct);
+        await RestoreArtifactAsync(auditId, urlRow.Id, ContentArtifactKind.Screenshot, noneScreenshot, ct);
+    }
+
+    /// <summary>Reads a stored content artifact's bytes for a URL, when present.</summary>
+    private async Task<byte[]?> ReadArtifactBytesAsync(long auditId, long urlId, ContentArtifactKind kind, CancellationToken ct)
+    {
+        var artifacts = await _artifactReads.ListAsync(
+            new ListQuery(0, 20, new Dictionary<string, string> { ["auditId"] = auditId.ToString(), ["urlId"] = urlId.ToString() }), ct);
+        var artifact = artifacts.Items.FirstOrDefault(a => a.Kind == kind);
+        if (artifact is null)
+        {
+            return null;
+        }
+
+        var stream = await _contentStore.OpenReadAsync(artifact.StorageKey, ct);
+        if (stream is null)
+        {
+            return null;
+        }
+
+        using var memory = new MemoryStream();
+        await stream.CopyToAsync(memory, ct);
+        await stream.DisposeAsync();
+        return memory.ToArray();
+    }
+
+    /// <summary>Restores a previously snapshotted artifact (no-op when absent).</summary>
+    private async Task RestoreArtifactAsync(long auditId, long urlId, ContentArtifactKind kind, byte[]? bytes, CancellationToken ct)
+    {
+        if (bytes is null)
+        {
+            return;
+        }
+
+        await _contentStore.PutAsync(auditId, urlId, kind, new MemoryStream(bytes), ct);
     }
 
     private async Task AnalyzePhaseAsync(
