@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "control": "Menu button",
+      "reason": "click-only route",
+      "page": "http://conformance.invalid/wp11a1-nav-a"
+    },
+    {
+      "control": "Load more",
+      "reason": "state change without URL change",
+      "page": "http://conformance.invalid/wp11a1-nav-a"
+    },
+    {
+      "control": "Tab link",
+      "reason": "click-only route",
+      "page": "http://conformance.invalid/wp11a1-nav-b"
+    }
+  ],
+  "pagination": {
+    "offset": 0,
+    "limit": 50,
+    "total": 3
+  }
+}
