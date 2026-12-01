@@ -2,6 +2,7 @@ using CrawlForge.Contracts.Crawl;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Crawler.Rendering;
 using CrawlForge.Crawler.Rendering.ClickDiscovery;
+using CrawlForge.Crawler.Tests.Rendering;
 using Xunit;
 
 namespace CrawlForge.Crawler.Tests.ClickDiscovery;
