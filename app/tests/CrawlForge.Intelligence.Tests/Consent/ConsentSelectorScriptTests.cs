@@ -10,6 +10,9 @@ namespace CrawlForge.Intelligence.Tests.Consent;
 /// </summary>
 public sealed class ConsentSelectorScriptTests
 {
+    private static readonly string[] TwoSelectors = ["#a", "#b"];
+    private static readonly string[] BlankAndSelector = ["", "  ", "#a"];
+
     [Fact]
     public void None_IsNoInteractionNoOp()
     {
@@ -68,7 +71,7 @@ public sealed class ConsentSelectorScriptTests
     [Fact]
     public void BannerDetection_MatchesAnySelector()
     {
-        var script = ConsentSelectorScript.BuildBannerDetectionScript(["#a", "#b"]);
+        var script = ConsentSelectorScript.BuildBannerDetectionScript(TwoSelectors);
         Assert.Contains("#a", script);
         Assert.Contains("#b", script);
         Assert.Contains(".some(", script);
@@ -77,7 +80,7 @@ public sealed class ConsentSelectorScriptTests
     [Fact]
     public void BannerDetection_SkipsBlankSelectors()
     {
-        var script = ConsentSelectorScript.BuildBannerDetectionScript(["", "  ", "#a"]);
+        var script = ConsentSelectorScript.BuildBannerDetectionScript(BlankAndSelector);
         Assert.Contains("#a", script);
         Assert.Contains(".some(", script);
     }

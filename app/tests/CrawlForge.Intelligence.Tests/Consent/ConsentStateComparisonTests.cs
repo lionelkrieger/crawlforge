@@ -11,6 +11,10 @@ namespace CrawlForge.Intelligence.Tests.Consent;
 /// </summary>
 public sealed class ConsentStateComparisonTests
 {
+    private static readonly string[] GcsExpected = ["G100"];
+    private static readonly string[] GcdExpected = ["13l3l3l3l1"];
+    private static readonly string[] RejectedAccepted = ["rejected", "accepted"];
+
     private const string GaWaterfall = """
         [{"url":"https://www.google-analytics.com/g/collect?en=page_view&gcs=G100&gcd=13l3l3l3l1","resourceType":"XHR","method":"GET","statusCode":200}]
         """;
@@ -53,8 +57,8 @@ public sealed class ConsentStateComparisonTests
         var summary = Assert.Single(ConsentStateComparison.Compare(rows).Summaries);
         Assert.Equal(1, summary.AnalyticsHitCount);
         Assert.Equal(1, summary.PageViewHitCount);
-        Assert.Equal(new[] { "G100" }, summary.GcsValues);
-        Assert.Equal(new[] { "13l3l3l3l1" }, summary.GcdValues);
+        Assert.Equal(GcsExpected, summary.GcsValues);
+        Assert.Equal(GcdExpected, summary.GcdValues);
         Assert.Equal(0, summary.ConsentPlatformLoadCount);
         Assert.Equal(5, summary.DataLayerEventCount);
     }
@@ -71,7 +75,7 @@ public sealed class ConsentStateComparisonTests
             ConsentStateComparison.BuildRow("accepted", true, GaWaterfall, 2),
         };
         var result = ConsentStateComparison.Compare(rows);
-        Assert.Equal(new[] { "rejected", "accepted" }, result.StatesWithAnalyticsHits);
+        Assert.Equal(RejectedAccepted, result.StatesWithAnalyticsHits);
     }
 
     [Fact]

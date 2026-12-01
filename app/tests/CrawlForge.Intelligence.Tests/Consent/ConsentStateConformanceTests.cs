@@ -21,6 +21,8 @@ namespace CrawlForge.Intelligence.Tests.Consent;
 /// </summary>
 public sealed class ConsentStateConformanceTests
 {
+    private static readonly string[] NoneAccepted = ["none", "accepted"];
+
     private const string ConsentDefaultHtml = """
         <html><head><script>
         gtag('consent', 'default', {ad_storage: 'denied', analytics_storage: 'denied'});
@@ -57,7 +59,7 @@ public sealed class ConsentStateConformanceTests
         Assert.Equal("none", result.Rows[0].State);
         Assert.All(result.Rows, r => Assert.True(r.BannerDetected));
         Assert.All(result.Rows, r => Assert.Single(r.Provenance.AnalyticsHits));
-        Assert.Equal(new[] { "none", "accepted" }, result.StatesWithAnalyticsHits);
+        Assert.Equal(NoneAccepted, result.StatesWithAnalyticsHits);
     }
 
     [Fact]

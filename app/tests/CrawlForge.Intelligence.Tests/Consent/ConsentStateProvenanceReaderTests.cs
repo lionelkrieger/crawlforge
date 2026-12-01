@@ -12,6 +12,9 @@ namespace CrawlForge.Intelligence.Tests.Consent;
 /// </summary>
 public sealed class ConsentStateProvenanceReaderTests
 {
+    private static readonly string[] GcsExpected = ["G100", "G111"];
+    private static readonly string[] GcdExpected = ["13l3l3l3l1"];
+
     private const string GaHit =
         "https://www.google-analytics.com/g/collect?v=2&tid=G-ABC&en=page_view&gcs=G100&gcd=13l3l3l3l1";
 
@@ -61,8 +64,8 @@ public sealed class ConsentStateProvenanceReaderTests
             Entry("https://www.google-analytics.com/g/collect?en=page_view&gcs=G111&gcd=13l3l3l3l1"),
             Entry("https://www.google-analytics.com/g/collect?en=scroll&gcs=G100"),
         ]);
-        Assert.Equal(new[] { "G100", "G111" }, provenance.GcsValues);
-        Assert.Equal(new[] { "13l3l3l3l1" }, provenance.GcdValues);
+        Assert.Equal(GcsExpected, provenance.GcsValues);
+        Assert.Equal(GcdExpected, provenance.GcdValues);
     }
 
     [Theory]

@@ -10,6 +10,10 @@ namespace CrawlForge.Intelligence.Tests.Consent;
 /// </summary>
 public sealed class ConsentStateDefinitionsTests
 {
+    private static readonly string[] NoneAcceptedRejected = ["none", "accepted", "rejected"];
+    private static readonly string[] NoneAccepted = ["none", "accepted"];
+    private static readonly string[] NoneOnly = ["none"];
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -31,7 +35,7 @@ public sealed class ConsentStateDefinitionsTests
             {"states":["accepted","rejected","none"],"sampleSize":20,"sampleEveryUrl":false}
             """);
         Assert.NotNull(definitions);
-        Assert.Equal(new[] { "none", "accepted", "rejected" }, definitions!.States);
+        Assert.Equal(NoneAcceptedRejected, definitions!.States);
         Assert.Equal(20, definitions.SampleSize);
         Assert.False(definitions.SampleEveryUrl);
     }
@@ -43,7 +47,7 @@ public sealed class ConsentStateDefinitionsTests
             {"states":["accepted","dismissed","accepted","rejected"]}
             """);
         Assert.NotNull(definitions);
-        Assert.Equal(new[] { "none", "accepted", "rejected" }, definitions!.States);
+        Assert.Equal(NoneAcceptedRejected, definitions!.States);
     }
 
     [Fact]
@@ -53,7 +57,7 @@ public sealed class ConsentStateDefinitionsTests
             {"states":["accepted"]}
             """);
         Assert.NotNull(definitions);
-        Assert.Equal(new[] { "none", "accepted" }, definitions!.States);
+        Assert.Equal(NoneAccepted, definitions!.States);
     }
 
     [Fact]
@@ -63,7 +67,7 @@ public sealed class ConsentStateDefinitionsTests
             {"states":[]}
             """);
         Assert.NotNull(definitions);
-        Assert.Equal(new[] { "none" }, definitions!.States);
+        Assert.Equal(NoneOnly, definitions!.States);
     }
 
     [Theory]

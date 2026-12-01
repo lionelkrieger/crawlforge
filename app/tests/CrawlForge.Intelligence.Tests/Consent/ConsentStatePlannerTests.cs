@@ -11,11 +11,15 @@ namespace CrawlForge.Intelligence.Tests.Consent;
 /// </summary>
 public sealed class ConsentStatePlannerTests
 {
+    private static readonly string[] NoneOnly = ["none"];
+    private static readonly string[] AllStates = ["none", "accepted", "rejected"];
+    private static readonly string[] RejectedAccepted = ["rejected", "accepted"];
+
     private static ConsentStateUrlInput Url(int index, string path) =>
         new($"https://fixture.test{path}", path);
 
     private static ConsentStateDefinitions MultiState(int? sampleSize = null, bool everyUrl = false) =>
-        new(["none", "accepted", "rejected"], [], sampleSize, everyUrl);
+        new(AllStates, [], sampleSize, everyUrl);
 
     [Fact]
     public void NullDefinitions_NoneOnlyBaseline_EveryUrlNone()
@@ -24,18 +28,18 @@ public sealed class ConsentStatePlannerTests
         var plan = ConsentStatePlanner.BuildPlan(null, urls);
 
         Assert.False(plan.MultiState);
-        Assert.Equal(new[] { "none" }, plan.States);
+        Assert.Equal(NoneOnly, plan.States);
         Assert.Equal(3, plan.Assignments.Count);
-        Assert.All(plan.Assignments, a => Assert.Equal(new[] { "none" }, a.States));
+        Assert.All(plan.Assignments, a => Assert.Equal(NoneOnly, a.States));
     }
 
     [Fact]
     public void NoneOnlyDefinitions_SingleState_EveryUrlNone()
     {
-        var definitions = new ConsentStateDefinitions(["none"], [], null, false);
+        var definitions = new ConsentStateDefinitions(NoneOnly, [], null, false);
         var plan = ConsentStatePlanner.BuildPlan(definitions, new[] { Url(0, "/a"), Url(1, "/b") });
         Assert.False(plan.MultiState);
-        Assert.All(plan.Assignments, a => Assert.Equal(new[] { "none" }, a.States));
+        Assert.All(plan.Assignments, a => Assert.Equal(NoneOnly, a.States));
     }
 
     [Fact]
@@ -105,7 +109,7 @@ public sealed class ConsentStatePlannerTests
     [Fact]
     public void States_NoneAlwaysFirst()
     {
-        var definitions = new ConsentStateDefinitions(["rejected", "accepted"], [], null, true);
+        var definitions = new ConsentStateDefinitions(RejectedAccepted, [], null, true);
         var plan = ConsentStatePlanner.BuildPlan(definitions, new[] { Url(0, "/a") });
         Assert.Equal("none", plan.States[0]);
         Assert.Equal("none", plan.Assignments[0].States[0]);
