@@ -277,11 +277,36 @@ public sealed class CdpPageSession : IAsyncDisposable, IClickDiscoveryPage
         {
             cancellationToken.ThrowIfCancellationRequested();
             var (domReady, domQuietMs, mutations) = await ReadDomQuietStateAsync(cancellationToken);
+            var inFlightNonStreaming = Recorder.InFlightNonStreamingCount;
+            var networkQuietAgeMs = Recorder.LastActivityAgeMs;
+
+            // §5.6.4 D-030 (option a) DOM-streaming settle exemption: when the DOM
+            // is ready and the ONLY ongoing activity is an excluded streaming
+            // connection (websocket / SSE / long-poll) — non-streaming network fully
+            // quiet, no real content in flight — streaming-driven DOM mutations must
+            // not hold the page to the hard cap. Treat DOM quiescence as satisfied so
+            // the UNCHANGED pure rule returns Settled. Safety: a genuinely-loading
+            // page (non-streaming in flight, or network not yet quiet) still waits;
+            // pure client-side DOM churn with NO streaming is not exempt
+            // (InFlightStreamingCount == 0); baseline no-streaming pages are
+            // unaffected. The observer-absent / navigation-activity / scroll-baseline
+            // gates below still apply after this adjustment.
+            var effectiveDomQuietMs = domQuietMs;
+            if (domReady
+                && mutations >= 0
+                && domQuietMs < _waitRule.QuietMs
+                && inFlightNonStreaming == 0
+                && networkQuietAgeMs >= _waitRule.QuietMs
+                && Recorder.InFlightStreamingCount > 0)
+            {
+                effectiveDomQuietMs = _waitRule.QuietMs;
+            }
+
             var decision = _waitRule.Evaluate(
                 domReady,
-                domQuietMs,
-                Recorder.InFlightNonStreamingCount,
-                Recorder.LastActivityAgeMs,
+                effectiveDomQuietMs,
+                inFlightNonStreaming,
+                networkQuietAgeMs,
                 navigationClock.ElapsedMilliseconds);
 
             if (decision == RenderWaitDecision.Settled && mutations < 0)

@@ -81,6 +81,35 @@ public sealed class NetworkWaterfallRecorder
         }
     }
 
+    /// <summary>
+    /// Number of in-flight requests that ARE streaming (websocket / SSE / chunked
+    /// long-poll), classified by the same <see cref="IsStreaming"/> authority as
+    /// the quiet test. Additive read-only signal for the §5.6.4 D-030 DOM-streaming
+    /// settle exemption (WP-11-02): streaming is the sole ongoing activity when this
+    /// is positive while <see cref="InFlightNonStreamingCount"/> is zero. Mirrors
+    /// <see cref="InFlightNonStreamingCount"/>; no existing behavior changes.
+    /// </summary>
+    public int InFlightStreamingCount
+    {
+        get
+        {
+            lock (_gate)
+            {
+                var now = _clock.ElapsedMilliseconds;
+                var count = 0;
+                foreach (var entry in _order)
+                {
+                    if (!entry.Completed && IsStreaming(entry, now))
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+    }
+
     /// <summary>Feeds one CDP event (non-Network events are ignored).</summary>
     /// <param name="cdpEvent">The event.</param>
     public void OnEvent(CdpEvent cdpEvent)
