@@ -113,10 +113,20 @@ describe('configuration editor ↔ REST DTO conformance', () => {
     const form = defaultConfigurationForm('http://127.0.0.1:47311/');
     const payload = configurationToCreateRequest(form);
     const json = JSON.parse(JSON.stringify(payload)) as Record<string, unknown>;
+    // WP-11-A1/A2 additive members: hashRouteMode + clickDiscovery are config wire
+    // members (persisted via ApplyExtensions); the consent group is optional and
+    // OMITTED when unconfigured (null→undefined at the wire boundary, D-029), so a
+    // fresh default form carries 15 keys (consent absent = PRESERVE stored).
     expect(Object.keys(json).sort()).toEqual([
-      'aimd', 'captureMode', 'captureSettings', 'enabledCategories', 'limits', 'name', 'redirectChecks', 'rendering',
-      'respectRobotsTxt', 'rewrite', 'scopeRules', 'startUrls', 'virtualRobotsTxt'
+      'aimd', 'captureMode', 'captureSettings', 'clickDiscovery', 'enabledCategories', 'hashRouteMode', 'limits', 'name',
+      'redirectChecks', 'rendering', 'respectRobotsTxt', 'rewrite', 'scopeRules', 'startUrls', 'virtualRobotsTxt'
     ]);
+    // WP-11-04: site-type baselines — hash-route mode OFF, click discovery null
+    // (default group collapses to the null sentinel, PRESERVE stored behavior).
+    expect(json.hashRouteMode).toBe(false);
+    expect(json.clickDiscovery).toBeNull();
+    // D-029: unconfigured consent is omitted (undefined), not emitted as null.
+    expect(json.consent).toBeUndefined();
     // CR-029: all-enabled collapses to the null sentinel (absent/null = all ON).
     expect(json.redirectChecks).toBeNull();
     // WP-10-04 (§5.6.1): new configurations default to non-js; the capture

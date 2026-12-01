@@ -76,7 +76,11 @@ describe('configuration carriers ↔ REST DTO conformance (WP-11-A1/A2)', () => 
     const json = JSON.parse(JSON.stringify(configurationToUpdateRequest(form))) as Record<string, unknown>;
     expect(json.hashRouteMode).toBe(false);
     expect(json.clickDiscovery).toBeNull();
-    expect(json.consent).toBeNull();
+    // The consent wire field is optional (ConsentSettings | undefined): the
+    // form-side null collapses to undefined and is OMITTED on serialize, so the
+    // stored consent document is PRESERVED (D-029). clickDiscovery is nullable
+    // and keeps its null sentinel.
+    expect(json.consent).toBeUndefined();
   });
 
   it('a user-edited consent-states group merges under consent on emit', () => {

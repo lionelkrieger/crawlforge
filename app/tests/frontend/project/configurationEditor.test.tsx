@@ -266,13 +266,14 @@ describe('phase-11 live tabs (WP-11-04)', () => {
     expect(payload.consent?.consentStates?.sampleEveryUrl).toBe(true);
   });
 
-  it('a fresh configuration emits null clickDiscovery/consent (PRESERVE stored, D-029)', async () => {
+  it('a fresh configuration emits null clickDiscovery / omits consent (PRESERVE stored, D-029)', async () => {
     const { container, latest } = await renderEditor();
     await clickTab(container, 'Click discovery and site types');
     await waitFor(() => byTestId(container, 'config-click-discovery-enabled') !== null);
     const payload = configurationToUpdateRequest(latest.current);
     expect(payload.clickDiscovery).toBeNull();
-    expect(payload.consent).toBeNull();
+    // consent wire field is optional: unconfigured → undefined (omitted), D-029.
+    expect(payload.consent).toBeUndefined();
     expect(payload.hashRouteMode).toBe(false);
   });
 });

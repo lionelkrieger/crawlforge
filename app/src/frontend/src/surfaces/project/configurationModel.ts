@@ -490,9 +490,12 @@ export function configurationToCreateRequest(value: ConfigurationFormValue): Con
     ...(value.contentScope ? { contentScope: value.contentScope } : {}),
     ...(value.rewrite ? { rewrite: value.rewrite } : {}),
     // Consent merges the normalized consent-states group back under `consent`,
-    // preserving the detection bools + beaconPatterns; null when nothing is
-    // configured (absent/null PRESERVES the stored document, D-029 / WP-10-A3).
-    consent: consentToWire(value.consent, value.consentStates),
+    // preserving the detection bools + beaconPatterns. The form-side helper
+    // yields null when nothing is configured; the wire field is optional
+    // (ConsentSettings | undefined), so null collapses to undefined here and the
+    // member is OMITTED on serialize — absent PRESERVES the stored document
+    // (D-029 / WP-10-A3).
+    consent: consentToWire(value.consent, value.consentStates) ?? undefined,
     ...(value.zoneWeights ? { zoneWeights: value.zoneWeights } : {})
   };
 }
@@ -524,9 +527,12 @@ export function configurationToUpdateRequest(value: ConfigurationFormValue): Con
     ...(value.contentScope ? { contentScope: value.contentScope } : {}),
     ...(value.rewrite ? { rewrite: value.rewrite } : {}),
     // Consent merges the normalized consent-states group back under `consent`,
-    // preserving the detection bools + beaconPatterns; null when nothing is
-    // configured (absent/null PRESERVES the stored document, D-029 / WP-10-A3).
-    consent: consentToWire(value.consent, value.consentStates),
+    // preserving the detection bools + beaconPatterns. The form-side helper
+    // yields null when nothing is configured; the wire field is optional
+    // (ConsentSettings | undefined), so null collapses to undefined here and the
+    // member is OMITTED on serialize — absent PRESERVES the stored document
+    // (D-029 / WP-10-A3).
+    consent: consentToWire(value.consent, value.consentStates) ?? undefined,
     ...(value.zoneWeights ? { zoneWeights: value.zoneWeights } : {})
   };
 }
