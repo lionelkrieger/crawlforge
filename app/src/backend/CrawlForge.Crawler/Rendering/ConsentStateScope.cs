@@ -1,6 +1,17 @@
 namespace CrawlForge.Crawler.Rendering;
 
 /// <summary>
+/// One accept/reject selector pair tried for a consent state (D-034, WP-11-05).
+/// The engine supplies the user-configured custom selectors followed by the
+/// built-in platform catalog; the session tries each pair until one applies, so
+/// any consent platform (including a custom banner not in the vendor catalogue)
+/// is dismissed without the engine having to detect the platform first.
+/// </summary>
+/// <param name="AcceptSelector">Selector clicked for 'accepted', when any.</param>
+/// <param name="RejectSelector">Selector clicked for 'rejected', when any.</param>
+public sealed record ConsentSelectorPair(string? AcceptSelector, string? RejectSelector);
+
+/// <summary>
 /// One page's consent-state application invocation (D-034, WP-11-05; FS-CRAWL-001
 /// §14.2.1 consent-state rendering). The engine call site (Host/Execution) creates
 /// this around a capture call; the ambient invocation flows through the standard
@@ -21,23 +32,18 @@ public sealed class ConsentStateInvocation
 {
     /// <summary>Creates the invocation.</summary>
     /// <param name="state">Consent state: none / accepted / rejected.</param>
-    /// <param name="acceptSelector">Selector clicked for 'accepted', when any.</param>
-    /// <param name="rejectSelector">Selector clicked for 'rejected', when any.</param>
-    public ConsentStateInvocation(string state, string? acceptSelector, string? rejectSelector)
+    /// <param name="selectors">Accept/reject selector pairs to try in order (custom first, then built-in).</param>
+    public ConsentStateInvocation(string state, IReadOnlyList<ConsentSelectorPair> selectors)
     {
         State = state;
-        AcceptSelector = acceptSelector;
-        RejectSelector = rejectSelector;
+        Selectors = selectors;
     }
 
     /// <summary>The consent state to apply before the snapshot.</summary>
     public string State { get; }
 
-    /// <summary>Selector clicked for 'accepted', when any.</summary>
-    public string? AcceptSelector { get; }
-
-    /// <summary>Selector clicked for 'rejected', when any.</summary>
-    public string? RejectSelector { get; }
+    /// <summary>Accept/reject selector pairs tried in order until one applies.</summary>
+    public IReadOnlyList<ConsentSelectorPair> Selectors { get; }
 
     /// <summary>Whether a consent click was applied (set by the session).</summary>
     public bool Applied { get; set; }

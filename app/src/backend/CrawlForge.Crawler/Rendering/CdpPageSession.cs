@@ -411,8 +411,16 @@ public sealed class CdpPageSession : IAsyncDisposable, IClickDiscoveryPage
         {
             try
             {
-                consentInvocation.Applied = await ApplyConsentStateAsync(
-                    consentInvocation.State, consentInvocation.AcceptSelector, consentInvocation.RejectSelector, cancellationToken);
+                foreach (var pair in consentInvocation.Selectors)
+                {
+                    if (await ApplyConsentStateAsync(
+                        consentInvocation.State, pair.AcceptSelector, pair.RejectSelector, cancellationToken))
+                    {
+                        consentInvocation.Applied = true;
+                        break;
+                    }
+                }
+
                 if (consentInvocation.Applied)
                 {
                     await WaitForSettleAsync(Stopwatch.StartNew(), requireNavigationActivity: false, cancellationToken);
