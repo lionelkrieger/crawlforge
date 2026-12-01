@@ -46,11 +46,15 @@ internal sealed class ScriptedClickPage : IClickDiscoveryPage
         });
     }
 
-    public Task<JsonElement> EvaluateAsync(string expression, CancellationToken cancellationToken = default)
+    public Task<JsonElement> EvaluateAsync(string expression, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Evaluate(expression));
+
+    /// <summary>Synchronous evaluate core (the scripted page completes instantly).</summary>
+    public JsonElement Evaluate(string expression)
     {
         if (expression.StartsWith(ClickDiscoveryDomScripts.EnumMarker, StringComparison.Ordinal))
         {
-            return Task.FromResult(JsonSerializer.SerializeToElement(Candidates, CamelCase));
+            return JsonSerializer.SerializeToElement(Candidates, CamelCase);
         }
 
         if (expression.StartsWith(ClickDiscoveryDomScripts.ClickMarker, StringComparison.Ordinal))
@@ -68,19 +72,19 @@ internal sealed class ScriptedClickPage : IClickDiscoveryPage
                 Mutations += outcome.MutationDelta;
             }
 
-            return Task.FromResult(JsonSerializer.SerializeToElement(new Dictionary<string, object?> { ["clicked"] = outcome.Clicked }, CamelCase));
+            return JsonSerializer.SerializeToElement(new Dictionary<string, object?> { ["clicked"] = outcome.Clicked }, CamelCase);
         }
 
         if (expression.StartsWith(ClickDiscoveryDomScripts.StateMarker, StringComparison.Ordinal))
         {
-            return Task.FromResult(JsonSerializer.SerializeToElement(new Dictionary<string, object?>
+            return JsonSerializer.SerializeToElement(new Dictionary<string, object?>
             {
                 ["url"] = CurrentUrl,
                 ["mutations"] = Mutations,
-            }, CamelCase));
+            }, CamelCase);
         }
 
-        return Task.FromResult(default(JsonElement));
+        return default;
     }
 
     public Task<string> GetCurrentUrlAsync(CancellationToken cancellationToken = default) => Task.FromResult(CurrentUrl);

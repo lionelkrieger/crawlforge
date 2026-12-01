@@ -34,11 +34,13 @@ public sealed class ClickDiscoverySettingsTests
     [Fact]
     public void FromBehaviorDocument_ProjectsCarrierKnobs()
     {
+        var exclusions = new JsonArray();
+        exclusions.Add("custom-danger");
         var document = new JsonObject
         {
             ["enabled"] = true,
             ["perPageClickBudget"] = 5,
-            ["safetyExclusions"] = new JsonArray("custom-danger"),
+            ["safetyExclusions"] = exclusions,
         };
 
         var settings = ClickDiscoverySettings.FromBehaviorDocument(document);

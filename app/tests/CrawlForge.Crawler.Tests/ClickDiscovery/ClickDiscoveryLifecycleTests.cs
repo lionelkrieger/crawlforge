@@ -40,7 +40,7 @@ public sealed class ClickDiscoveryLifecycleTests
                 || expression.StartsWith(ClickDiscoveryDomScripts.ClickMarker, StringComparison.Ordinal)
                 || expression.StartsWith(ClickDiscoveryDomScripts.StateMarker, StringComparison.Ordinal))
             {
-                return page.EvaluateAsync(expression).GetAwaiter().GetResult();
+                return page.Evaluate(expression);
             }
 
             if (expression.Contains("domQuietMs", StringComparison.Ordinal))
