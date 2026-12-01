@@ -5,7 +5,7 @@
 # Shared wiring owned only by WP-11-05.
 phase_id: "phase-11"
 name: "Flow 3 — Site Types, SPA and Crawl Safety"
-status: "pending"
+status: "in_progress"
 depends_on_phases: ["phase-08", "phase-09", "phase-10"]
 max_parallel_agents: 3
 parallel_waves:
@@ -86,7 +86,9 @@ workpieces:
   - workpiece_id: "WP-11-A1"
     title: "Contract Amendment — Click Discovery Source, Site-Type Rule Keys, Navigation-Inventory Route & JSON Config Carriers (D-028)"
     phase_id: "phase-11"
-    status: "pending"
+    status: "in_progress"
+    assigned_agent: "cf-wp-11-a1"
+    started_at: "2026-12-01T02:45:00Z"
     parallel_group: "wave-11A0"
     depends_on_workpieces: ["WP-10-04"]
     additive_only: true

@@ -42,14 +42,14 @@ metadata:
 
 status_summary:
   phases:
-    pending: 5
-    in_progress: 0
+    pending: 4
+    in_progress: 1
     completed: 3
     blocked: 0
     unscheduled: 1
   workpieces:
-    pending: 35
-    in_progress: 0
+    pending: 34
+    in_progress: 1
     verifying: 0
     completed: 26
     blocked: 0
@@ -89,7 +89,7 @@ phases:
   - phase_id: "phase-11"
     name: "Flow 3 — Site Types, SPA and Crawl Safety"
     file: "phases/phase-11-flow-3-site-types-spa-and-safety.yaml"
-    status: "pending"
+    status: "in_progress"
     depends_on_phases: ["phase-08", "phase-09", "phase-10"]
     max_parallel_agents: 3
     workpiece_ids: ["WP-11-A1", "WP-11-01", "WP-11-02", "WP-11-03", "WP-11-04", "WP-11-05"]
