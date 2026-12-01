@@ -197,6 +197,20 @@ internal sealed class ScriptedCdpServer : IAsyncDisposable
                     server.Record(new Command(method, parameters, sessionId));
                     var response = new Dictionary<string, object?> { ["id"] = id, ["result"] = server.Dispatch(method, parameters) };
                     await SendJsonAsync(response);
+
+                    if (string.Equals(method, "Page.navigate", StringComparison.Ordinal))
+                    {
+                        // Commit the navigation so the session's navigation-activity
+                        // gate is satisfied (the pool settles with
+                        // requireNavigationActivity:true). These events add no network
+                        // entry, so the quiet-network test stays satisfied and the
+                        // scripted DOM-quiet state drives the settle.
+                        await EmitAsync("Page.frameNavigated", new Dictionary<string, object?>
+                        {
+                            ["frame"] = new Dictionary<string, object?> { ["id"] = "frame-1", ["loaderId"] = "loader-1" },
+                        }, sessionId);
+                        await EmitAsync("Page.loadEventFired", new Dictionary<string, object?> { ["timestamp"] = 0.0 }, sessionId);
+                    }
                 }
             }
             catch (Exception ex) when (ex is WebSocketException or OperationCanceledException or ObjectDisposedException or IOException)

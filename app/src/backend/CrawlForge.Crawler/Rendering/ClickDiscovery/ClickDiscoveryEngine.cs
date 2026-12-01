@@ -99,18 +99,22 @@ public sealed class ClickDiscoveryEngine : IClickDiscoveryEngine
             var control = FormatControl(candidate);
             var description = BuildDescription(candidate);
 
-            // Layer 1: destructive-action patterns and form-submission controls
-            // are NEVER triggered (§5.6.4). Inventoried with a reason.
-            if (settings.IsDestructive(description))
+            // Layer 1: form-submission controls and destructive-action patterns
+            // are NEVER triggered (§5.6.4). Inventoried with a reason. An actual
+            // submit control (type=submit/image) is the distinct form-submission
+            // category — a "Go" submit button is not itself a destructive action;
+            // the destructive-pattern match applies to other controls' text/labels
+            // (a non-submit control labelled "Submit"/"Delete"/"Place bet").
+            if (IsFormSubmission(candidate))
             {
-                result.InventoryRows.Add(new NavigationInventoryRow(control, ReasonDestructive, pageUrl));
+                result.InventoryRows.Add(new NavigationInventoryRow(control, ReasonFormSubmission, pageUrl));
                 result.NeverTriggeredDestructive.Add(control);
                 continue;
             }
 
-            if (IsFormSubmission(candidate))
+            if (settings.IsDestructive(description))
             {
-                result.InventoryRows.Add(new NavigationInventoryRow(control, ReasonFormSubmission, pageUrl));
+                result.InventoryRows.Add(new NavigationInventoryRow(control, ReasonDestructive, pageUrl));
                 result.NeverTriggeredDestructive.Add(control);
                 continue;
             }
