@@ -804,7 +804,16 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         var clickDedup = new ClickDiscoveryDedup();
 
         var scopeConfig = scopeParse.Config;
-        var canonicalizer = new UrlCanonicalizer(scopeConfig.Canonicalization);
+        // WP-11-05 D (D-031): hash-route capture preserves #/ and #! fragments in
+        // the canonical URL when behavior.hashRouteMode is on (absent/null/malformed
+        // → off, the §7.19 baseline). Distinct fragment routes then key distinctly in
+        // `seen`/the frontier; fetch/render still resolves the base document (a
+        // fragment is never sent to the server). Reuses the WP-11-01 carrier reader.
+        var hashRouteMode = SiteTypeConfigReader.IsHashRouteModeEnabled(configuration);
+        var canonicalizer = new UrlCanonicalizer(scopeConfig.Canonicalization with
+        {
+            PreserveHashRouteFragments = hashRouteMode,
+        });
         var profile = CrawlRequestProfile.Create(scopeConfig.UserAgent, scopeConfig.Headers, scopeConfig.Cookies);
         var jar = new AuditCookieJar(scopeConfig.CookieJar);
 

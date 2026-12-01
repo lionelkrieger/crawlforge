@@ -74,4 +74,16 @@ public sealed record CanonicalizationOptions
     /// base is supplied. Null means relative input without an explicit base is rejected.
     /// </summary>
     public string? DefaultBase { get; init; }
+
+    /// <summary>
+    /// D-031 (WP-11-05): preserve SPA hash-route fragments (<c>#/</c> and <c>#!</c>
+    /// only) in the canonical URL so distinct client-side routes become distinct
+    /// frontier/seen keys and reportable URL rows (FS-CRAWL-001 §5.6.4 hash-route
+    /// capture). Default off: the baseline discards every fragment, so an
+    /// unconfigured project is unchanged. The engine sets this from the additive
+    /// <c>behavior.hashRouteMode</c> carrier; fetch/render still resolves the base
+    /// document (a fragment is never sent to the server). Non-route fragments
+    /// (e.g. <c>#section</c>) are still discarded even when this is on.
+    /// </summary>
+    public bool PreserveHashRouteFragments { get; init; }
 }

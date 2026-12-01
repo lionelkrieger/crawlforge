@@ -145,9 +145,23 @@ public sealed class UrlCanonicalizer : IUrlCanonicalizer
             builder.Append('?').Append(query);
         }
 
-        // Fragments are discarded.
+        // D-031 (WP-11-05): fragments are discarded by default. When hash-route
+        // capture is on, preserve ONLY SPA route fragments (#/ and #!) so distinct
+        // client-side routes become distinct canonical/seen keys; non-route
+        // fragments (e.g. #section) stay discarded. Fetch/render still resolves the
+        // base document — a fragment is never sent to the server.
+        if (_options.PreserveHashRouteFragments && IsHashRouteFragment(uri.Fragment))
+        {
+            builder.Append(uri.Fragment);
+        }
+
         return builder.ToString();
     }
+
+    /// <summary>D-031: a SPA hash-route fragment begins with <c>#/</c> or <c>#!</c>.</summary>
+    private static bool IsHashRouteFragment(string fragment) =>
+        fragment.StartsWith("#/", StringComparison.Ordinal)
+        || fragment.StartsWith("#!", StringComparison.Ordinal);
 
     private string ResolveAbsolute(string url, string? documentBase)
     {
