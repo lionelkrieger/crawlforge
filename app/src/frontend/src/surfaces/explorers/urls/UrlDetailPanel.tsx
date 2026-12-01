@@ -32,6 +32,7 @@ import {
   type SerpBudget
 } from '../../../tools/serp/fontMetrics';
 import { Badge, statusTone, severityTone, UrlCell, TextCell, NumberCell } from '../cells';
+import { NavigationInventorySection } from '../../sitetypes';
 import { normalizeRedirectChain } from './redirectChain';
 import { deriveAssets, deriveInventoryFacts } from './inventory';
 import type { UrlDetailWireView, UrlOpenTarget } from './types';
@@ -192,6 +193,11 @@ export function UrlDetailPanel({ detail, auditId, api, onOpenUrl, onClose }: Url
             ) : null}
             <span className="cf-url-detail-depth">depth <NumberCell value={detail.depth} /></span>
             {detail.contentType ? <TextCell value={detail.contentType} mono /> : null}
+            {detail.discoverySource === 'click' ? (
+              <span data-testid="url-detail-discovery-click">
+                <Badge tone="success" title="Discovered by click discovery (§5.6.4)">discovered by click</Badge>
+              </span>
+            ) : null}
           </div>
         </div>
         {onClose ? (
@@ -234,6 +240,14 @@ export function UrlDetailPanel({ detail, auditId, api, onOpenUrl, onClose }: Url
           </p>
         ) : null}
       </section>
+
+      {/* ── Non-crawlable navigation inventory (WP-11-04, UI-13; §5.6.4/§7.19) ── */}
+      <NavigationInventorySection
+        auditId={auditId}
+        pageUrl={detail.canonicalUrl}
+        api={rendered.client}
+        testId="url-detail-navigation"
+      />
 
       {/* ── Element inventory (meta robots / canonical / hreflang) ────── */}
       <section className="cf-url-detail-section" data-testid="url-detail-inventory" aria-label="Element inventory">
