@@ -405,4 +405,32 @@ public static partial class SchemaCatalog
                 Col("render_browser_version", LogicalType.Varchar, length: 191, nullable: true),
             ],
         };
+
+    /// <summary>
+    /// WP-11-A2 (D-029) consent-state definition columns, applied by migration
+    /// version 7. Architecture 04/06 §14.2.1: a project or configuration selects
+    /// one or more consent states (no interaction / accepted / rejected) with
+    /// platform selectors and a multi-state sampling cap. The definitions ride a
+    /// NEW nullable JSON column on BOTH parents (the A3 beaconPatterns carrier
+    /// pattern, but a dedicated column — beacon_patterns_json is a locked array
+    /// consumed by MarTechOptions.ParseBeacons and must not be repurposed). Kept
+    /// SEPARATE from the version-3/5/6 sets: existing databases already have those
+    /// ledger versions recorded, so the new column must ride a NEW version; a fresh
+    /// database applies version 7 after version 6. <see cref="BuildAdditiveVersionTables"/>
+    /// still describes only the version-3 shape used by the embedded foreign-key
+    /// table rebuild. Nullable — null = no consent-state definitions configured.
+    /// </summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>> BuildConsentStateColumns() =>
+        new Dictionary<string, IReadOnlyList<ColumnDefinition>>(StringComparer.Ordinal)
+        {
+            ["projects"] =
+            [
+                Col("consent_states_json", LogicalType.Json, nullable: true),
+            ],
+
+            ["crawl_configurations"] =
+            [
+                Col("consent_states_json", LogicalType.Json, nullable: true),
+            ],
+        };
 }

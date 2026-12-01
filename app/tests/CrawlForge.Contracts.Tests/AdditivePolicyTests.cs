@@ -121,6 +121,23 @@ public class AdditivePolicyTests
     }
 
     [Fact]
+    public void ConsentStateDefinitionsUseTheNewSchemaV7Column()
+    {
+        // WP-11-A2 (D-029): consent-state definitions ride a NEW nullable
+        // consent_states_json column (schema v7) on BOTH parents — NOT a
+        // repurposing of beacon_patterns_json (a locked array consumed by
+        // MarTechOptions.ParseBeacons). Both members coexist; baseline is null.
+        Assert.NotNull(typeof(CrawlConfigurationDto).GetProperty(nameof(CrawlConfigurationDto.ConsentStatesJson)));
+        Assert.NotNull(typeof(ProjectDto).GetProperty(nameof(ProjectDto.ConsentStatesJson)));
+        Assert.NotNull(typeof(CrawlConfigurationDto).GetProperty(nameof(CrawlConfigurationDto.BeaconPatternsJson)));
+        Assert.NotNull(typeof(ProjectDto).GetProperty(nameof(ProjectDto.BeaconPatternsJson)));
+
+        CrawlConfigurationDto configuration = NewBaselineConfiguration();
+        Assert.Null(configuration.ConsentStatesJson);
+        Assert.Null(configuration.BeaconPatternsJson);
+    }
+
+    [Fact]
     public void AdditiveMembersDefaultToNullOnBaselineConstruction()
     {
         UrlRecordDto baseline = NewBaselineUrlRecord();

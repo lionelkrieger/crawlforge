@@ -103,6 +103,23 @@ public static partial class SchemaCatalog
             }
         }
 
+        // Version 7 — WP-11-A2 (D-029) consent-state definition column:
+        // projects.consent_states_json and crawl_configurations.consent_states_json
+        // (architecture 04/06 §14.2.1). A NEW version because versions 1-6 are
+        // already recorded in existing ledgers; fresh databases apply it after
+        // version 6. Nullable on both tables — null = no consent-state definitions.
+        // The version-3 foreign-key rebuild continues to use AdditiveVersionTables,
+        // which excludes this column (WP-10-A1 lesson). beacon_patterns_json is
+        // untouched (locked array consumed by MarTechOptions.ParseBeacons).
+        var consentStateOperations = new List<MigrationOperation>();
+        foreach (var (tableName, columns) in ConsentStateColumnsByTable)
+        {
+            foreach (var column in columns)
+            {
+                consentStateOperations.Add(new AddColumnOperation(tableName, column));
+            }
+        }
+
         return
         [
             new MigrationDefinition(1, "baseline-schema", baselineOperations),
@@ -111,6 +128,7 @@ public static partial class SchemaCatalog
             new MigrationDefinition(4, "ngram-site-summaries-read-model", readModelOperations),
             new MigrationDefinition(5, "capture-mode-columns", captureModeOperations),
             new MigrationDefinition(6, "render-browser-columns", renderBrowserOperations),
+            new MigrationDefinition(7, "consent-state-columns", consentStateOperations),
         ];
     }
 }

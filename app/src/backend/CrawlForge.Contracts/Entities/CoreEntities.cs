@@ -103,6 +103,14 @@ public sealed record ProjectDto(
     [AdditiveMember]
     public string? BeaconPatternsJson { get; init; }
 
+    /// <summary>Additive (WP-11-A2, D-029): project-level consent-state definitions
+    /// payload (architecture 04/06 §14.2.1), stored in the schema-v7
+    /// <c>consent_states_json</c> column. Null = no definitions configured;
+    /// absent/null on the wire preserves the stored value. Wire field:
+    /// consent.consentStates. Distinct from beacon_patterns_json (untouched).</summary>
+    [AdditiveMember]
+    public string? ConsentStatesJson { get; init; }
+
     /// <summary>Additive: project-level zone weights (FS-CRAWL-002 §15.5).</summary>
     [AdditiveMember]
     public string? ZoneWeightsJson { get; init; }
@@ -218,6 +226,15 @@ public sealed record CrawlConfigurationDto(
     /// (the default when absent). Wire field: redirectChecks.</summary>
     [AdditiveMember]
     public RedirectCheckSettings? RedirectChecks { get; init; }
+
+    /// <summary>Additive (WP-11-A2, D-029): consent-state definitions payload
+    /// (architecture 04/06 §14.2.1 — states none/accepted/rejected, platform
+    /// selectors, multi-state sampling cap), stored in the schema-v7
+    /// <c>consent_states_json</c> column. Null = no definitions configured;
+    /// absent/null on the wire preserves the stored value. Wire field:
+    /// consent.consentStates. Distinct from beacon_patterns_json (untouched).</summary>
+    [AdditiveMember]
+    public string? ConsentStatesJson { get; init; }
 }
 
 /// <summary>
