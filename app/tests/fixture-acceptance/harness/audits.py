@@ -212,7 +212,14 @@ def pull_audit_data(rest: RestClient, audit_id, trap_paths: list[str], base_url:
             out["trapUrlDetails"][path] = {"found": False}
             continue
         detail = rest.data("GET", f"/api/audits/{audit_id}/urls/{row['id']}")
-        out["trapUrlDetails"][path] = {"found": True, "summary": row, "detail": detail}
+        # WP-11-05 (D-036): per-URL stored render artifacts (network waterfall +
+        # rendered DOM) for the live-websocket SETTLING verdict — real render
+        # evidence, not a finding. Optional: a baseline/non-rendered URL has none.
+        try:
+            artifacts = rest.data("GET", f"/api/audits/{audit_id}/urls/{row['id']}/artifacts")
+        except Exception:
+            artifacts = None
+        out["trapUrlDetails"][path] = {"found": True, "summary": row, "detail": detail, "artifacts": artifacts}
     return out
 
 

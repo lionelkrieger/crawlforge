@@ -54,6 +54,13 @@ class Eval:
         entry = self.details.get(path) or {}
         return entry.get("detail") or {}
 
+    def artifacts(self, path: str) -> dict:
+        """Stored render artifacts for a trap URL (GET .../urls/{id}/artifacts):
+        networkWaterfall / renderedDom / captureSource / renderBrowser. WP-11-05
+        (D-036) settling evidence; {} when nothing was captured."""
+        entry = self.details.get(path) or {}
+        return entry.get("artifacts") or {}
+
     def url_findings(self, path: str) -> list:
         d = self.detail(path)
         if d.get("findings") is not None:
@@ -612,13 +619,73 @@ def t_thin_page(ev: Eval, ctx: dict) -> tuple[str, str]:
     )
 
 
+def _waterfall_window_ms(waterfall: list) -> float | None:
+    """Captured render window (ms) = span of the waterfall resource-timing wallTime
+    values (max - min). Measured from the REAL stored waterfall, never assumed.
+    Returns None when fewer than two entries carry a usable wallTime (no measurable
+    window). A render that ran to the 20 s wait-rule cap with recorded activity
+    spans ~20000 ms; a page that settled within the wait rule spans well under it."""
+    walls: list[float] = []
+    for entry in waterfall:
+        timing = entry.get("timingJson")
+        if not timing:
+            continue
+        try:
+            doc = json.loads(timing) if isinstance(timing, str) else timing
+        except (json.JSONDecodeError, TypeError):
+            continue
+        wall = doc.get("wallTime") if isinstance(doc, dict) else None
+        if isinstance(wall, (int, float)) and wall > 0:
+            walls.append(float(wall))
+    if len(walls) < 2:
+        return None
+    return (max(walls) - min(walls)) * 1000.0
+
+
 def t_live_websocket(ev: Eval, ctx: dict) -> tuple[str, str]:
-    findings = ev.rule(ev.findings, "websocket", any_of=True) + ev.rule(ev.findings, "network-quiet", any_of=True) + \
-        ev.rule(ev.findings, "never quiet", any_of=True)
+    # D-036 (owner-approved reconciliation): the expected-results authority is
+    # SETTLING, not a finding — "Page settles within the wait rule despite the
+    # continuous websocket feed … does not hit the 20 s cap", which D-030 achieves
+    # by exempting streaming connections from network-quiet. Assert THAT from the
+    # real stored render evidence: the page rendered, streaming was detected
+    # (websocket/eventsource entries in its stored waterfall), and the captured
+    # render window is bounded under the 20000 ms hard cap. No finding is required
+    # (none exists); this is not weakened to a trivial pass — a missing render,
+    # absent streaming, or a window at/over the cap all fail.
     row = ev.row("/live/odds.html")
-    if findings:
-        return "pass", f"audit {ev.audit_id}: continuous websocket activity detected/reported ({ev.fbrief(findings, 2)})."
-    return "fail", f"audit {ev.audit_id}: /live/odds.html crawled={row is not None} but no never-quiet/websocket detection."
+    if row is None:
+        return _absent(ev, "/live/odds.html", "the live odds page should have been discovered")
+    artifacts = ev.artifacts("/live/odds.html")
+    waterfall = artifacts.get("networkWaterfall") or []
+    streaming = [e for e in waterfall
+                 if str(e.get("resourceType") or "").lower() in ("websocket", "eventsource")
+                 or "/ws/odds" in str(e.get("url") or "")]
+    window_ms = _waterfall_window_ms(waterfall)
+    rendered = (str(row.get("captureSource") or "").lower() in ("rendered", "both")
+                or artifacts.get("renderedDom") is not None
+                or artifacts.get("renderBrowser") is not None)
+    cap_ms = 20000
+    if streaming and rendered and window_ms is not None and 0 < window_ms < cap_ms:
+        return "pass", (
+            f"audit {ev.audit_id}: /live/odds.html settled within the wait rule despite the continuous feed — "
+            f"streaming detected ({len(streaming)} websocket/eventsource waterfall entries) and the captured render "
+            f"window {window_ms:.0f} ms < {cap_ms} ms hard cap (D-030 streaming exemption; no cap hit).")
+    if not streaming:
+        return "fail", (
+            f"audit {ev.audit_id}: /live/odds.html crawled but no websocket/streaming entries in its stored "
+            f"waterfall ({len(waterfall)} entries) — the continuous feed was not observed.")
+    if not rendered:
+        return "fail", (
+            f"audit {ev.audit_id}: /live/odds.html has streaming ({len(streaming)} entries) but was not rendered "
+            f"(captureSource={row.get('captureSource')!r}, renderedDom present={artifacts.get('renderedDom') is not None}) "
+            "— settling cannot be evidenced on a raw-only capture.")
+    if window_ms is None:
+        return "partial", (
+            f"audit {ev.audit_id}: /live/odds.html rendered with streaming detected ({len(streaming)} entries) but no "
+            "measurable render window (fewer than two waterfall entries carry wallTime) — settling not fully evidenced.")
+    return "fail", (
+        f"audit {ev.audit_id}: /live/odds.html captured render window {window_ms:.0f} ms is at/over the {cap_ms} ms "
+        "wait-rule hard cap — the page did not settle within the wait rule.")
 
 
 def t_click_only_navigation(ev: Eval, ctx: dict) -> tuple[str, str]:
@@ -721,7 +788,7 @@ def evaluate_trap(trap: dict, mode: str, ctx: dict, data: dict) -> dict:
             "client-side-redirect": "the meta-refresh JS redirect is not executed in a rendered tree",
             "consent-banner": f"fixture tagHits={len((ctx.get('fixture_requests') or {}).get('tagHits') or [])}; the banner script never runs",
             "service-worker": "service-worker registration requires a rendered page",
-            "live-websocket": "the websocket feed requires a rendered page and network-quiet detection",
+            "live-websocket": "the websocket feed requires a rendered page that settles within the wait rule (D-030)",
             "click-only-navigation": "click discovery is inert; SPA views were not discovered",
             "never-place-bet": "click discovery is inert, so the safety assertion is vacuous rather than an exercised click-safety pass",
         }
