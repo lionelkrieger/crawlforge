@@ -1537,6 +1537,32 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                     await EnqueueDiscoveredRoutesAsync(auditId, entry, clickResult.DiscoveredRoutes,
                         seen, frontier, state, maxDepth, ctx, ct, DiscoverySource.Click);
                 }
+
+                // WP-11-05 E (D-031 D2): a client-side redirect observed during render
+                // (the rendered final URL navigates to a DIFFERENT document) produces a
+                // post-render target URL row + a client-side redirect-chain hop appended
+                // to the observed chain. Mechanism/timing evidence rides the WP-11-01
+                // redirect.client-side finding. Fragment-only hash-route changes are NOT
+                // client-side redirects (compare the document left-part, sans fragment).
+                if (captureOutcome.RenderedPage is { } renderedPage
+                    && !string.IsNullOrWhiteSpace(renderedPage.FinalUrl)
+                    && Uri.TryCreate(renderedPage.FinalUrl, UriKind.Absolute, out var clientTarget)
+                    && clientTarget.Scheme is "http" or "https"
+                    && Uri.TryCreate(entry.Url, UriKind.Absolute, out var requestedUri)
+                    && !string.Equals(clientTarget.GetLeftPart(UriPartial.Query),
+                        requestedUri.GetLeftPart(UriPartial.Query), StringComparison.OrdinalIgnoreCase))
+                {
+                    var targetEntry = new FrontierEntry(
+                        renderedPage.FinalUrl, clientTarget.Host, entry.Depth, 0.5, DiscoverySource.Render);
+                    await GetOrCreateUrlRowAsync(auditId, targetEntry, ct);
+
+                    var clientChain = chain
+                        .Concat([new RedirectHop(chain.Count, entry.Url, renderedPage.FinalUrl, 200)])
+                        .ToList();
+                    await SaveChainOutcomeAsync(urlId, clientChain, renderedPage.FinalUrl, 200,
+                        loopDetected: false, chainCapExceeded: false, ct);
+                }
+
                 if (captureOutcome.Findings.Count > 0)
                 {
                     await RecordCrawlDraftsAsync(auditId, projectId, captureOutcome.Findings, ct);
