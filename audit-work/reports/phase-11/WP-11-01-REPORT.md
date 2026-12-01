@@ -5,7 +5,7 @@
 | Workpiece | WP-11-01 (wave 11A, phase 11) |
 | Builder | `cf-wp-11-01` |
 | Date | 2026-12-01 |
-| Status | **Code-complete — awaiting lead build/test verification** (lead runs all builds/tests; builder spawned none) |
+| Status | **Code-complete — producers accepted pending lead proof pass; D1/D2/D3 routed to WP-11-05 (D-031)** |
 | Authority | D-028 (R2 locked keys, R4 carriers, R9 re-verification), D-029; AGENT-INSTRUCTIONS §4/§5/§10.2/§12.4 |
 | owned_paths | `app/src/backend/CrawlForge.Audit/Indexability/SiteTypes/` + `app/tests/CrawlForge.Audit.Tests/SiteTypes/` (NEW folders; nothing else touched) |
 
@@ -91,6 +91,18 @@ WP-11-01 (per brief + seam_owners). WP-11-05 should:
 
 ## 5. Seam discoveries (Tier-2, reported to lead 2026-12-01 before coding; §12.4)
 
+**Routing outcome (D-031, lead, 2026-12-01): all three discoveries route to
+WP-11-05 (wave 11C, integration owner); WP-11-01 edits none of these seams.**
+D1 is granted to WP-11-05 as an additive scope extension
+(`CanonicalizationOptions.PreserveHashRouteFragments` keeping only `#/`/`#!`
+fragments + engine consumption of `behavior.hashRouteMode` + distinct frontier
+fragment keys; fetch/render still resolves the base document) —
+`HashRouteDetector.DetectRoutes` facts feed it. D2 (engine consumes
+`PageCapture.FinalUrl` → URL row + redirect-chain hop with timing) and D3
+(through-real-REST `SiteTypeFindingConformanceTests` /
+`HashRouteCaptureConformanceTests` in ContractConformance) are WP-11-05 wiring.
+The registration hand-off in §4 is confirmed for WP-11-05.
+
 **D1 — Hash-route CAPTURE gap (brief-anticipated STOP sub-item).**
 Distinct route rows are impossible today:
 - `Crawler/Canonicalization/UrlCanonicalizer.cs:148-149` discards fragments
@@ -101,7 +113,7 @@ Distinct route rows are impossible today:
 - Harness `t_hash_route` (`verdicts.py:383-394`) requires URL rows with `#` in
   canonicalUrl AND a hash finding. WP-11-01 delivers the finding half; the
   capture half needs `Crawler/Canonicalization` + `Host/Execution` edits outside
-  owned_paths. Proposed minimal fix (for lead routing): additive
+  owned_paths. Minimal fix (GRANTED to WP-11-05 by D-031): additive
   `CanonicalizationOptions.PreserveHashRouteFragments` (keep only `#/`/`#!`),
   engine reads `behavior.hashRouteMode` into it, frontier keys fragment routes
   distinctly (fetch/render resolves the base document). NOT edited by WP-11-01.
@@ -123,8 +135,8 @@ wiring (WP-11-05). NOT edited by WP-11-01.
 neither Api nor Host. WP-11-01 delivers producer-side shape conformance in its
 own folder (camelCase evidence + `message` projection contract;
 `NavigationInventoryRow` producer→read-shape round-trip). The full
-through-the-real-REST-read-path conformance test belongs to WP-11-05 (or lead
-ruling); `HashRouteCaptureConformanceTests` depends on D1.
+through-the-real-REST-read-path conformance test is routed to WP-11-05 (D-031);
+`HashRouteCaptureConformanceTests` depends on D1.
 
 **Note (evidence-shape limitation, documented in code).** The locked
 `ProxyCapturedRequest` carries no CDP resource type, so a post-load fetch of an
