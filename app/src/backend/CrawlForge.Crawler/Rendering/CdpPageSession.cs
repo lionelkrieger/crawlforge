@@ -399,6 +399,31 @@ public sealed class CdpPageSession : IAsyncDisposable, IClickDiscoveryPage
     /// <returns>The page capture.</returns>
     public async Task<PageCapture> CaptureAsync(CancellationToken cancellationToken = default)
     {
+        // D-034 (WP-11-05): apply the ambient consent state PRE-snapshot so the
+        // captured document + network waterfall reflect the configured state.
+        // Additive: the existing safety-gated ApplyConsentStateAsync enables the
+        // non-GET/HEAD gate and refuses destructive targets ('none' performs no
+        // click). After a consent click, settle so post-consent tag fires are
+        // recorded before the snapshot. Isolated: a consent fault never breaks the
+        // render (§5.6.2 failure isolation). The snapshot logic, the click-discovery
+        // post-snapshot hook below, the safety gate and the pool are unchanged.
+        if (ConsentStateScope.Current is { } consentInvocation)
+        {
+            try
+            {
+                consentInvocation.Applied = await ApplyConsentStateAsync(
+                    consentInvocation.State, consentInvocation.AcceptSelector, consentInvocation.RejectSelector, cancellationToken);
+                if (consentInvocation.Applied)
+                {
+                    await WaitForSettleAsync(Stopwatch.StartNew(), requireNavigationActivity: false, cancellationToken);
+                }
+            }
+            catch (Exception ex) when (ex is CdpCommandException or OperationCanceledException or IOException or ObjectDisposedException or InvalidOperationException)
+            {
+                _logger?.LogDebug(ex, "Consent-state application isolated failure on {State}; render capture preserved.", consentInvocation.State);
+            }
+        }
+
         var html = await EvaluateStringAsync(DomHtmlExpression, cancellationToken);
         var finalUrl = await EvaluateStringAsync("location.href", cancellationToken);
 
