@@ -6,6 +6,11 @@ reference): url rows {id, canonicalUrl, statusCode, blockReason, title},
 findings {ruleKey, severity, urlId, message, evidence.details}, URL details
 {findings, redirectChain, scopeDiagnostics}. Audit-level findings such as
 content.keyword-cannibalization carry urlId=null and members[].url.
+
+build_data(artifacts={path: payload}) additionally scripts the per-URL stored
+render artifacts (GET .../urls/{id}/artifacts -> {renderedDom, networkWaterfall,
+captureSource, renderBrowser, ...}) that WP-11-05 (D-036/D-038) pulls for every
+trap URL; paths without an entry carry None, exactly like a non-rendered URL.
 """
 
 from __future__ import annotations
@@ -80,13 +85,14 @@ def build_findings():
     ]
 
 
-def build_data(extra_urls=(), extra_findings=(), words_override=None, redirect_chains=None):
+def build_data(extra_urls=(), extra_findings=(), words_override=None, redirect_chains=None, artifacts=None):
     urls = [{"id": str(i), "canonicalUrl": BASE + p, "statusCode": sc, "statusClass": f"{sc // 100}xx" if sc else "5xx",
              "title": t, "blockReason": br, "depth": 0 if p == "/" else 1, "indexable": sc == 200}
             for (i, p, sc, t, br) in list(URLS) + list(extra_urls)]
     findings = build_findings() + list(extra_findings)
     words = dict(WORDS, **(words_override or {}))
     chains = redirect_chains or {}
+    stored = artifacts or {}
     details = {}
     # every trap URL referenced by expected-results.json
     import json
@@ -103,7 +109,7 @@ def build_data(extra_urls=(), extra_findings=(), words_override=None, redirect_c
                 continue
             uf = [f for f in findings if f["urlId"] == row["id"]]
             details[path] = {
-                "found": True, "summary": row,
+                "found": True, "summary": row, "artifacts": stored.get(path),
                 "detail": {
                     **row, "findings": uf,
                     "redirectChain": chains.get(path, [{"url": BASE + path, "statusCode": 200, "location": None}] if path == "/redirect/chain-1" else []),

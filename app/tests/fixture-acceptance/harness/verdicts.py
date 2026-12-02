@@ -19,6 +19,7 @@ substring probes so a future detector with a conforming key is picked up.
 from __future__ import annotations
 
 import json
+import re
 
 VERDICT_ENUM = ("pass", "partial", "fail", "not_testable")
 BASE = "http://127.0.0.1:47311"
@@ -619,73 +620,98 @@ def t_thin_page(ev: Eval, ctx: dict) -> tuple[str, str]:
     )
 
 
-def _waterfall_window_ms(waterfall: list) -> float | None:
-    """Captured render window (ms) = span of the waterfall resource-timing wallTime
-    values (max - min). Measured from the REAL stored waterfall, never assumed.
-    Returns None when fewer than two entries carry a usable wallTime (no measurable
-    window). A render that ran to the 20 s wait-rule cap with recorded activity
-    spans ~20000 ms; a page that settled within the wait rule spans well under it."""
-    walls: list[float] = []
-    for entry in waterfall:
-        timing = entry.get("timingJson")
-        if not timing:
-            continue
-        try:
-            doc = json.loads(timing) if isinstance(timing, str) else timing
-        except (json.JSONDecodeError, TypeError):
-            continue
-        wall = doc.get("wallTime") if isinstance(doc, dict) else None
-        if isinstance(wall, (int, float)) and wall > 0:
-            walls.append(float(wall))
-    if len(walls) < 2:
-        return None
-    return (max(walls) - min(walls)) * 1000.0
+# D-038: the criterion-#54 fixture feed replaces `<div id="odds">Connecting...</div>`
+# with the pushed frame, i.e. "Home <num> - <num> Away" (fixture-site/pages.mjs:153-160,
+# server.mjs:71-74). Used by t_live_websocket to prove the feed drove the DOM. The
+# task2 `_waterfall_window_ms` helper is DELETED here: it parsed timingJson.wallTime,
+# which Chrome's ResourceTiming (response.timing) never carries (wallTime sits on the
+# CDP event envelope), so that check could never be measured, let alone pass.
+LIVE_ODDS_RE = re.compile(r"Home\s+\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?\s+Away")
 
 
 def t_live_websocket(ev: Eval, ctx: dict) -> tuple[str, str]:
-    # D-036 (owner-approved reconciliation): the expected-results authority is
-    # SETTLING, not a finding — "Page settles within the wait rule despite the
-    # continuous websocket feed … does not hit the 20 s cap", which D-030 achieves
-    # by exempting streaming connections from network-quiet. Assert THAT from the
-    # real stored render evidence: the page rendered, streaming was detected
-    # (websocket/eventsource entries in its stored waterfall), and the captured
-    # render window is bounded under the 20000 ms hard cap. No finding is required
-    # (none exists); this is not weakened to a trivial pass — a missing render,
-    # absent streaming, or a window at/over the cap all fail.
-    row = ev.row("/live/odds.html")
+    # D-038 (owner-approved, inside D-036's verdict-only grant): the expected-results
+    # authority is SETTLING — "Page settles within the wait rule despite the continuous
+    # websocket feed … does not hit the 20 s cap" (criterion #54). Gate run 2 proved both
+    # of task2's evidence legs unfalsifiable: the wallTime window can never be measured
+    # (the deleted task2 helper _waterfall_window_ms parsed it) and no websocket could
+    # ever appear in the stored waterfall, because NetworkWaterfallRecorder consumed only
+    # the six request-lifecycle events while real Chrome reports websockets through the
+    # Network.webSocket* family. The verdict now
+    # asserts what real stored evidence CAN prove, all legs required:
+    #   1. the page is present, 2. it was RENDERED, 3. the feed was ESTABLISHED (a
+    #   websocket/eventsource entry in the stored waterfall), 4. the feed DROVE THE DOM
+    #   ("Connecting..." replaced by live odds). The remaining leg — settled within the wait
+    #   rule, no 20 s cap — is a product-level fact proven by the real-wire session test
+    #   LiveOdds_StreamingOnlyActivity_SettlesWithoutCap (CrawlForge.Crawler.Tests/WaitRules,
+    #   D-038) and cited in the PASS evidence. No finding is required (none exists); this is
+    #   not a trivial pass — missing render, absent feed or an unreplaced placeholder fail.
+    path = "/live/odds.html"
+    row = ev.row(path)
     if row is None:
-        return _absent(ev, "/live/odds.html", "the live odds page should have been discovered")
-    artifacts = ev.artifacts("/live/odds.html")
+        return _absent(ev, path, "the live odds page should have been discovered")
+
+    artifacts = ev.artifacts(path)
+    rendered_dom = artifacts.get("renderedDom")
+    rendered = (str(row.get("captureSource") or "").lower() in ("rendered", "both")
+                or rendered_dom is not None
+                or artifacts.get("renderBrowser") is not None)
+    if not rendered:
+        return "fail", (
+            f"audit {ev.audit_id}: {path} was NOT rendered (captureSource={row.get('captureSource')!r}, "
+            f"renderedDom present={rendered_dom is not None}, "
+            f"renderBrowser present={artifacts.get('renderBrowser') is not None}) — neither the feed nor "
+            "settling can be evidenced on a raw-only capture.")
+
     waterfall = artifacts.get("networkWaterfall") or []
     streaming = [e for e in waterfall
                  if str(e.get("resourceType") or "").lower() in ("websocket", "eventsource")
                  or "/ws/odds" in str(e.get("url") or "")]
-    window_ms = _waterfall_window_ms(waterfall)
-    rendered = (str(row.get("captureSource") or "").lower() in ("rendered", "both")
-                or artifacts.get("renderedDom") is not None
-                or artifacts.get("renderBrowser") is not None)
-    cap_ms = 20000
-    if streaming and rendered and window_ms is not None and 0 < window_ms < cap_ms:
-        return "pass", (
-            f"audit {ev.audit_id}: /live/odds.html settled within the wait rule despite the continuous feed — "
-            f"streaming detected ({len(streaming)} websocket/eventsource waterfall entries) and the captured render "
-            f"window {window_ms:.0f} ms < {cap_ms} ms hard cap (D-030 streaming exemption; no cap hit).")
     if not streaming:
         return "fail", (
-            f"audit {ev.audit_id}: /live/odds.html crawled but no websocket/streaming entries in its stored "
-            f"waterfall ({len(waterfall)} entries) — the continuous feed was not observed.")
-    if not rendered:
+            f"audit {ev.audit_id}: {path} feed never established in stored render evidence "
+            f"({len(waterfall)} waterfall entries, none websocket/eventsource and none on /ws/odds) — "
+            "the continuous websocket was not observed by the recorder (D-038).")
+
+    # The feed must have driven the DOM. Primary source: the stored renderedDom artifact;
+    # fallback: the render.text-delta finding's bounded rendered visible text (the comparer
+    # puts "words=N; <visible text>" in evidence.details.renderedValue).
+    dom = rendered_dom if isinstance(rendered_dom, str) and rendered_dom.strip() else None
+    source = "stored renderedDom artifact"
+    if dom is None:
+        for f in ev.url_findings(path):
+            if "render.text-delta" not in str(f.get("ruleKey") or "").lower():
+                continue
+            value = (((f.get("evidence") or {}).get("details") or {}).get("renderedValue"))
+            if isinstance(value, str) and value.strip():
+                dom, source = value, "render.text-delta evidence renderedValue"
+                break
+    if dom is None:
         return "fail", (
-            f"audit {ev.audit_id}: /live/odds.html has streaming ({len(streaming)} entries) but was not rendered "
-            f"(captureSource={row.get('captureSource')!r}, renderedDom present={artifacts.get('renderedDom') is not None}) "
-            "— settling cannot be evidenced on a raw-only capture.")
-    if window_ms is None:
-        return "partial", (
-            f"audit {ev.audit_id}: /live/odds.html rendered with streaming detected ({len(streaming)} entries) but no "
-            "measurable render window (fewer than two waterfall entries carry wallTime) — settling not fully evidenced.")
-    return "fail", (
-        f"audit {ev.audit_id}: /live/odds.html captured render window {window_ms:.0f} ms is at/over the {cap_ms} ms "
-        "wait-rule hard cap — the page did not settle within the wait rule.")
+            f"audit {ev.audit_id}: {path} rendered with the feed established ({len(streaming)} streaming "
+            "waterfall entries) but no rendered DOM exists in the stored evidence (no renderedDom artifact, "
+            "no render.text-delta renderedValue) — the feed's effect on the DOM is unverifiable.")
+
+    placeholder_left = "connecting..." in dom.lower()
+    odds = LIVE_ODDS_RE.search(dom)
+    if placeholder_left or odds is None:
+        which = (
+            "the 'Connecting...' placeholder is still present (the feed never replaced it)"
+            if placeholder_left else
+            "no live-odds value ('Home <num> - <num> Away') is present in the "
+            f"{len(dom)}-char rendered DOM (the feed never drove the DOM)")
+        return "fail", (
+            f"audit {ev.audit_id}: {path} rendered with the feed established ({len(streaming)} streaming "
+            f"waterfall entries) but {which}; DOM source: {source}.")
+
+    return "pass", (
+        f"audit {ev.audit_id}: /live/odds.html rendered with the live feed proven from stored evidence — "
+        f"{len(streaming)} websocket/streaming waterfall entr{'y' if len(streaming) == 1 else 'ies'} "
+        f"(statuses {sorted({str(e.get('statusCode')) for e in streaming})}) and the feed replaced the "
+        f"'Connecting...' placeholder with {odds.group(0)!r} in the {source}; settling within the wait rule "
+        "without the 20 s cap is proven by the real-wire session test "
+        "LiveOdds_StreamingOnlyActivity_SettlesWithoutCap (CrawlForge.Crawler.Tests/WaitRules, D-038: the "
+        "webSocket* event family opens InFlightStreamingCount so the unchanged D-030 exemption settles the page).")
 
 
 def t_click_only_navigation(ev: Eval, ctx: dict) -> tuple[str, str]:

@@ -157,3 +157,168 @@ rows with `#` in canonicalUrl + the hash finding; `t_client_side_redirect` requi
 - F tests start real bounded js audits on the shared live backend; they assert producer→consumer wire
   presence + shape, and clean up their scratch project/configuration/audit.
 - If any compiler error is unresolvable within owned_paths, ping lead for a targeted build verbatim.
+
+## Task 3/4 — D-038 WebSocket wire-family fix + verdict realignment (2026-12-02)
+
+Builder `cf-wp-11-05-t34`. Authority: **D-038** (owner option A, `audit-work/decisions-log.md:57`,
+logged in `77d7f2e`) — `js:live-websocket` is a PRODUCT defect: the recorder never consumed the
+real CDP WebSocket event family, so `InFlightStreamingCount` stayed 0 on a real feed, the
+**unchanged** D-030 exemption (`CdpPageSession.cs:295-303`) never fired, and `/live/odds.html` ran
+to the 20 s cap (audit 53 stored waterfall: exactly 1 entry, the document). Scope here = task3
+(product + real-wire test fidelity) + task4 (verdict realignment). Gate re-run 3 stays with the
+lead; no app build, fixture launch or acceptance run was started here.
+
+| Item | Hash | Scope |
+|---|---|---|
+| Task 3 — real `Network.webSocket*` family in `NetworkWaterfallRecorder` + real-wire tests | `587962a` | Crawler/Rendering (grant) + Crawler.Tests |
+| Task 4 — `t_live_websocket` realigned to real stored evidence, wallTime window dropped | the commit carrying this section (subject `WP-11-05: task4 - realign t_live_websocket …`) | harness/verdicts.py + tests |
+
+### Task 3 — what changed per file
+
+- **`app/src/backend/CrawlForge.Crawler/Rendering/NetworkWaterfallRecorder.cs`** (the ONLY product
+  file touched; +169 lines): five new cases in the `OnEvent` switch (`OnEvent` already holds
+  `lock (_gate)`, so the new private handlers never re-lock) —
+  `webSocketCreated` → `AdmitWebSocketEntry` opens `{Url, Method="GET", ResourceType="websocket",
+  StartedMs}` under the SAME `_maxEntries` soft bound as `OnRequestWillBeSent` (at the bound new
+  ids are dropped, known ids keep updating) and `TouchActivity` (streaming ⇒ deliberately does NOT
+  reset `_lastActivityMs`); `webSocketWillSendHandshakeRequest` → defensive admit from
+  `request.url`/`request.method` when `webSocketCreated` was missed, fills an empty `Url`
+  otherwise; `webSocketHandshakeResponseReceived` → the EXISTING `ApplyResponse` (the 101 response
+  is shape-compatible: status/headers/headersText/timing/encodedDataLength — no duplicated logic);
+  `webSocketClosed` / `webSocketFrameError` → `Completed` (+`Failed`) then `TouchActivity`;
+  `webSocketFrameSent` / `webSocketFrameReceived` → **no cases at all** (per-frame traffic must not
+  touch entries or the quiet clock); unknown requestIds return silently. Class doc comment now
+  documents the family and cites D-038. `IsStreaming`, `MapResourceType`, `TouchActivity`,
+  `GetEntries`, both in-flight counts, the `RenderedNetworkEntry` shape, `RenderWaitRule.cs`,
+  `CdpPageSession.cs`, `Contracts/` and all TypeScript are UNCHANGED.
+- **`tests/CrawlForge.Crawler.Tests/ClickDiscovery/DomStreamingSettleExemptionTests.cs`**: the
+  synthetic `WebSocketRequest` helper (`requestWillBeSent` + `type:"websocket"` — a wire shape real
+  Chrome never emits) is replaced by `EmitOpenWebSocketAsync` (`Network.webSocketCreated`
+  `{requestId,url:"ws://127.0.0.1:9/odds-feed"}`) + `EmitWebSocketHandshakeAsync`
+  (`webSocketHandshakeResponseReceived` `{requestId,timestamp,response:{status:101,statusText,
+  headers:{Upgrade,Connection},headersText}}`) in both positive tests; `NonStreamingInFlight_StillWaitsToCap`
+  additionally asserts `InFlightStreamingCount > 0` so it proves the exemption is blocked by the xhr,
+  not by a missing ws. Intent of the negative proofs preserved (pure DOM churn / baseline still assert
+  `InFlightStreamingCount == 0` and still go to the cap).
+- **`tests/CrawlForge.Crawler.Tests/WaitRules/LiveWebsocketWaitRuleReVerificationTests.cs`**:
+  `OddsWebSocketRequest` → `OddsWebSocketCreated` (`ws://127.0.0.1:9/ws/odds`) +
+  `EmitOddsHandshakeAsync`; `LiveOdds_StreamingOnlyActivity_SettlesWithoutCap` keeps its assertions
+  (`InFlightNonStreamingCount == 0`, `InFlightStreamingCount > 0`, settled, elapsed < 20 000). Older
+  pure-rule / recorder facts untouched — the one remaining synthetic `requestWillBeSent
+  type:"WebSocket"` emission is now explicitly commented as a `MapResourceType` regression fact, never
+  as real-Chrome evidence. Class doc records the D-038 defect + the fidelity rule.
+- **`tests/CrawlForge.Crawler.Tests/Rendering/Cdp/NetworkWaterfallRecorderTests.cs`**: +12 tests for
+  the real family (created→streaming entry, status 0, not completed, `InFlightStreamingCount == 1`,
+  `InFlightNonStreamingCount == 0`, quiet clock NOT reset; handshake→101 + `TimingJson` carried +
+  `MimeType` null-safe; handshake without timing→`TimingJson` null; frame sent/received→entry record
+  equality + no activity reset; closed→both in-flight counts 0, entry retained; frameError→terminal;
+  handshake-request-without-created admits from `request.url`; created-without-url filled from the
+  handshake; unknown requestIds ignored; `_maxEntries` soft bound; the full `/live/odds.html` wire
+  sequence leaves streaming active while `GetDocumentResponse` still returns the 200 document; SSE by
+  type and by mime + the legacy synthetic websocket shape still classify streaming).
+- **`tests/CrawlForge.Crawler.Tests/ClickDiscovery/Support/ScriptedCdpServer.cs`**: inspected only —
+  `FakeConn.EmitAsync(method, params, sessionId)` serializes an arbitrary method/params pair, so the
+  new event names pass through untouched. **No change was needed** (nothing in it blocks the family).
+
+Frontend safety confirmed READ-ONLY (nothing edited): `resourceType` is a free-form string in the TS
+mirror (`app/src/frontend/src/contracts/api/tools.ts:104` `readonly resourceType: string;`) and the
+viewer renders it raw (`app/src/frontend/src/surfaces/explorers/rendered/NetworkWaterfallViewer.tsx:84`
+`{entry.resourceType || '—'}`; note the brief's `src/components/…` path is stale). Status 101 falls
+through `statusColor`, no exhaustive switch anywhere.
+
+### Task 4 — what changed per file
+
+- **`harness/verdicts.py`**: `_waterfall_window_ms` DELETED (it parsed `timingJson.wallTime`;
+  Chrome's `response.timing` ResourceTiming never contains `wallTime` — that lives on the CDP event
+  envelope — so the leg was unfalsifiable and could never pass). Added `import re` + module-level
+  `LIVE_ODDS_RE = Home\s+\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?\s+Away` (tolerant of spacing) with the
+  fixture provenance cited. `t_live_websocket(ev, ctx)` rewritten, all legs required for pass,
+  in order: (1) row present else `_absent`; (2) RENDERED — `row.captureSource ∈ {rendered, both}` or
+  `artifacts.renderedDom` or `artifacts.renderBrowser`, else fail naming the captureSource;
+  (3) STREAMING OBSERVED — ≥1 stored `networkWaterfall` entry with lowercased `resourceType ∈
+  {websocket, eventsource}` or url containing `/ws/odds`, else fail
+  "feed never established in stored render evidence (N waterfall entries)"; (4) FEED DROVE THE DOM —
+  primary `artifacts.renderedDom`, fallback the `render.text-delta` finding's
+  `evidence.details.renderedValue` via `ev.url_findings(...)` (the style other verdicts use, cf.
+  `t_late_meta_change`), asserting "Connecting..." absent AND the odds pattern matched, and saying
+  which side failed. PASS evidence states the streaming entry count + statuses, the matched odds text,
+  the DOM source, and cites `LiveOdds_StreamingOnlyActivity_SettlesWithoutCap` (real-wire session test,
+  D-038) for the settles-without-cap leg. Tuple contract kept; pass/fail only (the old `partial`
+  unmeasurable-window branch is gone with the leg). `harness/audits.py` UNCHANGED —
+  `pull_audit_data` already stores `artifacts` per trap URL and `Eval.artifacts(path)` exists.
+- **`tests/synthetic.py`**: `build_data(..., artifacts={path: payload})` scripts the per-URL stored
+  render artifacts (None where nothing was captured, like a non-rendered URL); docstring updated.
+  No existing shape changed.
+- **`tests/test_verdict_logic.py`**: new `LiveWebsocketVerdictTests` (10 cases) built on REAL wire
+  shapes — pass on renderedDom + a 101 websocket entry; fail when not rendered; fail on the exact
+  audit-53 reality (1 document-only waterfall entry); fail while "Connecting..." remains; fail with no
+  odds value; pass via the render.text-delta fallback with no renderedDom artifact; fail with no DOM
+  evidence at all; eventsource counts; `/ws/odds` url match counts; and the js-inert / http gates still
+  `not_testable` (no false pass). Probe-2 counts (`PROBE2_COUNTS`) unchanged.
+
+### Verification against the real gate-run-2 evidence (read-only)
+
+Running the NEW verdict over `app/tests/fixture-acceptance/results/20261201T073855Z/audit-53-data.json`
+(lead-owned file, not staged) reproduces D-038 exactly:
+`fail — /live/odds.html feed never established in stored render evidence (1 waterfall entries, none
+websocket/eventsource and none on /ws/odds)`. That same payload already carries
+`renderedDom = <div id="odds">Home 1.69 - 1.67 Away</div>` (placeholder replaced) and
+`captureSource = rendered`, i.e. legs 1, 2 and 4 hold today and only leg 3 needed the product fix —
+so gate run 3 should pass once the backend is rebuilt. The fixture's own script source
+(`'Home ' + e.data + ' Away'`) does NOT satisfy `LIVE_ODDS_RE`, so leg 4 is only satisfiable by
+real pushed feed data.
+
+### Test runs (SDK `dotnet --version` = 10.0.404, pinned by `app/global.json`; no SDK switch, no `-p:StaticWebAssetsEnabled=false` needed)
+
+| Run | Command / scope | Result |
+|---|---|---|
+| C# filtered | `dotnet test tests/CrawlForge.Crawler.Tests/…csproj --filter "FullyQualifiedName~DomStreamingSettleExemption\|FullyQualifiedName~LiveWebsocketWaitRule\|FullyQualifiedName~NetworkWaterfallRecorder" -v minimal` | **Passed! Failed: 0, Passed: 38, Skipped: 0, Total: 38** (26 before this task + 12 new recorder tests) |
+| C# full project | same csproj, no filter | **Passed! Failed: 0, Passed: 1188, Skipped: 0, Total: 1188**, Duration 46 s |
+| Harness verdict self-tests | `python -m unittest tests.test_verdict_logic tests.test_verdict_shape -v` (task2's "18 synthetic verdict tests" convention: 13 + 5) | **Ran 28 … OK** (18 before + 10 new live-websocket cases) |
+| Harness full discover | `python -m unittest discover -s tests -v` | **Ran 50 … OK** (was 40) |
+
+Falsifiability of the new tests: `git show HEAD:…NetworkWaterfallRecorder.cs` contains ZERO
+case-sensitive `webSocket` event references, so every new recorder/session test observes no streaming
+entry against the pre-fix product — the pre-D-038 synthetic `requestWillBeSent type="websocket"`
+shape was precisely what hid the defect.
+
+### D-037 §10.5 — builder model
+
+This builder ran on **`alibaba / qwen3.8-flash`** (the D-037 roster overflow/standard tier), not the
+assigned complex tier: the complex-tier routes (`tencent / hy4`, `minimax-m3`, `qwen3.7-plus`,
+`deepseek-v4-pro`) were **unavailable in this session**, so the standard tier was used with
+orchestrator review plus an independent second review, as directed. Deviation recorded here per §10.5.
+
+### Deviations from the brief
+
+1. The 12 new recorder tests went into the EXISTING
+   `tests/CrawlForge.Crawler.Tests/Rendering/Cdp/NetworkWaterfallRecorderTests.cs` instead of creating
+   `Rendering/NetworkWaterfallRecorderWebSocketTests.cs` — the brief's fallback path applied only "if
+   none exists". Same filter namespace, single recorder test authority.
+2. `LiveWebsocketWaitRuleReVerificationTests.LiveOdds_OpenWebsocket_…` still emits the legacy synthetic
+   shape (kept per "keep the older pure-rule facts untouched"), but is now commented as a
+   `MapResourceType` regression fact only.
+3. `tests/synthetic.py` was edited (additive `artifacts=` parameter). It is verdict-test support under
+   the granted verdict-tests scope; without it no stored render artifact could be scripted.
+   `harness/audits.py` untouched, as instructed.
+4. The task-4 commit hash cannot appear inside its own commit message/report; the precedent for a
+   follow-up hash line is `fb0eb5d` ("report - record … hash in inventory"). The hash is delivered in
+   the builder's final message to the lead.
+
+### Notes / worries for the lead (reported, not fixed)
+
+- A websocket whose handshake is rejected (e.g. 403) still classifies as streaming — `IsStreaming` keys
+  on `resourceType == "websocket"` before any response facts — so such a page is eligible for the
+  D-030 exemption. Pre-existing D-030 semantics, unchanged here; the stored entry's non-101
+  `statusCode` is the discriminator if a future workpiece wants one.
+- `EntryState.Failed` is still invisible in the locked `RenderedNetworkEntry` (exactly as for
+  `loadingFailed`), so a frameError and a plain close are only distinguishable by status 0 vs 101 in
+  stored evidence. No contract change was made.
+- `webSocketCreated` never sets `_sawNavigationActivity` in `CdpPageSession.OnEvent` (only
+  `requestWillBeSent` / `Page.frameNavigated` / `Page.loadEventFired` do) — correct, and worth keeping:
+  a websocket alone must never satisfy the navigation-activity gate.
+- Leg 4's fallback depends on `render.text-delta` existing, which the dual comparer emits only when
+  BOTH raw and rendered documents exist; the primary `renderedDom` artifact covers js mode (audit 53
+  had it), so the fallback is defence-in-depth, not the main path.
+- Gate re-run 3 needs the backend REBUILT (the fix is in `CrawlForge.Crawler.dll`); a run against a
+  stale binary will reproduce audit 53's single-entry waterfall and fail leg 3.
