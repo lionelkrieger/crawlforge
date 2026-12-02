@@ -323,6 +323,19 @@ orchestrator_gates:
 - Caps are ceilings: the orchestrator may stagger spawns or run fewer concurrent builders under rate-limit pressure; this requires no plan change.
 - **Agent failure ≠ workpiece failure:** if a builder dies or stalls, the orchestrator resets the workpiece to `pending` and re-dispatches to a fresh teammate. Partial files inside `owned_paths` are inherited by the replacement (ownership is unchanged); `assigned_agent` is updated; nothing else mutates.
 
+### 10.5 Builder model routing (D-037, mandatory)
+
+The orchestrator runs on `alibaba / qwen4-max`. Builders run on cheaper models chosen per workpiece, so that build volume does not consume the orchestrator's quota.
+
+- **Never create builders with `spawn_teammate`.** It has no model parameter and every teammate inherits the orchestrator's model. Create every builder with the `subagent` tool and always pass `provider` and `model` explicitly. Only models on the harness `allowedModels` list may be used.
+- **Standard tier** (well-specified surfaces, report views, tests, single-component work; the default for most workpieces): `tencent / mimo-v2.6-flash`, `tencent / deepseek/deepseek-flash` or `tencent / glm-5.3-flash`. Overflow when Tencent quota is low: `alibaba / qwen3.8-flash`.
+- **Complex tier** (tricky engine logic, cross-file work inside one layer, or a workpiece that failed review twice at standard tier): `tencent / hy4`, `tencent / minimax-m3` or `alibaba / qwen3.7-plus`. `tencent / deepseek-v4-pro-202606` only between 16:00 and 02:00 SAST (off-peak rates).
+- **Orchestrator tier** (`qwen4-max`): serial wiring workpieces, integration across layers, phase gates, and any workpiece that failed review twice at complex tier.
+- **Review:** the orchestrator reviews every builder diff. Wiring workpieces and any workpiece that failed review once also get an independent second review from a `subagent` on `tencent / hy4`.
+- **Escalation:** every workpiece starts at the lowest tier that fits it and moves up one tier after two failed reviews. Escalation is recorded in the workpiece report.
+- **Recording:** each workpiece report states the provider/model of every builder and reviewer used, the number of review rounds, and the tier it finished at, so cost per tier can be compared.
+- All other rules in this manual (owned_paths, CF_AGENT_ID isolation, §5 state machine, §12 proof rules) apply unchanged to builders on every tier.
+
 ---
 
 ## 11. Contract & Dependency Amendment Protocol (v1.1)
