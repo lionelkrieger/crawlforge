@@ -14,6 +14,12 @@ namespace CrawlForge.Crawler.Tests.ClickDiscovery;
 /// baseline no-streaming pages are unaffected; pure client-side DOM churn with no
 /// streaming still goes to the cap. RenderWaitRule.cs is unchanged — the session
 /// computes an effective DOM-quiet age and the pure rule returns Settled.
+/// <para>
+/// D-038 wire-shape fidelity: the streaming connection is scripted with the REAL
+/// CDP WebSocket event family (webSocketCreated + webSocketHandshakeResponseReceived),
+/// not the synthetic <c>Network.requestWillBeSent type="websocket"</c> shape real
+/// Chrome never emits. That mismatch is what let the recorder defect reach the gate.
+/// </para>
 /// </summary>
 public sealed class DomStreamingSettleExemptionTests
 {
@@ -42,12 +48,39 @@ public sealed class DomStreamingSettleExemptionTests
             ? new Dictionary<string, object?> { ["ready"] = "complete", ["domQuietMs"] = domQuietMs, ["count"] = mutations }
             : null;
 
-    private static object WebSocketRequest(string requestId) => new Dictionary<string, object?>
-    {
-        ["requestId"] = requestId,
-        ["request"] = new Dictionary<string, object?> { ["url"] = "ws://127.0.0.1:9/odds-feed", ["method"] = "GET" },
-        ["type"] = "websocket",
-    };
+    /// <summary>
+    /// Emits the REAL CDP WebSocket event family for an open feed (D-038). Chrome reports a
+    /// websocket through Network.webSocketCreated + webSocketWillSendHandshakeRequest +
+    /// webSocketHandshakeResponseReceived and NEVER through Network.requestWillBeSent; the
+    /// earlier synthetic <c>requestWillBeSent type="websocket"</c> shape is a wire shape real
+    /// Chrome never emits, which is exactly why the recorder defect reached the gate. Feeding
+    /// the real family here is the wire-shape fidelity proof (CLAUDE.md known gotcha).
+    /// </summary>
+    private static Task EmitOpenWebSocketAsync(ScriptedCdpServer.FakeConn conn, string sessionId, string requestId) =>
+        conn.EmitAsync("Network.webSocketCreated", new Dictionary<string, object?>
+        {
+            ["requestId"] = requestId,
+            ["url"] = "ws://127.0.0.1:9/odds-feed",
+        }, sessionId);
+
+    /// <summary>Completes the handshake the way Chrome reports it (101 Switching Protocols).</summary>
+    private static Task EmitWebSocketHandshakeAsync(ScriptedCdpServer.FakeConn conn, string sessionId, string requestId) =>
+        conn.EmitAsync("Network.webSocketHandshakeResponseReceived", new Dictionary<string, object?>
+        {
+            ["requestId"] = requestId,
+            ["timestamp"] = 0.0,
+            ["response"] = new Dictionary<string, object?>
+            {
+                ["status"] = 101,
+                ["statusText"] = "Switching Protocols",
+                ["headers"] = new Dictionary<string, object?>
+                {
+                    ["Upgrade"] = "websocket",
+                    ["Connection"] = "Upgrade",
+                },
+                ["headersText"] = "HTTP/1.1 101 Switching Protocols\r\n",
+            },
+        }, sessionId);
 
     private static object XhrRequest(string requestId) => new Dictionary<string, object?>
     {
@@ -65,8 +98,9 @@ public sealed class DomStreamingSettleExemptionTests
 
         // DOM mutates continuously (streaming-driven feed); observer present.
         ScriptDom(server, domQuietMs: 50, mutations: 100);
-        // A websocket feed is the sole ongoing activity (excluded from the quiet test).
-        await conn.EmitAsync("Network.requestWillBeSent", WebSocketRequest("ws-1"), sessionId);
+        // A websocket feed (real wire family) is the sole ongoing activity (excluded from the quiet test).
+        await EmitOpenWebSocketAsync(conn, sessionId, "ws-1");
+        await EmitWebSocketHandshakeAsync(conn, sessionId, "ws-1");
         await Task.Delay(200); // non-streaming network ages past the quiet period
 
         Assert.Equal(0, session.Recorder.InFlightNonStreamingCount);
@@ -87,12 +121,14 @@ public sealed class DomStreamingSettleExemptionTests
         await using var __ = server;
 
         ScriptDom(server, domQuietMs: 50, mutations: 100);
-        // A websocket feed AND a genuinely-loading non-streaming request (no response).
-        await conn.EmitAsync("Network.requestWillBeSent", WebSocketRequest("ws-1"), sessionId);
+        // A websocket feed (real wire family) AND a genuinely-loading non-streaming request (no response).
+        await EmitOpenWebSocketAsync(conn, sessionId, "ws-1");
+        await EmitWebSocketHandshakeAsync(conn, sessionId, "ws-1");
         await conn.EmitAsync("Network.requestWillBeSent", XhrRequest("xhr-1"), sessionId);
         await Task.Delay(200);
 
         Assert.True(session.Recorder.InFlightNonStreamingCount > 0);
+        Assert.True(session.Recorder.InFlightStreamingCount > 0);
 
         var clock = Stopwatch.StartNew();
         var settled = await session.WaitForSettleAsync(clock, requireNavigationActivity: false);

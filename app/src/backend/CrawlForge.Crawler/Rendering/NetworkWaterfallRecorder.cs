@@ -15,6 +15,19 @@ namespace CrawlForge.Crawler.Rendering;
 /// Long-lived connections (websockets, server-sent events, long-polling and
 /// other streaming responses) are excluded from the quiet-network test.
 /// </para>
+/// <para>
+/// WebSockets are consumed through the REAL CDP WebSocket event family (D-038):
+/// <c>Network.webSocketCreated</c> opens a streaming entry,
+/// <c>webSocketWillSendHandshakeRequest</c> fills it defensively,
+/// <c>webSocketHandshakeResponseReceived</c> applies the 101 response facts and
+/// <c>webSocketClosed</c> / <c>webSocketFrameError</c> complete it. Chrome never
+/// reports a websocket through <c>Network.requestWillBeSent</c>, so without this
+/// family a live feed produced no waterfall entry and
+/// <see cref="InFlightStreamingCount"/> stayed zero (the §5.6.4 D-030 DOM-streaming
+/// settle exemption could never fire). <c>webSocketFrameSent</c> and
+/// <c>webSocketFrameReceived</c> are deliberately NOT consumed: per-frame traffic
+/// carries no waterfall state and must not touch the quiet-network clock.
+/// </para>
 /// </summary>
 public sealed class NetworkWaterfallRecorder
 {
@@ -141,6 +154,28 @@ public sealed class NetworkWaterfallRecorder
                     break;
                 case "Network.requestServedFromCache":
                     OnRequestServedFromCache(cdpEvent.Params);
+                    break;
+                // D-038: the real CDP WebSocket event family. Chrome reports
+                // websockets ONLY through these events — never through
+                // requestWillBeSent — so this is what makes InFlightStreamingCount
+                // (and the D-030 DOM-streaming settle exemption) work on a live feed.
+                // webSocketFrameSent / webSocketFrameReceived are deliberately not
+                // consumed: per-frame traffic carries no waterfall state and must
+                // not touch the quiet-network clock.
+                case "Network.webSocketCreated":
+                    OnWebSocketCreated(cdpEvent.Params);
+                    break;
+                case "Network.webSocketWillSendHandshakeRequest":
+                    OnWebSocketHandshakeRequest(cdpEvent.Params);
+                    break;
+                case "Network.webSocketHandshakeResponseReceived":
+                    OnWebSocketHandshakeResponse(cdpEvent.Params);
+                    break;
+                case "Network.webSocketClosed":
+                    OnWebSocketClosed(cdpEvent.Params);
+                    break;
+                case "Network.webSocketFrameError":
+                    OnWebSocketFrameError(cdpEvent.Params);
                     break;
             }
         }
@@ -308,6 +343,140 @@ public sealed class NetworkWaterfallRecorder
         }
 
         state.FromCache = true;
+        TouchActivity(state);
+    }
+
+    /// <summary>
+    /// Admits an open WebSocket entry for <paramref name="requestId"/> under the same
+    /// soft bound as <see cref="OnRequestWillBeSent"/>. Caller holds <c>_gate</c>.
+    /// </summary>
+    private EntryState? AdmitWebSocketEntry(string requestId, string url, string method)
+    {
+        if (_order.Count >= _maxEntries)
+        {
+            return null; // Soft bound: keep updating known entries, stop admitting new ones.
+        }
+
+        var state = new EntryState
+        {
+            Url = url,
+            Method = method,
+            ResourceType = "websocket",
+            StartedMs = _clock.ElapsedMilliseconds,
+        };
+        _byRequestId[requestId] = state;
+        _order.Add(state);
+        return state;
+    }
+
+    /// <summary>
+    /// <c>Network.webSocketCreated</c> {requestId, url, initiator?}: a websocket is an
+    /// OPEN streaming connection from the moment it is created. TouchActivity keeps the
+    /// streaming semantics — it does NOT reset the quiet-network clock (§5.6.2).
+    /// </summary>
+    private void OnWebSocketCreated(JsonElement parameters)
+    {
+        var requestId = GetString(parameters, "requestId");
+        if (requestId is null)
+        {
+            return;
+        }
+
+        var state = AdmitWebSocketEntry(requestId, GetString(parameters, "url") ?? string.Empty, "GET");
+        if (state is null)
+        {
+            return;
+        }
+
+        TouchActivity(state);
+    }
+
+    /// <summary>
+    /// <c>Network.webSocketWillSendHandshakeRequest</c> {requestId, timestamp, wallTime,
+    /// request:{url, method, headers,...}}: normally the entry already exists (webSocketCreated);
+    /// defensively admit it from the handshake request when that event was missed, and fill an
+    /// empty url from it otherwise.
+    /// </summary>
+    private void OnWebSocketHandshakeRequest(JsonElement parameters)
+    {
+        var requestId = GetString(parameters, "requestId");
+        if (requestId is null)
+        {
+            return;
+        }
+
+        var request = parameters.TryGetProperty("request", out var r) ? r : default;
+        if (!_byRequestId.TryGetValue(requestId, out var state))
+        {
+            state = AdmitWebSocketEntry(
+                requestId,
+                GetString(request, "url") ?? string.Empty,
+                GetString(request, "method") ?? "GET");
+            if (state is null)
+            {
+                return;
+            }
+        }
+        else if (state.Url.Length == 0)
+        {
+            state.Url = GetString(request, "url") ?? state.Url;
+        }
+
+        TouchActivity(state);
+    }
+
+    /// <summary>
+    /// <c>Network.webSocketHandshakeResponseReceived</c> {requestId, timestamp,
+    /// response:{status, statusText, headers, headersText?, timing?, ...}}: the handshake
+    /// response (101 Switching Protocols) reuses the request-lifecycle response shape, so the
+    /// existing <see cref="ApplyResponse"/> extracts it — no duplicated logic.
+    /// </summary>
+    private void OnWebSocketHandshakeResponse(JsonElement parameters)
+    {
+        var requestId = GetString(parameters, "requestId");
+        if (requestId is null || !_byRequestId.TryGetValue(requestId, out var state))
+        {
+            return;
+        }
+
+        if (parameters.TryGetProperty("response", out var response))
+        {
+            ApplyResponse(state, response);
+        }
+
+        TouchActivity(state);
+    }
+
+    /// <summary>
+    /// <c>Network.webSocketClosed</c> {requestId, timestamp}: the connection completed
+    /// normally; it stays in the waterfall for provenance and leaves both in-flight counts.
+    /// </summary>
+    private void OnWebSocketClosed(JsonElement parameters)
+    {
+        var requestId = GetString(parameters, "requestId");
+        if (requestId is null || !_byRequestId.TryGetValue(requestId, out var state))
+        {
+            return;
+        }
+
+        state.Completed = true;
+        TouchActivity(state);
+    }
+
+    /// <summary>
+    /// <c>Network.webSocketFrameError</c> {requestId, timestamp, errorMessage}: the failed
+    /// connection is terminal (same treatment as loadingFailed for requests).
+    /// </summary>
+    private void OnWebSocketFrameError(JsonElement parameters)
+    {
+        var requestId = GetString(parameters, "requestId");
+        if (requestId is null || !_byRequestId.TryGetValue(requestId, out var state))
+        {
+            return;
+        }
+
+        state.Completed = true;
+        state.Failed = true;
         TouchActivity(state);
     }
 

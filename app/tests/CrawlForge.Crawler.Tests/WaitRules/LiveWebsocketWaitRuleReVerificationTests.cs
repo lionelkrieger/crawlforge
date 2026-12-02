@@ -36,6 +36,15 @@ namespace CrawlForge.Crawler.Tests.WaitRules;
 /// pattern (criterion #54); the pure-rule facts above remain valid — the rule is
 /// unchanged, the session supplies an effective DOM-quiet age upstream of it.
 /// </para>
+/// <para>
+/// D-038 (product defect, gate run 2): the exemption never fired on real Chrome because
+/// <see cref="NetworkWaterfallRecorder"/> consumed only the six request-lifecycle events,
+/// while Chrome reports websockets through the Network.webSocket* family — so
+/// InFlightStreamingCount stayed 0. The session proof below now emits that REAL wire family
+/// (webSocketCreated + webSocketHandshakeResponseReceived); the legacy synthetic
+/// requestWillBeSent type="websocket" shape is kept only as a MapResourceType regression
+/// fact, never as evidence of real-Chrome behavior.
+/// </para>
 /// </summary>
 public sealed class LiveWebsocketWaitRuleReVerificationTests : IClassFixture<CaptureTestStack>
 {
@@ -60,6 +69,11 @@ public sealed class LiveWebsocketWaitRuleReVerificationTests : IClassFixture<Cap
         recorder.OnEvent(Event("Network.loadingFinished", """
             {"requestId":"doc","encodedDataLength":900}
             """));
+        // LEGACY synthetic shape, kept deliberately: this fact is about MapResourceType
+        // ("WebSocket" -> "websocket") feeding the quiet test, NOT about the wire. Real
+        // Chrome reports websockets through the webSocket* event family — D-038 — which is
+        // exercised for real in LiveOdds_StreamingOnlyActivity_SettlesWithoutCap below and
+        // in NetworkWaterfallRecorderTests.
         recorder.OnEvent(Event("Network.requestWillBeSent", """
             {"requestId":"ws","type":"WebSocket","request":{"url":"wss://fixture.test/ws/odds","method":"GET"}}
             """));
@@ -194,8 +208,11 @@ public sealed class LiveWebsocketWaitRuleReVerificationTests : IClassFixture<Cap
         // The fixture feed mutates the DOM every 300 ms (< 500 ms quiet window); the
         // observer is present and the DOM age never reaches the window.
         ScriptDom(server, domQuietMs: 50, mutations: 100);
-        // The open /ws/odds websocket is the SOLE ongoing activity.
-        await conn.EmitAsync("Network.requestWillBeSent", OddsWebSocketRequest("ws-odds"), sessionId);
+        // The open /ws/odds websocket is the SOLE ongoing activity, scripted with the
+        // REAL CDP WebSocket event family (D-038) — Chrome never reports a websocket
+        // through Network.requestWillBeSent.
+        await conn.EmitAsync("Network.webSocketCreated", OddsWebSocketCreated("ws-odds"), sessionId);
+        await EmitOddsHandshakeAsync(conn, sessionId, "ws-odds");
         await Task.Delay(600); // non-streaming network ages past the 500 ms quiet window
 
         Assert.Equal(0, session.Recorder.InFlightNonStreamingCount);
@@ -233,12 +250,35 @@ public sealed class LiveWebsocketWaitRuleReVerificationTests : IClassFixture<Cap
             ? new Dictionary<string, object?> { ["ready"] = "complete", ["domQuietMs"] = domQuietMs, ["count"] = mutations }
             : null;
 
-    private static object OddsWebSocketRequest(string requestId) => new Dictionary<string, object?>
+    /// <summary>
+    /// The fixture's real websocket open event (D-038): <c>Network.webSocketCreated</c>
+    /// {requestId, url} — the shape Chrome emits, with no <c>request</c> object and no
+    /// <c>type</c> member (those belonged to the synthetic requestWillBeSent shape).
+    /// </summary>
+    private static object OddsWebSocketCreated(string requestId) => new Dictionary<string, object?>
     {
         ["requestId"] = requestId,
-        ["request"] = new Dictionary<string, object?> { ["url"] = "ws://127.0.0.1:9/ws/odds", ["method"] = "GET" },
-        ["type"] = "websocket",
+        ["url"] = "ws://127.0.0.1:9/ws/odds",
     };
+
+    /// <summary>The 101 handshake Chrome reports on the same request id.</summary>
+    private static Task EmitOddsHandshakeAsync(ScriptedCdpServer.FakeConn conn, string sessionId, string requestId) =>
+        conn.EmitAsync("Network.webSocketHandshakeResponseReceived", new Dictionary<string, object?>
+        {
+            ["requestId"] = requestId,
+            ["timestamp"] = 0.0,
+            ["response"] = new Dictionary<string, object?>
+            {
+                ["status"] = 101,
+                ["statusText"] = "Switching Protocols",
+                ["headers"] = new Dictionary<string, object?>
+                {
+                    ["Upgrade"] = "websocket",
+                    ["Connection"] = "Upgrade",
+                },
+                ["headersText"] = "HTTP/1.1 101 Switching Protocols\r\n",
+            },
+        }, sessionId);
 
     private static CdpEvent Event(string method, string paramsJson) =>
         new(method, JsonDocument.Parse(paramsJson).RootElement.Clone(), "session-waitrules");
