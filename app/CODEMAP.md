@@ -1,5 +1,6 @@
 # CrawlForge code map — where code is registered, wired and mounted
 
+See [CODEMAP.generated.md](CODEMAP.generated.md) for the source-generated, test-enforced inventory of registrations, routes, MCP surfaces, hub events and views.
 Read this before adding any feature. The first build's main failure was code that existed but was
 never registered in DI, never invoked in a real audit, or never mounted in the UI. Every path below
 was verified against the working tree (post-HOTFIX-01b; refreshed for the WP-10-04 phase-10 wiring,

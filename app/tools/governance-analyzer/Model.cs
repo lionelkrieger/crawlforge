@@ -88,7 +88,9 @@ public sealed record GovernanceReport(
 public sealed record GovernanceAnalysisRequest(
     string RootDirectory,
     string? BoundaryConfigPath = null,
-    IReadOnlyList<string>? RuleFilter = null);
+    IReadOnlyList<string>? RuleFilter = null,
+    bool WiringEnabled = false,
+    string? WiringBaselinePath = null);
 
 /// <summary>
 /// Local tool contract implemented by the governance analyzer (WP-00-05).

@@ -15,7 +15,11 @@ public class FixtureTests
         var data = new TheoryData<string>();
         foreach (var directory in Directory.GetDirectories(TestPaths.FixturesRoot).OrderBy(d => d, StringComparer.Ordinal))
         {
-            data.Add(Path.GetFileName(directory)!);
+            var name = Path.GetFileName(directory)!;
+            if (!name.StartsWith("WIRE-", StringComparison.Ordinal))
+            {
+                data.Add(name);
+            }
         }
 
         return data;
@@ -58,6 +62,7 @@ public class FixtureTests
     {
         var fixtureRules = Directory.GetDirectories(TestPaths.FixturesRoot)
             .Select(directory => Path.GetFileName(directory)!)
+            .Where(id => !id.StartsWith("WIRE-", StringComparison.Ordinal))
             .OrderBy(id => id, StringComparer.Ordinal)
             .ToList();
         var catalogRules = RuleCatalog.All.Select(r => r.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();

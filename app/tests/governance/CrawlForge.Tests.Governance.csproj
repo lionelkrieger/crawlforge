@@ -12,6 +12,13 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <RootNamespace>CrawlForge.Tests.Governance</RootNamespace>
+    <!--
+      D-025: the live wiring ratchet / inventory-staleness checks (Trait Category=WiringGate)
+      are GATE-TIME checks and must not run in the default `dotnet test`. This default
+      VSTest filter excludes them; the orchestrator opts in at wave gates with
+      `dotnet test ... [filter] "Category=WiringGate"` (an explicit filter overrides this).
+    -->
+    <VSTestTestCaseFilter>Category!=WiringGate</VSTestTestCaseFilter>
   </PropertyGroup>
 
   <ItemGroup>

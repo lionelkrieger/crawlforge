@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace CrawlForge.Tools.Governance;
 
 /// <summary>
@@ -58,20 +60,50 @@ public sealed class GovernanceAnalyzerEngine : IGovernanceAnalyzer
             }
         }
 
-        if (request.RuleFilter is { Count: > 0 } filter)
+        var rules = RuleCatalog.All;
+        if (request.WiringEnabled)
         {
-            var allowed = new HashSet<string>(filter, StringComparer.Ordinal);
-            violations.RemoveAll(v => !allowed.Contains(v.RuleId));
+            var wiringViolations = WiringRules.Evaluate(WiringInventory.Build(root, files));
+            if (request.WiringBaselinePath is { } baselinePath)
+            {
+                var accepted = ReadAcceptedKeys(baselinePath);
+                wiringViolations.RemoveAll(v => accepted.Contains(WiringRules.Key(v)));
+            }
+
+            violations.AddRange(wiringViolations);
+            rules = rules.Concat(WiringRuleCatalog.All).ToList();
         }
 
-        var rules = RuleCatalog.All;
         if (request.RuleFilter is { Count: > 0 } ruleFilter)
         {
             var allowed = new HashSet<string>(ruleFilter, StringComparer.Ordinal);
+            violations.RemoveAll(v => !allowed.Contains(v.RuleId));
             rules = rules.Where(r => allowed.Contains(r.Id)).ToList();
         }
 
         return GovernanceReport.Create(root, files.Count, rules, violations);
+    }
+
+    private static HashSet<string> ReadAcceptedKeys(string path)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        if (document.RootElement.TryGetProperty("accepted", out var accepted)
+            && accepted.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var entry in accepted.EnumerateArray())
+            {
+                if (entry.TryGetProperty("ruleId", out var ruleId)
+                    && entry.TryGetProperty("key", out var key)
+                    && ruleId.ValueKind == JsonValueKind.String
+                    && key.ValueKind == JsonValueKind.String)
+                {
+                    keys.Add(key.GetString()!);
+                }
+            }
+        }
+
+        return keys;
     }
 
     private static void EvaluateFileName(SourceFile file, List<GovernanceViolation> violations)

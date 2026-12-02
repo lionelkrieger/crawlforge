@@ -1,0 +1,657 @@
+{
+    "schemaVersion":  1,
+    "allowlist":  {
+                      "WIRE-03":  [
+                                      {
+                                          "path":  "POST /api/destinations/{id}/deliver",
+                                          "reason":  "Intentionally non-UI backend action: no API_ROUTES row; accepted via WIRE-03 allowlist."
+                                      },
+                                      {
+                                          "path":  "GET /api/exports/{id}",
+                                          "reason":  "Intentionally non-UI backend action: no API_ROUTES row; accepted via WIRE-03 allowlist."
+                                      },
+                                      {
+                                          "path":  "GET /api/schedules",
+                                          "reason":  "Intentionally non-UI backend action: no API_ROUTES row; accepted via WIRE-03 allowlist."
+                                      }
+                                  ]
+                  },
+    "accepted":  [
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Api.Controllers.ApiEnvelopeValidation",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-03",
+                         "key":  "WIRE-03|backend-without-frontend:POST /api/destinations/{id}/deliver",
+                         "reason":  "Intentionally non-UI backend action: no API_ROUTES row; accepted via WIRE-03 allowlist."
+                     },
+                     {
+                         "ruleId":  "WIRE-03",
+                         "key":  "WIRE-03|backend-without-frontend:GET /api/exports/{id}",
+                         "reason":  "Intentionally non-UI backend action: no API_ROUTES row; accepted via WIRE-03 allowlist."
+                     },
+                     {
+                         "ruleId":  "WIRE-03",
+                         "key":  "WIRE-03|backend-without-frontend:GET /api/schedules",
+                         "reason":  "Intentionally non-UI backend action: no API_ROUTES row; accepted via WIRE-03 allowlist."
+                     },
+                     {
+                         "ruleId":  "WIRE-04",
+                         "key":  "WIRE-04|event:embedding-progress:backend-no-producer",
+                         "reason":  "CODEMAP section 13 row 5 (G05 partial): embedding event has no producer; accepted until phase-12 wiring.",
+                         "codemapSection13Row":  5,
+                         "gapId":  "G05"
+                     },
+                     {
+                         "ruleId":  "WIRE-04",
+                         "key":  "WIRE-04|event:embedding-completed:backend-no-producer",
+                         "reason":  "CODEMAP section 13 row 5 (G05 partial): embedding event has no producer; accepted until phase-12 wiring.",
+                         "codemapSection13Row":  5,
+                         "gapId":  "G05"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Api.Hubs.ThrottleState",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Api.Metrics.FamilyState",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Accessibility.AccessibilitySummaryBuilder",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.ContentQuality.ImageRuleKeys",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Custom.SnippetHostApi",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Indexability.UrlStructureRuleKeys",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Indexability.SlashGroup",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.LinkGraph.ParentIndex",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.CodeCoverageAnalyzer",
+                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
+                         "codemapSection13Row":  4,
+                         "gapId":  "G04"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.CoreWebVitalsAnalyzer",
+                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
+                         "codemapSection13Row":  4,
+                         "gapId":  "G04"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.LabRenderingProbe",
+                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
+                         "codemapSection13Row":  4,
+                         "gapId":  "G04"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.PageCompositionAnalyzer",
+                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
+                         "codemapSection13Row":  4,
+                         "gapId":  "G04"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.PerformanceBudgetEvaluator",
+                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
+                         "codemapSection13Row":  4,
+                         "gapId":  "G04"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.PerformanceMetricContributions",
+                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
+                         "codemapSection13Row":  4,
+                         "gapId":  "G04"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.StructuredData.TechnologyDetectionRecorder",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Contracts.AdditiveMemberAttribute",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Canonicalization.CrawlResourceClassifier",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Canonicalization.DirectiveHandlingEvaluator",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Capture.CaptureModeCoordinator",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Capture.AdaptiveGroupState",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Fetching.ChainState",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Fetching.SampleCrawlRunner",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Fetching.SignedRequestSecretStore",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Frontier.BatchedLinkEdgeWriter",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Frontier.SourceEvidence",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Frontier.CrawlCheckpointManager",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Limits.UnlimitedLimitsResolver",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.ListMode.CrawlRequestAuthenticator",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.ListMode.MatrixInputParser",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.ListMode.RedirectMatrixUploader",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.ListMode.SampleCrawlPlanner",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.ListMode.ScopedRewritePolicy",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Politeness.HostState",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Politeness.CookieJarMessageHandler",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Politeness.GroupBuilder",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Proxy.LoopbackInterceptingProxy",
+                         "reason":  "CODEMAP section 13 row 9: proxy implementation exists but the engine uses a plain HTTP client factory (G09).",
+                         "codemapSection13Row":  9,
+                         "gapId":  "G09"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Proxy.CaptureEntry",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Proxy.OwnedNetworkStream",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Rendering.ResourceBlockingProfiles",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Rendering.EntryState",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Rendering.ResponseFacts",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Scheduling.ScheduleHubEventNames",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Scheduling.ScheduleWireValues",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Traps.PatternState",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Traps.PaginationDiscovery",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Waf.RetryAfterParser",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Waf.WafRenderResolutionPolicy",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Waf.WafContentFindingExclusion",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Waf.WafStoredBodyRedetector",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Data.MySql.MySqlCredentialGuard",
+                         "reason":  "CODEMAP section 13 row 14: MySQL runtime class has no production registration/caller (G16).",
+                         "codemapSection13Row":  14,
+                         "gapId":  "G16"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Data.MySql.MySqlLogicalSchema",
+                         "reason":  "CODEMAP section 13 row 14: MySQL runtime class has no production registration/caller (G16).",
+                         "codemapSection13Row":  14,
+                         "gapId":  "G16"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Data.MySql.MySqlMaterializedReadModels",
+                         "reason":  "CODEMAP section 13 row 14: MySQL runtime class has no production registration/caller (G16).",
+                         "codemapSection13Row":  14,
+                         "gapId":  "G16"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Data.MySql.MySqlTransactionalWriter",
+                         "reason":  "CODEMAP section 13 row 14: MySQL runtime class has no production registration/caller (G16).",
+                         "codemapSection13Row":  14,
+                         "gapId":  "G16"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Data.MySql.ProviderSwitchOrchestrator",
+                         "reason":  "CODEMAP section 13 row 14: MySQL runtime class has no production registration/caller (G16).",
+                         "codemapSection13Row":  14,
+                         "gapId":  "G16"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Data.Repositories.AuditAggregationService",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Data.Repositories.ColumnMap",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Data.Repositories.ProjectArchiveService",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Export.ExportHubEventNames",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:ILoggerProvider",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IReadRepository\u003cCrawlCheckpointDto\u003e",
+                         "reason":  "Repository interface registered via AddRepository with no typed consumer outside the registration module; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IReadRepository\u003cUserStopwordDto\u003e",
+                         "reason":  "Repository interface registered via AddRepository with no typed consumer outside the registration module; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IReadRepository\u003cNgramSiteSummaryDto\u003e",
+                         "reason":  "Repository interface registered via AddRepository with no typed consumer outside the registration module; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IRedirectChainRecorder",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:ISignedRequestHandler",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IBackendLifecycle",
+                         "reason":  "Lifecycle participant registered under a shared interface; consumed by BackendLifecycleCoordinator through DI enumeration (heuristic false positive)."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:ICaptureSnippetExecutor",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:ISoft404Detector",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IIndexabilityAnalyzer",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IHeaderHtmlEquivalencyAnalyzer",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IResponseRenderedComparer",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:ILinkGraphReadModel",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IWeightedLinkEquityCalculator",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IWalCheckpointer",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IListAuditStartPort",
+                         "reason":  "Optional port registered but never requested by the controller; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Host.Composition.LocalStructuredLogger",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Host.Composition.NullScope",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:FirstLaunchInitializer",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:IFeatureAvailability",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-01",
+                         "key":  "WIRE-01|service:BackendLifecycleCoordinator",
+                         "reason":  "Registered service has no typed consumer outside its registration file; pre-existing lead."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Host.Execution.PortAwareCrawlDelaySource",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Host.Hosting.LoopbackPortResolver",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.Geo.AssetDocument",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.Geo.AssetProfile",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.Geo.Dataset",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.LogAnalyzer.BotPurposes",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.LogAnalyzer.CidrRange",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.LogAnalyzer.BotFamilyDefinition",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.LogAnalyzer.SystemDnsResolver",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.LogAnalyzer.LogImportCounters",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.LogAnalyzer.PrefixStream",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.LogAnalyzer.UrlAggregation",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.MarTech.Consent.ConsentSelectorScript",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.MarTech.DataLayerInspector",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Intelligence.MarTech.PrimaryContainerResolver",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Security.Diagnostics.RegistryFile",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Security.Diagnostics.RegistryEntry",
+                         "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/graphs/LinkGraphSurface.tsx:LinkGraphSurface",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/graphs/SemanticGraphSurface.tsx:SemanticGraphSurface",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/grid/QueryBuilderPanel.tsx:QueryBuilderPanel",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/plugins/PluginManagementSurface.tsx:PluginManagementSurface",
+                         "reason":  "CODEMAP section 13 row 2: plugin surface has no mounted manager/registry delegate (G02).",
+                         "codemapSection13Row":  2,
+                         "gapId":  "G02"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/plugins/pluginManager.ts:PluginManager",
+                         "reason":  "CODEMAP section 13 row 2: plugin surface has no mounted manager/registry delegate (G02).",
+                         "codemapSection13Row":  2,
+                         "gapId":  "G02"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/plugins/pluginRegistry.ts:PluginRegistry",
+                         "reason":  "CODEMAP section 13 row 2: plugin surface has no mounted manager/registry delegate (G02).",
+                         "codemapSection13Row":  2,
+                         "gapId":  "G02"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/plugins/sandboxBridge.ts:SandboxBridgeHost",
+                         "reason":  "CODEMAP section 13 row 2: plugin surface has no mounted manager/registry delegate (G02).",
+                         "codemapSection13Row":  2,
+                         "gapId":  "G02"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/surfaces/dashboards/IntelligenceDashboards.tsx:NgramTopicalPanel",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/surfaces/dashboards/IntelligenceDashboards.tsx:LogIntelligencePanel",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/surfaces/dashboards/IntelligenceDashboards.tsx:GeoCoveragePanel",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/surfaces/dashboards/IntelligenceDashboards.tsx:AnalyticsCoveragePanel",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/surfaces/dashboards/ScoreTrendSurface.tsx:ScoreTrendSurface",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/surfaces/dashboards/VisualizationSurface.tsx:VisualizationSurface",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-05",
+                         "key":  "WIRE-05|surface:frontend/src/surfaces/explorers/ExplorerHost.tsx:ExplorerHost",
+                         "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
+                         "codemapSection13Row":  1,
+                         "gapId":  "G01"
+                     }
+                 ]
+}

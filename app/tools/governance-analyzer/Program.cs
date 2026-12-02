@@ -41,6 +41,26 @@ public static class Program
             return 0;
         }
 
+        if (options.InventoryPath is { } inventoryPath)
+        {
+            try
+            {
+                var markdown = WiringInventory.GenerateInventory(options.Root!);
+                var directory = Path.GetDirectoryName(Path.GetFullPath(inventoryPath));
+                if (!string.IsNullOrEmpty(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                File.WriteAllText(inventoryPath, markdown);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                Console.Error.WriteLine($"error: cannot write inventory '{inventoryPath}': {ex.Message}");
+                return 2;
+            }
+        }
+
         GovernanceReport report;
         try
         {
@@ -48,7 +68,9 @@ public static class Program
             report = engine.Analyze(new GovernanceAnalysisRequest(
                 options.Root!,
                 options.BoundaryConfigPath,
-                options.RuleFilter));
+                options.RuleFilter,
+                options.WiringEnabled,
+                options.WiringBaselinePath));
         }
         catch (Exception ex) when (ex is DirectoryNotFoundException or InvalidOperationException or ArgumentException)
         {
@@ -96,7 +118,10 @@ public sealed record CliOptions(
     bool FailOnViolation,
     string? BoundaryConfigPath,
     IReadOnlyList<string>? RuleFilter,
-    bool ShowHelp)
+    bool ShowHelp,
+    string? InventoryPath = null,
+    bool WiringEnabled = false,
+    string? WiringBaselinePath = null)
 {
     public const string Usage =
         """
@@ -111,10 +136,14 @@ public sealed record CliOptions(
           --fail-on-violation      Exit 1 when any violation is found (CI gate mode).
           --boundary-config <file> Override the approved network-boundary allowlist JSON.
           --rules <id,id,...>      Only report the listed rule ids (e.g. NR-01,NR-E7,NET-02).
+          --inventory <file>       Write the deterministic wiring inventory (Markdown) to <file>.
+          --wiring                 Enable the opt-in WIRE-01..WIRE-06 rule family.
+          --wiring-baseline <file> Suppress accepted WIRE findings from <file> (ratchet gate).
           --help                   Show this help.
 
         Rules: NR-01..NR-08 (FS-CRAWL-001 §3 rows 1-8), NR-E1..NR-E9 (FS-CRAWL-002 §1.6),
         NET-01 (non-loopback listeners), NET-02 (outbound boundary), ID-01 (identity dimensions).
+        WIRE-01..WIRE-06 are reported only with --wiring and are absent from the default report.
 
         Exit codes: 0 pass, 1 violations with --fail-on-violation, 2 usage/IO error.
         """;
@@ -127,6 +156,9 @@ public sealed record CliOptions(
         IReadOnlyList<string>? ruleFilter = null;
         var failOnViolation = false;
         var showHelp = false;
+        string? inventory = null;
+        string? wiringBaseline = null;
+        var wiring = false;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -155,6 +187,15 @@ public sealed record CliOptions(
                         .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                         .ToList();
                     break;
+                case "--inventory":
+                    inventory = NextValue(args, ref i, arg);
+                    break;
+                case "--wiring":
+                    wiring = true;
+                    break;
+                case "--wiring-baseline":
+                    wiringBaseline = NextValue(args, ref i, arg);
+                    break;
                 default:
                     throw new ArgumentException($"Unknown argument '{arg}'.");
             }
@@ -165,7 +206,8 @@ public sealed record CliOptions(
             throw new ArgumentException("--root <dir> is required.");
         }
 
-        return new CliOptions(root, output, failOnViolation, boundaryConfig, ruleFilter, showHelp);
+        return new CliOptions(root, output, failOnViolation, boundaryConfig, ruleFilter, showHelp,
+            inventory, wiring, wiringBaseline);
     }
 
     private static string NextValue(string[] args, ref int index, string option)
