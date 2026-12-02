@@ -43,19 +43,19 @@ metadata:
 status_summary:
   phases:
     pending: 4
-    in_progress: 1
-    completed: 3
+    in_progress: 0
+    completed: 4
     blocked: 0
     unscheduled: 1
   workpieces:
     pending: 29
-    in_progress: 1
+    in_progress: 0
     verifying: 0
-    completed: 32
+    completed: 33
     blocked: 0
   acceptance_criteria:
-    pending: 51
-    completed: 6
+    pending: 49
+    completed: 8
     deferred: 1        # #18 per D-020
 
 phases:
@@ -89,7 +89,7 @@ phases:
   - phase_id: "phase-11"
     name: "Flow 3 — Site Types, SPA and Crawl Safety"
     file: "phases/phase-11-flow-3-site-types-spa-and-safety.yaml"
-    status: "in_progress"
+    status: "completed"
     depends_on_phases: ["phase-08", "phase-09", "phase-10"]
     max_parallel_agents: 3
     workpiece_ids: ["WP-11-A1", "WP-11-A2", "WP-11-01", "WP-11-02", "WP-11-03", "WP-11-04", "WP-11-05"]
@@ -205,8 +205,8 @@ acceptance_criteria_ledger:
   - { criterion_id: 50, title: "Rendered flow e2e: js-only link, script-injected content, consent banner tag-before-consent", phase_id: "phase-10", workpiece_id: "WP-10-04", status: "completed" }
   - { criterion_id: 51, title: "Dual capture e2e: late meta change, raw-vs-rendered content difference", phase_id: "phase-10", workpiece_id: "WP-10-04", status: "completed" }
   - { criterion_id: 52, title: "Adaptive capture e2e: per-pattern capture overrides honored", phase_id: "phase-10", workpiece_id: "WP-10-04", status: "completed" }
-  - { criterion_id: 53, title: "Site types e2e: hash route, client-side redirect, postback, cookieless session, ViewState, rendered soft 404, service worker", phase_id: "phase-11", workpiece_id: "WP-11-05", status: "pending" }
-  - { criterion_id: 54, title: "SPA/click e2e: websocket settle, click-only navigation, never Place bet, nonGet empty", phase_id: "phase-11", workpiece_id: "WP-11-05", status: "pending" }
+  - { criterion_id: 53, title: "Site types e2e: hash route, client-side redirect, postback, cookieless session, ViewState, rendered soft 404, service worker", phase_id: "phase-11", workpiece_id: "WP-11-05", status: "completed" }
+  - { criterion_id: 54, title: "SPA/click e2e: websocket settle, click-only navigation, never Place bet, nonGet empty", phase_id: "phase-11", workpiece_id: "WP-11-05", status: "completed" }
   - { criterion_id: 55, title: "Crawl safety e2e: parameter/calendar traps detected and throttled, cookie-gate redirect handled", phase_id: "phase-09", workpiece_id: "WP-09-11", status: "completed" }
   - { criterion_id: 56, title: "Configuration editor changes audit behavior through the UI", phase_id: "phase-09", workpiece_id: "WP-09-07", status: "completed" }
   - { criterion_id: 57, title: "MCP creates project+config, runs audit, reads paged findings with evidence", phase_id: "phase-13", workpiece_id: "WP-13-04", status: "pending" }

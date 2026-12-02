@@ -5,7 +5,7 @@
 # Shared wiring owned only by WP-11-05.
 phase_id: "phase-11"
 name: "Flow 3 — Site Types, SPA and Crawl Safety"
-status: "in_progress"
+status: "completed"
 depends_on_phases: ["phase-08", "phase-09", "phase-10"]
 max_parallel_agents: 3
 parallel_waves:
@@ -400,9 +400,10 @@ workpieces:
   - workpiece_id: "WP-11-05"
     title: "Phase 11 Serial Wiring — Site-Type/Click/Consent Integration & Flow-3 Gate"
     phase_id: "phase-11"
-    status: "in_progress"
+    status: "completed"
     assigned_agent: "cf-wp-11-a1"
     started_at: "2026-12-01T06:00:00Z"
+    completed_at: "2026-12-02T08:15:00Z"
     parallel_group: "wave-11C"
     depends_on_workpieces: ["WP-11-01", "WP-11-02", "WP-11-03", "WP-11-04"]
     context_files:

@@ -2,7 +2,7 @@
 
 Lifecycle covered: first launch → idle → reporting → diagnostics listing.
 
-- Assemblies observed loaded: 208
+- Assemblies observed loaded: 206
 - WMI/directory/automation assemblies loaded: **0** (required: 0)
 - Registry-assembly loads attributed to product code: **0** (required: 0)
 - Product assemblies loaded at monitor start (module init): 3
@@ -39,9 +39,9 @@ usage or native imports.
    at CrawlForge.Boundary.Tests.Harness.BackendFixture.StartAsync() in E:\Crawlforge\app\tests\CrawlForge.Boundary.Tests\Harness\BackendFixture.cs:line 39
    at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
    at CrawlForge.Boundary.Tests.Harness.BackendFixture.StartAsync()
-   at CrawlForge.Boundary.Tests.AirGap.IdleZeroOutboundTests.IdleAndReporting_WithNoDestinations_ProduceZeroOutbound() in E:\Crawlforge\app\tests\CrawlForge.Boundary.Tests\AirGap\IdleZeroOutboundTests.cs:line 20
+   at CrawlForge.Boundary.Tests.Secrets.EncryptionAtRestTests.AllFiveCredentialClasses_EncryptedAtRest_NoPlaintextOnDisk() in E:\Crawlforge\app\tests\CrawlForge.Boundary.Tests\Secrets\EncryptionAtRestTests.cs:line 28
    at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
-   at CrawlForge.Boundary.Tests.AirGap.IdleZeroOutboundTests.IdleAndReporting_WithNoDestinations_ProduceZeroOutbound()
+   at CrawlForge.Boundary.Tests.Secrets.EncryptionAtRestTests.AllFiveCredentialClasses_EncryptedAtRest_NoPlaintextOnDisk()
    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
    at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
@@ -216,7 +216,6 @@ usage or native imports.
 - Microsoft.Extensions.Features
 - Microsoft.Extensions.FileProviders.Abstractions
 - Microsoft.Extensions.FileProviders.Physical
-- Microsoft.Extensions.FileSystemGlobbing
 - Microsoft.Extensions.Hosting
 - Microsoft.Extensions.Hosting.Abstractions
 - Microsoft.Extensions.Localization.Abstractions
@@ -285,7 +284,6 @@ usage or native imports.
 - System.Net.Http
 - System.Net.HttpListener
 - System.Net.NameResolution
-- System.Net.NetworkInformation
 - System.Net.Primitives
 - System.Net.Quic
 - System.Net.Requests

@@ -11,7 +11,7 @@
 | plugin-schema | 1 | 4743 | E:\Crawlforge\app\assets\plugin-schema |
 | stopwords | 6 | 24026 | E:\Crawlforge\app\assets\stopwords |
 | tech-fingerprints | 2 | 20479 | E:\Crawlforge\app\assets\tech-fingerprints |
-| waf-signatures | 1 | 2619 | E:\Crawlforge\app\assets\waf-signatures |
+| waf-signatures | 1 | 3658 | E:\Crawlforge\app\assets\waf-signatures |
 
 - Required catalogs bundled: 10/10
 - AssetLocator: local-only resolution; missing asset throws DirectoryNotFoundException (no fetch fallback); no network API in the resolver source.

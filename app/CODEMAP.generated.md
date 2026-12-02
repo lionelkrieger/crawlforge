@@ -1,6 +1,6 @@
 # CrawlForge generated wiring inventory
 
-Source HEAD commit: `06a19b4cebafb2ddc80bafa5cc8f1734626e2219` (git rev-parse HEAD of the repository containing the scan root; the working tree may carry uncommitted changes on top).
+Source HEAD commit: `d42d64920842d5ef0d22753a1c7279c50a3cce18` (git rev-parse HEAD of the repository containing the scan root; the working tree may carry uncommitted changes on top).
 
 Generated from source by `tools/governance-analyzer --inventory` (syntax-only C#, comment-aware TS). No timestamps. Paths are relative to the scan root `src`.
 

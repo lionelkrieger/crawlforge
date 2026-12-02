@@ -1,0 +1,37 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  CrawlForge.Contracts -> E:\Crawlforge\app\src\backend\CrawlForge.Contracts\bin\Debug\net10.0\CrawlForge.Contracts.dll
+  CrawlForge.Data.Sqlite -> E:\Crawlforge\app\src\backend\CrawlForge.Data.Sqlite\bin\Debug\net10.0\CrawlForge.Data.Sqlite.dll
+  CrawlForge.Data.Repositories -> E:\Crawlforge\app\src\backend\CrawlForge.Data.Repositories\bin\Debug\net10.0\CrawlForge.Data.Repositories.dll
+  CrawlForge.Security -> E:\Crawlforge\app\src\backend\CrawlForge.Security\bin\Debug\net10.0\CrawlForge.Security.dll
+  CrawlForge.Intelligence -> E:\Crawlforge\app\src\backend\CrawlForge.Intelligence\bin\Debug\net10.0\CrawlForge.Intelligence.dll
+  CrawlForge.Crawler -> E:\Crawlforge\app\src\backend\CrawlForge.Crawler\bin\Debug\net10.0\CrawlForge.Crawler.dll
+  CrawlForge.Data.Migrations -> E:\Crawlforge\app\src\backend\CrawlForge.Data.Migrations\bin\Debug\net10.0\CrawlForge.Data.Migrations.dll
+  CrawlForge.Data.ContentStore -> E:\Crawlforge\app\src\backend\CrawlForge.Data.ContentStore\bin\Debug\net10.0\CrawlForge.Data.ContentStore.dll
+  CrawlForge.Audit -> E:\Crawlforge\app\src\backend\CrawlForge.Audit\bin\Debug\net10.0\CrawlForge.Audit.dll
+  CrawlForge.Data.MySql -> E:\Crawlforge\app\src\backend\CrawlForge.Data.MySql\bin\Debug\net10.0\CrawlForge.Data.MySql.dll
+  CrawlForge.Mcp -> E:\Crawlforge\app\src\backend\CrawlForge.Mcp\bin\Debug\net10.0\CrawlForge.Mcp.dll
+  CrawlForge.Export -> E:\Crawlforge\app\src\backend\CrawlForge.Export\bin\Debug\net10.0\CrawlForge.Export.dll
+  CrawlForge.Api -> E:\Crawlforge\app\src\backend\CrawlForge.Api\bin\Debug\net10.0\CrawlForge.Api.dll
+  CrawlForge.Host -> E:\Crawlforge\app\src\backend\CrawlForge.Host\bin\Debug\net10.0\CrawlForge.Host.dll
+  CrawlForge.ContractConformance.Tests -> E:\Crawlforge\app\tests\CrawlForge.ContractConformance.Tests\bin\Debug\net10.0\CrawlForge.ContractConformance.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.ContractConformance.Tests\bin\Debug\net10.0\CrawlForge.ContractConformance.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:17:17.97]     CrawlForge.ContractConformance.Tests.McpWireConformanceTests.ResourceRead_PagingDrift [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.McpWireConformanceTests.ResourceRead_PagingDrift [1 ms]
+[xUnit.net 00:17:18.62]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingProgress_NoProducer_ContractSide [SKIP]
+[xUnit.net 00:17:18.63]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingCompleted_NoProducer_ContractSide [SKIP]
+[xUnit.net 00:17:18.64]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleFired_FrontendContractShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingProgress_NoProducer_ContractSide [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingCompleted_NoProducer_ContractSide [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleFired_FrontendContractShape [1 ms]
+[xUnit.net 00:17:22.73]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleRunCompleted_FrontendContractShape [SKIP]
+[xUnit.net 00:17:22.74]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.SystemHealth_FrontendGcCounterNames [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleRunCompleted_FrontendContractShape [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.SystemHealth_FrontendGcCounterNames [1 ms]
+[xUnit.net 00:17:22.77]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.AuditFailed_ContractShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.AuditFailed_ContractShape [1 ms]
+[xUnit.net 00:17:24.82]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.LogImportProgress_FrontendInterfaceShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.LogImportProgress_FrontendInterfaceShape [1 ms]
+
+Passed!  - Failed:     0, Passed:   134, Skipped:     8, Total:   142, Duration: 17 m 51 s - CrawlForge.ContractConformance.Tests.dll (net10.0)
