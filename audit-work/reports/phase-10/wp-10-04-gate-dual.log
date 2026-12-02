@@ -1,0 +1,15 @@
+[fixture-acceptance] pinned SDK: dotnet 10.0.404
+[fixture-acceptance] fixture ready at http://127.0.0.1:47311 (started_by_us=True, reused=False)
+[fixture-acceptance] launcher finished; waiting for app readiness (candidates [9222, 9223])
+[fixture-acceptance] app ready: renderer file:///E:/Crawlforge/app/src/frontend/dist/index.html?route=splash backend http://127.0.0.1:59545 CDP 9222
+[fixture-acceptance] CDP session attached to file:///E:/Crawlforge/app/src/frontend/dist/index.html?route=hub
+[fixture-acceptance] dual capture: fixture beacon configured via REST consent.beaconPatterns (WP-10-A3 write path)
+[fixture-acceptance] dual capture: project 37 via dialog; config 41 bounded via REST PUT
+[fixture-acceptance] dual capture: mode selected + saved through UI-04; read-back captureMode=dual, rendering.enabled=true
+[fixture-acceptance] audit 50: safety nonGet==[] -> True (nonGet == [] after audit); tagHits=1
+[fixture-acceptance] dual capture: audit 50 completed � urls=136 findings=1022 counts={'pass': 2, 'partial': 0, 'fail': 0, 'not_testable': 0}
+[fixture-acceptance] evidence written to E:\Crawlforge\app\tests\fixture-acceptance\results\20261127T213307Z
+[fixture-acceptance] acceptance mode dual: {'pass': 2, 'partial': 0, 'fail': 0, 'not_testable': 0}
+[fixture-acceptance] EXIT 0: no fail among selected traps; global safety assertions hold
+[fixture-acceptance] app shutdown: {"method": "cdp Browser.close", "electron_pids": [18496, 24628], "backend_pids": [30224], "residual": [], "ports_free": true}
+[fixture-acceptance] fixture stopped

@@ -1,0 +1,20 @@
+Test run for E:\Crawlforge\app\tests\CrawlForge.ContractConformance.Tests\bin\Debug\net10.0\CrawlForge.ContractConformance.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:02:17.97]     CrawlForge.ContractConformance.Tests.McpWireConformanceTests.ResourceRead_PagingDrift [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.McpWireConformanceTests.ResourceRead_PagingDrift [1 ms]
+[xUnit.net 00:03:06.02]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingProgress_NoProducer_ContractSide [SKIP]
+[xUnit.net 00:03:06.02]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingCompleted_NoProducer_ContractSide [SKIP]
+[xUnit.net 00:03:06.03]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleFired_FrontendContractShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingProgress_NoProducer_ContractSide [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingCompleted_NoProducer_ContractSide [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleFired_FrontendContractShape [1 ms]
+[xUnit.net 00:03:09.08]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleRunCompleted_FrontendContractShape [SKIP]
+[xUnit.net 00:03:09.08]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.SystemHealth_FrontendGcCounterNames [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleRunCompleted_FrontendContractShape [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.SystemHealth_FrontendGcCounterNames [1 ms]
+[xUnit.net 00:03:09.19]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.AuditFailed_ContractShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.AuditFailed_ContractShape [1 ms]
+[xUnit.net 00:03:11.29]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.LogImportProgress_FrontendInterfaceShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.LogImportProgress_FrontendInterfaceShape [1 ms]
+
+Passed!  - Failed:     0, Passed:   125, Skipped:     8, Total:   133, Duration: 3 m 10 s - CrawlForge.ContractConformance.Tests.dll (net10.0)

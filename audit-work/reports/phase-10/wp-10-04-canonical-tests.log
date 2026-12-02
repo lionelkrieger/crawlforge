@@ -1,0 +1,176 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  CrawlForge.Contracts -> E:\Crawlforge\app\src\backend\CrawlForge.Contracts\bin\Debug\net10.0\CrawlForge.Contracts.dll
+  CrawlForge.Data.ContentStore.Tests -> E:\Crawlforge\app\tests\CrawlForge.Data.ContentStore.Tests\bin\Debug\net10.0\CrawlForge.Data.ContentStore.Tests.dll
+  GovernanceAnalyzer -> E:\Crawlforge\app\tools\governance-analyzer\bin\Debug\net10.0\CrawlForge.GovernanceAnalyzer.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Data.ContentStore.Tests\bin\Debug\net10.0\CrawlForge.Data.ContentStore.Tests.dll (.NETCoreApp,Version=v10.0)
+  CrawlForge.Intelligence -> E:\Crawlforge\app\src\backend\CrawlForge.Intelligence\bin\Debug\net10.0\CrawlForge.Intelligence.dll
+A total of 1 test files matched the specified pattern.
+  CrawlForge.Data.Repositories -> E:\Crawlforge\app\src\backend\CrawlForge.Data.Repositories\bin\Debug\net10.0\CrawlForge.Data.Repositories.dll
+  CrawlForge.Data.Migrations -> E:\Crawlforge\app\src\backend\CrawlForge.Data.Migrations\bin\Debug\net10.0\CrawlForge.Data.Migrations.dll
+  CrawlForge.Crawler -> E:\Crawlforge\app\src\backend\CrawlForge.Crawler\bin\Debug\net10.0\CrawlForge.Crawler.dll
+  CrawlForge.Data.Sqlite -> E:\Crawlforge\app\src\backend\CrawlForge.Data.Sqlite\bin\Debug\net10.0\CrawlForge.Data.Sqlite.dll
+  CrawlForge.Contracts.Tests -> E:\Crawlforge\app\tests\CrawlForge.Contracts.Tests\bin\Debug\net10.0\CrawlForge.Contracts.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Contracts.Tests\bin\Debug\net10.0\CrawlForge.Contracts.Tests.dll (.NETCoreApp,Version=v10.0)
+  CrawlForge.Security -> E:\Crawlforge\app\src\backend\CrawlForge.Security\bin\Debug\net10.0\CrawlForge.Security.dll
+  CrawlForge.Audit -> E:\Crawlforge\app\src\backend\CrawlForge.Audit\bin\Debug\net10.0\CrawlForge.Audit.dll
+  CrawlForge.Data.Sqlite.Tests -> E:\Crawlforge\app\tests\CrawlForge.Data.Sqlite.Tests\bin\Debug\net10.0\CrawlForge.Data.Sqlite.Tests.dll
+  CrawlForge.Data.ContentStore -> E:\Crawlforge\app\src\backend\CrawlForge.Data.ContentStore\bin\Debug\net10.0\CrawlForge.Data.ContentStore.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Data.Sqlite.Tests\bin\Debug\net10.0\CrawlForge.Data.Sqlite.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  CrawlForge.Data.MySql -> E:\Crawlforge\app\src\backend\CrawlForge.Data.MySql\bin\Debug\net10.0\CrawlForge.Data.MySql.dll
+A total of 1 test files matched the specified pattern.
+  CrawlForge.Data.MySql.Tests -> E:\Crawlforge\app\tests\CrawlForge.Data.MySql.Tests\bin\Debug\net10.0\CrawlForge.Data.MySql.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Data.MySql.Tests\bin\Debug\net10.0\CrawlForge.Data.MySql.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+No test is available in E:\Crawlforge\app\tests\CrawlForge.Data.ContentStore.Tests\bin\Debug\net10.0\CrawlForge.Data.ContentStore.Tests.dll. Make sure that test discoverer & executors are registered and platform & framework version settings are appropriate and try again.
+
+Additionally, path to test adapters can be specified using /TestAdapterPath command. Example  /TestAdapterPath:<pathToCustomAdapters>.
+
+Passed!  - Failed:     0, Passed:    71, Skipped:     0, Total:    71, Duration: 468 ms - CrawlForge.Contracts.Tests.dll (net10.0)
+  CrawlForge.Security.Tests -> E:\Crawlforge\app\tests\CrawlForge.Security.Tests\bin\Debug\net10.0\CrawlForge.Security.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Security.Tests\bin\Debug\net10.0\CrawlForge.Security.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:01.74]     CrawlForge.Data.MySql.Tests.LiveServerTests.TestConnection_Reports_Full_Positive_Verdict [SKIP]
+[xUnit.net 00:00:01.74]     CrawlForge.Data.MySql.Tests.LiveServerTests.Transaction_Rollback_Leaves_No_Rows [SKIP]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.TestConnection_Reports_Full_Positive_Verdict [1 ms]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.Transaction_Rollback_Leaves_No_Rows [1 ms]
+[xUnit.net 00:00:01.74]     CrawlForge.Data.MySql.Tests.LiveServerTests.Ngram_Read_Model_Refresh_Is_Idempotent [SKIP]
+[xUnit.net 00:00:01.74]     CrawlForge.Data.MySql.Tests.LiveServerTests.OpenConnection_Returns_Open_Connection [SKIP]
+[xUnit.net 00:00:01.75]     CrawlForge.Data.MySql.Tests.LiveServerTests.Regex_Predicate_Executes [SKIP]
+[xUnit.net 00:00:01.75]     CrawlForge.Data.MySql.Tests.LiveServerTests.Report_Rows_Read_And_Compare_Identical [SKIP]
+[xUnit.net 00:00:01.75]     CrawlForge.Data.MySql.Tests.LiveServerTests.Cosine_Similarity_Computes [SKIP]
+[xUnit.net 00:00:01.75]     CrawlForge.Data.MySql.Tests.LiveServerTests.Unknown_Database_Reports_Authenticated_Not_Compatible [SKIP]
+[xUnit.net 00:00:01.75]     CrawlForge.Data.MySql.Tests.LiveServerTests.Bad_Credentials_Report_Reachable_Not_Authenticated [SKIP]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.Ngram_Read_Model_Refresh_Is_Idempotent [1 ms]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.OpenConnection_Returns_Open_Connection [1 ms]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.Regex_Predicate_Executes [1 ms]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.Report_Rows_Read_And_Compare_Identical [1 ms]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.Cosine_Similarity_Computes [1 ms]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.Unknown_Database_Reports_Authenticated_Not_Compatible [1 ms]
+  Skipped CrawlForge.Data.MySql.Tests.LiveServerTests.Bad_Credentials_Report_Reachable_Not_Authenticated [1 ms]
+
+Passed!  - Failed:     0, Passed:    75, Skipped:     0, Total:    75, Duration: 2 s - CrawlForge.Data.Sqlite.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:    92, Skipped:     0, Total:    92, Duration: 1 s - CrawlForge.Security.Tests.dll (net10.0)
+  CrawlForge.Tests.Governance -> E:\Crawlforge\app\tests\governance\bin\Debug\net10.0\CrawlForge.Tests.Governance.dll
+Test run for E:\Crawlforge\app\tests\governance\bin\Debug\net10.0\CrawlForge.Tests.Governance.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   154, Skipped:     9, Total:   163, Duration: 4 s - CrawlForge.Data.MySql.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:    48, Skipped:     0, Total:    48, Duration: 10 s - CrawlForge.Tests.Governance.dll (net10.0)
+  CrawlForge.Data.Repositories.Tests -> E:\Crawlforge\app\tests\CrawlForge.Data.Repositories.Tests\bin\Debug\net10.0\CrawlForge.Data.Repositories.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Data.Repositories.Tests\bin\Debug\net10.0\CrawlForge.Data.Repositories.Tests.dll (.NETCoreApp,Version=v10.0)
+  CrawlForge.Audit.Tests -> E:\Crawlforge\app\tests\CrawlForge.Audit.Tests\bin\Debug\net10.0\CrawlForge.Audit.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Audit.Tests\bin\Debug\net10.0\CrawlForge.Audit.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:02.12]     CrawlForge.Data.Repositories.Tests.ArchiveTransactionTests.MySqlArchiveExport_StreamsInTransaction_RevertRoundTripPreservesBodies [SKIP]
+  Skipped CrawlForge.Data.Repositories.Tests.ArchiveTransactionTests.MySqlArchiveExport_StreamsInTransaction_RevertRoundTripPreservesBodies [1 ms]
+
+Passed!  - Failed:     0, Passed:   145, Skipped:     1, Total:   146, Duration: 49 s - CrawlForge.Data.Repositories.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:   841, Skipped:     0, Total:   841, Duration: 49 s - CrawlForge.Audit.Tests.dll (net10.0)
+  CrawlForge.Mcp -> E:\Crawlforge\app\src\backend\CrawlForge.Mcp\bin\Debug\net10.0\CrawlForge.Mcp.dll
+  CrawlForge.Data.Migrations.Tests -> E:\Crawlforge\app\tests\CrawlForge.Data.Migrations.Tests\bin\Debug\net10.0\CrawlForge.Data.Migrations.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Data.Migrations.Tests\bin\Debug\net10.0\CrawlForge.Data.Migrations.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.93]     CrawlForge.Data.Migrations.Tests.LiveMySqlMigrationTests.FullCatalog_MigratesOnLiveMySql_IdempotentReRun [SKIP]
+  Skipped CrawlForge.Data.Migrations.Tests.LiveMySqlMigrationTests.FullCatalog_MigratesOnLiveMySql_IdempotentReRun [1 ms]
+[xUnit.net 00:00:01.70]     CrawlForge.Data.Migrations.Tests.ReportRowParityTests.MySql_ReportRows_IdenticalToSqlite [SKIP]
+  Skipped CrawlForge.Data.Migrations.Tests.ReportRowParityTests.MySql_ReportRows_IdenticalToSqlite [1 ms]
+
+Passed!  - Failed:     0, Passed:    56, Skipped:     2, Total:    58, Duration: 5 s - CrawlForge.Data.Migrations.Tests.dll (net10.0)
+  CrawlForge.Export -> E:\Crawlforge\app\src\backend\CrawlForge.Export\bin\Debug\net10.0\CrawlForge.Export.dll
+  CrawlForge.Mcp.Tests -> E:\Crawlforge\app\tests\CrawlForge.Mcp.Tests\bin\Debug\net10.0\CrawlForge.Mcp.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Mcp.Tests\bin\Debug\net10.0\CrawlForge.Mcp.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    87, Skipped:     0, Total:    87, Duration: 10 s - CrawlForge.Mcp.Tests.dll (net10.0)
+  CrawlForge.Export.Tests -> E:\Crawlforge\app\tests\CrawlForge.Export.Tests\bin\Debug\net10.0\CrawlForge.Export.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Export.Tests\bin\Debug\net10.0\CrawlForge.Export.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    88, Skipped:     0, Total:    88, Duration: 38 s - CrawlForge.Export.Tests.dll (net10.0)
+  CrawlForge.Intelligence.Tests -> E:\Crawlforge\app\tests\CrawlForge.Intelligence.Tests\bin\Debug\net10.0\CrawlForge.Intelligence.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Intelligence.Tests\bin\Debug\net10.0\CrawlForge.Intelligence.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   341, Skipped:     0, Total:   341, Duration: 3 m 51 s - CrawlForge.Intelligence.Tests.dll (net10.0)
+  CrawlForge.Crawler.Tests -> E:\Crawlforge\app\tests\CrawlForge.Crawler.Tests\bin\Debug\net10.0\CrawlForge.Crawler.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Crawler.Tests\bin\Debug\net10.0\CrawlForge.Crawler.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:  1097, Skipped:     0, Total:  1097, Duration: 50 s - CrawlForge.Crawler.Tests.dll (net10.0)
+  CrawlForge.Api -> E:\Crawlforge\app\src\backend\CrawlForge.Api\bin\Debug\net10.0\CrawlForge.Api.dll
+  CrawlForge.Api.Tests -> E:\Crawlforge\app\tests\CrawlForge.Api.Tests\bin\Debug\net10.0\CrawlForge.Api.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Api.Tests\bin\Debug\net10.0\CrawlForge.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   282, Skipped:     0, Total:   282, Duration: 18 s - CrawlForge.Api.Tests.dll (net10.0)
+  CrawlForge.Host -> E:\Crawlforge\app\src\backend\CrawlForge.Host\bin\Debug\net10.0\CrawlForge.Host.dll
+  CrawlForge.Scale.Benchmarks -> E:\Crawlforge\app\tests\CrawlForge.Scale.Benchmarks\bin\Debug\net10.0\CrawlForge.Scale.Benchmarks.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Scale.Benchmarks\bin\Debug\net10.0\CrawlForge.Scale.Benchmarks.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 35 m 30 s - CrawlForge.Scale.Benchmarks.dll (net10.0)
+  CrawlForge.Host.Tests -> E:\Crawlforge\app\tests\CrawlForge.Host.Tests\bin\Debug\net10.0\CrawlForge.Host.Tests.dll
+  CrawlForge.Acceptance.Tests -> E:\Crawlforge\app\tests\CrawlForge.Acceptance.Tests\bin\Debug\net10.0\CrawlForge.Acceptance.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Host.Tests\bin\Debug\net10.0\CrawlForge.Host.Tests.dll (.NETCoreApp,Version=v10.0)
+  CrawlForge.ContractConformance.Tests -> E:\Crawlforge\app\tests\CrawlForge.ContractConformance.Tests\bin\Debug\net10.0\CrawlForge.ContractConformance.Tests.dll
+  CrawlForge.Boundary.Tests -> E:\Crawlforge\app\tests\CrawlForge.Boundary.Tests\bin\Debug\net10.0\CrawlForge.Boundary.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.Acceptance.Tests\bin\Debug\net10.0\CrawlForge.Acceptance.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for E:\Crawlforge\app\tests\CrawlForge.ContractConformance.Tests\bin\Debug\net10.0\CrawlForge.ContractConformance.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for E:\Crawlforge\app\tests\CrawlForge.Boundary.Tests\bin\Debug\net10.0\CrawlForge.Boundary.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    72, Skipped:     0, Total:    72, Duration: 56 s - CrawlForge.Acceptance.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:    27, Skipped:     0, Total:    27, Duration: 1 m 4 s - CrawlForge.Boundary.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:    46, Skipped:     0, Total:    46, Duration: 1 m 5 s - CrawlForge.Host.Tests.dll (net10.0)
+  CrawlForge.E2E.Tests -> E:\Crawlforge\app\tests\CrawlForge.E2E.Tests\bin\Debug\net10.0\CrawlForge.E2E.Tests.dll
+Test run for E:\Crawlforge\app\tests\CrawlForge.E2E.Tests\bin\Debug\net10.0\CrawlForge.E2E.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:01.83]     CrawlForge.E2E.Tests.MySqlParityE2ETests.ArchiveSwitch_ToMySql_AndExplicitRevert_ToEmbedded [SKIP]
+[xUnit.net 00:00:01.84]     CrawlForge.E2E.Tests.MySqlParityE2ETests.MySqlMigrations_AreIdempotent_AndDialectPure [SKIP]
+[xUnit.net 00:00:01.84]     CrawlForge.E2E.Tests.MySqlParityE2ETests.ConnectionTest_ReportsLiveVerdicts_AndRecordsServerVersion [SKIP]
+[xUnit.net 00:00:01.84]     CrawlForge.E2E.Tests.MySqlParityE2ETests.FullAudit_OnMySql_ProducesIdenticalReportOutput_AsSqlite [SKIP]
+  Skipped CrawlForge.E2E.Tests.MySqlParityE2ETests.ArchiveSwitch_ToMySql_AndExplicitRevert_ToEmbedded [1 ms]
+  Skipped CrawlForge.E2E.Tests.MySqlParityE2ETests.MySqlMigrations_AreIdempotent_AndDialectPure [1 ms]
+  Skipped CrawlForge.E2E.Tests.MySqlParityE2ETests.ConnectionTest_ReportsLiveVerdicts_AndRecordsServerVersion [1 ms]
+  Skipped CrawlForge.E2E.Tests.MySqlParityE2ETests.FullAudit_OnMySql_ProducesIdenticalReportOutput_AsSqlite [1 ms]
+[xUnit.net 00:00:41.99]     CrawlForge.E2E.Tests.WafDetectionReportingE2ETests.ChallengeAudit_EmitsWafBlockAlert_AndBlockMetrics [FAIL]
+  Failed CrawlForge.E2E.Tests.WafDetectionReportingE2ETests.ChallengeAudit_EmitsWafBlockAlert_AndBlockMetrics [40 s]
+  Error Message:
+   Assert.Contains() Failure: Filter not matched in collection
+Collection: [FindingDto { Id = 1, AuditId = 1, RuleKey = waf-challenge-detected, Category = Indexability, Severity = Warning, UrlId = 2, EvidenceJson = {"url":"http://127.0.0.1:51489/p/0","statusCode":200,"isChallenge":true,"suspected":false,"eligible":true,"statusEligible":true,"contentTypeEligible":true,"provider":1,"providerName":"Cloudflare","challengeClass":2,"challengeClassName":"Interstitial","confidence":1,"matchedFacets":["Header","Body"],"matches":[{"signatureKey":"cloudflare-interstitial","facet":"Header","marker":"cf-mitigated~challenge","weight":0.6,"highSpecificity":false},{"signatureKey":"cloudflare-interstitial","facet":"Body","marker":"challenge-platform","weight":0.6,"highSpecificity":false}],"observedHeaders":{"cf-mitigated":"challenge","Content-Length":"205","Content-Type":"text/html; charset=utf-8","Date":"Fri, 27 Nov 2026 21:20:33 GMT","Server":"Microsoft-HTTPAPI/2.0"},"catalogueVersion":"2026.1","catalogueRevision":"r2","policy":{"confidenceThreshold":0.8,"minimumCorroboratingFacets":2,"bodySnippetLimit":65536,"stageBNodeLimit":2000}}, RecommendationKey = , IsSuppressed = False }, FindingDto { Id = 2, AuditId = 1, RuleKey = accessibility.color-contrast, Category = Accessibility, Severity = Notice, UrlId = 1, EvidenceJson = {"ruleKey":"accessibility.color-contrast","ruleSetVersion":"1.0.0","family":"contrast","locator":null,"xPath":null,"elementSnippet":null,"message":"Check \u0027accessibility.color-contrast\u0027 requires rendering (layout/computed style) and was not evaluated: rendering mode is disabled for this audit.","remediation":"Raise the text/background contrast ratio to at least 4.5:1 (3:1 for large text).","requiresRendering":true,"details":{"requiresRendering":"true","renderingEnabled":"false"},"firstSeenAuditId":1}, RecommendationKey = accessibility.color-contrast, IsSuppressed = False }, FindingDto { Id = 3, AuditId = 1, RuleKey = accessibility.landmark-main, Category = Accessibility, Severity = Warning, UrlId = 1, EvidenceJson = {"ruleKey":"accessibility.landmark-main","ruleSetVersion":"1.0.0","family":"structure","locator":null,"xPath":null,"elementSnippet":null,"message":"The page has no main landmark (main element or role=\u0022main\u0022).","remediation":"Wrap the primary content in a main element or an element with role=\u0022main\u0022.","requiresRendering":false,"details":null,"firstSeenAuditId":1}, RecommendationKey = accessibility.landmark-main, IsSuppressed = False }, FindingDto { Id = 4, AuditId = 1, RuleKey = accessibility.heading-h1, Category = Accessibility, Severity = Notice, UrlId = 1, EvidenceJson = {"ruleKey":"accessibility.heading-h1","ruleSetVersion":"1.0.0","family":"structure","locator":null,"xPath":null,"elementSnippet":null,"message":"The page has no h1 heading.","remediation":"Use exactly one h1 describing the page\u0027s primary topic.","requiresRendering":false,"details":null,"firstSeenAuditId":1}, RecommendationKey = accessibility.heading-h1, IsSuppressed = False }, FindingDto { Id = 5, AuditId = 1, RuleKey = content.thin-text, Category = Content, Severity = Notice, UrlId = 1, EvidenceJson = {"wordCount":1,"wordThreshold":200,"textToHtmlRatio":0.13911620294599017,"ratioThreshold":0.1,"visibleTextLength":85,"markupLength":611,"text":"/p/0/p/1/p/2/p/3/p/4/p/5/p/6/p/7/p/8/p/9/p/10/p/11/p/12/p/13/p/14/p/15/p/16/p/17/p/18","textTruncated":false,"scoped":true,"reasons":["word-count"],"firstSeenAuditId":1}, RecommendationKey = , IsSuppressed = False }, ···]
+  Stack Trace:
+     at CrawlForge.E2E.Tests.WafDetectionReportingE2ETests.ChallengeAudit_EmitsWafBlockAlert_AndBlockMetrics() in E:\Crawlforge\app\tests\CrawlForge.E2E.Tests\WafDetectionE2ETests.cs:line 224
+   at CrawlForge.E2E.Tests.WafDetectionReportingE2ETests.ChallengeAudit_EmitsWafBlockAlert_AndBlockMetrics() in E:\Crawlforge\app\tests\CrawlForge.E2E.Tests\WafDetectionE2ETests.cs:line 229
+   at CrawlForge.E2E.Tests.WafDetectionReportingE2ETests.ChallengeAudit_EmitsWafBlockAlert_AndBlockMetrics() in E:\Crawlforge\app\tests\CrawlForge.E2E.Tests\WafDetectionE2ETests.cs:line 229
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:    81, Skipped:     4, Total:    86, Duration: 1 m 42 s - CrawlForge.E2E.Tests.dll (net10.0)
+[xUnit.net 00:03:29.29]     CrawlForge.ContractConformance.Tests.McpWireConformanceTests.ResourceRead_PagingDrift [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.McpWireConformanceTests.ResourceRead_PagingDrift [1 ms]
+[xUnit.net 00:03:48.61]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingProgress_NoProducer_ContractSide [SKIP]
+[xUnit.net 00:03:48.62]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingCompleted_NoProducer_ContractSide [SKIP]
+[xUnit.net 00:03:48.63]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleFired_FrontendContractShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingProgress_NoProducer_ContractSide [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.EmbeddingCompleted_NoProducer_ContractSide [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleFired_FrontendContractShape [1 ms]
+[xUnit.net 00:03:51.66]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleRunCompleted_FrontendContractShape [SKIP]
+[xUnit.net 00:03:51.66]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.SystemHealth_FrontendGcCounterNames [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.ScheduleRunCompleted_FrontendContractShape [1 ms]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.SystemHealth_FrontendGcCounterNames [1 ms]
+[xUnit.net 00:03:51.75]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.AuditFailed_ContractShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.AuditFailed_ContractShape [1 ms]
+[xUnit.net 00:03:54.39]     CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.LogImportProgress_FrontendInterfaceShape [SKIP]
+  Skipped CrawlForge.ContractConformance.Tests.HubEventWireConformanceTests.LogImportProgress_FrontendInterfaceShape [1 ms]
+
+Passed!  - Failed:     0, Passed:   117, Skipped:     8, Total:   125, Duration: 3 m 53 s - CrawlForge.ContractConformance.Tests.dll (net10.0)

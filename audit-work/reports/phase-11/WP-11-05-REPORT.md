@@ -22,6 +22,8 @@ build / test / typecheck and the phase-gate UI-started js fixture audit** (autho
 | C2 — consent multi-state comparison dispatch | `9aca36f` | Host/Execution |
 | F — real-REST site-type / hash-route conformance | `5cd4b37` | tests/ContractConformance.Tests |
 | G — UI-12 / UI-16 standalone mount | `184dd4a` | frontend shell/AuditViews.tsx |
+| Task 3 — real CDP WebSocket event family in the recorder + real-wire test fidelity (D-038) | `587962a` | Crawler/Rendering (grant), Crawler.Tests |
+| Task 4 — t_live_websocket realigned to real stored evidence (D-038) | `d045aef` | harness/verdicts.py + verdict tests |
 
 Lead rulings applied: **D-034** (option 1, narrow additive pre-capture consent hook;
 `CdpPageSession.cs` + new `ConsentStateScope.cs` owned for this hook only; pool /
@@ -322,3 +324,34 @@ orchestrator review plus an independent second review, as directed. Deviation re
   had it), so the fallback is defence-in-depth, not the main path.
 - Gate re-run 3 needs the backend REBUILT (the fix is in `CrawlForge.Crawler.dll`); a run against a
   stale binary will reproduce audit 53's single-entry waterfall and fail leg 3.
+
+## Lead review record — task3/4 (D-037 §10.5)
+
+- **Orchestrator review (lead): APPROVE**, round 1, no change requests. Product diff verified
+  line-by-line (169 insertions / 0 deletions on the recorder only; lock discipline, `_maxEntries`
+  soft-bound parity with `OnRequestWillBeSent`, `TouchActivity`/`IsStreaming` quiet-clock semantics,
+  `ApplyResponse` reuse); test rewiring checked against the real CDP family; verdict legs 1-4 checked
+  including the `Connecting...` / odds-regex discrimination on the REAL audit-53 `renderedDom`.
+- **Independent second review: APPROVE-WITH-NITS**, round 1. Reviewer: `subagent` on
+  `alibaba / glm-5.3` — substitute reviewer because `tencent / hy4` is unavailable in this session
+  (deviation recorded in D-038). The reviewer validated the wire shapes against Chromium's
+  authoritative `Network.pdl`, reproduced the filtered C# suite **38/38**, adversarially verified the
+  verdict regex against `pages.mjs`/`server.mjs` and the stored audit-53 payload, and confirmed
+  end-to-end event reachability (`CdpConnection.cs:265` → `CdpPageSession.OnEvent:593-600` →
+  `Recorder.OnEvent`, `Network.enable` in `InitializeAsync:174`) — the new cases are not dead code.
+- **Builder:** `subagent` `cf-wp-11-05-t34` on `alibaba / qwen3.8-flash` (standard tier — the D-037
+  complex-tier routes were unavailable in this session; deviation pre-recorded in D-038).
+  Review rounds: 1. Finished tier: standard.
+- **Lead independent re-verification:** filtered C# 38/38; harness `unittest tests.test_verdict_logic
+  tests.test_verdict_shape` = 28 OK; full discover = 50 OK; light-gate battery green (Host build 0/0
+  on pinned SDK 10.0.404, frontend build, electron tsc, `check_traceability.py` PASS,
+  `check_buildplan.py` PASS). Backend rebuilt by the lead's Host build before gate run 3 (the
+  builder's rebuild note is satisfied).
+- **Non-blocking follow-ups (second-review nits, deferred to the phase-gate record):**
+  1. `NetworkWaterfallRecorder.cs` doc comment for `webSocketWillSendHandshakeRequest` and three
+     test emissions present `request:{url,method}` as real; the real `WebSocketRequest` carries only
+     `headers`. The defensive url-fill path therefore cannot fire on real Chrome — keep the
+     tolerance, correct the labels so it is not presented as wire fidelity.
+  2. `HandshakeResponseJson` in the recorder tests adds envelope `wallTime` + `response.timing`
+     which the real event does not carry (harmless; mark as a deliberate tolerance probe).
+  3. `t_live_websocket` has no unit case for the row-absent (`_absent`) leg.

@@ -1,0 +1,193 @@
+{
+  "flow": "UI New project dialog -> REST PUT limits -> UI-04 capture tab mode=js -> UI save -> UI Start audit -> CDP UI-10 inspection",
+  "note_no_ui_limit_controls": "Limits bounded via REST PUT /api/configurations/{id} (subset update), read back to verify.",
+  "capture_mode": "js",
+  "create_post_seen": true,
+  "project_id": "36",
+  "configuration_id": "40",
+  "rest_limit_bounding": {
+    "put_payload": {
+      "limits": {
+        "maxUrls": 220,
+        "maxDepth": 6,
+        "maxDurationSeconds": 180,
+        "maxResponseBytes": null
+      }
+    },
+    "read_back_limits": {
+      "maxUrls": 220,
+      "maxDepth": 6,
+      "maxDurationSeconds": 180,
+      "maxResponseBytes": null
+    }
+  },
+  "spa_soft404_seed": {
+    "startUrls": [
+      "http://127.0.0.1:47311/",
+      "http://127.0.0.1:47311/spa/does-not-exist"
+    ],
+    "reason": "unknown SPA route is undiscoverable via links/sitemap; seeded as normal crawl input"
+  },
+  "consent_beacon_config": {
+    "put_payload": {
+      "consent": {
+        "consentModeV2Enabled": true,
+        "beaconDetectionEnabled": true,
+        "beaconPatterns": [
+          {
+            "name": "fixture-tag",
+            "pattern": "/collect\\?ev=page_view",
+            "target": "network"
+          }
+        ]
+      }
+    },
+    "read_back_consent": {
+      "consentModeV2Enabled": true,
+      "beaconDetectionEnabled": true,
+      "beaconPatterns": [
+        {
+          "name": "fixture-tag",
+          "pattern": "/collect\\?ev=page_view",
+          "target": "network"
+        }
+      ]
+    }
+  },
+  "mode_select_result": "js",
+  "save_closed_editor": true,
+  "read_back_capture_mode": "js",
+  "read_back_rendering": {
+    "enabled": true,
+    "deviceProfile": null,
+    "infiniteScroll": false,
+    "captureConsole": false
+  },
+  "start_button_visible_in_hub": true,
+  "start_post_seen": true,
+  "start_click_note": "clicked (method=input, vanished=True)",
+  "start_attempts": [],
+  "proven": true,
+  "ui10_completed_dump": {
+    "title": "CrawlForge",
+    "url": "file:///E:/Crawlforge/app/src/frontend/dist/index.html?route=hub",
+    "text": "CrawlForge\nSearch commands…\nCtrl K\nHub connected\n\nWORKSPACE\n\nMain hub\nAudits\nReport\nTools\nSettings\n\nLocal-first · no remote content\n\nREPORT\nHide\nAudit 1\nFAILED\nBASELINE (NON-JS)\n\nPhase finalizing · started 17 Nov 19:05:19\n\nCRAWL PROGRESS\n\n0 fetched · 0 queued\n\nERRORS\n0\nBLOCKED\n0\nWAF BLOCKED\n0\nELAPSED\n—\n\nHOST THROTTLE (AIMD)\n\nHost\tRate\tConcurrency\tTTFB EWMA\tState\n\n\n127.0.0.1\n\n\t4.6/s\t1\t1 ms\t\nTHROTTLED\nDashboard\nIssue explorer\nURL explorer\nRendered comparison\nExport\nQueued\n0\nFetched\n0\nErrors\n0\nBlocked\n0\nWAF blocked\n0\nSCORES\nOverall 0 / 100\nTotal URLs\n0\nFetched\n0\nErrors\n0\nBlocked\n0\nAvg TTFB\n—\nExport PNG\nExport PNG\nExport PNG\nExport PNG\nCategory breakdown\nNo findings — clean audit.\nCRAWL HEALTH\nTotal URLs 0\nFetched 0\nErrors 0\nBlocked 0\nAvg TTFB —\nNo host throttle state — hosts appear once the crawl starts.\nExport PNG\nExport PNG\nTOP ISSUES\nNo findings — clean audit.\nLIVE WORKSPACE\n\nLIVE ACTIVITY\n\n233/1000\n\nAUDIT-COMPLETED\n\naudit 49\n\n23:31:55\nSTAGE-CHANGED\n\naudit 49\n\n23:31:55\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:54\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:54\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:53\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:53\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:52\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:52\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:51\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:51\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:50\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:50\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:49\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:49\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:48\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:48\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:47\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:47\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:46\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:45\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:45\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:44\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:44\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:43\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:43\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:42\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:42\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:41\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:41\nSTAGE-CHANGED\n\naudit 49\n\n23:31:40\nFINDINGS-UPDATED\n\naudit 49\n\n23:31:40\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:40\nURL-BATCH\n\naudit 49\n\n23:31:40\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:39\nURL-BATCH\n\naudit 49\n\n23:31:39\nHOST-THROTTLE\n\naudit 49\n\n23:31:38\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:38\nURL-BATCH\n\naudit 49\n\n23:31:37\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:37\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:36\nURL-BATCH\n\naudit 49\n\n23:31:36\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:35\nHOST-THROTTLE\n\naudit 49\n\n23:31:34\nURL-BATCH\n\naudit 49\n\n23:31:34\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:34\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:33\nURL-BATCH\n\naudit 49\n\n23:31:32\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:32\nURL-BATCH\n\naudit 49\n\n23:31:31\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:31\nHOST-THROTTLE\n\naudit 49\n\n23:31:30\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:29\nURL-BATCH\n\naudit 49\n\n23:31:29\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:28\nURL-BATCH\n\naudit 49\n\n23:31:27\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:27\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:26\nHOST-THROTTLE\n\naudit 49\n\n23:31:26\nURL-BATCH\n\naudit 49\n\n23:31:26\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:25\nURL-BATCH\n\naudit 49\n\n23:31:24\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:24\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:23\nURL-BATCH\n\naudit 49\n\n23:31:23\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:22\nHOST-THROTTLE\n\naudit 49\n\n23:31:22\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:21\nURL-BATCH\n\naudit 49\n\n23:31:21\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:20\nURL-BATCH\n\naudit 49\n\n23:31:19\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:19\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:18\nHOST-THROTTLE\n\naudit 49\n\n23:31:18\nURL-BATCH\n\naudit 49\n\n23:31:18\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:17\nURL-BATCH\n\naudit 49\n\n23:31:16\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:16\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:15\nURL-BATCH\n\naudit 49\n\n23:31:14\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:14\nHOST-THROTTLE\n\naudit 49\n\n23:31:14\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:13\nURL-BATCH\n\naudit 49\n\n23:31:13\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:12\nURL-BATCH\n\naudit 49\n\n23:31:11\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:11\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:10\nHOST-THROTTLE\n\naudit 49\n\n23:31:10\nURL-BATCH\n\naudit 49\n\n23:31:09\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:09\nURL-BATCH\n\naudit 49\n\n23:31:08\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:08\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:07\nURL-BATCH\n\naudit 49\n\n23:31:06\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:05\nHOST-THROTTLE\n\naudit 49\n\n23:31:05\nURL-BATCH\n\naudit 49\n\n23:31:05\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:04\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:03\nURL-BATCH\n\naudit 49\n\n23:31:03\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:02\nHOST-THROTTLE\n\naudit 49\n\n23:31:01\nURL-BATCH\n\naudit 49\n\n23:31:01\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:01\nCRAWL-PROGRESS\n\naudit 49\n\n23:31:00\nURL-BATCH\n\naudit 49\n\n23:31:00\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:59\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:58\nURL-BATCH\n\naudit 49\n\n23:30:58\nHOST-THROTTLE\n\naudit 49\n\n23:30:57\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:57\nURL-BATCH\n\naudit 49\n\n23:30:56\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:56\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:55\nURL-BATCH\n\naudit 49\n\n23:30:55\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:54\nHOST-THROTTLE\n\naudit 49\n\n23:30:53\nURL-BATCH\n\naudit 49\n\n23:30:53\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:53\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:52\nURL-BATCH\n\naudit 49\n\n23:30:52\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:51\nHOST-THROTTLE\n\naudit 49\n\n23:30:50\nURL-BATCH\n\naudit 49\n\n23:30:50\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:50\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:49\nURL-BATCH\n\naudit 49\n\n23:30:48\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:48\nURL-BATCH\n\naudit 49\n\n23:30:47\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:47\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:45\nURL-BATCH\n\naudit 49\n\n23:30:45\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:44\nURL-BATCH\n\naudit 49\n\n23:30:44\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:43\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:42\nURL-BATCH\n\naudit 49\n\n23:30:42\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:41\nURL-BATCH\n\naudit 49\n\n23:30:40\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:40\nHOST-THROTTLE\n\naudit 49\n\n23:30:40\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:39\nURL-BATCH\n\naudit 49\n\n23:30:39\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:38\nURL-BATCH\n\naudit 49\n\n23:30:37\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:37\nHOST-THROTTLE\n\naudit 49\n\n23:30:36\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:36\nURL-BATCH\n\naudit 49\n\n23:30:36\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:35\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:34\nURL-BATCH\n\naudit 49\n\n23:30:34\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:33\nHOST-THROTTLE\n\naudit 49\n\n23:30:32\nURL-BATCH\n\naudit 49\n\n23:30:32\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:32\nURL-BATCH\n\naudit 49\n\n23:30:31\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:31\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:30\nURL-BATCH\n\naudit 49\n\n23:30:29\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:29\nHOST-THROTTLE\n\naudit 49\n\n23:30:28\nURL-BATCH\n\naudit 49\n\n23:30:28\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:28\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:27\nURL-BATCH\n\naudit 49\n\n23:30:26\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:26\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:24\nHOST-THROTTLE\n\naudit 49\n\n23:30:24\nURL-BATCH\n\naudit 49\n\n23:30:24\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:23\nURL-BATCH\n\naudit 49\n\n23:30:23\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:22\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:21\nURL-BATCH\n\naudit 49\n\n23:30:21\nHOST-THROTTLE\n\naudit 49\n\n23:30:20\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:20\nFINDINGS-UPDATED\n\naudit 49\n\n23:30:20\nURL-BATCH\n\naudit 49\n\n23:30:20\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:19\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:18\nURL-BATCH\n\naudit 49\n\n23:30:18\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:17\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:16\nURL-BATCH\n\naudit 49\n\n23:30:16\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:15\nURL-BATCH\n\naudit 49\n\n23:30:15\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:14\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:13\nHOST-THROTTLE\n\naudit 49\n\n23:30:13\nURL-BATCH\n\naudit 49\n\n23:30:13\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:12\nURL-BATCH\n\naudit 49\n\n23:30:11\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:11\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:10\nFINDINGS-UPDATED\n\naudit 49\n\n23:30:10\nURL-BATCH\n\naudit 49\n\n23:30:10\nCRAWL-PROGRESS\n\naudit 49\n\n23:30:09\nHOST-THROTTLE\n\naudit 49\n\n23:30:09\nURL-BATCH\n\naudit 49\n\n23:30:08\nWS\n225 MiB\nHeap\n38.5 MiB\nGC\n84/10/6\nWAL\n4.14 MiB\nJS\n11.3 MiB\nbeat\n23:32:00\nCompact",
+    "buttons": [
+      "Open command palette (Ctrl+K)",
+      "Main hub",
+      "Audits",
+      "Report",
+      "Tools",
+      "Settings",
+      "Toggle activity pane",
+      "Dashboard",
+      "Issue explorer",
+      "URL explorer",
+      "Rendered comparison",
+      "Export",
+      "Export URL status distribution as image",
+      "Export Findings by severity as image",
+      "Export Findings by category as image",
+      "Export Crawl health as image",
+      "Export WAF blocks by provider as image",
+      "Export WAF block rate as image",
+      "Resize Main workspace and Live activity (Enter toggles collapse)",
+      "Compact and trim working set"
+    ],
+    "inputs": [
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "testid": "",
+        "placeholder": "",
+        "ariaLabel": ""
+      }
+    ],
+    "testids": [
+      "cf-appshell",
+      "palette-trigger",
+      "connection-pill",
+      "cf-nav-rail",
+      "nav-hub",
+      "nav-audits",
+      "nav-report",
+      "nav-tools",
+      "nav-settings",
+      "cf-split",
+      "cf-split-first",
+      "primary-pane",
+      "toggle-secondary-pane",
+      "view-content",
+      "report-view",
+      "report-state",
+      "capture-mode-indicator",
+      "capture-mode-indicator-value",
+      "report-progress",
+      "hosts-table",
+      "report-workspace",
+      "report-nav-dashboard",
+      "report-nav-issues",
+      "report-nav-urls",
+      "report-nav-rendered",
+      "report-nav-export",
+      "dashboard-charts",
+      "dashboard-counters",
+      "dashboard-counter-tile-queued",
+      "dashboard-counter-queued",
+      "dashboard-counter-tile-fetched",
+      "dashboard-counter-fetched",
+      "dashboard-counter-tile-error",
+      "dashboard-counter-error",
+      "dashboard-counter-tile-blocked",
+      "dashboard-counter-blocked",
+      "dashboard-counter-tile-wafBlocked",
+      "dashboard-counter-wafBlocked",
+      "dashboard-scores",
+      "dashboard-score-overall",
+      "cf-dashboard",
+      "cf-dashboard-cards",
+      "cf-card-total",
+      "cf-card-fetched",
+      "cf-card-errors",
+      "cf-card-blocked",
+      "cf-card-ttfb",
+      "cf-echart",
+      "cf-echart-canvas",
+      "cf-echart-export",
+      "cf-echart",
+      "cf-echart-canvas",
+      "cf-echart-export",
+      "cf-echart",
+      "cf-echart-canvas",
+      "cf-echart-export",
+      "cf-echart",
+      "cf-echart-canvas",
+      "cf-echart-export",
+      "cf-category-breakdown",
+      "dashboard-crawl-health",
+      "cf-crawl-health-panel",
+      "cf-hosts-empty",
+      "cf-echart",
+      "cf-echart-canvas",
+      "cf-echart-export",
+      "cf-echart",
+      "cf-echart-canvas",
+      "cf-echart-export",
+      "dashboard-top-issues",
+      "dashboard-top-issues-empty",
+      "cf-split-divider",
+      "cf-split-second",
+      "secondary-pane",
+      "activity-feed",
+      "activity-count",
+      "cf-statusbar",
+      "status-ws",
+      "status-heap",
+      "status-gc",
+      "status-wal",
+      "status-js",
+      "status-heartbeat",
+      "compact-button"
+    ]
+  }
+}

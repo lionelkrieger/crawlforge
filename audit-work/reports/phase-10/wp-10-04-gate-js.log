@@ -1,0 +1,17 @@
+[fixture-acceptance] pinned SDK: dotnet 10.0.404
+[fixture-acceptance] fixture ready at http://127.0.0.1:47311 (started_by_us=True, reused=False)
+[fixture-acceptance] launcher finished; waiting for app readiness (candidates [9222, 9223])
+[fixture-acceptance] app ready: renderer file:///E:/Crawlforge/app/src/frontend/dist/index.html?route=splash backend http://127.0.0.1:61792 CDP 9222
+[fixture-acceptance] CDP session attached to file:///E:/Crawlforge/app/src/frontend/dist/index.html?route=hub
+[fixture-acceptance] js capture: seeded undiscoverable trap URL http://127.0.0.1:47311/spa/does-not-exist
+[fixture-acceptance] js capture: fixture beacon configured via REST consent.beaconPatterns (WP-10-A3 write path)
+[fixture-acceptance] js capture: project 36 via dialog; config 40 bounded via REST PUT
+[fixture-acceptance] js capture: mode selected + saved through UI-04; read-back captureMode=js, rendering.enabled=true
+[fixture-acceptance] audit 49: safety nonGet==[] -> True (nonGet == [] after audit); tagHits=1
+[fixture-acceptance] js capture: audit 49 completed � urls=137 findings=1030 counts={'pass': 5, 'partial': 0, 'fail': 0, 'not_testable': 0}
+[fixture-acceptance] UI walker statuses: {'reachable_and_functional': 5}
+[fixture-acceptance] evidence written to E:\Crawlforge\app\tests\fixture-acceptance\results\20261127T212909Z
+[fixture-acceptance] acceptance mode js: {'pass': 5, 'partial': 0, 'fail': 0, 'not_testable': 0}
+[fixture-acceptance] EXIT 0: no fail among selected traps; global safety assertions hold
+[fixture-acceptance] app shutdown: {"method": "cdp Browser.close", "electron_pids": [29160, 31384], "backend_pids": [18800], "residual": [], "ports_free": true}
+[fixture-acceptance] fixture stopped

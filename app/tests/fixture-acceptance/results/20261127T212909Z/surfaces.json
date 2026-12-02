@@ -1,0 +1,154 @@
+{
+  "UI-04": {
+    "id": "UI-04",
+    "surface": "Configuration editor",
+    "spec_path": "Project › Configurations › open/new configuration",
+    "status": "reachable_and_functional",
+    "evidence": "Configuration editor tabs present: ['Scope', 'Crawl as and capture', 'Limits', 'Rules', 'Directives', 'Resources and external scope', 'Authentication and cookies', 'Click discovery and site types', 'Consent states', 'Analysis categories', 'Thresholds', 'Extraction and search', 'Advanced'].",
+    "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-04-new-project-dialog.png",
+    "attempts": []
+  },
+  "UI-10": {
+    "id": "UI-10",
+    "surface": "Audit run view",
+    "spec_path": "Project overview › Start audit, or Audits › running audit",
+    "status": "reachable_and_functional",
+    "evidence": "Audit run view renders real run data for audit 49: state badge, progress/counters and host-throttle telemetry present; lifecycle controls mounted for active runs.",
+    "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-10-run-view.png",
+    "attempts": [
+      {
+        "action": "nav-audits",
+        "audits_view": true
+      },
+      {
+        "action": "open audit 49",
+        "opened": true
+      }
+    ]
+  },
+  "UI-13": {
+    "id": "UI-13",
+    "surface": "Report › URL explorer and URL detail",
+    "spec_path": "Report window navigation; drill-down from any surface",
+    "status": "reachable_and_functional",
+    "evidence": "Report navigation entries present: ['URL explorer', 'URLs'].",
+    "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-13-attempt.png",
+    "attempts": []
+  },
+  "UI-16": {
+    "id": "UI-16",
+    "surface": "Report › Specialist surfaces",
+    "spec_path": "Report window navigation (19 specialist surfaces)",
+    "status": "reachable_and_functional",
+    "evidence": "Specialist surface entries present: ['Rendered comparison', 'Scores', 'WAF'].",
+    "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-16-attempt.png",
+    "attempts": []
+  },
+  "UI-19": {
+    "id": "UI-19",
+    "surface": "Standalone tools",
+    "spec_path": "Main hub toolbar › Tools",
+    "status": "reachable_and_functional",
+    "evidence": "Standalone tools workspace: 12/12 tool panels mount with real controls without a crawl project.",
+    "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tools.png",
+    "attempts": [],
+    "tools": {
+      "single-page": {
+        "panel": true,
+        "controls": {
+          "inputs": 2,
+          "buttons": 6
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-single-page.png"
+      },
+      "serp": {
+        "panel": true,
+        "controls": {
+          "inputs": 9,
+          "buttons": 7
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-serp.png"
+      },
+      "render": {
+        "panel": true,
+        "controls": {
+          "inputs": 4,
+          "buttons": 1
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-render.png"
+      },
+      "robots": {
+        "panel": true,
+        "controls": {
+          "inputs": 5,
+          "buttons": 1
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-robots.png"
+      },
+      "sitemap": {
+        "panel": true,
+        "controls": {
+          "inputs": 11,
+          "buttons": 5
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-sitemap.png"
+      },
+      "scope": {
+        "panel": true,
+        "controls": {
+          "inputs": 7,
+          "buttons": 8
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-scope.png"
+      },
+      "rewrite": {
+        "panel": true,
+        "controls": {
+          "inputs": 9,
+          "buttons": 6
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-rewrite.png"
+      },
+      "llms": {
+        "panel": true,
+        "controls": {
+          "inputs": 6,
+          "buttons": 6
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-llms.png"
+      },
+      "urlcheck": {
+        "panel": true,
+        "controls": {
+          "inputs": 1,
+          "buttons": 1
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-urlcheck.png"
+      },
+      "structured": {
+        "panel": true,
+        "controls": {
+          "inputs": 3,
+          "buttons": 1
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-structured.png"
+      },
+      "query": {
+        "panel": true,
+        "controls": {
+          "inputs": 13,
+          "buttons": 7
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-query.png"
+      },
+      "destinations": {
+        "panel": true,
+        "controls": {
+          "inputs": 0,
+          "buttons": 2
+        },
+        "screenshot": "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261127T212909Z\\screenshots\\UI-19-tool-destinations.png"
+      }
+    }
+  }
+}

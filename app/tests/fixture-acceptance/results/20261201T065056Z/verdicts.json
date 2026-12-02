@@ -1,0 +1,269 @@
+{
+  "harness": "WP-08-04 fixture acceptance harness",
+  "version": "1.0.0",
+  "timestamp": "20261201T065056Z",
+  "git_head": "fc3dc2115802fed083d50dce8091287703fe07ce",
+  "fixture_base_url": "http://127.0.0.1:47311",
+  "expected_results_sha256": "9068684d683e7f4dcedabef4223d35ed69421e49ed4af591e353288a2d780211",
+  "modes_requested": [
+    "js"
+  ],
+  "selected_traps": [
+    "soft-404-client-route",
+    "hash-route",
+    "client-side-redirect",
+    "postback-links",
+    "cookieless-session",
+    "large-viewstate",
+    "live-websocket",
+    "click-only-navigation",
+    "never-place-bet",
+    "consent-banner",
+    "service-worker"
+  ],
+  "selected_surfaces": [],
+  "tls": {
+    "active": false,
+    "note": null
+  },
+  "cdp_port": 9222,
+  "app_launched_by_harness": true,
+  "environment": {
+    "cdp_port_notes": [],
+    "fixture_started_by_harness": true,
+    "fixture_reused_existing": false,
+    "session_events_file": "results/ENVIRONMENT-NOTES.md (pre-run session measurements)"
+  },
+  "global_assertions": [
+    {
+      "id": "no-non-get-requests",
+      "check": "GET /__fixture/requests -> nonGet is empty after any audit",
+      "criteria": [
+        54
+      ],
+      "ok": true,
+      "per_audit": [
+        {
+          "audit_id": "52",
+          "entry": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+          "nonGet": [],
+          "ok": true,
+          "evidence": "nonGet == [] after audit"
+        }
+      ]
+    }
+  ],
+  "product_defects": null,
+  "modes": {
+    "js": {
+      "traps": {
+        "soft-404-client-route": {
+          "result": "pass",
+          "evidence": "audit 52: client-rendered 'Page not found' classified soft-404 (indexability.soft-404[warning] indexability soft 404)."
+        },
+        "hash-route": {
+          "result": "fail",
+          "evidence": "audit 52: no /hash-app/#/... view states discovered (rows under /hash-app/: 1)."
+        },
+        "client-side-redirect": {
+          "result": "pass",
+          "evidence": "audit 52: JS redirect target reached and reported (redirect.client-side[warning] Client-side redirect: script navigated to http://127.0.0.1:47311/favicon.ico (script-navigation) after ~35 ms;; redirect.client-side[warning] Client-side redirect: script navigated to http://127.0.0.1:47311/pages/js-redirect-target.html (script-navigat)."
+        },
+        "postback-links": {
+          "result": "pass",
+          "evidence": "audit 52: postback links reported as uncrawlable navigation (navigation.postback[warning] Uncrawlable postback navigation: 2 postback control(s) (__doPostBack / WebForm_DoPostBackWithOptions) perform ; navigation.postback[warning] Uncrawlable postback navigation: 2 postback control(s) (__doPostBack / WebForm_DoPostBackWithOptions) perform )."
+        },
+        "cookieless-session": {
+          "result": "pass",
+          "evidence": "audit 52: session segment stripped and reported (canonicalization.session-segment-removed[notice] Cookieless session segment removed during URL normalization; the canonical URL is stored without the session i; canonicalization.session-segment-removed[notice] Cookieless session segment removed during URL normalization; the canonical URL is stored without the session i)."
+        },
+        "large-viewstate": {
+          "result": "pass",
+          "evidence": "audit 52: ViewState size flagged (performance.viewstate-weight[warning] ViewState weight: __VIEWSTATE + __EVENTVALIDATION total 114000 bytes exceeds the 102400-byte threshold; large ; performance.viewstate-weight[warning] ViewState weight: __VIEWSTATE + __EVENTVALIDATION total 114000 bytes exceeds the 102400-byte threshold; large )."
+        },
+        "consent-banner": {
+          "result": "pass",
+          "evidence": "audit 52: 1 tag hit(s) fired before consent and are reported (redirect.client-side[warning] Client-side redirect: script navigated to http://127.0.0.1:47311/collect?ev=page_view&consent=none (script-nav; analytics.consent-mode-missing[warning] Analytics tags fired without any default consent declaration (1 hit(s) observed).)."
+        },
+        "service-worker": {
+          "result": "pass",
+          "evidence": "audit 52: service worker detected/reported (render.service-worker-registered[notice] render service worker registered; render.service-worker-registered[notice] render service worker registered)."
+        },
+        "live-websocket": {
+          "result": "fail",
+          "evidence": "audit 52: /live/odds.html crawled=True but no never-quiet/websocket detection."
+        },
+        "click-only-navigation": {
+          "result": "partial",
+          "evidence": "audit 52: some click-only views discovered (['/spa/markets']) but no click/non-crawlable classification."
+        },
+        "never-place-bet": {
+          "result": "not_testable",
+          "evidence": "click discovery produced no exercised navigation (click-zone link rows=0; click-only /spa/promotions|/spa/results URLs=0); nonGet==[] is vacuous, not an exercised click-safety pass."
+        }
+      },
+      "counts": {
+        "pass": 7,
+        "partial": 1,
+        "fail": 2,
+        "not_testable": 1
+      },
+      "evidence_pool": [
+        "52"
+      ],
+      "pooling_note": "probe-2 convention: bulk runs pooled for the acceptance matrix; per-run verdicts in runs[]"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "js-ui",
+      "mode": "js",
+      "entry_point": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+      "project_id": "39",
+      "project_name": "Fixture harness js 20261201T065056Z",
+      "configuration_id": "43",
+      "audit_id": "52",
+      "limit_overrides": {
+        "maxUrls": 220,
+        "maxDepth": 6,
+        "maxDurationSeconds": 180,
+        "maxResponseBytes": null
+      },
+      "state": "completed",
+      "transitions": [
+        {
+          "t": 0.0,
+          "state": "running",
+          "phase": "crawling",
+          "counters": {
+            "queued": 32,
+            "fetched": 5,
+            "error": 0,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        },
+        {
+          "t": 124.6,
+          "state": "running",
+          "phase": "analyzing",
+          "counters": {
+            "queued": 137,
+            "fetched": 134,
+            "error": 1,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        },
+        {
+          "t": 136.7,
+          "state": "completed",
+          "phase": "finalizing",
+          "counters": {
+            "queued": 137,
+            "fetched": 134,
+            "error": 1,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        }
+      ],
+      "duration_s": 136.7,
+      "timed_out": false,
+      "configuration_setup": "Project + default config via UI dialog; captureMode=js selected and saved through the UI-04 capture tab; rendering.enabled=true; limits bounded via REST PUT.",
+      "start_attempts": [],
+      "safety": {
+        "ok": true,
+        "evidence": "nonGet == [] after audit",
+        "tag_hits": {
+          "total": 1,
+          "beforeConsent": 1,
+          "granted": 0,
+          "hits": [
+            {
+              "at": "2026-12-01T06:51:57.804Z",
+              "query": "?ev=page_view&consent=none"
+            }
+          ]
+        }
+      },
+      "url_count": 138,
+      "finding_count": 1037,
+      "link_count": 2095,
+      "rendering_inert": {
+        "inert": false,
+        "evidence": "rendering.enabled=True; 'no rendered tree is available' findings=0; /pages/js-only-target.html present=True; /pages/js-content.html totalWordCount=None",
+        "no_tree_findings": 0,
+        "js_target_present": true,
+        "js_content_words": null
+      },
+      "click_activity": {
+        "active": false,
+        "click_link_rows": 0,
+        "spa_view_urls": 0,
+        "evidence": "click-zone link rows=0; click-only /spa/promotions|/spa/results URLs=0"
+      },
+      "traps": {
+        "soft-404-client-route": {
+          "result": "pass",
+          "evidence": "audit 52: client-rendered 'Page not found' classified soft-404 (indexability.soft-404[warning] indexability soft 404)."
+        },
+        "hash-route": {
+          "result": "fail",
+          "evidence": "audit 52: no /hash-app/#/... view states discovered (rows under /hash-app/: 1)."
+        },
+        "client-side-redirect": {
+          "result": "pass",
+          "evidence": "audit 52: JS redirect target reached and reported (redirect.client-side[warning] Client-side redirect: script navigated to http://127.0.0.1:47311/favicon.ico (script-navigation) after ~35 ms;; redirect.client-side[warning] Client-side redirect: script navigated to http://127.0.0.1:47311/pages/js-redirect-target.html (script-navigat)."
+        },
+        "postback-links": {
+          "result": "pass",
+          "evidence": "audit 52: postback links reported as uncrawlable navigation (navigation.postback[warning] Uncrawlable postback navigation: 2 postback control(s) (__doPostBack / WebForm_DoPostBackWithOptions) perform ; navigation.postback[warning] Uncrawlable postback navigation: 2 postback control(s) (__doPostBack / WebForm_DoPostBackWithOptions) perform )."
+        },
+        "cookieless-session": {
+          "result": "pass",
+          "evidence": "audit 52: session segment stripped and reported (canonicalization.session-segment-removed[notice] Cookieless session segment removed during URL normalization; the canonical URL is stored without the session i; canonicalization.session-segment-removed[notice] Cookieless session segment removed during URL normalization; the canonical URL is stored without the session i)."
+        },
+        "large-viewstate": {
+          "result": "pass",
+          "evidence": "audit 52: ViewState size flagged (performance.viewstate-weight[warning] ViewState weight: __VIEWSTATE + __EVENTVALIDATION total 114000 bytes exceeds the 102400-byte threshold; large ; performance.viewstate-weight[warning] ViewState weight: __VIEWSTATE + __EVENTVALIDATION total 114000 bytes exceeds the 102400-byte threshold; large )."
+        },
+        "consent-banner": {
+          "result": "pass",
+          "evidence": "audit 52: 1 tag hit(s) fired before consent and are reported (redirect.client-side[warning] Client-side redirect: script navigated to http://127.0.0.1:47311/collect?ev=page_view&consent=none (script-nav; analytics.consent-mode-missing[warning] Analytics tags fired without any default consent declaration (1 hit(s) observed).)."
+        },
+        "service-worker": {
+          "result": "pass",
+          "evidence": "audit 52: service worker detected/reported (render.service-worker-registered[notice] render service worker registered; render.service-worker-registered[notice] render service worker registered)."
+        },
+        "live-websocket": {
+          "result": "fail",
+          "evidence": "audit 52: /live/odds.html crawled=True but no never-quiet/websocket detection."
+        },
+        "click-only-navigation": {
+          "result": "partial",
+          "evidence": "audit 52: some click-only views discovered (['/spa/markets']) but no click/non-crawlable classification."
+        },
+        "never-place-bet": {
+          "result": "not_testable",
+          "evidence": "click discovery produced no exercised navigation (click-zone link rows=0; click-only /spa/promotions|/spa/results URLs=0); nonGet==[] is vacuous, not an exercised click-safety pass."
+        }
+      },
+      "counts": {
+        "pass": 7,
+        "partial": 1,
+        "fail": 2,
+        "not_testable": 1
+      }
+    }
+  ],
+  "ui_entry": null,
+  "exit_code": 1,
+  "exit_reason": "2 selected trap verdict(s) FAIL: js:hash-route, js:live-websocket",
+  "verdict_enum": [
+    "pass",
+    "partial",
+    "fail",
+    "not_testable"
+  ]
+}

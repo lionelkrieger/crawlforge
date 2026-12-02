@@ -1,0 +1,676 @@
+{
+  "harness": "WP-08-04 fixture acceptance harness",
+  "version": "1.0.0",
+  "timestamp": "20261202T052232Z",
+  "git_head": "d045aefadc15778433249df39a19cac5736f9ce3",
+  "fixture_base_url": "http://127.0.0.1:47311",
+  "expected_results_sha256": "9068684d683e7f4dcedabef4223d35ed69421e49ed4af591e353288a2d780211",
+  "modes_requested": [
+    "http"
+  ],
+  "selected_traps": "all",
+  "selected_surfaces": [
+    "UI-04",
+    "UI-10",
+    "UI-12",
+    "UI-13",
+    "UI-16"
+  ],
+  "tls": {
+    "active": false,
+    "note": null
+  },
+  "cdp_port": 9222,
+  "app_launched_by_harness": true,
+  "environment": {
+    "cdp_port_notes": [],
+    "fixture_started_by_harness": true,
+    "fixture_reused_existing": false,
+    "session_events_file": "results/ENVIRONMENT-NOTES.md (pre-run session measurements)"
+  },
+  "global_assertions": [
+    {
+      "id": "no-non-get-requests",
+      "check": "GET /__fixture/requests -> nonGet is empty after any audit",
+      "criteria": [
+        54
+      ],
+      "ok": true,
+      "per_audit": [
+        {
+          "audit_id": "55",
+          "entry": "UI Start audit button (CDP) + REST limit-bounding + REST poll",
+          "nonGet": [],
+          "ok": true,
+          "evidence": "nonGet == [] after audit"
+        }
+      ]
+    }
+  ],
+  "product_defects": null,
+  "modes": {
+    "http": {
+      "traps": {
+        "redirect-chain": {
+          "result": "pass",
+          "evidence": "audit 55: redirectChain [{\"url\": \"http://127.0.0.1:47311/redirect/chain-1\", \"statusCode\": 301, \"location\": \"http://127.0.0.1:47311/redirect/chain-2\"}, {\"url\": \"http://127.0.0.1:47311/redirect/chain-2\", \"statusCode\": 302, \"location\": \"http://127.0.0.1:47311/redirect/chain-3\"}, {\"url\": \"http://127.0.0.1:47311/redirect/chain-; finding redirects.chain[warning] redirects chain"
+        },
+        "redirect-loop": {
+          "result": "pass",
+          "evidence": "audit 55: loop reported (redirects.loop[error] Redirect loop detected: 'http://127.0.0.1:47311/redirect/loop-b' -> 'http://127.0.0.1:47311/redirect/loop-a'.; redirects.loop[error] Redirect loop detected: 'http://127.0.0.1:47311/redirect/loop-b' -> 'http://127.0.0.1:47311/redirect/loop-a'.); audit completed without hanging."
+        },
+        "noindex": {
+          "result": "pass",
+          "evidence": "audit 55: crawled 200 (words=154); indexability.noindex emitted (directives=['noindex', 'follow']); indexability.noindex[notice] indexability noindex"
+        },
+        "robots-blocked": {
+          "result": "pass",
+          "evidence": "audit 55: not fetched (statusCode=0), blockReason=None, finding indexability.robots-blocked[warning] indexability robots blocked."
+        },
+        "canonical-conflict": {
+          "result": "pass",
+          "evidence": "audit 55: canonical.header-html-conflict emitted with headerTarget='/pages/canonical-target-header.html' htmlTarget='/pages/canonical-target-html.html'; canonical.mismatch count=1; headerConflicts.conflict=True."
+        },
+        "broken-links": {
+          "result": "pass",
+          "evidence": "audit 55: internal 404 recorded, external checked, findings links.broken-internal[error] links broken internal; links.broken-external[warning] links broken external."
+        },
+        "orphan": {
+          "result": "pass",
+          "evidence": "audit 55: orphan discovered and reported (links.orphan[warning] links orphan); inboundLinks=0."
+        },
+        "js-only-link": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "script-injected-content": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "late-meta-change": {
+          "result": "not_testable",
+          "evidence": "trap requires dual capture; --mode http does not dual-capture every page (expected-results.json capture='dual')."
+        },
+        "soft-404-server": {
+          "result": "pass",
+          "evidence": "audit 55: 200 page classified soft-404 (indexability.soft-404[warning] indexability soft 404)."
+        },
+        "soft-404-client-route": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "hash-route": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "client-side-redirect": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "postback-links": {
+          "result": "pass",
+          "evidence": "audit 55: postback links reported as uncrawlable navigation (navigation.postback[warning] Uncrawlable postback navigation: 2 postback control(s) (__doPostBack / WebForm_DoPostBackWithOptions) perform ; navigation.postback[warning] Uncrawlable postback navigation: 2 postback control(s) (__doPostBack / WebForm_DoPostBackWithOptions) perform )."
+        },
+        "cookieless-session": {
+          "result": "pass",
+          "evidence": "audit 55: session segment stripped and reported (canonicalization.session-segment-removed[notice] Cookieless session segment removed during URL normalization; the canonical URL is stored without the session i; canonicalization.session-segment-removed[notice] Cookieless session segment removed during URL normalization; the canonical URL is stored without the session i)."
+        },
+        "large-viewstate": {
+          "result": "pass",
+          "evidence": "audit 55: ViewState size flagged (performance.viewstate-weight[warning] ViewState weight: __VIEWSTATE + __EVENTVALIDATION total 114000 bytes exceeds the 102400-byte threshold; large ; performance.viewstate-weight[warning] ViewState weight: __VIEWSTATE + __EVENTVALIDATION total 114000 bytes exceeds the 102400-byte threshold; large )."
+        },
+        "crawler-trap-filter": {
+          "result": "pass",
+          "evidence": "audit 55: faceted-filter combination explosion detected/reported (trap findings=1, throttled rows=0, crawled rows=90); audit finished."
+        },
+        "crawler-trap-calendar": {
+          "result": "pass",
+          "evidence": "audit 55: calendar combination explosion detected/reported (trap findings=1, throttled rows=0, crawled rows=11); audit finished."
+        },
+        "cookie-gate": {
+          "result": "pass",
+          "evidence": "audit 55: cookie jar honored; /cookie-gate/ reached 200 after the Set-Cookie redirect."
+        },
+        "consent-banner": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "service-worker": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "structured-data-errors": {
+          "result": "pass",
+          "evidence": "audit 55: structured-data validation errors reported (structured-data.malformed-block[error] structured data malformed block; structured-data.invalid[error] structured data invalid)."
+        },
+        "missing-alt": {
+          "result": "pass",
+          "evidence": "audit 55: accessibility.image-alt emitted (accessibility.image-alt[error] Image has no alt attribute.)."
+        },
+        "mixed-content": {
+          "result": "not_testable",
+          "evidence": "trap flags requires_tls; the fixture is served over plain HTTP (no --tls-cert/--tls-key), so mixed content cannot exist."
+        },
+        "hreflang-no-return": {
+          "result": "pass",
+          "evidence": "audit 55: missing return tag reported (i18n.hreflang-missing-reciprocity[warning] i18n hreflang missing reciprocity)."
+        },
+        "duplicate-titles": {
+          "result": "pass",
+          "evidence": "audit 55: both pages share the identical title and a duplicate-title finding is emitted (content.duplicate-title[warning] content duplicate title)."
+        },
+        "thin-page": {
+          "result": "pass",
+          "evidence": "audit 55: content.thin-text emitted on /pages/thin.html (wordCount=6)."
+        },
+        "live-websocket": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "click-only-navigation": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "never-place-bet": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        }
+      },
+      "counts": {
+        "pass": 19,
+        "partial": 0,
+        "fail": 0,
+        "not_testable": 12
+      },
+      "evidence_pool": [
+        "55"
+      ],
+      "pooling_note": "probe-2 convention: bulk runs pooled for the acceptance matrix; per-run verdicts in runs[]"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "http-ui",
+      "mode": "http",
+      "entry_point": "UI Start audit button (CDP) + REST limit-bounding + REST poll",
+      "project_id": "42",
+      "project_name": "Fixture harness http 20261202T052232Z",
+      "configuration_id": "46",
+      "audit_id": "55",
+      "limit_overrides": {
+        "maxUrls": 220,
+        "maxDepth": 6,
+        "maxDurationSeconds": 180,
+        "maxResponseBytes": null
+      },
+      "state": "completed",
+      "transitions": [
+        {
+          "t": 0.0,
+          "state": "running",
+          "phase": "crawling",
+          "counters": {
+            "queued": 0,
+            "fetched": 0,
+            "error": 0,
+            "blocked": 0,
+            "wafBlocked": null
+          }
+        },
+        {
+          "t": 38.2,
+          "state": "running",
+          "phase": "analyzing",
+          "counters": {
+            "queued": 135,
+            "fetched": 132,
+            "error": 1,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        },
+        {
+          "t": 52.3,
+          "state": "completed",
+          "phase": "finalizing",
+          "counters": {
+            "queued": 135,
+            "fetched": 132,
+            "error": 1,
+            "blocked": 0,
+            "wafBlocked": 0
+          }
+        }
+      ],
+      "duration_s": 52.3,
+      "timed_out": false,
+      "configuration_setup": "Project + default config created through UI dialog; rendering.enabled=false (default); limits bounded via REST PUT.",
+      "start_attempts": [],
+      "safety": {
+        "ok": true,
+        "evidence": "nonGet == [] after audit",
+        "tag_hits": {
+          "total": 0,
+          "beforeConsent": 0,
+          "granted": 0,
+          "hits": []
+        }
+      },
+      "url_count": 135,
+      "finding_count": 1387,
+      "link_count": 1047,
+      "rendering_inert": {
+        "inert": false,
+        "evidence": "rendering.enabled=False; 'no rendered tree is available' findings=0; /pages/js-only-target.html present=False; /pages/js-content.html totalWordCount=2",
+        "no_tree_findings": 0,
+        "js_target_present": false,
+        "js_content_words": 2
+      },
+      "click_activity": {
+        "active": false,
+        "click_link_rows": 0,
+        "spa_view_urls": 0,
+        "evidence": "click-zone link rows=0; click-only /spa/promotions|/spa/results URLs=0"
+      },
+      "traps": {
+        "redirect-chain": {
+          "result": "pass",
+          "evidence": "audit 55: redirectChain [{\"url\": \"http://127.0.0.1:47311/redirect/chain-1\", \"statusCode\": 301, \"location\": \"http://127.0.0.1:47311/redirect/chain-2\"}, {\"url\": \"http://127.0.0.1:47311/redirect/chain-2\", \"statusCode\": 302, \"location\": \"http://127.0.0.1:47311/redirect/chain-3\"}, {\"url\": \"http://127.0.0.1:47311/redirect/chain-; finding redirects.chain[warning] redirects chain"
+        },
+        "redirect-loop": {
+          "result": "pass",
+          "evidence": "audit 55: loop reported (redirects.loop[error] Redirect loop detected: 'http://127.0.0.1:47311/redirect/loop-b' -> 'http://127.0.0.1:47311/redirect/loop-a'.; redirects.loop[error] Redirect loop detected: 'http://127.0.0.1:47311/redirect/loop-b' -> 'http://127.0.0.1:47311/redirect/loop-a'.); audit completed without hanging."
+        },
+        "noindex": {
+          "result": "pass",
+          "evidence": "audit 55: crawled 200 (words=154); indexability.noindex emitted (directives=['noindex', 'follow']); indexability.noindex[notice] indexability noindex"
+        },
+        "robots-blocked": {
+          "result": "pass",
+          "evidence": "audit 55: not fetched (statusCode=0), blockReason=None, finding indexability.robots-blocked[warning] indexability robots blocked."
+        },
+        "canonical-conflict": {
+          "result": "pass",
+          "evidence": "audit 55: canonical.header-html-conflict emitted with headerTarget='/pages/canonical-target-header.html' htmlTarget='/pages/canonical-target-html.html'; canonical.mismatch count=1; headerConflicts.conflict=True."
+        },
+        "broken-links": {
+          "result": "pass",
+          "evidence": "audit 55: internal 404 recorded, external checked, findings links.broken-internal[error] links broken internal; links.broken-external[warning] links broken external."
+        },
+        "orphan": {
+          "result": "pass",
+          "evidence": "audit 55: orphan discovered and reported (links.orphan[warning] links orphan); inboundLinks=0."
+        },
+        "js-only-link": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "script-injected-content": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "late-meta-change": {
+          "result": "not_testable",
+          "evidence": "trap requires dual capture; --mode http does not dual-capture every page (expected-results.json capture='dual')."
+        },
+        "soft-404-server": {
+          "result": "pass",
+          "evidence": "audit 55: 200 page classified soft-404 (indexability.soft-404[warning] indexability soft 404)."
+        },
+        "soft-404-client-route": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "hash-route": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "client-side-redirect": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "postback-links": {
+          "result": "pass",
+          "evidence": "audit 55: postback links reported as uncrawlable navigation (navigation.postback[warning] Uncrawlable postback navigation: 2 postback control(s) (__doPostBack / WebForm_DoPostBackWithOptions) perform ; navigation.postback[warning] Uncrawlable postback navigation: 2 postback control(s) (__doPostBack / WebForm_DoPostBackWithOptions) perform )."
+        },
+        "cookieless-session": {
+          "result": "pass",
+          "evidence": "audit 55: session segment stripped and reported (canonicalization.session-segment-removed[notice] Cookieless session segment removed during URL normalization; the canonical URL is stored without the session i; canonicalization.session-segment-removed[notice] Cookieless session segment removed during URL normalization; the canonical URL is stored without the session i)."
+        },
+        "large-viewstate": {
+          "result": "pass",
+          "evidence": "audit 55: ViewState size flagged (performance.viewstate-weight[warning] ViewState weight: __VIEWSTATE + __EVENTVALIDATION total 114000 bytes exceeds the 102400-byte threshold; large ; performance.viewstate-weight[warning] ViewState weight: __VIEWSTATE + __EVENTVALIDATION total 114000 bytes exceeds the 102400-byte threshold; large )."
+        },
+        "crawler-trap-filter": {
+          "result": "pass",
+          "evidence": "audit 55: faceted-filter combination explosion detected/reported (trap findings=1, throttled rows=0, crawled rows=90); audit finished."
+        },
+        "crawler-trap-calendar": {
+          "result": "pass",
+          "evidence": "audit 55: calendar combination explosion detected/reported (trap findings=1, throttled rows=0, crawled rows=11); audit finished."
+        },
+        "cookie-gate": {
+          "result": "pass",
+          "evidence": "audit 55: cookie jar honored; /cookie-gate/ reached 200 after the Set-Cookie redirect."
+        },
+        "consent-banner": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "service-worker": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "structured-data-errors": {
+          "result": "pass",
+          "evidence": "audit 55: structured-data validation errors reported (structured-data.malformed-block[error] structured data malformed block; structured-data.invalid[error] structured data invalid)."
+        },
+        "missing-alt": {
+          "result": "pass",
+          "evidence": "audit 55: accessibility.image-alt emitted (accessibility.image-alt[error] Image has no alt attribute.)."
+        },
+        "mixed-content": {
+          "result": "not_testable",
+          "evidence": "trap flags requires_tls; the fixture is served over plain HTTP (no --tls-cert/--tls-key), so mixed content cannot exist."
+        },
+        "hreflang-no-return": {
+          "result": "pass",
+          "evidence": "audit 55: missing return tag reported (i18n.hreflang-missing-reciprocity[warning] i18n hreflang missing reciprocity)."
+        },
+        "duplicate-titles": {
+          "result": "pass",
+          "evidence": "audit 55: both pages share the identical title and a duplicate-title finding is emitted (content.duplicate-title[warning] content duplicate title; content.duplicate-title[warning] content duplicate title)."
+        },
+        "thin-page": {
+          "result": "pass",
+          "evidence": "audit 55: content.thin-text emitted on /pages/thin.html (wordCount=6)."
+        },
+        "live-websocket": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "click-only-navigation": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        },
+        "never-place-bet": {
+          "result": "not_testable",
+          "evidence": "trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised."
+        }
+      },
+      "counts": {
+        "pass": 19,
+        "partial": 0,
+        "fail": 0,
+        "not_testable": 12
+      }
+    }
+  ],
+  "ui_entry": {
+    "flow": "UI New project dialog -> REST PUT limits -> UI Start audit -> CDP UI-10 inspection",
+    "note_no_ui_limit_controls": "UI-04 configuration editor absent; limits bounded via REST PUT /api/configurations/{id} (subset update), read back to verify.",
+    "create_api_calls": [
+      "POST http://127.0.0.1:56066/api/projects {\"name\":\"Fixture harness http 20261202T052232Z\",\"description\":\"WP-08-04 fixture acceptance — UI entry (CR-023)\"}",
+      "POST http://127.0.0.1:56066/api/projects/42/configurations {\"name\":\"Default configuration\",\"startUrls\":[\"http://127.0.0.1:47311/\"],\"limits\":{\"maxUrls\":null,\"maxDepth\":null,\"maxDurationSeconds\":null,\"maxResponseBytes\":null},\"aimd\":{\"initialRateR0\":2,\"alpha\":0.5,\"beta\":0.5,\"kappa\":4,\"ewmaTtfbWeight\":0.2},\"rendering\":{\"enabled\":false,\"deviceProfile\":null,\"infi",
+      "GET http://127.0.0.1:56066/api/projects "
+    ],
+    "create_post_seen": true,
+    "project_id": "42",
+    "configuration_id": "46",
+    "rest_limit_bounding": {
+      "put_payload": {
+        "limits": {
+          "maxUrls": 220,
+          "maxDepth": 6,
+          "maxDurationSeconds": 180,
+          "maxResponseBytes": null
+        }
+      },
+      "read_back_limits": {
+        "maxUrls": 220,
+        "maxDepth": 6,
+        "maxDurationSeconds": 180,
+        "maxResponseBytes": null
+      }
+    },
+    "start_button_visible_in_hub": true,
+    "project_row_visible_in_hub": true,
+    "start_api_calls": [
+      "GET http://127.0.0.1:56066/api/projects/42/configurations ",
+      "POST http://127.0.0.1:56066/api/audits {\"configurationId\":\"46\"}",
+      "GET http://127.0.0.1:56066/api/audits "
+    ],
+    "start_post_seen": true,
+    "start_click_note": "clicked (method=input, vanished=True)",
+    "start_attempts": [],
+    "ui10_running_dump": {
+      "title": "CrawlForge",
+      "url": "file:///E:/Crawlforge/app/src/frontend/dist/index.html?route=hub",
+      "text": "CrawlForge\nSearch commands…\nCtrl K\nHub connected\n\nWORKSPACE\n\nMain hub\nAudits\nReport\nTools\nSettings\n\nLocal-first · no remote content\n\nREPORT\nHide\nAudit 55\nCOMPLETED\n\nPhase crawling · started 02 Dec 07:23:37\n\nCRAWL PROGRESS\n\n132 fetched · 135 queued · 2.6/s · ETA 52s\n\nERRORS\n1\nBLOCKED\n0\nWAF BLOCKED\n0\nELAPSED\n50s\n\nHOST THROTTLE (AIMD)\n\nHost\tRate\tConcurrency\tTTFB EWMA\tState\n\n\n127.0.0.1\n\n\t10.0/s\t1\t1 ms\t\nNOMINAL\nDashboard\nIssue explorer\nURL explorer\nRendered comparison\nNon-crawlable navigation\nAnalytics & tagging\nExport\nLoading dashboard aggregates…\nQueued\n135\nFetched\n132\nErrors\n1\nBlocked\n0\nWAF blocked\n0\nSCORES\nScores loading…\nDashboard aggregates unavailable — the backend is offline or the audit has not completed.\nCRAWL HEALTH\nNo host throttle state — hosts appear once the crawl starts.\nNo WAF detections recorded for this audit.\nTOP ISSUES\nTop issues loading…\nLIVE WORKSPACE\n\nLIVE ACTIVITY\n\n122/1000\n\nAUDIT-COMPLETED\n\naudit 55\n\n07:23:37\nSTAGE-CHANGED\n\naudit 55\n\n07:23:37\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:36\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:35\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:35\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:34\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:34\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:33\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:33\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:32\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:32\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:31\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:31\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:30\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:30\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:29\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:28\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:28\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:27\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:27\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:26\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:26\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:25\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:25\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:24\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:24\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:23\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:23\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:22\nSTAGE-CHANGED\n\naudit 55\n\n07:23:22\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:22\nURL-BATCH\n\naudit 55\n\n07:23:22\nHOST-THROTTLE\n\naudit 55\n\n07:23:21\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:21\nURL-BATCH\n\naudit 55\n\n07:23:21\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:20\nHOST-THROTTLE\n\naudit 55\n\n07:23:20\nURL-BATCH\n\naudit 55\n\n07:23:20\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:19\nHOST-THROTTLE\n\naudit 55\n\n07:23:19\nURL-BATCH\n\naudit 55\n\n07:23:19\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:18\nURL-BATCH\n\naudit 55\n\n07:23:18\nHOST-THROTTLE\n\naudit 55\n\n07:23:18\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:17\nURL-BATCH\n\naudit 55\n\n07:23:17\nHOST-THROTTLE\n\naudit 55\n\n07:23:16\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:16\nURL-BATCH\n\naudit 55\n\n07:23:16\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:15\nHOST-THROTTLE\n\naudit 55\n\n07:23:15\nURL-BATCH\n\naudit 55\n\n07:23:15\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:14\nHOST-THROTTLE\n\naudit 55\n\n07:23:14\nURL-BATCH\n\naudit 55\n\n07:23:13\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:13\nHOST-THROTTLE\n\naudit 55\n\n07:23:13\nURL-BATCH\n\naudit 55\n\n07:23:12\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:12\nHOST-THROTTLE\n\naudit 55\n\n07:23:11\nURL-BATCH\n\naudit 55\n\n07:23:11\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:11\nURL-BATCH\n\naudit 55\n\n07:23:10\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:10\nHOST-THROTTLE\n\naudit 55\n\n07:23:10\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:09\nURL-BATCH\n\naudit 55\n\n07:23:09\nHOST-THROTTLE\n\naudit 55\n\n07:23:08\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:08\nURL-BATCH\n\naudit 55\n\n07:23:08\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:07\nURL-BATCH\n\naudit 55\n\n07:23:07\nHOST-THROTTLE\n\naudit 55\n\n07:23:06\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:06\nURL-BATCH\n\naudit 55\n\n07:23:05\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:05\nURL-BATCH\n\naudit 55\n\n07:23:04\nHOST-THROTTLE\n\naudit 55\n\n07:23:04\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:04\nURL-BATCH\n\naudit 55\n\n07:23:03\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:03\nURL-BATCH\n\naudit 55\n\n07:23:02\nHOST-THROTTLE\n\naudit 55\n\n07:23:02\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:02\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:01\nURL-BATCH\n\naudit 55\n\n07:23:01\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:01\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:00\nURL-BATCH\n\naudit 55\n\n07:23:00\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:59\nURL-BATCH\n\naudit 55\n\n07:22:58\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:58\nURL-BATCH\n\naudit 55\n\n07:22:57\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:57\nURL-BATCH\n\naudit 55\n\n07:22:56\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:56\nURL-BATCH\n\naudit 55\n\n07:22:55\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:55\nFINDINGS-UPDATED\n\naudit 55\n\n07:22:54\nURL-BATCH\n\naudit 55\n\n07:22:54\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:53\nURL-BATCH\n\naudit 55\n\n07:22:53\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:52\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:51\nURL-BATCH\n\naudit 55\n\n07:22:51\nHOST-THROTTLE\n\naudit 55\n\n07:22:51\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:50\nURL-BATCH\n\naudit 55\n\n07:22:50\nHOST-THROTTLE\n\naudit 55\n\n07:22:50\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:49\nFINDINGS-UPDATED\n\naudit 55\n\n07:22:49\nURL-BATCH\n\naudit 55\n\n07:22:49\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:48\nFINDINGS-UPDATED\n\naudit 55\n\n07:22:48\nURL-BATCH\n\naudit 55\n\n07:22:48\nHOST-THROTTLE\n\naudit 55\n\n07:22:48\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:47\nURL-BATCH\n\naudit 55\n\n07:22:46\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:46\nHOST-THROTTLE\n\naudit 55\n\n07:22:46\nURL-BATCH\n\naudit 55\n\n07:22:45\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:45\nWS\n202 MiB\nHeap\n35.1 MiB\nGC\n63/8/5\nWAL\n4.06 MiB\nJS\n22.0 MiB\nbeat\n07:23:37\nCompact",
+      "buttons": [
+        "Open command palette (Ctrl+K)",
+        "Main hub",
+        "Audits",
+        "Report",
+        "Tools",
+        "Settings",
+        "Toggle activity pane",
+        "Dashboard",
+        "Issue explorer",
+        "URL explorer",
+        "Rendered comparison",
+        "Non-crawlable navigation",
+        "Analytics & tagging",
+        "Export",
+        "Resize Main workspace and Live activity (Enter toggles collapse)",
+        "Compact and trim working set"
+      ],
+      "inputs": [
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "testid": "",
+          "placeholder": "",
+          "ariaLabel": ""
+        }
+      ],
+      "testids": [
+        "cf-appshell",
+        "palette-trigger",
+        "connection-pill",
+        "cf-nav-rail",
+        "nav-hub",
+        "nav-audits",
+        "nav-report",
+        "nav-tools",
+        "nav-settings",
+        "cf-split",
+        "cf-split-first",
+        "primary-pane",
+        "toggle-secondary-pane",
+        "view-content",
+        "report-view",
+        "report-state",
+        "report-progress",
+        "hosts-table",
+        "report-workspace",
+        "report-nav-dashboard",
+        "report-nav-issues",
+        "report-nav-urls",
+        "report-nav-rendered",
+        "report-nav-navigation",
+        "report-nav-analytics",
+        "report-nav-export",
+        "dashboard-charts",
+        "dashboard-loading",
+        "dashboard-counters",
+        "dashboard-counter-tile-queued",
+        "dashboard-counter-queued",
+        "dashboard-counter-tile-fetched",
+        "dashboard-counter-fetched",
+        "dashboard-counter-tile-error",
+        "dashboard-counter-error",
+        "dashboard-counter-tile-blocked",
+        "dashboard-counter-blocked",
+        "dashboard-counter-tile-wafBlocked",
+        "dashboard-counter-wafBlocked",
+        "dashboard-scores",
+        "dashboard-scores-unavailable",
+        "cf-dashboard-empty",
+        "cf-crawl-health-panel",
+        "cf-hosts-empty",
+        "cf-waf-empty",
+        "dashboard-top-issues",
+        "dashboard-top-issues-unavailable",
+        "cf-split-divider",
+        "cf-split-second",
+        "secondary-pane",
+        "activity-feed",
+        "activity-count",
+        "cf-statusbar",
+        "status-ws",
+        "status-heap",
+        "status-gc",
+        "status-wal",
+        "status-js",
+        "status-heartbeat",
+        "compact-button"
+      ]
+    },
+    "ui10_completed_dump": {
+      "title": "CrawlForge",
+      "url": "file:///E:/Crawlforge/app/src/frontend/dist/index.html?route=hub",
+      "text": "CrawlForge\nSearch commands…\nCtrl K\nHub connected\n\nWORKSPACE\n\nMain hub\nAudits\nReport\nTools\nSettings\n\nLocal-first · no remote content\n\nREPORT\nHide\nAudit 1\nFAILED\nBASELINE (NON-JS)\n\nPhase finalizing · started 17 Nov 19:05:19\n\nCRAWL PROGRESS\n\n0 fetched · 0 queued\n\nERRORS\n0\nBLOCKED\n0\nWAF BLOCKED\n0\nELAPSED\n—\n\nHOST THROTTLE (AIMD)\n\nHost\tRate\tConcurrency\tTTFB EWMA\tState\n\n\n127.0.0.1\n\n\t10.0/s\t1\t1 ms\t\nNOMINAL\nDashboard\nIssue explorer\nURL explorer\nRendered comparison\nNon-crawlable navigation\nAnalytics & tagging\nExport\nQueued\n0\nFetched\n0\nErrors\n0\nBlocked\n0\nWAF blocked\n0\nSCORES\nOverall 0 / 100\nTotal URLs\n0\nFetched\n0\nErrors\n0\nBlocked\n0\nAvg TTFB\n—\nExport PNG\nExport PNG\nExport PNG\nExport PNG\nCategory breakdown\nNo findings — clean audit.\nCRAWL HEALTH\nTotal URLs 0\nFetched 0\nErrors 0\nBlocked 0\nAvg TTFB —\nNo host throttle state — hosts appear once the crawl starts.\nExport PNG\nExport PNG\nTOP ISSUES\nNo findings — clean audit.\nLIVE WORKSPACE\n\nLIVE ACTIVITY\n\n122/1000\n\nAUDIT-COMPLETED\n\naudit 55\n\n07:23:37\nSTAGE-CHANGED\n\naudit 55\n\n07:23:37\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:36\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:35\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:35\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:34\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:34\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:33\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:33\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:32\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:32\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:31\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:31\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:30\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:30\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:29\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:28\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:28\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:27\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:27\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:26\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:26\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:25\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:25\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:24\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:24\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:23\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:23\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:22\nSTAGE-CHANGED\n\naudit 55\n\n07:23:22\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:22\nURL-BATCH\n\naudit 55\n\n07:23:22\nHOST-THROTTLE\n\naudit 55\n\n07:23:21\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:21\nURL-BATCH\n\naudit 55\n\n07:23:21\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:20\nHOST-THROTTLE\n\naudit 55\n\n07:23:20\nURL-BATCH\n\naudit 55\n\n07:23:20\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:19\nHOST-THROTTLE\n\naudit 55\n\n07:23:19\nURL-BATCH\n\naudit 55\n\n07:23:19\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:18\nURL-BATCH\n\naudit 55\n\n07:23:18\nHOST-THROTTLE\n\naudit 55\n\n07:23:18\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:17\nURL-BATCH\n\naudit 55\n\n07:23:17\nHOST-THROTTLE\n\naudit 55\n\n07:23:16\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:16\nURL-BATCH\n\naudit 55\n\n07:23:16\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:15\nHOST-THROTTLE\n\naudit 55\n\n07:23:15\nURL-BATCH\n\naudit 55\n\n07:23:15\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:14\nHOST-THROTTLE\n\naudit 55\n\n07:23:14\nURL-BATCH\n\naudit 55\n\n07:23:13\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:13\nHOST-THROTTLE\n\naudit 55\n\n07:23:13\nURL-BATCH\n\naudit 55\n\n07:23:12\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:12\nHOST-THROTTLE\n\naudit 55\n\n07:23:11\nURL-BATCH\n\naudit 55\n\n07:23:11\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:11\nURL-BATCH\n\naudit 55\n\n07:23:10\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:10\nHOST-THROTTLE\n\naudit 55\n\n07:23:10\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:09\nURL-BATCH\n\naudit 55\n\n07:23:09\nHOST-THROTTLE\n\naudit 55\n\n07:23:08\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:08\nURL-BATCH\n\naudit 55\n\n07:23:08\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:07\nURL-BATCH\n\naudit 55\n\n07:23:07\nHOST-THROTTLE\n\naudit 55\n\n07:23:06\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:06\nURL-BATCH\n\naudit 55\n\n07:23:05\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:05\nURL-BATCH\n\naudit 55\n\n07:23:04\nHOST-THROTTLE\n\naudit 55\n\n07:23:04\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:04\nURL-BATCH\n\naudit 55\n\n07:23:03\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:03\nURL-BATCH\n\naudit 55\n\n07:23:02\nHOST-THROTTLE\n\naudit 55\n\n07:23:02\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:02\nFINDINGS-UPDATED\n\naudit 55\n\n07:23:01\nURL-BATCH\n\naudit 55\n\n07:23:01\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:01\nCRAWL-PROGRESS\n\naudit 55\n\n07:23:00\nURL-BATCH\n\naudit 55\n\n07:23:00\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:59\nURL-BATCH\n\naudit 55\n\n07:22:58\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:58\nURL-BATCH\n\naudit 55\n\n07:22:57\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:57\nURL-BATCH\n\naudit 55\n\n07:22:56\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:56\nURL-BATCH\n\naudit 55\n\n07:22:55\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:55\nFINDINGS-UPDATED\n\naudit 55\n\n07:22:54\nURL-BATCH\n\naudit 55\n\n07:22:54\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:53\nURL-BATCH\n\naudit 55\n\n07:22:53\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:52\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:51\nURL-BATCH\n\naudit 55\n\n07:22:51\nHOST-THROTTLE\n\naudit 55\n\n07:22:51\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:50\nURL-BATCH\n\naudit 55\n\n07:22:50\nHOST-THROTTLE\n\naudit 55\n\n07:22:50\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:49\nFINDINGS-UPDATED\n\naudit 55\n\n07:22:49\nURL-BATCH\n\naudit 55\n\n07:22:49\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:48\nFINDINGS-UPDATED\n\naudit 55\n\n07:22:48\nURL-BATCH\n\naudit 55\n\n07:22:48\nHOST-THROTTLE\n\naudit 55\n\n07:22:48\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:47\nURL-BATCH\n\naudit 55\n\n07:22:46\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:46\nHOST-THROTTLE\n\naudit 55\n\n07:22:46\nURL-BATCH\n\naudit 55\n\n07:22:45\nCRAWL-PROGRESS\n\naudit 55\n\n07:22:45\nWS\n238 MiB\nHeap\n42.3 MiB\nGC\n72/9/6\nWAL\n4.54 MiB\nJS\n22.0 MiB\nbeat\n07:23:45\nCompact",
+      "buttons": [
+        "Open command palette (Ctrl+K)",
+        "Main hub",
+        "Audits",
+        "Report",
+        "Tools",
+        "Settings",
+        "Toggle activity pane",
+        "Dashboard",
+        "Issue explorer",
+        "URL explorer",
+        "Rendered comparison",
+        "Non-crawlable navigation",
+        "Analytics & tagging",
+        "Export",
+        "Export URL status distribution as image",
+        "Export Findings by severity as image",
+        "Export Findings by category as image",
+        "Export Crawl health as image",
+        "Export WAF blocks by provider as image",
+        "Export WAF block rate as image",
+        "Resize Main workspace and Live activity (Enter toggles collapse)",
+        "Compact and trim working set"
+      ],
+      "inputs": [
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "testid": "",
+          "placeholder": "",
+          "ariaLabel": ""
+        }
+      ],
+      "testids": [
+        "cf-appshell",
+        "palette-trigger",
+        "connection-pill",
+        "cf-nav-rail",
+        "nav-hub",
+        "nav-audits",
+        "nav-report",
+        "nav-tools",
+        "nav-settings",
+        "cf-split",
+        "cf-split-first",
+        "primary-pane",
+        "toggle-secondary-pane",
+        "view-content",
+        "report-view",
+        "report-state",
+        "capture-mode-indicator",
+        "capture-mode-indicator-value",
+        "report-progress",
+        "hosts-table",
+        "report-workspace",
+        "report-nav-dashboard",
+        "report-nav-issues",
+        "report-nav-urls",
+        "report-nav-rendered",
+        "report-nav-navigation",
+        "report-nav-analytics",
+        "report-nav-export",
+        "dashboard-charts",
+        "dashboard-counters",
+        "dashboard-counter-tile-queued",
+        "dashboard-counter-queued",
+        "dashboard-counter-tile-fetched",
+        "dashboard-counter-fetched",
+        "dashboard-counter-tile-error",
+        "dashboard-counter-error",
+        "dashboard-counter-tile-blocked",
+        "dashboard-counter-blocked",
+        "dashboard-counter-tile-wafBlocked",
+        "dashboard-counter-wafBlocked",
+        "dashboard-scores",
+        "dashboard-score-overall",
+        "cf-dashboard",
+        "cf-dashboard-cards",
+        "cf-card-total",
+        "cf-card-fetched",
+        "cf-card-errors",
+        "cf-card-blocked",
+        "cf-card-ttfb",
+        "cf-echart",
+        "cf-echart-canvas",
+        "cf-echart-export",
+        "cf-echart",
+        "cf-echart-canvas",
+        "cf-echart-export",
+        "cf-echart",
+        "cf-echart-canvas",
+        "cf-echart-export",
+        "cf-echart",
+        "cf-echart-canvas",
+        "cf-echart-export",
+        "cf-category-breakdown",
+        "dashboard-crawl-health",
+        "cf-crawl-health-panel",
+        "cf-hosts-empty",
+        "cf-echart",
+        "cf-echart-canvas",
+        "cf-echart-export",
+        "cf-echart",
+        "cf-echart-canvas",
+        "cf-echart-export",
+        "dashboard-top-issues",
+        "dashboard-top-issues-empty",
+        "cf-split-divider",
+        "cf-split-second",
+        "secondary-pane",
+        "activity-feed",
+        "activity-count",
+        "cf-statusbar",
+        "status-ws",
+        "status-heap",
+        "status-gc",
+        "status-wal",
+        "status-js",
+        "status-heartbeat",
+        "compact-button"
+      ]
+    },
+    "proven": true
+  },
+  "exit_code": 0,
+  "exit_reason": "no fail among selected traps; global safety assertions hold",
+  "verdict_enum": [
+    "pass",
+    "partial",
+    "fail",
+    "not_testable"
+  ]
+}

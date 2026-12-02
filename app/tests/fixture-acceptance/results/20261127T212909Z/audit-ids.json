@@ -1,0 +1,24 @@
+{
+  "projects": [
+    {
+      "id": "36",
+      "name": "Fixture harness js 20261127T212909Z",
+      "run": "js-ui"
+    }
+  ],
+  "configurations": [
+    {
+      "id": "40",
+      "run": "js-ui"
+    }
+  ],
+  "audits": [
+    {
+      "id": "49",
+      "run": "js-ui",
+      "entry": "UI Start audit button (CDP) + UI-04 capture-mode selection + REST limit-bounding + REST poll",
+      "state": "completed"
+    }
+  ],
+  "schedules": []
+}
