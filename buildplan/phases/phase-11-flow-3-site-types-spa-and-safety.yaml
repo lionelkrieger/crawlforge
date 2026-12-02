@@ -73,7 +73,7 @@ seam_owners:
     frontend_shell: "WP-11-05"
     contracts: "n/a"                  # WP-11-A1 re-locked (D-028)
     data_migrations: "n/a"            # no migration (D-028 R4)
-    crawler_rendering: "n/a"          # WP-11-05 wires engines via Host/Composition, never edits Crawler/Rendering
+    crawler_rendering: "WP-11-05"     # narrow grants only: CdpPageSession consent hook (D-034/D-035) + NetworkWaterfallRecorder real-CDP WebSocket family (D-038); RenderWaitRule/CdpPageSession settle logic untouched
     crawler_capture: "n/a"            # D-028 R6: dispatch at engine call site (Host/Execution), no Crawler/Capture edit
     surfaces_project: "n/a"
     surfaces_url_detail_panel: "n/a"
@@ -441,6 +441,11 @@ workpieces:
       - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py"
       - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\harness\\audits.py"
       - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\harness\\verdicts.py"
+      # D-038 (owner): consume the real CDP WebSocket event family (additive product fix) + real-wire test fidelity + verdict realignment
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Rendering\\NetworkWaterfallRecorder.cs"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Rendering\\Cdp\\NetworkWaterfallRecorderTests.cs"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\WaitRules\\LiveWebsocketWaitRuleReVerificationTests.cs"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\ClickDiscovery\\DomStreamingSettleExemptionTests.cs"
     deliverables:
       - "Site-type rule registration (DI + AuditRuleHost adapter + AuditRuleCatalog Seed for the 4 keys, per WP-11-01 report §4) + NavigationInventory merge of postback rows (WP-11-01) with click rows (WP-11-02) persisted per-URL"
       - "Click-discovery dispatch at the engine render-loop call site (ClickDiscoveryScope.Begin around the existing capture call; result.DiscoveredRoutes -> frontier with DiscoverySource.Click; per-audit dedup), per WP-11-02 hand-off — no Crawler/Capture edit"
