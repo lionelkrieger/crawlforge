@@ -17,7 +17,7 @@ metadata:
   generated: "2026-11-17"
   supersedes: "v1.1 (frozen under buildplan/v1.1/, commit 281a9ae)"
   total_phases: 9              # phase-08 .. phase-16 (continues v1.1 numbering)
-  total_workpieces: 62
+  total_workpieces: 64
   total_acceptance_criteria: 58
   capability_baseline: "capability-baseline.yaml"
   in_scope_capabilities: 250
@@ -48,7 +48,7 @@ status_summary:
     blocked: 0
     unscheduled: 1
   workpieces:
-    pending: 29
+    pending: 31
     in_progress: 0
     verifying: 0
     completed: 33
@@ -100,13 +100,16 @@ phases:
     file: "phases/phase-12-flow-4-report-surfaces-and-specialist-analysis.yaml"
     status: "pending"
     depends_on_phases: ["phase-08", "phase-09", "phase-10"]   # D-025(a): no whole-phase wait on phase-11; engines start beside it
-    max_parallel_agents: 7
-    workpiece_ids: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-10", "WP-12-11", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-15", "WP-12-16"]
+    max_parallel_agents: 8   # D-040: largest build wave (12-V2, 8 workpieces)
+    workpiece_ids: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-10", "WP-12-11", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-15", "WP-12-16", "WP-12-17", "WP-12-18"]
     gated_acceptance_criteria: []   # re-delivers the v1.1 surfaces; criteria re-verified in phase-15
+    # D-025(b)/D-040: each slice closes with its own wiring workpiece + smoke before the
+    # next slice dispatches; every wiring wave gate also runs the D-039 WiringGate procedure.
+    # WP-12-10 stays in V3 (owner ruling D-040), so WP-13-03/WP-14-01 wait for the V3 gate.
     vertical_slices:
-      - { slice: "12-V1", workpieces: ["WP-12-01", "WP-12-02", "WP-12-03"], smoke: "fixture run for the slice's traps + --surfaces UI-04,UI-12,UI-13,UI-16" }
-      - { slice: "12-V2", workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15"], smoke: "fixture run + --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20,UI-21" }
-      - { slice: "12-V3", workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-16"], smoke: "--surfaces UI-02,UI-06,UI-07,UI-08,UI-09,UI-10,UI-13,UI-14,UI-15,UI-16,UI-17,UI-21,UI-22,UI-23,UI-24" }
+      - { slice: "12-V1", workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-17"], smoke: "WP-12-17 --surfaces UI-04,UI-12,UI-13,UI-16" }
+      - { slice: "12-V2", workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-18"], smoke: "WP-12-18 --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20,UI-21" }
+      - { slice: "12-V3", workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-16"], smoke: "WP-12-16 full flow-4 phase gate --surfaces UI-02,UI-06,UI-07,UI-08,UI-09,UI-10,UI-13,UI-14,UI-15,UI-16,UI-17,UI-21,UI-22,UI-23,UI-24" }
 
   - phase_id: "phase-13"
     name: "Flow 5 — MCP Steering and Agent Data Contract"
