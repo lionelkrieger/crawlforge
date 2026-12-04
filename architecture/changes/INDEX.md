@@ -35,3 +35,4 @@ Status values: `draft` (awaiting owner review), `approved` (may be applied), `ap
 | CR-029 | Define inappropriate redirects | clarification | applied | D-021 | CAP-B-051 | 04/01 §7.4 | 2026-11-19 |
 | CR-030 | Deprecated structured-data terms and Microdata term resolution | clarification | applied | D-021 | CAP-B-067, CAP-B2-070 | 04/02 §7.13 | 2026-11-19 |
 | CR-031 | Image payload size in HTTP mode | clarification | applied | D-021 | CAP-B-056, CAP-C-087 | 04/01 §7.4 | 2026-11-19 |
+| CR-032 | Robots resilience (duplicate groups, status mapping, unreachable crawl-and-flag/skip-host, sitemap fallback) + governance unreachable verdict | amendment | draft | D-041 | CAP-A-006, CAP-A-008, CAP-J-X02 | 03/01 §4.4; 04/06 §13.2 | pending |
