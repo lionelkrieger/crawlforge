@@ -286,7 +286,7 @@ workpieces:
       - "WAF specialist surface data: detections with provider, confidence, facets (view binding; detection engine fixed in WP-09-02)"
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Audit.Tests --filter FullyQualifiedName~Security"
-    done_when: "Phase-gate fixture run with --tls: mixed-content passes (insecure image on /pages/mixed-content.html reported); security header findings present for fixture pages; UI walk: UI-16 WAF surface shows detection rows."
+    done_when: "Phase-gate fixture run with --tls: mixed-content passes (insecure image on /pages/mixed-content.html reported); security header findings present for fixture pages; UI walk: security findings appear in the UI-12 issue explorer and UI-13 URL detail for fixture pages. The UI-16 WAF specialist surface walk is proven at the wave-12-V2W gate by WP-12-18 (component built by WP-12-08)."
     acceptance_criteria_refs: [35, 49]
 
   - workpiece_id: "WP-12-04"
@@ -962,7 +962,7 @@ workpieces:
     ui_surfaces: ["UI-04", "UI-12", "UI-13", "UI-16"]
     fixture_traps: ["live-websocket", "script-injected-content", "missing-alt", "mixed-content"]
     contract_tests:
-      - payload: "slice-V1 specialist surfaces (Performance, Accessibility, WAF) reachable and rendering fixture data"
+      - payload: "slice-V1 specialist surfaces (Performance, Accessibility) reachable and rendering fixture data"
         test: "Flow4SliceV1SurfaceReachabilityTests (harness UI walker)"
     owned_paths:
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Host\\Execution\\"
@@ -976,11 +976,11 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\specialist\\index.ts"
     deliverables:
       - "Slice V1 DI/pipeline registration only: lab CWV/performance probe, budgets and coverage/composition (WP-12-01), accessibility rule family (WP-12-02), security rule family (WP-12-03)"
-      - "Slice V1 UI mounting only: Performance/Accessibility/WAF specialist entries (UI-16) with URL-detail drill-ins (UI-13), issue-explorer categories (UI-12) and the accessibility rule-set configuration tab (UI-04); no V2/V3 surface is mounted here"
+      - "Slice V1 UI mounting only: Performance and Accessibility specialist entries (UI-16) with URL-detail drill-ins (UI-13), issue-explorer categories (UI-12) and the accessibility rule-set configuration tab (UI-04); no V2/V3 surface is mounted here. The WAF specialist entry (UI-16) is built by WP-12-08 (slice V2) and mounted at wave-12-V2W by WP-12-18"
     verification_commands:
       - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln"
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-12,UI-13,UI-16"
-    done_when: "UI walker reaches every slice-V1 surface (UI-04, UI-12, UI-13, UI-16) with real fixture data (no placeholders); /__fixture/requests nonGet == []."
+    done_when: "UI walker reaches every slice-V1 surface (UI-04, UI-12, UI-13, UI-16 — Performance and Accessibility specialist entries) with real fixture data (no placeholders); the WAF specialist entry (UI-16) is mounted and walked at wave-12-V2W by WP-12-18; /__fixture/requests nonGet == []."
     acceptance_criteria_refs: []
 
   - workpiece_id: "WP-12-18"
@@ -1002,7 +1002,7 @@ workpieces:
       - { id: "CAP-F-146", baseline_state: "unwired" }   # topic clustering
       - { id: "CAP-H-180", baseline_state: "unwired" }   # issue trend over time
       - { id: "CAP-J-X01", baseline_state: "unwired" }   # llms.txt generation/validation
-    ui_surfaces: ["UI-04", "UI-06", "UI-07", "UI-12", "UI-13", "UI-14", "UI-15", "UI-16", "UI-17", "UI-19", "UI-20", "UI-21"]
+    ui_surfaces: ["UI-04", "UI-06", "UI-07", "UI-12", "UI-13", "UI-14", "UI-15", "UI-16", "UI-17", "UI-19", "UI-20"]
     fixture_traps: ["orphan", "broken-links", "structured-data-errors", "duplicate-titles", "thin-page", "script-injected-content", "js-only-link", "noindex"]
     contract_tests:
       - payload: "slice-V2 report and specialist surfaces reachable and rendering fixture data"
@@ -1019,9 +1019,9 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\specialist\\index.ts"
     deliverables:
       - "Slice V2 DI/pipeline registration only: link graph/equity (WP-12-04), templates/segments/custom issue rules (WP-12-05), n-grams/embeddings/scoping (WP-12-06), custom extraction/search/snippets (WP-12-07), scoring/comparison (WP-12-09), log analyzer/GEO (WP-12-11)"
-      - "Slice V2 UI mounting only: content/SEO specialist surfaces (UI-16), comparison (UI-15), audit history (UI-07), visualization window (UI-14), logs (UI-17), query builder/Finder and llms.txt tools (UI-19/UI-20), segments (UI-06), extraction configuration tab (UI-04) and user-dictionary settings (UI-21); no V3 surface is mounted here"
+      - "Slice V2 UI mounting only: content/SEO specialist surfaces (UI-16) including the WAF specialist entry built by WP-12-08 (UI walk shows WAF detection rows from WP-12-03's data), comparison (UI-15), audit history (UI-07), visualization window (UI-14), logs (UI-17), query builder/Finder and llms.txt tools (UI-19/UI-20), segments (UI-06) and extraction configuration tab (UI-04); no V3 surface is mounted here. The user-dictionary settings section (UI-21) is built by WP-12-10 (slice V3) and mounted at wave-12-V3W by WP-12-16"
     verification_commands:
       - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln"
-      - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20,UI-21"
-    done_when: "UI walker reaches every slice-V2 surface (UI-04, UI-06, UI-07, UI-12, UI-13, UI-14, UI-15, UI-16, UI-17, UI-19, UI-20, UI-21) with real fixture data (no placeholders); /__fixture/requests nonGet == []."
+      - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20"
+    done_when: "UI walker reaches every slice-V2 surface (UI-04, UI-06, UI-07, UI-12, UI-13, UI-14, UI-15, UI-16, UI-17, UI-19, UI-20) with real fixture data (no placeholders), including the UI-16 WAF specialist entry showing detection rows from WP-12-03's data; the user-dictionary settings section (UI-21) is walked at wave-12-V3W by WP-12-16; /__fixture/requests nonGet == []."
     acceptance_criteria_refs: []

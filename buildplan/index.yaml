@@ -108,7 +108,7 @@ phases:
     # WP-12-10 stays in V3 (owner ruling D-040), so WP-13-03/WP-14-01 wait for the V3 gate.
     vertical_slices:
       - { slice: "12-V1", workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-17"], smoke: "WP-12-17 --surfaces UI-04,UI-12,UI-13,UI-16" }
-      - { slice: "12-V2", workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-18"], smoke: "WP-12-18 --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20,UI-21" }
+      - { slice: "12-V2", workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-18"], smoke: "WP-12-18 --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20 (WAF entry included; user-dictionary settings UI-21 deferred to V3W)" }
       - { slice: "12-V3", workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-16"], smoke: "WP-12-16 full flow-4 phase gate --surfaces UI-02,UI-06,UI-07,UI-08,UI-09,UI-10,UI-13,UI-14,UI-15,UI-16,UI-17,UI-21,UI-22,UI-23,UI-24" }
 
   - phase_id: "phase-13"
