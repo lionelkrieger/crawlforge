@@ -1,7 +1,7 @@
 {
-  "discovered": 134,
-  "fetched": 132,
-  "analyzed": 130,
+  "discovered": 136,
+  "fetched": 134,
+  "analyzed": 132,
   "failed": 1,
   "blocked": 0,
   "wafBlocked": 0

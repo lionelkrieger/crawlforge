@@ -11,6 +11,7 @@ import { PAGES, SPA_SHELL, VIEWSTATE_LARGE, page } from './pages.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > -1 ? process.argv[i + 1] : d; };
 const PORT = Number(arg('--port', 47311)), HOST = arg('--host', '127.0.0.1');
 const log = { nonGet: [], tagHits: [] };
+let robotsStatus = 200;
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 const send = (res, status, body, type = 'text/html; charset=utf-8', headers = {}) => {
@@ -29,16 +30,27 @@ function trapCalendar(y, m) {
   const f = (d) => `/trap/calendar/${d.getUTCFullYear()}/${d.getUTCMonth() + 1}`;
   return page({ title: `Events ${y}-${m}`, body: `<h1>Events calendar</h1><p>No events this month.</p><a href="${f(pv)}">Previous month</a> <a href="${f(n)}">Next month</a>` });
 }
-const SITEMAP = ['/', '/pages/orphan.html', '/pages/redirect-target.html', '/pages/noindex.html', '/redirect/chain-1', '/spa/', '/hash-app/', '/live/odds.html']
+const SITEMAP = ['/', '/pages/orphan.html', '/pages/redirect-target.html', '/pages/noindex.html', '/redirect/chain-1', '/spa/', '/hash-app/', '/live/odds.html', '/pages/dup-group.html']
   .map((p) => `<url><loc>http://${HOST}:${PORT}${p}</loc></url>`).join('');
 
 function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || HOST}`), path = url.pathname, cookies = req.headers.cookie || '';
   if (req.method !== 'GET' && req.method !== 'HEAD') log.nonGet.push({ at: new Date().toISOString(), method: req.method, path: url.pathname + url.search });
   if (path === '/__fixture/requests') return send(res, 200, JSON.stringify(log, null, 2), 'application/json');
-  if (path === '/__fixture/reset') { log.nonGet = []; log.tagHits = []; return send(res, 200, '{"reset":true}', 'application/json'); }
+  if (path === '/__fixture/reset') { log.nonGet = []; log.tagHits = []; robotsStatus = 200; return send(res, 200, '{"reset":true}', 'application/json'); }
   if (path.startsWith('/api/')) return send(res, 200, '{"ok":true}', 'application/json');
-  if (path === '/robots.txt') return send(res, 200, `User-agent: *\nDisallow: /private/\nSitemap: http://${HOST}:${PORT}/sitemap.xml\n`, 'text/plain');
+  if (path === '/__fixture/robots-status') {
+    if (url.searchParams.has('code')) {
+      const code = Number(url.searchParams.get('code'));
+      if (code !== 200 && code !== 503) return send(res, 400, '{"error":"code must be 200 or 503"}', 'application/json');
+      robotsStatus = code;
+    }
+    return send(res, 200, JSON.stringify({ robotsStatus }), 'application/json');
+  }
+  if (path === '/robots.txt') {
+    if (robotsStatus !== 200) return send(res, robotsStatus, '', 'text/plain');
+    return send(res, 200, `User-agent: *\nDisallow: /private/\nSitemap: http://${HOST}:${PORT}/sitemap.xml\n\nUser-agent: *\nDisallow: /dup-group/\n`, 'text/plain');
+  }
   if (path === '/sitemap.xml') return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${SITEMAP}</urlset>`, 'application/xml');
   if (path === '/static/pixel.png') return send(res, 200, PIXEL, 'image/png');
   if (path === '/static/fake-tag.js') return send(res, 200, "(new Image()).src='/collect?ev=page_view&consent='+(document.cookie.indexOf('fixture_consent=granted')>-1?'granted':'none');", 'application/javascript');

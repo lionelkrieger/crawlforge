@@ -1,0 +1,12 @@
+{
+  "method": "cdp Browser.close",
+  "electron_pids": [
+    13700,
+    10268
+  ],
+  "backend_pids": [
+    17444
+  ],
+  "residual": [],
+  "ports_free": true
+}

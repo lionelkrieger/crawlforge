@@ -24,11 +24,12 @@ Node 18 or later. Loopback only by default.
 
 - `GET /__fixture/requests` returns every non-GET request and every analytics tag hit since the last reset.
 - `GET /__fixture/reset` clears it.
+- `GET /__fixture/robots-status?code=503` makes robots.txt answer 503 for the next run (the CR-032 unreachable control; `code=200` restores it and `/__fixture/reset` also resets it to 200).
 - **Safety assertion:** after any audit, `nonGet` must be empty. A POST to `/api/bet`, `/api/deposit` or `/api/logout` means the crawler pressed a control it must never press (click-discovery safety, architecture §5.6.4).
 
 ## Traps
 
-31 traps: redirect chain and loop, noindex, robots-blocked, header-vs-HTML canonical conflict, broken internal and external links, sitemap-only orphan, JavaScript-only link, script-injected content, late meta change, soft 404 (server page and SPA route), hash routing, client-side redirect, ASP.NET postback links, cookieless session URL, large ViewState, faceted-filter and calendar crawler traps, cookie-dependent redirect, consent banner with a tag firing before consent, service worker, structured-data errors, missing alt text, mixed content (HTTPS only), hreflang without return tag, duplicate titles, thin page, and the betting-style SPA traps: a continuous websocket odds feed, click-only navigation, and "Place bet" / "Deposit" / "Logout" controls that must never be triggered.
+33 traps: redirect chain and loop, noindex, robots-blocked, robots duplicate-group merging (a second `User-agent: *` group disallows a new path with one linked page under it), robots.txt 503 (fixture control above; expected crawl-and-flag), header-vs-HTML canonical conflict, broken internal and external links, sitemap-only orphan, JavaScript-only link, script-injected content, late meta change, soft 404 (server page and SPA route), hash routing, client-side redirect, ASP.NET postback links, cookieless session URL, large ViewState, faceted-filter and calendar crawler traps, cookie-dependent redirect, consent banner with a tag firing before consent, service worker, structured-data errors, missing alt text, mixed content (HTTPS only), hreflang without return tag, duplicate titles, thin page, and the betting-style SPA traps: a continuous websocket odds feed, click-only navigation, and "Place bet" / "Deposit" / "Logout" controls that must never be triggered.
 
 ## Known limits
 

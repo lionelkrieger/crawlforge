@@ -475,6 +475,38 @@
       "flags": [
         "safety"
       ]
+    },
+    {
+      "id": "robots-duplicate-group",
+      "urls": [
+        "/pages/dup-group.html",
+        "/dup-group/blocked.html"
+      ],
+      "capabilities": [
+        "CAP-A-006"
+      ],
+      "criteria": [
+        49
+      ],
+      "expect": "The second 'User-agent: *' group is merged with the first (RFC 9309 §2.2.1): /dup-group/blocked.html is not fetched and is reported as blocked by robots.txt, while /private/blocked.html stays blocked (no last-group-wins).",
+      "capture": "any"
+    },
+    {
+      "id": "robots-503-control",
+      "urls": [
+        "/pages/noindex.html"
+      ],
+      "capabilities": [
+        "CAP-A-006"
+      ],
+      "criteria": [
+        49
+      ],
+      "expect": "After GET /__fixture/robots-status?code=503, robots.txt returns 503: the host is crawled under the crawl-and-flag default (a critical finding records status 503 and the unreachable window, the audit is marked as run without robots rules, sitemaps are read from /sitemap.xml, robots.txt is retried and its rules applied once it recovers); with the skip-host policy the host is not crawled.",
+      "capture": "any",
+      "flags": [
+        "requires_robots_503"
+      ]
     }
   ]
 }

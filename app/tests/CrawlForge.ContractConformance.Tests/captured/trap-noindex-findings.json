@@ -22,7 +22,7 @@
     }
   },
   {
-    "id": "23",
+    "id": "24",
     "ruleKey": "accessibility.color-contrast",
     "severity": "notice",
     "category": "accessibility",
@@ -46,7 +46,7 @@
     }
   },
   {
-    "id": "24",
+    "id": "25",
     "ruleKey": "accessibility.landmark-main",
     "severity": "warning",
     "category": "accessibility",
@@ -66,7 +66,7 @@
     }
   },
   {
-    "id": "25",
+    "id": "26",
     "ruleKey": "content.thin-text",
     "severity": "notice",
     "category": "content",
@@ -93,7 +93,7 @@
     }
   },
   {
-    "id": "26",
+    "id": "27",
     "ruleKey": "content.metrics",
     "severity": "notice",
     "category": "content",
@@ -129,7 +129,7 @@
     }
   },
   {
-    "id": "27",
+    "id": "28",
     "ruleKey": "mobile.responsive-signals-missing",
     "severity": "notice",
     "category": "structureddata",
@@ -145,7 +145,7 @@
     }
   },
   {
-    "id": "28",
+    "id": "29",
     "ruleKey": "mobile.render-required",
     "severity": "notice",
     "category": "structureddata",
@@ -167,7 +167,7 @@
     }
   },
   {
-    "id": "29",
+    "id": "30",
     "ruleKey": "indexability.noindex",
     "severity": "notice",
     "category": "indexability",
@@ -189,7 +189,7 @@
     }
   },
   {
-    "id": "30",
+    "id": "31",
     "ruleKey": "analytics.requires-rendering",
     "severity": "notice",
     "category": "analyticstagging",

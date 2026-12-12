@@ -1,6 +1,6 @@
 [
   {
-    "receivedAt": "2026-12-12T14:23:47.2553516\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:06.5969248\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -12,7 +12,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:23:49.8448852\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:09.7660616\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -25,7 +25,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:23:53.118286\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:12.6957151\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -37,7 +37,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:23:56.370069\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:16.0385924\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -49,64 +49,64 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:08.1044182\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:27.3010483\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
         "error": 1,
-        "warning": 5
+        "warning": 6
       },
       "categoryDeltas": {
-        "indexability": 4,
+        "indexability": 5,
         "linking": 1,
         "crawl": 1
       }
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:09.1730553\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:28.3895649\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
         "error": 1,
-        "warning": 38,
-        "notice": 103,
-        "pass": 17
+        "warning": 40,
+        "notice": 109,
+        "pass": 18
       },
       "categoryDeltas": {
-        "indexability": 36,
+        "indexability": 38,
         "linking": 1,
-        "content": 37,
-        "accessibility": 33,
+        "content": 39,
+        "accessibility": 35,
         "performance": 1,
-        "structureddata": 34,
-        "analyticstagging": 17
+        "structureddata": 36,
+        "analyticstagging": 18
       }
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:10.2973405\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:29.5058736\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
         "error": 3,
-        "warning": 41,
-        "notice": 113,
-        "pass": 19
+        "warning": 44,
+        "notice": 119,
+        "pass": 20
       },
       "categoryDeltas": {
-        "indexability": 36,
-        "structureddata": 39,
+        "indexability": 38,
+        "structureddata": 41,
         "images": 5,
-        "content": 42,
-        "accessibility": 35,
-        "analyticstagging": 18,
+        "content": 45,
+        "accessibility": 37,
+        "analyticstagging": 19,
         "internationalization": 1
       }
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:11.3190521\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:30.5561517\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -124,7 +124,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:12.3854538\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:31.6527617\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -142,7 +142,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:13.4434789\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:32.6695496\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -160,7 +160,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:14.4966311\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:33.7002109\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -178,7 +178,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:15.5696231\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:34.7642712\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -196,7 +196,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:16.6269393\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:35.7806776\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -214,25 +214,7 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:17.6772674\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "severityDeltas": {
-        "warning": 30,
-        "notice": 60,
-        "pass": 10
-      },
-      "categoryDeltas": {
-        "indexability": 20,
-        "structureddata": 20,
-        "content": 30,
-        "accessibility": 20,
-        "analyticstagging": 10
-      }
-    }
-  },
-  {
-    "receivedAt": "2026-12-12T14:24:18.7496177\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:36.8034218\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -250,21 +232,39 @@
     }
   },
   {
-    "receivedAt": "2026-12-12T14:24:19.5592646\u002B00:00",
+    "receivedAt": "2026-12-12T18:42:37.8173864\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
-        "warning": 30,
-        "notice": 135,
-        "pass": 8
+        "warning": 33,
+        "notice": 66,
+        "pass": 11
       },
       "categoryDeltas": {
-        "indexability": 16,
-        "structureddata": 16,
-        "content": 116,
-        "accessibility": 16,
+        "indexability": 22,
+        "structureddata": 22,
+        "content": 33,
+        "accessibility": 22,
+        "analyticstagging": 11
+      }
+    }
+  },
+  {
+    "receivedAt": "2026-12-12T18:42:38.4929338\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "severityDeltas": {
+        "warning": 27,
+        "notice": 129,
+        "pass": 7
+      },
+      "categoryDeltas": {
+        "indexability": 14,
+        "structureddata": 14,
+        "content": 113,
+        "accessibility": 14,
         "internationalization": 1,
-        "analyticstagging": 8
+        "analyticstagging": 7
       }
     }
   }

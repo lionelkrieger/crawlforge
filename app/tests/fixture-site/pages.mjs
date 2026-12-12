@@ -160,6 +160,14 @@ var ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + l
 ws.onmessage = function(e){ document.getElementById('odds').textContent = 'Home ' + e.data + ' Away'; };
 </script>`,
   }),
+  '/pages/dup-group.html': page({
+    title: 'Duplicate robots group',
+    body: `<h1>Duplicate robots group</h1>${para(150, 'dupgroup')}<p><a href="/dup-group/blocked.html">Page under the second User-agent group</a></p>`,
+  }),
+  '/dup-group/blocked.html': page({
+    title: 'Duplicate robots group blocked',
+    body: `<h1>Blocked by the second User-agent group</h1><p>This page is under /dup-group/, a path disallowed by the second 'User-agent: *' group in robots.txt. Per RFC 9309 §2.2.1 both groups for the same token are merged, so this page must not be fetched.</p>${para(150, 'dupgblocked')}`,
+  }),
 };
 
 export const SPA_SHELL = page({
