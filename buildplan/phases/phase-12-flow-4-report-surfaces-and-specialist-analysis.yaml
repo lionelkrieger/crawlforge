@@ -7,6 +7,9 @@
 # Host/Composition/, Audit/Pipeline/, App.tsx, store/, explorers/specialist shared index
 # files) are owned by WP-12-17 (slice V1), WP-12-18 (slice V2) and WP-12-16 (slice V3 +
 # full flow-4 phase gate) in their respective wiring waves — never by a build workpiece.
+# D-041/CR-032/D-043: wave-12-V0 runs the fast-track contract amendment WP-12-A1 (the
+# robots/crawl-input additive members) ahead of slice V1; WP-12-19 (robots resilience)
+# and WP-12-20 (crawl inputs) join wave-12-V1 and depend on it.
 phase_id: "phase-12"
 name: "Flow 4 — Report Surfaces and Specialist Analysis"
 status: "pending"
@@ -14,13 +17,18 @@ status: "pending"
 # WP-12-12 keeps the workpiece-level wait on WP-11-05 (depends_on_workpieces_cross_phase).
 depends_on_phases: ["phase-08", "phase-09", "phase-10"]
 max_parallel_agents: 8
-# D-025(b)/D-040: six ordered waves — build slice, its wiring wave, next slice. Each
+# D-025(b)/D-040: six ordered slice waves (plus the wave-12-V0 amendment) — build slice,
+# its wiring wave, next slice. Each
 # later slice's build workpieces depend on the previous slice's wiring workpiece, and
 # the wiring wave's gate (light gate + D-039 WiringGate procedure + slice smoke) must
 # pass before the next slice is dispatched. WP-12-10 stays in V3 (owner ruling D-040).
+# D-041/CR-032/D-043: wave-12-V0 is the fast-track amendment wave (WP-12-A1, runs alone
+# per §11/D-025(c)); the CR-032 build workpieces then join wave-12-V1.
 parallel_waves:
+  - wave_id: "wave-12-V0"
+    workpiece_ids: ["WP-12-A1"]
   - wave_id: "wave-12-V1"
-    workpiece_ids: ["WP-12-01", "WP-12-02", "WP-12-03"]
+    workpiece_ids: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20"]
   - wave_id: "wave-12-V1W"
     workpiece_ids: ["WP-12-17"]
   - wave_id: "wave-12-V2"
@@ -34,16 +42,27 @@ parallel_waves:
 # D-025(a)/D-040: one owner per shared seam per wave. "n/a" = no workpiece of that wave
 # edits the seam (hand-off or not applicable); comments record where the work lives.
 seam_owners:
+  wave-12-V0:
+    host_execution: "n/a"
+    host_composition: "n/a"
+    audit_pipeline: "n/a"
+    frontend_shell: "n/a"
+    contracts: "WP-12-A1"             # the only shared seam the fast-track amendment owns
+    data_migrations: "n/a"            # additive_only:true, schema_migration:false (D-025(c))
+    crawler_rendering: "n/a"
+    crawler_capture: "n/a"
+    surfaces_project: "n/a"
+    surfaces_url_detail_panel: "n/a"
   wave-12-V1:
     host_execution: "n/a"             # WP-12-17 owns it in wave-12-V1W
     host_composition: "n/a"           # WP-12-17 owns it in wave-12-V1W
     audit_pipeline: "n/a"             # V1 rule registration runs in wave-12-V1W (WP-12-17)
     frontend_shell: "n/a"             # WP-12-17 owns it in wave-12-V1W
-    contracts: "n/a"                  # locked; amendments only via §11
+    contracts: "n/a"                  # locked; WP-12-A1 amended them in wave-12-V0
     data_migrations: "n/a"
     crawler_rendering: "n/a"
-    crawler_capture: "n/a"
-    surfaces_project: "n/a"
+    crawler_capture: "n/a"            # Crawler/Politeness and Crawler/Sitemaps are exclusive owned_paths of WP-12-19, not shared seams
+    surfaces_project: "WP-12-20"
     surfaces_url_detail_panel: "n/a"
   wave-12-V1W:
     host_execution: "WP-12-17"
@@ -119,6 +138,13 @@ orchestrator_gates:
     # FIXED gap (baseline entry no longer occurs): delete the named entries and re-run.
     # Commit the regenerated CODEMAP.generated.md with the gate commit. The slice smoke
     # test is the wiring workpiece's own --surfaces walker run (its verification_commands).
+    # D-042/D-043: at wave-12-V1W, before any V2 dispatch, the orchestrator also delivers
+    # the V1 owner gate report (per-model cost and review-round table, Alibaba and Tencent
+    # month-to-date plan usage, V2 estimate on measured rates); the owner then confirms
+    # the V2 roster. The report is an owner report, not a command.
+    wave-12-V0:
+      # D-025(c) fast track: light gate + ContractConformance only (additive, no migration).
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
     wave-12-V1W:
       - "dotnet run --project E:\\Crawlforge\\app\\tools\\governance-analyzer -- --root E:\\Crawlforge\\app\\src --inventory E:\\Crawlforge\\app\\CODEMAP.generated.md"
       - "dotnet test E:\\Crawlforge\\app\\tests\\governance\\CrawlForge.Tests.Governance.csproj --filter \"Category=WiringGate\""
@@ -137,6 +163,74 @@ orchestrator_gates:
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --tls --traps mixed-content"
 
 workpieces:
+  - workpiece_id: "WP-12-A1"
+    title: "Contract Amendment — Robots Resilience Members, Governance Unreachable Verdict & Crawl-Input Carriers (D-041/CR-032)"
+    phase_id: "phase-12"
+    status: "pending"
+    parallel_group: "wave-12-V0"
+    # D-025(c)/§11 fast track: additive members only, no migration. Runs alone; the
+    # orchestrator holds new dispatch in the phase while it runs (WP-12-A1 re-locks the
+    # contracts before wave-12-V1).
+    additive_only: true
+    schema_migration: false
+    context_files:
+      - "E:\\Crawlforge\\architecture\\03-crawl-engine\\01-limits-and-aimd-politeness.md"
+      - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\06-ai-geo-and-martech-auditing.md"
+      - "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
+      - "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\01-rest-api-contract.md"
+    architecture_sections:
+      - file: "E:\\Crawlforge\\architecture\\03-crawl-engine\\01-limits-and-aimd-politeness.md"
+        sections: ["4.4", "4.4.1"]
+      - file: "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\06-ai-geo-and-martech-auditing.md"
+        sections: ["13.2", "13.4"]
+      - file: "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
+        sections: ["5.1", "10.2"]
+      - file: "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\01-rest-api-contract.md"
+        sections: ["10.2"]
+    capabilities:
+      - { id: "CAP-A-006", baseline_state: "partial" }
+      - { id: "CAP-A-008", baseline_state: "missing_engine" }
+      - { id: "CAP-A-X05", baseline_state: "unwired" }
+      - { id: "CAP-J-X02", baseline_state: "missing_ui" }
+    ui_surfaces: ["UI-04", "UI-16"]
+    fixture_traps: ["robots-blocked"]
+    contract_tests:
+      - payload: "ContentArtifactKind += RobotsTxt (append-only enum member) + C# and TS mirrors; additive policy"
+        test: "EnumVocabularyTests; AdditivePolicyTests; FrontendMirrorParityTests"
+      - payload: "governance verdict vocabulary += Unreachable (C# + TS mirror); the governance matrix row carries status/error and time"
+        test: "GovernanceVerdictVocabularyTests"
+      - payload: "robots policy member (crawl-and-flag | skip-host) on the crawl_configurations behaviour document; absent/null preserves the default"
+        test: "RobotsPolicyWireConformanceTests"
+      - payload: "FindingRuleKeys += indexability.robots-unreachable (+ in-memory rule catalog registration, no schema change)"
+        test: "FindingRuleKeyVocabularyTests"
+      - payload: "audits.configuration_snapshot_json += run-without-robots-rules marker (additive snapshot member)"
+        test: "AuditSnapshotMarkerConformanceTests"
+      - payload: "crawl_configurations.scope_rules_json += sitemap-seeds member; audit-start wire += list-bounded flag (additive members, no new column)"
+        test: "CrawlInputWireConformanceTests"
+    reopens: []
+    owned_paths:
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Contracts\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests\\"
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\"
+      - "E:\\Crawlforge\\app\\tests\\frontend\\contracts\\"
+    deliverables:
+      - "Additive ContentArtifactKind.RobotsTxt (append-only) with C# and TS mirrors; the robots body is attached to a materialized /robots.txt url_record (no nullable url_id, no dedicated table)"
+      - "First-class governance verdict 'unreachable' (states status/error and time; no per-bot prediction) with its TypeScript mirror"
+      - "Robots policy member (crawl-and-flag | skip-host) on the existing crawl_configurations behaviour document; absent/null preserves the crawl-and-flag default"
+      - "FindingRuleKeys += indexability.robots-unreachable"
+      - "Run-without-robots-rules marker in audits.configuration_snapshot_json"
+      - "Sitemap-seeds member in crawl_configurations.scope_rules_json and the list-bounded flag on the audit-start wire"
+      - "Any item that turns out to need a schema migration (or a wire-token or parent-member change) stops and reports: no migration is made in this fast-track amendment (D-025(c), §11)"
+    verification_commands:
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
+      - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln -c Debug"
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
+    done_when: "Contracts and conformance tests are green including the additive policy; full solution and frontend build; the orchestrator re-locks the contracts and wave-12-V1 may dispatch. If any item needs a schema migration, it is not made: the builder stops and reports."
+    acceptance_criteria_refs: []
+
   - workpiece_id: "WP-12-01"
     title: "Rendered Performance & Core Web Vitals Pipeline — Lab Probe, Budgets, Coverage, Composition"
     phase_id: "phase-12"
@@ -942,11 +1036,11 @@ workpieces:
   # WP-12-16 lists (in its own wave, so no within-wave overlap), depends on all build
   # workpieces of its slice, and registers/mounts ONLY its slice's engines and surfaces.
   - workpiece_id: "WP-12-17"
-    title: "Slice V1 Wiring — Performance/Accessibility/Security Registration & Surface Mounting"
+    title: "Slice V1 Wiring — Performance/Accessibility/Security/Robots Registration, Crawl-Input Surface Mounting"
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V1W"
-    depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03"]
+    depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20"]
     context_files:
       - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
@@ -959,11 +1053,16 @@ workpieces:
       - { id: "CAP-C-082", baseline_state: "unwired" }          # lab CWV made reachable end to end
       - { id: "CAP-D1-103", baseline_state: "unwired" }         # colour contrast from rendered styles
       - { id: "CAP-D2-111", baseline_state: "missing_engine" }  # HTTPS usage rule wired
+      - { id: "CAP-A-006", baseline_state: "partial" }           # robots policy/status made reachable end to end
+      - { id: "CAP-A-X05", baseline_state: "unwired" }           # list-bounded start wire made reachable
+      - { id: "CAP-J-X02", baseline_state: "missing_ui" }        # governance unreachable verdict surfaced
     ui_surfaces: ["UI-04", "UI-12", "UI-13", "UI-16"]
-    fixture_traps: ["live-websocket", "script-injected-content", "missing-alt", "mixed-content"]
+    fixture_traps: ["live-websocket", "script-injected-content", "missing-alt", "mixed-content", "robots-blocked", "orphan"]
     contract_tests:
       - payload: "slice-V1 specialist surfaces (Performance, Accessibility) reachable and rendering fixture data"
         test: "Flow4SliceV1SurfaceReachabilityTests (harness UI walker)"
+      - payload: "UI-04 crawl inputs (sitemap seeds, List Mode panel, robots policy selector) mapped to the amended wire and reaching the engine"
+        test: "CrawlInputSurfaceWireTests"
     owned_paths:
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Host\\Execution\\"
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Host\\Composition\\"
@@ -975,12 +1074,14 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\index.ts"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\specialist\\index.ts"
     deliverables:
-      - "Slice V1 DI/pipeline registration only: lab CWV/performance probe, budgets and coverage/composition (WP-12-01), accessibility rule family (WP-12-02), security rule family (WP-12-03)"
-      - "Slice V1 UI mounting only: Performance and Accessibility specialist entries (UI-16) with URL-detail drill-ins (UI-13), issue-explorer categories (UI-12) and the accessibility rule-set configuration tab (UI-04); no V2/V3 surface is mounted here. The WAF specialist entry (UI-16) is built by WP-12-08 (slice V2) and mounted at wave-12-V2W by WP-12-18"
+      - "Slice V1 DI/pipeline registration only: lab CWV/performance probe, budgets and coverage/composition (WP-12-01), accessibility rule family (WP-12-02), security rule family (WP-12-03), robots resilience policy + last-good robots artifact reader + governance unreachable verdict + sitemap fallback call site (WP-12-19)"
+      - "Slice V1 crawl-input wiring: configured sitemap seeds passed from the persisted configuration to the engine's sitemap ingestor, the list-bounded start-wire flag consumed by the engine, and the robots policy member reaching the robots cache (WP-12-20's UI feeds these through the amended contracts)"
+      - "Slice V1 UI mounting only: Performance and Accessibility specialist entries (UI-16) with URL-detail drill-ins (UI-13), issue-explorer categories (UI-12), the accessibility rule-set configuration tab (UI-04) and the UI-04 crawl-input controls (sitemap-seeds field on Directives, List Mode panel on Scope, robots policy selector); no V2/V3 surface is mounted here. The WAF specialist entry (UI-16) is built by WP-12-08 (slice V2) and mounted at wave-12-V2W by WP-12-18"
     verification_commands:
       - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln"
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-12,UI-13,UI-16"
-    done_when: "UI walker reaches every slice-V1 surface (UI-04, UI-12, UI-13, UI-16 — Performance and Accessibility specialist entries) with real fixture data (no placeholders); the WAF specialist entry (UI-16) is mounted and walked at wave-12-V2W by WP-12-18; /__fixture/requests nonGet == []."
+      - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --mode http --traps robots-blocked,orphan"
+    done_when: "UI walker reaches every slice-V1 surface (UI-04, UI-12, UI-13, UI-16 — Performance and Accessibility specialist entries plus the UI-04 crawl-input controls) with real fixture data (no placeholders); the robots fixture cases pass (robots-blocked plus the CR-032 duplicate-group and 503 controls) with /__fixture/requests nonGet == []; the WAF specialist entry (UI-16) is mounted and walked at wave-12-V2W by WP-12-18."
     acceptance_criteria_refs: []
 
   - workpiece_id: "WP-12-18"
@@ -1025,3 +1126,115 @@ workpieces:
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20"
     done_when: "UI walker reaches every slice-V2 surface (UI-04, UI-06, UI-07, UI-12, UI-13, UI-14, UI-15, UI-16, UI-17, UI-19, UI-20) with real fixture data (no placeholders), including the UI-16 WAF specialist entry showing detection rows from WP-12-03's data; the user-dictionary settings section (UI-21) is walked at wave-12-V3W by WP-12-16; /__fixture/requests nonGet == []."
     acceptance_criteria_refs: []
+
+  # D-041 ruling (6) fixture cases (a second "User-agent: *" group and a robots 503
+  # control) are owner-approved in CR-032 but not yet present in app/tests/fixture-site;
+  # they must land (expected-results sign-off already given) before WP-12-19's done_when
+  # and the WP-12-17 smoke walk can pass. The plan assigns no builder that fixture path.
+  - workpiece_id: "WP-12-19"
+    title: "Robots Resilience — Status Mapping, Unreachable Policy, Duplicate Groups, Last-Good & Sitemap Fallback; Governance Unreachable Verdict"
+    phase_id: "phase-12"
+    status: "pending"
+    parallel_group: "wave-12-V1"
+    depends_on_workpieces: ["WP-12-A1"]
+    context_files:
+      - "E:\\Crawlforge\\architecture\\03-crawl-engine\\01-limits-and-aimd-politeness.md"
+      - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\06-ai-geo-and-martech-auditing.md"
+      - "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
+      - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
+    architecture_sections:
+      - file: "E:\\Crawlforge\\architecture\\03-crawl-engine\\01-limits-and-aimd-politeness.md"
+        sections: ["4.4", "4.4.1"]
+      - file: "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\06-ai-geo-and-martech-auditing.md"
+        sections: ["13.2"]
+      - file: "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
+        sections: ["5.1"]
+      - file: "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
+        sections: ["1", "2"]
+    capabilities:
+      - { id: "CAP-A-006", baseline_state: "partial" }
+      - { id: "CAP-A-008", baseline_state: "missing_engine" }
+      - { id: "CAP-J-X02", baseline_state: "missing_ui" }
+    ui_surfaces: ["UI-16"]
+    fixture_traps: ["robots-blocked"]
+    contract_tests:
+      - payload: "robots fetch outcome -> parsed document vs unreachable state (status/error + first-unreachable time): 4xx except 429 = no robots.txt, 5xx/429/network = unreachable, never a permissive empty document"
+        test: "RobotsStatusMappingConformanceTests"
+      - payload: "duplicate user-agent groups merged before selection, consumed by crawl decisions, crawl-delay, robots-block findings and the governance matrix"
+        test: "RobotsGroupMergeConformanceTests"
+      - payload: "real unreachable robots state -> governance matrix verdict 'unreachable' (status/error + time, no per-bot prediction)"
+        test: "GovernanceUnreachableVerdictConformanceTests"
+      - payload: "persisted ContentArtifactKind.RobotsTxt on a materialized /robots.txt url_record -> last-good lookup (30-day window, copy date recorded)"
+        test: "RobotsArtifactLastGoodConformanceTests"
+      - payload: "sitemap fallback sources (last-good robots Sitemap lines + /sitemap.xml + /sitemap_index.xml) -> real sitemap ingestor"
+        test: "SitemapFallbackConformanceTests"
+    reopens:
+      - workpiece_id: "WP-02-01"
+        evidence: "probe-2 robots-blocked partial: disallowed URLs not fetched but blockReason null and no finding; unreachable robots cached as a permissive empty document; duplicate user-agent groups not merged"
+    owned_paths:
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Politeness\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Sitemaps\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Politeness\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Sitemaps\\"
+    deliverables:
+      - "Status mapping per §4.4.1: 200 parsed; 4xx except 429 = no robots.txt; 5xx, 429 and network errors = unreachable with status/error + first-unreachable timestamp and no permissive empty document; 429 Retry-After honoured within the bounds"
+      - "Duplicate user-agent groups merged per RFC 9309 §2.2.1 everywhere SelectGroup is used (crawl decisions, crawl-delay, RobotsBlockFindingFactory, governance matrix)"
+      - "Crawl-and-flag default: bounded pre-crawl back-off (3 retries, 1 s/2 s/4 s, at most 7 s added), Critical indexability.robots-unreachable finding carrying status/error and the unreachable window, one bot-specific browser-UA probe (diagnostic only), last-good robots.txt only within 30 days with the copy date recorded (else no rules and the audit marked run without robots rules), sitemap fallback (last-good Sitemap lines + /sitemap.xml + /sitemap_index.xml), during-crawl recovery at most once per 60 s applying rules from recovery and flagging already-crawled disallowed URLs"
+      - "skip-host strict policy driven by the per-configuration robots policy member; crawl-and-flag remains the default"
+      - "Robots body persisted as ContentArtifactKind.RobotsTxt attached to a materialized /robots.txt url_record; the governance matrix reports the first-class 'unreachable' verdict with status/error and time"
+      - "AIMD and the robots crawl-delay floor apply throughout, including retries and recovery probes"
+    verification_commands:
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests --filter \"FullyQualifiedName~Politeness|FullyQualifiedName~Sitemaps\""
+    done_when: "New fixture-site cases prove it end to end (D-041 ruling 6): the second User-agent group blocks the linked page under the newly disallowed path, and the robots 503 control yields crawl-and-flag behaviour (Critical indexability.robots-unreachable with status and window; last-good only within 30 days with the copy date; otherwise the audit is marked run without robots rules; sitemap fallback still finds the fixture sitemap) with /__fixture/requests nonGet == []; contract-conformance tests feed real producer output into real consumers; the governance matrix reports 'unreachable' with status/error and time."
+    acceptance_criteria_refs: [49]
+
+  - workpiece_id: "WP-12-20"
+    title: "Crawl Inputs in Project Setup — Sitemap Seeds, List Mode Panel, Robots Policy Selector & Start-Wire Mapping"
+    phase_id: "phase-12"
+    status: "pending"
+    parallel_group: "wave-12-V1"
+    depends_on_workpieces: ["WP-12-A1"]
+    context_files:
+      - "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
+      - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
+      - "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\01-rest-api-contract.md"
+      - "E:\\Crawlforge\\architecture\\03-crawl-engine\\01-limits-and-aimd-politeness.md"
+    architecture_sections:
+      - file: "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
+        sections: ["5.1", "10.2"]
+      - file: "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
+        sections: ["1", "4"]
+      - file: "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\01-rest-api-contract.md"
+        sections: ["10.2"]
+      - file: "E:\\Crawlforge\\architecture\\03-crawl-engine\\01-limits-and-aimd-politeness.md"
+        sections: ["4.4.1"]
+    capabilities:
+      - { id: "CAP-A-X05", baseline_state: "unwired" }
+      - { id: "CAP-A-008", baseline_state: "missing_engine" }
+      - { id: "CAP-A-006", baseline_state: "partial" }
+    ui_surfaces: ["UI-04"]
+    fixture_traps: ["robots-blocked", "orphan"]
+    contract_tests:
+      - payload: "sitemap-seeds field on UI-04 Directives -> crawl_configurations.scope_rules_json -> engine sitemap ingestor ConfiguredSitemapSeeds (real producer->consumer)"
+        test: "SitemapSeedsWireConformanceTests"
+      - payload: "List Mode panel (file picker .txt/.csv, clipboard paste, preview with per-line diagnostics, list-only/list-bounded selector) -> audit-start wire list-bounded flag"
+        test: "ListModeStartWireConformanceTests"
+      - payload: "robots policy selector (crawl-and-flag | skip-host) -> behaviour document member -> robots cache policy"
+        test: "RobotsPolicyConfigConformanceTests"
+    reopens:
+      - workpiece_id: "WP-09-07"
+        evidence: "UI-04 configuration editor has no sitemap-seeds field, no List Mode panel and no robots policy selector; configured sitemap seeds never reach the engine and the start wire is list-only"
+    owned_paths:
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\project\\"
+      - "E:\\Crawlforge\\app\\tests\\frontend\\project\\"
+    deliverables:
+      - "UI-04 Directives: sitemap-seeds field (add/edit/remove, validation, persisted in crawl_configurations.scope_rules_json)"
+      - "UI-04 Scope: List Mode panel per §10.2 (file picker .txt/.csv with configurable URL column and header detection, clipboard paste, preview with bounded per-line diagnostics, list-only/list-bounded selector mapped to the start wire)"
+      - "Robots policy selector (crawl-and-flag default | skip-host strict) on the configuration surface"
+      - "Wire mapping from the UI-04 inputs to the amended contracts; the engine call-site fix (configured sitemap seeds reaching the engine) is handed to WP-12-17, which owns Host/Execution"
+    verification_commands:
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npm run typecheck"
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
+      - "cd E:\\Crawlforge\\app && npm run test -- --run tests/frontend/project"
+    done_when: "Proven through the UI against the fixture site: a sitemap seed configured in UI-04 Directives is used by the audit (the fixture-sitemap-only page is discovered), a pasted or uploaded URL list runs in list-only and list-bounded modes with per-line diagnostics for malformed entries, and the robots policy selector changes the unreachable-host behaviour (crawl-and-flag vs skip-host) on the 503 fixture control; the configuration round-trips through the real write and read paths."
+    acceptance_criteria_refs: [43, 49]
