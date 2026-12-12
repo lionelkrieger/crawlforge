@@ -4,8 +4,8 @@
   "configurationId": "1",
   "state": "completed",
   "phase": "finalizing",
-  "startedAt": "2026-12-02T07:54:19.843597\u002B00:00",
-  "completedAt": "2026-12-02T07:54:58.3054342\u002B00:00",
+  "startedAt": "2026-12-12T14:23:45.5825311\u002B00:00",
+  "completedAt": "2026-12-12T14:24:20.3698234\u002B00:00",
   "counters": {
     "queued": 134,
     "fetched": 132,
@@ -13,9 +13,10 @@
     "blocked": 0,
     "wafBlocked": 0
   },
-  "elapsedSeconds": 38.462,
-  "throughputPerSecond": 3.432,
-  "estimatedRemainderSeconds": 39.045,
+  "elapsedSeconds": 34.787,
+  "throughputPerSecond": 3.794,
+  "estimatedRemainderSeconds": 35.314,
   "errorMessage": null,
-  "renderBrowser": null
+  "renderBrowser": null,
+  "runWithoutRobotsRules": null
 }

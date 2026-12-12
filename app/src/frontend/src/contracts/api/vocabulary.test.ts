@@ -21,8 +21,10 @@ import {
   DISCOVERY_SOURCE_WIRE_VALUES,
   FINDING_RULE_KEYS,
   FINDING_RULE_KEY_VALUES,
+  GOVERNANCE_VERDICT_WIRE_VALUES,
   INDEXABILITY_FLAG_BITS,
   PATTERN_CAPTURE_WIRE_VALUES,
+  ROBOTS_UNREACHABLE_POLICY_WIRE_VALUES,
   WAF_CHALLENGE_CLASS_WIRE_VALUES,
   hasIndexabilityFlag,
   isAuditCategoryMember,
@@ -32,8 +34,10 @@ import {
   isConsentStateWire,
   isContentArtifactKindWire,
   isDiscoverySourceWire,
+  isGovernanceVerdictWire,
   isKnownFindingRuleKey,
   isPatternCaptureWire,
+  isRobotsUnreachablePolicyWire,
   isSearchIndexableFlagSet,
   isWafChallengeClassWire
 } from './vocabulary';
@@ -43,7 +47,7 @@ import type {
   ConfigurationUpdateRequest,
   ConsentStates
 } from './projects';
-import type { AuditSummary, RenderBrowser, UrlArtifactsResponse, UrlRecordSummary } from './audits';
+import type { AuditDetail, AuditStartRequest, AuditSummary, RenderBrowser, UrlArtifactsResponse, UrlRecordSummary } from './audits';
 import type { RenderTestResponse, RenderedNetworkEntry } from './tools';
 
 describe('AuditCategory mirror (WP-10-A1)', () => {
@@ -146,7 +150,7 @@ describe('capture-mode vocabularies (§5.6.1)', () => {
 
   it('appends the network-waterfall, console-log and navigation-inventory artifact kinds without moving baseline kinds', () => {
     expect(CONTENT_ARTIFACT_KIND_WIRE_VALUES).toEqual([
-      'body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory'
+      'body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory', 'robotstxt'
     ]);
     expect(isContentArtifactKindWire('networkwaterfall')).toBe(true);
     expect(isContentArtifactKindWire('rendereddom')).toBe(true);
@@ -154,6 +158,9 @@ describe('capture-mode vocabularies (§5.6.1)', () => {
     // WP-11-A1 (D-028 R3): non-crawlable navigation inventory (§5.6.4/§7.19).
     expect(isContentArtifactKindWire('navigationinventory')).toBe(true);
     expect(isContentArtifactKindWire('navigation-inventory')).toBe(false);
+    // WP-12-A1 (D-041/CR-032): fetched robots.txt body (§4.4.1).
+    expect(isContentArtifactKindWire('robotstxt')).toBe(true);
+    expect(isContentArtifactKindWire('robots-txt')).toBe(false);
   });
 });
 
@@ -264,7 +271,7 @@ describe('FindingRuleKeys mirror (gap 6 + CR-029/CR-030 + phase 10 + phase 11 si
     expect(FINDING_RULE_KEYS.WafChallengeDetected).toBe('waf-challenge-detected');
     expect(FINDING_RULE_KEYS.RedirectMatrixPass).toBe('redirect-matrix.pass');
     expect(FINDING_RULE_KEYS.HreflangHeaderHtmlConflict).toBe('hreflang.header-html-conflict');
-    expect(FINDING_RULE_KEY_VALUES).toHaveLength(69);
+    expect(FINDING_RULE_KEY_VALUES).toHaveLength(70);
     expect(new Set(FINDING_RULE_KEY_VALUES).size).toBe(FINDING_RULE_KEY_VALUES.length);
   });
 
@@ -471,5 +478,71 @@ describe('rendered-artifact mirrors (WP-10-A2, D-023)', () => {
     expect(response.consoleMessages?.[0].level).toBe('warn');
     expect(response.networkWaterfall?.[0].statusCode).toBe(200);
     expect(response.renderBrowser?.product).toBe('Chrome');
+  });
+});
+describe('robots resilience and crawl-input mirrors (WP-12-A1, D-041/CR-032)', () => {
+  it('appends the unreachable governance verdict and locks the policy tokens', () => {
+    // C# mirror: GovernanceVerdict.Unreachable appended after deny = 2.
+    expect(GOVERNANCE_VERDICT_WIRE_VALUES).toEqual(['unspecified', 'allow', 'deny', 'unreachable']);
+    expect(isGovernanceVerdictWire('unreachable')).toBe(true);
+    expect(isGovernanceVerdictWire('blocked')).toBe(false);
+    expect(ROBOTS_UNREACHABLE_POLICY_WIRE_VALUES).toEqual(['crawl-and-flag', 'skip-host']);
+    expect(isRobotsUnreachablePolicyWire('crawl-and-flag')).toBe(true);
+    expect(isRobotsUnreachablePolicyWire('skip-host')).toBe(true);
+    expect(isRobotsUnreachablePolicyWire('crawlandflag')).toBe(false);
+  });
+
+  it('mirrors indexability.robots-unreachable in the finding rule keys', () => {
+    expect(FINDING_RULE_KEYS.IndexabilityRobotsUnreachable).toBe('indexability.robots-unreachable');
+    expect(isKnownFindingRuleKey('indexability.robots-unreachable')).toBe(true);
+  });
+
+  it('accepts robotsPolicy and sitemapSeeds on configuration read/create/update', () => {
+    const fields = { robotsPolicy: 'skip-host', sitemapSeeds: ['http://127.0.0.1:47311/sitemap.xml'] } as const;
+    const create: ConfigurationCreateRequest = { name: 'robots', startUrls: ['http://127.0.0.1:47311/'], ...fields };
+    const update: ConfigurationUpdateRequest = { robotsPolicy: 'crawl-and-flag', sitemapSeeds: [] };
+    const read = { robotsPolicy: 'skip-host', sitemapSeeds: ['http://127.0.0.1:47311/sitemap.xml'] } as Pick<AuditConfiguration, 'robotsPolicy' | 'sitemapSeeds'>;
+    expect(create.robotsPolicy).toBe('skip-host');
+    expect(update.sitemapSeeds).toEqual([]);
+    expect(read.sitemapSeeds?.[0]).toBe('http://127.0.0.1:47311/sitemap.xml');
+
+    // Absent members preserve the stored/default behaviour.
+    const defaults: ConfigurationUpdateRequest = {};
+    expect(defaults.robotsPolicy).toBeUndefined();
+    expect(defaults.sitemapSeeds).toBeUndefined();
+  });
+
+  it('accepts listBounded on audit start and runWithoutRobotsRules on audit detail', () => {
+    const start: AuditStartRequest = {
+      configurationId: 'config-1',
+      urlList: ['http://127.0.0.1:47311/'],
+      listBounded: true
+    };
+    expect(start.listBounded).toBe(true);
+
+    const summary: AuditSummary = {
+      id: 'audit-1',
+      projectId: 'project-1',
+      configurationId: 'config-1',
+      state: 'completed',
+      phase: 'finished',
+      startedAt: '2026-12-12T10:00:00Z',
+      completedAt: '2026-12-12T10:01:00Z',
+      counters: { queued: 0, fetched: 1, error: 0, blocked: 0 }
+    };
+    const detail: AuditDetail = {
+      ...summary,
+      elapsedSeconds: 60,
+      throughputPerSecond: 0.0167,
+      estimatedRemainderSeconds: null,
+      runWithoutRobotsRules: true
+    };
+    expect(detail.runWithoutRobotsRules).toBe(true);
+
+    // Baseline rows stay valid without the additive members.
+    const baseline: AuditDetail = { ...summary, elapsedSeconds: 1, throughputPerSecond: 1, estimatedRemainderSeconds: null };
+    expect(baseline.runWithoutRobotsRules).toBeUndefined();
+    const baselineStart: AuditStartRequest = { configurationId: 'config-1' };
+    expect(baselineStart.listBounded).toBeUndefined();
   });
 });

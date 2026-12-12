@@ -15,7 +15,16 @@ public sealed record AuditCountersWire(long Queued, long Fetched, long Error, lo
 /// <param name="LimitOverrides">Optional per-audit limit overrides.</param>
 /// <param name="UrlList">Additive: explicit URL list for list-mode ingestion.</param>
 /// <param name="ListMode">Additive: enable list-mode semantics.</param>
-public sealed record AuditStartRequest(string ConfigurationId, CrawlLimitsWire? LimitOverrides, IReadOnlyList<string>? UrlList, bool? ListMode);
+public sealed record AuditStartRequest(string ConfigurationId, CrawlLimitsWire? LimitOverrides, IReadOnlyList<string>? UrlList, bool? ListMode)
+{
+    /// <summary>
+    /// Additive (WP-12-A1, D-041/CR-032): list-mode discovery selector (§10.2).
+    /// True = list-bounded (discovery runs, off-list URLs are skipped); false =
+    /// list-only (the baseline); null/absent = list-only. Requires a URL list.
+    /// Persisted in the existing <c>configuration_snapshot_json</c> column.
+    /// </summary>
+    public bool? ListBounded { get; init; }
+}
 
 /// <summary>Audit start response; progress flows over the hub.</summary>
 /// <param name="AuditId">New audit identifier.</param>
@@ -93,6 +102,14 @@ public sealed record AuditDetailWire(
     /// non-rendered audit or when only one persisted value is available.
     /// </summary>
     public RenderBrowserWire? RenderBrowser { get; init; }
+
+    /// <summary>
+    /// Additive (WP-12-A1, D-041/CR-032): true when the audit ran without robots
+    /// rules (robots.txt unreachable and no last-good copy within 30 days,
+    /// §4.4.1). Projected from the <c>runWithoutRobotsRules</c> snapshot marker;
+    /// null/absent = robots rules were applied normally.
+    /// </summary>
+    public bool? RunWithoutRobotsRules { get; init; }
 }
 
 /// <summary>Lifecycle transition response.</summary>

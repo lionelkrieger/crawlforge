@@ -82,6 +82,13 @@ public enum GovernanceVerdict
 
     /// <summary>Access is denied for this agent/scope/purpose.</summary>
     Deny = 2,
+
+    /// <summary>Additive (WP-12-A1, D-041/CR-032): the host's robots.txt was
+    /// unreachable (5xx, 429 or a network error; FS-CRAWL-001 §4.4.1), so no
+    /// per-bot allow/deny prediction is made from an empty document. The row's
+    /// evidence carries the status code or error and the first-unreachable
+    /// timestamp (FS-CRAWL-002 §13.2).</summary>
+    Unreachable = 3,
 }
 
 /// <summary>

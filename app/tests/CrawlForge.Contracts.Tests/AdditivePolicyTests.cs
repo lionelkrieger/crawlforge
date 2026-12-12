@@ -352,6 +352,24 @@ public class AdditivePolicyTests
         Assert.True(violations.Count == 0, "Non-int enums: " + string.Join("; ", violations));
     }
 
+    [Fact]
+    public void AdditiveVocabularyMembersAreAppendedNeverInserted()
+    {
+        // WP-12-A1 (D-041/CR-032): ContentArtifactKind.RobotsTxt,
+        // GovernanceVerdict.Unreachable and the indexability.robots-unreachable
+        // rule key are appends: no parent member is renamed, repurposed or
+        // renumbered, and the new members are the highest values.
+        Assert.Equal((int)Enums.ContentArtifactKind.RobotsTxt, Enum.GetValues<Enums.ContentArtifactKind>().Select(kind => (int)kind).Max());
+        Assert.Equal((int)Enums.GovernanceVerdict.Unreachable, Enum.GetValues<Enums.GovernanceVerdict>().Select(verdict => (int)verdict).Max());
+        Assert.Single(Enum.GetValues<Enums.ContentArtifactKind>(), kind => (int)kind == (int)Enums.ContentArtifactKind.RobotsTxt);
+        Assert.Single(Enum.GetValues<Enums.GovernanceVerdict>(), verdict => (int)verdict == (int)Enums.GovernanceVerdict.Unreachable);
+
+        // The new rule key is distinct from the existing robots-blocked key and
+        // keeps the indexability category prefix.
+        Assert.NotEqual(Constants.FindingRuleKeys.IndexabilityRobotsBlocked, Constants.FindingRuleKeys.IndexabilityRobotsUnreachable);
+        Assert.StartsWith("indexability.", Constants.FindingRuleKeys.IndexabilityRobotsUnreachable, StringComparison.Ordinal);
+    }
+
     private static UrlRecordDto NewBaselineUrlRecord() => new(
         Id: 1,
         AuditId: 1,

@@ -45,6 +45,14 @@ public enum ContentArtifactKind
     /// that change route/state without a crawlable &lt;a href&gt;. The producer is
     /// WP-11-02/05; the read route is audits.getNavigationInventory (UI-12/13).</summary>
     NavigationInventory = 5,
+
+    /// <summary>Additive (WP-12-A1, D-041/CR-032): the fetched robots.txt body
+    /// (FS-CRAWL-001 §4.4.1). One raw body per host, attached to a materialized
+    /// <c>/robots.txt</c> url_record (content_artifacts.url_id is NOT NULL with a
+    /// foreign key to url_records, so no nullable url or dedicated table is
+    /// introduced). The producer is the robots resilience workpiece (WP-12-19);
+    /// the consumer is the last-good robots lookup (30-day window).</summary>
+    RobotsTxt = 6,
 }
 
 /// <summary>

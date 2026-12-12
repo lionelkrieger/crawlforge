@@ -196,8 +196,10 @@ export function isDiscoverySourceWire(value: unknown): value is DiscoverySourceW
  * one JSON array per URL (§5.6.2).
  * WP-11-A1 (D-028 R3) appends navigationinventory: the non-crawlable navigation
  * inventory, one JSON array of rows per URL (§5.6.4/§7.19; CAP-A-X17).
+ * WP-12-A1 (D-041/CR-032) appends robotstxt: the fetched robots.txt body
+ * attached to a materialized /robots.txt URL record (§4.4.1).
  */
-export const CONTENT_ARTIFACT_KIND_WIRE_VALUES = ['body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory'] as const;
+export const CONTENT_ARTIFACT_KIND_WIRE_VALUES = ['body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory', 'robotstxt'] as const;
 
 /** Content-store artifact kind wire value. */
 export type ContentArtifactKindWire = (typeof CONTENT_ARTIFACT_KIND_WIRE_VALUES)[number];
@@ -205,6 +207,42 @@ export type ContentArtifactKindWire = (typeof CONTENT_ARTIFACT_KIND_WIRE_VALUES)
 /** Narrows an unknown wire value to a known ContentArtifactKind wire value. */
 export function isContentArtifactKindWire(value: unknown): value is ContentArtifactKindWire {
   return typeof value === 'string' && (CONTENT_ARTIFACT_KIND_WIRE_VALUES as readonly string[]).includes(value);
+}
+
+// ── GovernanceVerdict (governance_matrix.verdict; FS-CRAWL-002 §13.2) ───────
+
+/**
+ * Mirror of CrawlForge.Contracts.Enums.GovernanceVerdict. WP-12-A1 (D-041/CR-032)
+ * appends unreachable: the host's robots.txt was unreachable, so the matrix
+ * states status/error and time and makes no per-bot allow/deny prediction.
+ * Existing values are frozen.
+ */
+export const GOVERNANCE_VERDICT_WIRE_VALUES = ['unspecified', 'allow', 'deny', 'unreachable'] as const;
+
+/** GovernanceVerdict wire value (governance matrix rows). */
+export type GovernanceVerdictWire = (typeof GOVERNANCE_VERDICT_WIRE_VALUES)[number];
+
+/** Narrows an unknown wire value to a known GovernanceVerdict wire value. */
+export function isGovernanceVerdictWire(value: unknown): value is GovernanceVerdictWire {
+  return typeof value === 'string' && (GOVERNANCE_VERDICT_WIRE_VALUES as readonly string[]).includes(value);
+}
+
+// ── RobotsUnreachablePolicy (§4.4.1; behavior document member) ──────────────
+
+/**
+ * Mirror of CrawlForge.Contracts.Enums.RobotsUnreachablePolicy: the
+ * `robotsPolicy` member of the configuration behavior document. Absent/null
+ * preserves the crawl-and-flag default; skip-host is the strict RFC 9309
+ * §2.3.1.4 behaviour for sites the user does not own.
+ */
+export const ROBOTS_UNREACHABLE_POLICY_WIRE_VALUES = ['crawl-and-flag', 'skip-host'] as const;
+
+/** RobotsUnreachablePolicy wire value. */
+export type RobotsUnreachablePolicyWire = (typeof ROBOTS_UNREACHABLE_POLICY_WIRE_VALUES)[number];
+
+/** Narrows an unknown wire value to a known RobotsUnreachablePolicy wire value. */
+export function isRobotsUnreachablePolicyWire(value: unknown): value is RobotsUnreachablePolicyWire {
+  return typeof value === 'string' && (ROBOTS_UNREACHABLE_POLICY_WIRE_VALUES as readonly string[]).includes(value);
 }
 
 // ── IndexabilityFlags (url_records indexability bitmask; CR-024) ────────────
@@ -325,7 +363,9 @@ export const FINDING_RULE_KEYS = {
   SpaHashRoute: 'spa.hash-route',
   RedirectClientSide: 'redirect.client-side',
   NavigationPostback: 'navigation.postback',
-  PerformanceViewstateWeight: 'performance.viewstate-weight'
+  PerformanceViewstateWeight: 'performance.viewstate-weight',
+  // WP-12-A1 (D-041/CR-032): robots resilience (§4.4.1).
+  IndexabilityRobotsUnreachable: 'indexability.robots-unreachable'
 } as const;
 
 /** FindingRuleKeys member name (mirror of the C# constant identifier). */

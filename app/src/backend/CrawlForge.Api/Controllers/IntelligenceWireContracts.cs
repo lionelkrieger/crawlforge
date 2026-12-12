@@ -167,7 +167,33 @@ public sealed record LlmsTxtValidationWire(string Host, string Url, bool Present
 /// <param name="RobotsTxtAllowed">Robots verdict, when established.</param>
 /// <param name="LlmsTxtAllowed">llms.txt verdict, when established.</param>
 /// <param name="Notes">Human-readable notes.</param>
-public sealed record BotGovernanceRowWire(string BotName, string? Host, bool Allowed, bool? RobotsTxtAllowed, bool? LlmsTxtAllowed, string? Notes);
+public sealed record BotGovernanceRowWire(string BotName, string? Host, bool Allowed, bool? RobotsTxtAllowed, bool? LlmsTxtAllowed, string? Notes)
+{
+    /// <summary>
+    /// Additive (WP-12-A1, D-041/CR-032): the full governance verdict vocabulary
+    /// (unspecified/allow/deny/unreachable). Present when the producer recorded a
+    /// verdict; <c>allowed</c> stays the frozen boolean projection.
+    /// </summary>
+    public string? Verdict { get; init; }
+
+    /// <summary>
+    /// Additive (WP-12-A1, D-041/CR-032): robots.txt fetch status code when the
+    /// verdict is <c>unreachable</c> (5xx/429); null when no status is known.
+    /// </summary>
+    public int? StatusCode { get; init; }
+
+    /// <summary>
+    /// Additive (WP-12-A1, D-041/CR-032): network error text when the verdict is
+    /// <c>unreachable</c> and no status code was received; null otherwise.
+    /// </summary>
+    public string? Error { get; init; }
+
+    /// <summary>
+    /// Additive (WP-12-A1, D-041/CR-032): first-unreachable timestamp when the
+    /// verdict is <c>unreachable</c>; null otherwise.
+    /// </summary>
+    public DateTimeOffset? ObservedAt { get; init; }
+}
 
 /// <summary>POST /api/audits/{id}/redirect-matrix request.</summary>
 /// <param name="Rows">Migration mapping rows.</param>

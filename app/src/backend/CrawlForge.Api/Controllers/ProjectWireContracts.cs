@@ -276,6 +276,11 @@ public sealed record ConfigurationSummaryWire(string Id, string ProjectId, strin
 /// <param name="RedirectChecks">Additive (WP-10-A1, CR-029): inappropriate-redirect toggles; null = all four on.</param>
 /// <param name="HashRouteMode">Additive (WP-11-A1, D-028 R4): SPA hash-route mode (§7.19); null = off (default).</param>
 /// <param name="ClickDiscovery">Additive (WP-11-A1, D-028 R4): click-discovery settings (§5.6.4); null = not configured.</param>
+/// <param name="RobotsPolicy">Additive (WP-12-A1, D-041/CR-032): unreachable-robots.txt policy
+/// token (crawl-and-flag/skip-host) from the behavior document (§4.4.1); null = not configured
+/// (crawl-and-flag default).</param>
+/// <param name="SitemapSeeds">Additive (WP-12-A1, D-041/CR-032): configured sitemap seed URLs (§5.1)
+/// from the behavior document; null = none configured.</param>
 public sealed record AuditConfigurationWire(
     string Id,
     string ProjectId,
@@ -299,7 +304,9 @@ public sealed record AuditConfigurationWire(
     CaptureSettingsWire? CaptureSettings = null,
     RedirectCheckSettingsWire? RedirectChecks = null,
     bool? HashRouteMode = null,
-    ClickDiscoverySettingsWire? ClickDiscovery = null);
+    ClickDiscoverySettingsWire? ClickDiscovery = null,
+    string? RobotsPolicy = null,
+    IReadOnlyList<string>? SitemapSeeds = null);
 
 /// <summary>POST /api/projects/{id}/configurations — creation payload.</summary>
 /// <param name="Name">Configuration name (required).</param>
@@ -324,6 +331,11 @@ public sealed record AuditConfigurationWire(
 /// Persisted to the existing behavior document (<c>ScopeRulesJson</c>); no schema migration.</param>
 /// <param name="ClickDiscovery">Additive (WP-11-A1, D-028 R4): click-discovery settings (§5.6.4); absent/null = not
 /// configured. Persisted to the existing behavior document (<c>ScopeRulesJson</c>); no schema migration.</param>
+/// <param name="RobotsPolicy">Additive (WP-12-A1, D-041/CR-032): unreachable-robots policy token
+/// (crawl-and-flag/skip-host); absent/null = not configured (crawl-and-flag default). Persisted to
+/// the existing behavior document (<c>ScopeRulesJson</c>); no schema migration.</param>
+/// <param name="SitemapSeeds">Additive (WP-12-A1, D-041/CR-032): sitemap seed URLs (§5.1); absent/null = none.
+/// Persisted to the existing behavior document (<c>ScopeRulesJson</c>); no schema migration.</param>
 public sealed record ConfigurationCreateRequest(
     string Name,
     string? Description,
@@ -343,7 +355,9 @@ public sealed record ConfigurationCreateRequest(
     CaptureSettingsWire? CaptureSettings = null,
     RedirectCheckSettingsWire? RedirectChecks = null,
     bool? HashRouteMode = null,
-    ClickDiscoverySettingsWire? ClickDiscovery = null);
+    ClickDiscoverySettingsWire? ClickDiscovery = null,
+    string? RobotsPolicy = null,
+    IReadOnlyList<string>? SitemapSeeds = null);
 
 /// <summary>PUT /api/configurations/{id} — subset payload.</summary>
 /// <param name="Name">Optional name.</param>
@@ -372,6 +386,12 @@ public sealed record ConfigurationCreateRequest(
 /// persisted flag in the behavior document; null/omitted = unchanged (default off).</param>
 /// <param name="ClickDiscovery">Additive (WP-11-A1, D-028 R4): click-discovery settings (§5.6.4); non-null replaces
 /// the persisted document (absent knobs take engine defaults); null/omitted = unchanged.</param>
+/// <param name="RobotsPolicy">Additive (WP-12-A1, D-041/CR-032): unreachable-robots policy token
+/// (crawl-and-flag/skip-host); non-null replaces the persisted member; null/omitted = unchanged.
+/// Persisted to the existing behavior document (<c>ScopeRulesJson</c>); no schema migration.</param>
+/// <param name="SitemapSeeds">Additive (WP-12-A1, D-041/CR-032): sitemap seed URLs (§5.1); non-null replaces the
+/// persisted member (empty array clears it); null/omitted = unchanged. Persisted to the existing behavior
+/// document (<c>ScopeRulesJson</c>); no schema migration.</param>
 public sealed record ConfigurationUpdateRequest(
     string? Name,
     string? Description,
@@ -391,7 +411,9 @@ public sealed record ConfigurationUpdateRequest(
     CaptureSettingsWire? CaptureSettings = null,
     RedirectCheckSettingsWire? RedirectChecks = null,
     bool? HashRouteMode = null,
-    ClickDiscoverySettingsWire? ClickDiscovery = null);
+    ClickDiscoverySettingsWire? ClickDiscovery = null,
+    string? RobotsPolicy = null,
+    IReadOnlyList<string>? SitemapSeeds = null);
 
 /// <summary>Wire suppression scope.</summary>
 /// <param name="UrlId">Optional URL scope.</param>

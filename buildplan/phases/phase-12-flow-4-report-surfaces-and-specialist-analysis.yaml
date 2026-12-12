@@ -12,7 +12,7 @@
 # and WP-12-20 (crawl inputs) join wave-12-V1 and depend on it.
 phase_id: "phase-12"
 name: "Flow 4 — Report Surfaces and Specialist Analysis"
-status: "pending"
+status: "in_progress"
 # D-025(a): no longer waits for all of phase-11 — engines start beside it;
 # WP-12-12 keeps the workpiece-level wait on WP-11-05 (depends_on_workpieces_cross_phase).
 depends_on_phases: ["phase-08", "phase-09", "phase-10"]
@@ -166,7 +166,10 @@ workpieces:
   - workpiece_id: "WP-12-A1"
     title: "Contract Amendment — Robots Resilience Members, Governance Unreachable Verdict & Crawl-Input Carriers (D-041/CR-032)"
     phase_id: "phase-12"
-    status: "pending"
+    status: "completed"
+    assigned_agent: "lead"
+    started_at: "2026-12-12T13:32:29Z"
+    completed_at: "2026-12-12T14:27:54Z"
     parallel_group: "wave-12-V0"
     # D-025(c)/§11 fast track: additive members only, no migration. Runs alone; the
     # orchestrator holds new dispatch in the phase while it runs (WP-12-A1 re-locks the

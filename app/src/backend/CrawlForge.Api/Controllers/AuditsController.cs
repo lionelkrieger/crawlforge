@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using CrawlForge.Api.Hubs;
 using CrawlForge.Audit.Scoring;
 using CrawlForge.Contracts.Api;
+using CrawlForge.Contracts.Audit;
 using CrawlForge.Contracts.Common;
 using CrawlForge.Contracts.Crawl;
 using CrawlForge.Contracts.Entities;
@@ -231,6 +232,13 @@ public sealed class AuditsController : ApiControllerBase
             return ValidationError("List-mode audits require a URL list.", [new ApiFieldError("urlList", "Provide at least one URL when listMode is true.")]);
         }
 
+        // WP-12-A1 (D-041/CR-032): the additive list-bounded selector needs a list
+        // too (bounded = discovery runs but only listed URLs are enqueued, §10.2).
+        if (request.ListBounded == true && (request.UrlList is null || request.UrlList.Count == 0))
+        {
+            return ValidationError("List-bounded audits require a URL list.", [new ApiFieldError("urlList", "Provide at least one URL when listBounded is true.")]);
+        }
+
         if (request.UrlList is not null)
         {
             var fieldErrors = new List<ApiFieldError>();
@@ -309,6 +317,14 @@ public sealed class AuditsController : ApiControllerBase
             // Keep the frozen convention: absent = all enabled (the wire
             // projection carries null; the snapshot omits the member).
             snapshot.Remove("enabledCategories");
+        }
+
+        // WP-12-A1 (D-041/CR-032): the additive list-bounded selector is persisted
+        // in the EXISTING snapshot column (no new audit column); absent = list-only
+        // (the §10.2 baseline, ListSeedResolver).
+        if (request.ListBounded is { } listBounded)
+        {
+            snapshot[AuditSnapshotDocument.ListBounded] = listBounded;
         }
 
         audit = audit with

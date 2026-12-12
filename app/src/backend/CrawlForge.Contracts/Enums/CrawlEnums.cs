@@ -274,3 +274,26 @@ public enum LinkRelationFlags
     /// <summary>rel="canonical".</summary>
     Canonical = 64,
 }
+
+/// <summary>
+/// Policy applied when a host's robots.txt is unreachable (5xx, 429 or a
+/// network error; FS-CRAWL-001 §4.4.1, added by CR-032/D-041). Persisted as the
+/// additive <c>robotsPolicy</c> member of the configuration behaviour document
+/// (<c>crawl_configurations.scope_rules_json</c>) — no schema change; absent or
+/// null preserves <see cref="CrawlAndFlag"/>. Wire values: "crawl-and-flag"
+/// and "skip-host" (see <see cref="EnumWireNames"/>).
+/// </summary>
+public enum RobotsUnreachablePolicy
+{
+    /// <summary>Default: bounded pre-crawl retries, then crawl and raise the
+    /// Critical <c>indexability.robots-unreachable</c> finding (the audit-tool
+    /// behaviour, deliberately less strict than RFC 9309 §2.3.1.4).
+    /// Wire value: "crawl-and-flag".</summary>
+    CrawlAndFlag = 0,
+
+    /// <summary>Strict: do not crawl a host while its robots.txt is
+    /// unreachable (the RFC 9309 §2.3.1.4 behaviour), for sites the user does
+    /// not own. Recovery probes continue; a recovered host is crawled under
+    /// its rules. Wire value: "skip-host".</summary>
+    SkipHost = 1,
+}

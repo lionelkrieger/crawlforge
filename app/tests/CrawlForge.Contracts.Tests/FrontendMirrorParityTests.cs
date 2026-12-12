@@ -89,6 +89,28 @@ public class FrontendMirrorParityTests
         Assert.Equal(Enum.GetValues<ContentArtifactKind>().Select(EnumWireNames.ToWireValue), wire);
         // WP-11-A1 (D-028 R3): the navigation-inventory kind joins the frozen mirror.
         Assert.Contains("navigationinventory", wire);
+        // WP-12-A1 (D-041/CR-032): the fetched robots.txt body joins it too.
+        Assert.Contains("robotstxt", wire);
+    }
+
+    [Fact]
+    public void GovernanceVerdictMirrorMatchesTheBackendVocabulary()
+    {
+        // WP-12-A1 (D-041/CR-032): the governance verdict catalog mirrors the
+        // locked backend vocabulary; unreachable is the additive member.
+        string[] wire = ExtractConstArray(File.ReadAllText(VocabularyTs), "GOVERNANCE_VERDICT_WIRE_VALUES");
+        Assert.Equal(Enum.GetValues<GovernanceVerdict>().Select(EnumWireNames.ToWireValue), wire);
+        Assert.Contains("unreachable", wire);
+    }
+
+    [Fact]
+    public void RobotsUnreachablePolicyMirrorMatchesTheBackendVocabulary()
+    {
+        // WP-12-A1 (D-041/CR-032): the §4.4.1 policy tokens of the behavior
+        // document member robotsPolicy.
+        string[] wire = ExtractConstArray(File.ReadAllText(VocabularyTs), "ROBOTS_UNREACHABLE_POLICY_WIRE_VALUES");
+        Assert.Equal(Enum.GetValues<RobotsUnreachablePolicy>().Select(EnumWireNames.ToWireValue), wire);
+        Assert.Equal(["crawl-and-flag", "skip-host"], wire);
     }
 
     [Fact]
@@ -180,8 +202,31 @@ public class FrontendMirrorParityTests
     }
 
     [Fact]
-    public void ConsentSettingsWireShapeCarriesTheAdditiveBeaconPatterns()
+    public void WireShapesCarryTheAdditiveRobotsResilienceAndCrawlInputFields()
     {
+        // WP-12-A1 (D-041/CR-032): robotsPolicy + sitemapSeeds on the shared
+        // configuration shapes, listBounded on audit start, the
+        // runWithoutRobotsRules marker on audit detail, and the unreachable
+        // governance detail on the bot-governance row. All additive members.
+        string projects = File.ReadAllText(ProjectsTs);
+        Assert.Contains("readonly robotsPolicy?: RobotsUnreachablePolicyWire | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("readonly sitemapSeeds?: readonly string[] | null;", projects, StringComparison.Ordinal);
+        Assert.Contains("export interface RobotsResilienceConfigurationFields {", projects, StringComparison.Ordinal);
+        Assert.Contains("SiteTypeConfigurationFields, RobotsResilienceConfigurationFields {", projects, StringComparison.Ordinal);
+
+        string audits = File.ReadAllText(AuditsTs);
+        Assert.Contains("readonly listBounded?: boolean;", audits, StringComparison.Ordinal);
+        Assert.Contains("readonly runWithoutRobotsRules?: boolean | null;", audits, StringComparison.Ordinal);
+
+        string geo = File.ReadAllText(Path.Combine(ContractsDir, "geo.ts"));
+        Assert.Contains("readonly verdict?: GovernanceVerdictWire | null;", geo, StringComparison.Ordinal);
+        Assert.Contains("readonly statusCode?: number | null;", geo, StringComparison.Ordinal);
+        Assert.Contains("readonly error?: string | null;", geo, StringComparison.Ordinal);
+        Assert.Contains("readonly observedAt?: IsoTimestamp | null;", geo, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ConsentSettingsWireShapeCarriesTheAdditiveBeaconPatterns()    {
         // WP-10-A3 (D-027): the consent settings mirror gains the optional
         // beaconPatterns content member and the BeaconPattern interface; the two
         // existing bools are unchanged.

@@ -15,7 +15,7 @@
 
 import type { EntityId, IsoTimestamp } from '../common/primitives';
 import type { ListQuery } from '../common/pagination';
-import type { CaptureModeWire, ConsentStateWire, PatternCaptureWire } from './vocabulary';
+import type { CaptureModeWire, ConsentStateWire, PatternCaptureWire, RobotsUnreachablePolicyWire } from './vocabulary';
 
 /**
  * Crawl limit overrides. `null`/absent means unlimited — the Unlimited
@@ -321,11 +321,27 @@ export interface SiteTypeConfigurationFields {
 }
 
 /**
+ * Additive robots-resilience and crawl-input configuration fields
+ * (WP-12-A1, D-041/CR-032) shared by the configuration read/create/update wire
+ * shapes. Persisted to the EXISTING behavior document (`scopeRulesJson`) via
+ * the configuration write/read path — no schema migration. Absent/null
+ * preserves the stored value (robots policy defaults to crawl-and-flag; no
+ * sitemap seeds). Mirrors the additive AuditConfigurationWire members
+ * RobotsPolicy and SitemapSeeds.
+ */
+export interface RobotsResilienceConfigurationFields {
+  /** Unreachable-robots.txt policy (§4.4.1); null/absent = crawl-and-flag default. */
+  readonly robotsPolicy?: RobotsUnreachablePolicyWire | null;
+  /** Sitemap seed URLs expanded at crawl start (§5.1); null/absent = none configured. */
+  readonly sitemapSeeds?: readonly string[] | null;
+}
+
+/**
  * Full audit configuration. Fields compile the §5.1 configuration surface
  * referenced by the REST contract: seed URLs, limits, AIMD politeness,
  * rendering, robots handling — plus the additive extension settings.
  */
-export interface AuditConfiguration extends ConfigurationSummary, ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields {
+export interface AuditConfiguration extends ConfigurationSummary, ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields, RobotsResilienceConfigurationFields {
   /** Seed URLs for the crawl. */
   readonly startUrls: readonly string[];
   readonly limits: CrawlLimits;
@@ -338,7 +354,7 @@ export interface AuditConfiguration extends ConfigurationSummary, ExtensionSetti
 }
 
 /** POST /api/projects/{id}/configurations — configuration fields (project from path). */
-export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields {
+export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields, RobotsResilienceConfigurationFields {
   readonly name: string;
   readonly description?: string;
   readonly startUrls: readonly string[];
@@ -350,7 +366,7 @@ export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureCo
 }
 
 /** PUT /api/configurations/{id} — any subset of configuration fields. */
-export interface ConfigurationUpdateRequest extends ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields {
+export interface ConfigurationUpdateRequest extends ExtensionSettings, CaptureConfigurationFields, SiteTypeConfigurationFields, RobotsResilienceConfigurationFields {
   readonly name?: string;
   readonly description?: string | null;
   readonly startUrls?: readonly string[];

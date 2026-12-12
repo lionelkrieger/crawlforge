@@ -1,6 +1,6 @@
 [
   {
-    "receivedAt": "2026-12-02T07:54:20.3380552\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:46.1063443\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -12,16 +12,16 @@
       },
       "queued": 30,
       "phase": "crawling",
-      "elapsedSeconds": 0.483,
-      "throughputPerSecond": 2.071,
-      "estimatedRemainderSeconds": 14.969,
+      "elapsedSeconds": 0.511,
+      "throughputPerSecond": 1.958,
+      "estimatedRemainderSeconds": 15.835,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 2
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:21.3953732\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:47.1394881\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -33,16 +33,16 @@
       },
       "queued": 28,
       "phase": "crawling",
-      "elapsedSeconds": 1.268,
-      "throughputPerSecond": 2.367,
-      "estimatedRemainderSeconds": 13.099,
+      "elapsedSeconds": 1.302,
+      "throughputPerSecond": 2.305,
+      "estimatedRemainderSeconds": 13.45,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 2.5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:22.4965636\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:48.1396147\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -54,16 +54,16 @@
       },
       "queued": 25,
       "phase": "crawling",
-      "elapsedSeconds": 2.432,
-      "throughputPerSecond": 2.467,
-      "estimatedRemainderSeconds": 12.566,
+      "elapsedSeconds": 2.462,
+      "throughputPerSecond": 2.437,
+      "estimatedRemainderSeconds": 12.718,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 2.5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:23.4965355\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:49.1468362\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -75,16 +75,16 @@
       },
       "queued": 24,
       "phase": "crawling",
-      "elapsedSeconds": 3.227,
-      "throughputPerSecond": 2.479,
-      "estimatedRemainderSeconds": 12.908,
+      "elapsedSeconds": 3.259,
+      "throughputPerSecond": 2.455,
+      "estimatedRemainderSeconds": 13.034,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 3
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:24.4983604\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:50.1678326\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -96,16 +96,16 @@
       },
       "queued": 21,
       "phase": "crawling",
-      "elapsedSeconds": 4.562,
-      "throughputPerSecond": 2.192,
-      "estimatedRemainderSeconds": 15.056,
+      "elapsedSeconds": 4.584,
+      "throughputPerSecond": 2.181,
+      "estimatedRemainderSeconds": 15.128,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 3
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:25.5990632\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:51.1683935\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -117,58 +117,58 @@
       },
       "queued": 18,
       "phase": "crawling",
-      "elapsedSeconds": 5.564,
-      "throughputPerSecond": 2.336,
-      "estimatedRemainderSeconds": 14.125,
+      "elapsedSeconds": 5.584,
+      "throughputPerSecond": 2.328,
+      "estimatedRemainderSeconds": 14.176,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 3.5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:26.6001285\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:52.2462594\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 34,
-        "fetched": 17,
+        "fetched": 16,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 15,
+      "queued": 16,
       "phase": "crawling",
-      "elapsedSeconds": 6.739,
-      "throughputPerSecond": 2.523,
-      "estimatedRemainderSeconds": 13.478,
+      "elapsedSeconds": 6.462,
+      "throughputPerSecond": 2.476,
+      "estimatedRemainderSeconds": 13.732,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 4
+      "meanEffectiveRate": 3.5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:27.601532\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:53.2511126\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 46,
-        "fetched": 21,
+        "fetched": 20,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 23,
+      "queued": 24,
       "phase": "crawling",
-      "elapsedSeconds": 7.747,
-      "throughputPerSecond": 2.711,
-      "estimatedRemainderSeconds": 16.97,
+      "elapsedSeconds": 7.535,
+      "throughputPerSecond": 2.654,
+      "estimatedRemainderSeconds": 17.331,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 4
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:28.8185684\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:54.30959\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -180,79 +180,79 @@
       },
       "queued": 19,
       "phase": "crawling",
-      "elapsedSeconds": 8.705,
-      "throughputPerSecond": 2.872,
-      "estimatedRemainderSeconds": 16.018,
+      "elapsedSeconds": 8.726,
+      "throughputPerSecond": 2.865,
+      "estimatedRemainderSeconds": 16.055,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 4.5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:29.7036242\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:55.339682\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 47,
-        "fetched": 30,
+        "fetched": 29,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 15,
+      "queued": 16,
       "phase": "crawling",
-      "elapsedSeconds": 9.748,
-      "throughputPerSecond": 3.078,
-      "estimatedRemainderSeconds": 15.272,
+      "elapsedSeconds": 9.571,
+      "throughputPerSecond": 3.03,
+      "estimatedRemainderSeconds": 15.512,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:30.7043109\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:56.3522574\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
-        "queued": 68,
-        "fetched": 35,
+        "queued": 63,
+        "fetched": 34,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 31,
+      "queued": 27,
       "phase": "crawling",
-      "elapsedSeconds": 10.78,
-      "throughputPerSecond": 3.247,
-      "estimatedRemainderSeconds": 20.943,
+      "elapsedSeconds": 10.582,
+      "throughputPerSecond": 3.213,
+      "estimatedRemainderSeconds": 19.608,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:31.7296416\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:57.4502967\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 84,
-        "fetched": 41,
+        "fetched": 40,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 41,
+      "queued": 42,
       "phase": "crawling",
-      "elapsedSeconds": 11.885,
-      "throughputPerSecond": 3.45,
-      "estimatedRemainderSeconds": 24.35,
+      "elapsedSeconds": 11.733,
+      "throughputPerSecond": 3.409,
+      "estimatedRemainderSeconds": 24.64,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 6
+      "meanEffectiveRate": 5.5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:32.7489016\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:58.4956539\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -264,16 +264,16 @@
       },
       "queued": 47,
       "phase": "crawling",
-      "elapsedSeconds": 12.905,
-      "throughputPerSecond": 3.642,
-      "estimatedRemainderSeconds": 26.358,
+      "elapsedSeconds": 12.913,
+      "throughputPerSecond": 3.64,
+      "estimatedRemainderSeconds": 26.375,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 6.5
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:33.7960159\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:59.5515519\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -285,16 +285,16 @@
       },
       "queued": 52,
       "phase": "crawling",
-      "elapsedSeconds": 13.804,
-      "throughputPerSecond": 3.84,
-      "estimatedRemainderSeconds": 27.868,
+      "elapsedSeconds": 13.841,
+      "throughputPerSecond": 3.829,
+      "estimatedRemainderSeconds": 27.943,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 7
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:34.8927477\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:00.6438591\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -306,16 +306,16 @@
       },
       "queued": 65,
       "phase": "crawling",
-      "elapsedSeconds": 14.906,
-      "throughputPerSecond": 4.092,
-      "estimatedRemainderSeconds": 31.278,
+      "elapsedSeconds": 14.935,
+      "throughputPerSecond": 4.084,
+      "estimatedRemainderSeconds": 31.338,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 8
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:35.9860471\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:01.73809\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -327,100 +327,79 @@
       },
       "queued": 55,
       "phase": "crawling",
-      "elapsedSeconds": 16.142,
-      "throughputPerSecond": 4.398,
-      "estimatedRemainderSeconds": 29.101,
+      "elapsedSeconds": 16.155,
+      "throughputPerSecond": 4.395,
+      "estimatedRemainderSeconds": 29.125,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 9
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:36.9938882\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:02.8403106\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 128,
-        "fetched": 80,
+        "fetched": 81,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 46,
+      "queued": 45,
       "phase": "crawling",
-      "elapsedSeconds": 17.141,
-      "throughputPerSecond": 4.667,
-      "estimatedRemainderSeconds": 27.425,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 9.5
-    }
-  },
-  {
-    "receivedAt": "2026-12-02T07:54:38.379123\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 130,
-        "fetched": 90,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 38,
-      "phase": "crawling",
-      "elapsedSeconds": 18.141,
-      "throughputPerSecond": 4.961,
-      "estimatedRemainderSeconds": 26.204,
+      "elapsedSeconds": 17.257,
+      "throughputPerSecond": 4.694,
+      "estimatedRemainderSeconds": 27.271,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:39.0961899\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:03.942337\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 130,
-        "fetched": 100,
+        "fetched": 91,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 28,
+      "queued": 37,
       "phase": "crawling",
-      "elapsedSeconds": 19.144,
-      "throughputPerSecond": 5.224,
-      "estimatedRemainderSeconds": 24.887,
+      "elapsedSeconds": 18.256,
+      "throughputPerSecond": 4.985,
+      "estimatedRemainderSeconds": 26.08,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:40.0973975\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:05.1992712\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 130,
-        "fetched": 105,
+        "fetched": 101,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 23,
+      "queued": 27,
       "phase": "crawling",
-      "elapsedSeconds": 20.145,
-      "throughputPerSecond": 5.212,
-      "estimatedRemainderSeconds": 24.941,
+      "elapsedSeconds": 19.259,
+      "throughputPerSecond": 5.244,
+      "estimatedRemainderSeconds": 24.789,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:41.1889856\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:05.9470254\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -432,100 +411,37 @@
       },
       "queued": 17,
       "phase": "crawling",
-      "elapsedSeconds": 21.345,
-      "throughputPerSecond": 5.2,
-      "estimatedRemainderSeconds": 24.999,
+      "elapsedSeconds": 20.26,
+      "throughputPerSecond": 5.479,
+      "estimatedRemainderSeconds": 23.728,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:42.1907525\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:06.9497156\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 130,
-        "fetched": 116,
+        "fetched": 122,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 12,
+      "queued": 6,
       "phase": "crawling",
-      "elapsedSeconds": 22.347,
-      "throughputPerSecond": 5.191,
-      "estimatedRemainderSeconds": 25.044,
+      "elapsedSeconds": 21.359,
+      "throughputPerSecond": 5.712,
+      "estimatedRemainderSeconds": 22.76,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:43.1931006\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 130,
-        "fetched": 121,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 7,
-      "phase": "crawling",
-      "elapsedSeconds": 23.349,
-      "throughputPerSecond": 5.182,
-      "estimatedRemainderSeconds": 25.085,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "receivedAt": "2026-12-02T07:54:44.2017963\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 130,
-        "fetched": 126,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 2,
-      "phase": "crawling",
-      "elapsedSeconds": 24.349,
-      "throughputPerSecond": 5.175,
-      "estimatedRemainderSeconds": 25.122,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "receivedAt": "2026-12-02T07:54:45.3014461\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 131,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 1,
-      "phase": "crawling",
-      "elapsedSeconds": 25.347,
-      "throughputPerSecond": 5.168,
-      "estimatedRemainderSeconds": 25.928,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "receivedAt": "2026-12-02T07:54:46.3032494\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:07.9548963\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -537,16 +453,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 26.396,
-      "throughputPerSecond": 5.001,
-      "estimatedRemainderSeconds": 26.796,
+      "elapsedSeconds": 22.372,
+      "throughputPerSecond": 5.9,
+      "estimatedRemainderSeconds": 22.711,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:47.3041916\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:08.9825228\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -558,16 +474,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 27.36,
-      "throughputPerSecond": 4.825,
-      "estimatedRemainderSeconds": 27.774,
+      "elapsedSeconds": 23.4,
+      "throughputPerSecond": 5.641,
+      "estimatedRemainderSeconds": 23.754,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:48.4036559\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:10.0432721\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -579,16 +495,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 28.457,
-      "throughputPerSecond": 4.639,
-      "estimatedRemainderSeconds": 28.888,
+      "elapsedSeconds": 24.357,
+      "throughputPerSecond": 5.419,
+      "estimatedRemainderSeconds": 24.726,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:49.4047642\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:11.1504712\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -600,16 +516,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 29.394,
-      "throughputPerSecond": 4.491,
-      "estimatedRemainderSeconds": 29.839,
+      "elapsedSeconds": 25.568,
+      "throughputPerSecond": 5.163,
+      "estimatedRemainderSeconds": 25.955,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:50.4060674\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:12.1505294\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -621,16 +537,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 30.488,
-      "throughputPerSecond": 4.33,
-      "estimatedRemainderSeconds": 30.95,
+      "elapsedSeconds": 26.523,
+      "throughputPerSecond": 4.977,
+      "estimatedRemainderSeconds": 26.925,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:51.4878607\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:13.16396\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -642,16 +558,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 31.644,
-      "throughputPerSecond": 4.171,
-      "estimatedRemainderSeconds": 32.123,
+      "elapsedSeconds": 27.581,
+      "throughputPerSecond": 4.786,
+      "estimatedRemainderSeconds": 27.999,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:52.4915694\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:14.2050635\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -663,16 +579,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 32.636,
-      "throughputPerSecond": 4.045,
-      "estimatedRemainderSeconds": 33.13,
+      "elapsedSeconds": 28.622,
+      "throughputPerSecond": 4.612,
+      "estimatedRemainderSeconds": 29.055,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:53.4936611\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:15.2392621\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -684,16 +600,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 33.618,
-      "throughputPerSecond": 3.927,
-      "estimatedRemainderSeconds": 34.127,
+      "elapsedSeconds": 29.603,
+      "throughputPerSecond": 4.459,
+      "estimatedRemainderSeconds": 30.052,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:54.4949041\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:16.2395301\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -705,16 +621,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 34.531,
-      "throughputPerSecond": 3.823,
-      "estimatedRemainderSeconds": 35.054,
+      "elapsedSeconds": 30.657,
+      "throughputPerSecond": 4.306,
+      "estimatedRemainderSeconds": 31.121,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:55.4953849\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:17.2421677\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -726,16 +642,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 35.608,
-      "throughputPerSecond": 3.707,
-      "estimatedRemainderSeconds": 36.148,
+      "elapsedSeconds": 31.637,
+      "throughputPerSecond": 4.172,
+      "estimatedRemainderSeconds": 32.116,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:56.4962162\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:18.248903\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -747,16 +663,16 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 36.62,
-      "throughputPerSecond": 3.605,
-      "estimatedRemainderSeconds": 37.175,
+      "elapsedSeconds": 32.583,
+      "throughputPerSecond": 4.051,
+      "estimatedRemainderSeconds": 33.076,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
-    "receivedAt": "2026-12-02T07:54:57.5934376\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:19.3434463\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -768,12 +684,12 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 37.151,
-      "throughputPerSecond": 3.553,
-      "estimatedRemainderSeconds": 37.714,
+      "elapsedSeconds": 33.434,
+      "throughputPerSecond": 3.948,
+      "estimatedRemainderSeconds": 33.941,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   }
 ]

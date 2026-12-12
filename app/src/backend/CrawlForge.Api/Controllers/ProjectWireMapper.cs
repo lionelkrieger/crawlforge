@@ -167,7 +167,11 @@ internal static class ProjectWireMapper
             // WP-11-A1 (D-028 R4): site-type carriers projected from the behavior
             // document (ScopeRulesJson). Absent members stay null on the wire.
             behavior["hashRouteMode"]?.GetValue<bool>(),
-            ToClickDiscovery(behavior["clickDiscovery"] as JsonObject));
+            ToClickDiscovery(behavior["clickDiscovery"] as JsonObject),
+            // WP-12-A1 (D-041/CR-032): robots policy and sitemap seeds from the
+            // same behavior document. Absent members stay null (defaults preserved).
+            behavior[CrawlBehaviourDocument.RobotsPolicy]?.GetValue<string>(),
+            ToSitemapSeeds(behavior[CrawlBehaviourDocument.SitemapSeeds]));
     }
 
     /// <summary>Projects the capture settings document onto the wire (null stays null).</summary>
@@ -224,6 +228,78 @@ internal static class ProjectWireMapper
         checks is null
             ? null
             : new RedirectCheckSettingsWire(checks.CrossHost, checks.TemporaryStatus, checks.NonIndexableTarget, checks.HttpsDowngrade);
+
+    /// <summary>
+    /// WP-12-A1 (D-041/CR-032): projects the persisted sitemap-seed array
+    /// (<c>sitemapSeeds</c> in ScopeRulesJson) onto the wire. Null stays null;
+    /// an empty array is a configured empty list.
+    /// </summary>
+    /// <param name="node">Stored sitemap-seeds node, when present.</param>
+    /// <returns>The sitemap seed URLs, or null when not configured.</returns>
+    public static IReadOnlyList<string>? ToSitemapSeeds(JsonNode? node)
+    {
+        if (node is not JsonArray array)
+        {
+            return null;
+        }
+
+        var seeds = new List<string>();
+        foreach (var item in array)
+        {
+            if (item is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text))
+            {
+                seeds.Add(text);
+            }
+        }
+
+        return seeds;
+    }
+
+    /// <summary>
+    /// WP-12-A1 (D-041/CR-032): parses a robots-policy wire token
+    /// (case-insensitive; null/empty = baseline). Returns false for an unknown
+    /// token so the controller can emit a field error.
+    /// </summary>
+    /// <param name="text">Wire token (crawl-and-flag/skip-host).</param>
+    /// <param name="policy">Parsed policy; null when the token was absent.</param>
+    /// <returns>True when the token is absent or known.</returns>
+    public static bool TryParseRobotsPolicy(string? text, out RobotsUnreachablePolicy? policy)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            policy = null;
+            return true;
+        }
+
+        if (EnumWireNames.TryParse<RobotsUnreachablePolicy>(text, out var parsed))
+        {
+            policy = parsed;
+            return true;
+        }
+
+        policy = null;
+        return false;
+    }
+
+    /// <summary>Writes the canonical robots-policy token into the behavior document.</summary>
+    /// <param name="behavior">Behavior document.</param>
+    /// <param name="policy">Policy to persist.</param>
+    public static void ApplyRobotsPolicy(JsonObject behavior, RobotsUnreachablePolicy policy) =>
+        behavior[CrawlBehaviourDocument.RobotsPolicy] = EnumWireNames.ToWireValue(policy);
+
+    /// <summary>Writes (or clears, for an empty list) the sitemap-seeds array in the behavior document.</summary>
+    /// <param name="behavior">Behavior document.</param>
+    /// <param name="seeds">Sitemap seed URLs; empty clears the member.</param>
+    public static void ApplySitemapSeeds(JsonObject behavior, IReadOnlyList<string> seeds)
+    {
+        if (seeds.Count == 0)
+        {
+            behavior.Remove(CrawlBehaviourDocument.SitemapSeeds);
+            return;
+        }
+
+        behavior[CrawlBehaviourDocument.SitemapSeeds] = new JsonArray(seeds.Select(seed => (JsonNode)seed).ToArray());
+    }
 
     /// <summary>
     /// Parses a capture-mode wire token (case-insensitive; null/empty = baseline).

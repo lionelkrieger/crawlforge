@@ -11,8 +11,8 @@
     "configurationId": "1",
     "state": "completed",
     "phase": "finalizing",
-    "startedAt": "2026-12-02T07:55:01.7965492\u002B00:00",
-    "completedAt": "2026-12-02T07:55:13.8870753\u002B00:00",
+    "startedAt": "2026-12-12T14:24:23.8891172\u002B00:00",
+    "completedAt": "2026-12-12T14:24:34.9978682\u002B00:00",
     "counters": {
       "queued": 134,
       "fetched": 134,
@@ -20,11 +20,12 @@
       "blocked": 0,
       "wafBlocked": 0
     },
-    "elapsedSeconds": 12.091,
-    "throughputPerSecond": 11.083,
-    "estimatedRemainderSeconds": 12.091,
+    "elapsedSeconds": 11.109,
+    "throughputPerSecond": 12.063,
+    "estimatedRemainderSeconds": 11.109,
     "errorMessage": null,
-    "renderBrowser": null
+    "renderBrowser": null,
+    "runWithoutRobotsRules": null
   },
   "mechanism": "StartAuditAsync crawl \u002B IngestAsync insert the same canonical URL concurrently; UNIQUE(audit_id, canonical_url) violation (CrawlPhaseAsync or IngestAsync depending on race order)",
   "producer": "RedirectMatrixController.cs:94-95 \u2192 AuditExecutionEngine.CrawlPhaseAsync / UrlListIngestor \u2192 SqlRepository.CreateAsync"

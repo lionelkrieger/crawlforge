@@ -118,6 +118,14 @@ public sealed class ConfigurationsController : ApiControllerBase
             ApplyEnabledCategories(behavior, categories);
         }
 
+        // WP-12-A1 (D-041/CR-032): robots policy + sitemap seeds in the SAME
+        // existing behavior document (no schema migration). Absent fields
+        // preserve the document/engine defaults.
+        if (ApplyCrawlInputMembers(behavior, request.RobotsPolicy, request.SitemapSeeds) is { } crawlInputError)
+        {
+            return crawlInputError;
+        }
+
         if (ValidateScopeDocument(behavior) is { } scopeError)
         {
             return scopeError;
@@ -288,6 +296,14 @@ public sealed class ConfigurationsController : ApiControllerBase
         {
             // Non-null replaces the persisted set; empty array = all enabled.
             ApplyEnabledCategories(behavior, categories);
+        }
+
+        // WP-12-A1 (D-041/CR-032): robots policy + sitemap seeds in the SAME
+        // existing behavior document (no schema migration). Null/omitted
+        // fields preserve the persisted members.
+        if (ApplyCrawlInputMembers(behavior, request.RobotsPolicy, request.SitemapSeeds) is { } crawlInputError)
+        {
+            return crawlInputError;
         }
 
         if (ValidateScopeDocument(behavior) is { } scopeError)
@@ -687,6 +703,92 @@ public sealed class ConfigurationsController : ApiControllerBase
         }
 
         behavior["enabledCategories"] = new JsonArray(normalized.Select(name => (JsonNode)name).ToArray());
+    }
+
+    /// <summary>
+    /// WP-12-A1 (D-041/CR-032): persists the unreachable-robots policy and sitemap
+    /// seeds into the EXISTING behavior document (<c>ScopeRulesJson</c>) — additive
+    /// members, no new column. Explicit request fields win over document members;
+    /// an absent field preserves whatever the document carried. The merged result
+    /// is validated so a malformed document value is a configuration-time error.
+    /// </summary>
+    private ObjectResult? ApplyCrawlInputMembers(JsonObject behavior, string? robotsPolicy, IReadOnlyList<string>? sitemapSeeds)
+    {
+        if (!ProjectWireMapper.TryParseRobotsPolicy(robotsPolicy, out var parsedPolicy))
+        {
+            return ValidationError("The robots policy is invalid.", [new ApiFieldError("robotsPolicy", "Use 'crawl-and-flag' or 'skip-host'.")]);
+        }
+
+        if (parsedPolicy is not null)
+        {
+            ProjectWireMapper.ApplyRobotsPolicy(behavior, parsedPolicy.Value);
+        }
+
+        if (sitemapSeeds is not null)
+        {
+            var seedErrors = ValidateSitemapSeeds(sitemapSeeds, "sitemapSeeds");
+            if (seedErrors.Count > 0)
+            {
+                return ValidationError("One or more sitemap seeds are invalid.", seedErrors);
+            }
+
+            ProjectWireMapper.ApplySitemapSeeds(behavior, sitemapSeeds);
+        }
+
+        return ValidateCrawlInputDocument(behavior);
+    }
+
+    /// <summary>Validates the merged robots-policy and sitemap-seeds members.</summary>
+    private ObjectResult? ValidateCrawlInputDocument(JsonObject behavior)
+    {
+        var fieldErrors = new List<ApiFieldError>();
+        if (behavior[CrawlBehaviourDocument.RobotsPolicy] is { } policyNode)
+        {
+            var token = policyNode is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+            if (!ProjectWireMapper.TryParseRobotsPolicy(token, out _))
+            {
+                fieldErrors.Add(new ApiFieldError("robotsPolicy", "Use 'crawl-and-flag' or 'skip-host'."));
+            }
+        }
+
+        if (behavior[CrawlBehaviourDocument.SitemapSeeds] is { } seedsNode)
+        {
+            if (seedsNode is not JsonArray array)
+            {
+                fieldErrors.Add(new ApiFieldError("sitemapSeeds", "Must be an array of absolute http(s) URLs."));
+            }
+            else
+            {
+                var values = new List<string>(array.Count);
+                for (var index = 0; index < array.Count; index++)
+                {
+                    values.Add(array[index] is JsonValue value && value.TryGetValue<string>(out var seed)
+                        ? seed
+                        : string.Empty);
+                }
+
+                fieldErrors.AddRange(ValidateSitemapSeeds(values, "sitemapSeeds"));
+            }
+        }
+
+        return fieldErrors.Count > 0
+            ? ValidationError("One or more crawl-input members are invalid.", fieldErrors)
+            : null;
+    }
+
+    /// <summary>Per-entry sitemap seed validation (absolute http/https URLs).</summary>
+    private static List<ApiFieldError> ValidateSitemapSeeds(IReadOnlyList<string> seeds, string field)
+    {
+        var fieldErrors = new List<ApiFieldError>();
+        for (var index = 0; index < seeds.Count; index++)
+        {
+            if (!Uri.TryCreate(seeds[index], UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
+            {
+                fieldErrors.Add(new ApiFieldError($"{field}[{index}]", "Must be an absolute http or https URL."));
+            }
+        }
+
+        return fieldErrors;
     }
 
     /// <summary>

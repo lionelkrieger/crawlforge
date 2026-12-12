@@ -120,6 +120,30 @@ public sealed class GeoController : ApiControllerBase
             row.Verdict == GovernanceVerdict.Allow,
             robotsAllowed,
             null,
-            notes);
+            notes)
+        {
+            // WP-12-A1 (D-041/CR-032): the full verdict plus the unreachable
+            // detail the matrix records in evidence (status/error + time).
+            Verdict = EnumWireNames.ToWireValue(row.Verdict),
+            StatusCode = ReadStatusCode(evidence),
+            Error = evidence["error"] is JsonValue error && error.TryGetValue<string>(out var errorText) ? errorText : null,
+            ObservedAt = evidence["observedAt"] is JsonValue observed && observed.TryGetValue<DateTimeOffset>(out var at) ? at : null
+        };
+    }
+
+    /// <summary>Reads the unreachable status code from evidence (number or numeric string).</summary>
+    private static int? ReadStatusCode(JsonObject evidence)
+    {
+        if (evidence["statusCode"] is not JsonValue value)
+        {
+            return null;
+        }
+
+        if (value.TryGetValue<int>(out var code))
+        {
+            return code;
+        }
+
+        return value.TryGetValue<string>(out var text) && int.TryParse(text, out var parsed) ? parsed : null;
     }
 }

@@ -271,7 +271,9 @@ public class EnumVocabularyTests
         Assert.Equal(1, (int)ContentArtifactKind.Screenshot);
         Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
-        Assert.Equal(6, Enum.GetValues<ContentArtifactKind>().Length);
+        // Later additive members (ConsoleLog, NavigationInventory, RobotsTxt)
+        // append; the parent numbers above stay frozen.
+        Assert.Equal(7, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("networkwaterfall", EnumWireNames.ToWireValue(ContentArtifactKind.NetworkWaterfall));
     }
 
@@ -287,7 +289,8 @@ public class EnumVocabularyTests
         Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
         Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
-        Assert.Equal(6, Enum.GetValues<ContentArtifactKind>().Length);
+        // Later additive members (NavigationInventory, RobotsTxt) append.
+        Assert.Equal(7, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("consolelog", EnumWireNames.ToWireValue(ContentArtifactKind.ConsoleLog));
         Assert.Equal("body", EnumWireNames.ToWireValue(ContentArtifactKind.Body));
         Assert.Equal("screenshot", EnumWireNames.ToWireValue(ContentArtifactKind.Screenshot));
@@ -313,7 +316,8 @@ public class EnumVocabularyTests
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
         Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
         Assert.Equal(5, (int)ContentArtifactKind.NavigationInventory);
-        Assert.Equal(6, Enum.GetValues<ContentArtifactKind>().Length);
+        // WP-12-A1 appends RobotsTxt = 6; the values above stay frozen.
+        Assert.Equal(7, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("navigationinventory", EnumWireNames.ToWireValue(ContentArtifactKind.NavigationInventory));
         Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("navigationinventory", out var inventory));
         Assert.Equal(ContentArtifactKind.NavigationInventory, inventory);
@@ -454,7 +458,7 @@ public class EnumVocabularyTests
     public void FindingRuleKeysStayUniqueAndKeepTheBaselineVocabulary()
     {
         // Additive-only evolution: baseline keys are frozen, the catalog grows
-        // to 69 keys (30 baseline + 39 amendment) and no value repeats.
+        // to 70 keys (30 baseline + 40 amendment) and no value repeats.
         Assert.Equal("waf-challenge-detected", Constants.FindingRuleKeys.WafChallengeDetected);
         Assert.Equal("waf-block-rate", Constants.FindingRuleKeys.WafBlockRate);
         Assert.Equal("redirect-matrix.pass", Constants.FindingRuleKeys.RedirectMatrixPass);
@@ -465,7 +469,7 @@ public class EnumVocabularyTests
             .Where(f => f.IsLiteral && f.FieldType == typeof(string))
             .Select(f => (string)f.GetRawConstantValue()!)
             .ToArray();
-        Assert.Equal(69, values.Length);
+        Assert.Equal(70, values.Length);
         Assert.Equal(values.Length, values.Distinct(StringComparer.Ordinal).Count());
     }
 
@@ -479,5 +483,60 @@ public class EnumVocabularyTests
         Assert.Equal("redirect.client-side", Constants.FindingRuleKeys.RedirectClientSide);
         Assert.Equal("navigation.postback", Constants.FindingRuleKeys.NavigationPostback);
         Assert.Equal("performance.viewstate-weight", Constants.FindingRuleKeys.PerformanceViewstateWeight);
+    }
+
+    [Fact]
+    public void ContentArtifactKindAppendsRobotsTxtWithoutMovingParentValues()
+    {
+        // Amendment WP-12-A1 (D-041/CR-032): the fetched robots.txt body
+        // (FS-CRAWL-001 §4.4.1) is stored as its own artifact kind on the
+        // materialized /robots.txt URL record. The new member is the next free
+        // value after NavigationInventory = 5; parent numbers and wire tokens
+        // stay frozen (lowercase convention, no hyphen).
+        Assert.Equal(0, (int)ContentArtifactKind.Body);
+        Assert.Equal(1, (int)ContentArtifactKind.Screenshot);
+        Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
+        Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
+        Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
+        Assert.Equal(5, (int)ContentArtifactKind.NavigationInventory);
+        Assert.Equal(6, (int)ContentArtifactKind.RobotsTxt);
+        Assert.Equal(7, Enum.GetValues<ContentArtifactKind>().Length);
+        Assert.Equal("robotstxt", EnumWireNames.ToWireValue(ContentArtifactKind.RobotsTxt));
+        Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("robotstxt", out var robots));
+        Assert.Equal(ContentArtifactKind.RobotsTxt, robots);
+        Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("ROBOTSTXT", out var upper));
+        Assert.Equal(ContentArtifactKind.RobotsTxt, upper);
+        Assert.False(EnumWireNames.TryParse<ContentArtifactKind>("robots-txt", out _));
+    }
+
+    [Fact]
+    public void RobotsUnreachablePolicyLocksTheTwoSpecTokens()
+    {
+        // Amendment WP-12-A1 (D-041/CR-032): the §4.4.1 unreachable-robots
+        // policy carried by the behavior document (robotsPolicy member).
+        // Default (0) preserves the audit-tool crawl-and-flag behaviour.
+        Assert.Equal(0, (int)RobotsUnreachablePolicy.CrawlAndFlag);
+        Assert.Equal(1, (int)RobotsUnreachablePolicy.SkipHost);
+        Assert.Equal(2, Enum.GetValues<RobotsUnreachablePolicy>().Length);
+        Assert.Equal("crawl-and-flag", EnumWireNames.ToWireValue(RobotsUnreachablePolicy.CrawlAndFlag));
+        Assert.Equal("skip-host", EnumWireNames.ToWireValue(RobotsUnreachablePolicy.SkipHost));
+        Assert.True(EnumWireNames.TryParse<RobotsUnreachablePolicy>("crawl-and-flag", out var crawlAndFlag));
+        Assert.Equal(RobotsUnreachablePolicy.CrawlAndFlag, crawlAndFlag);
+        Assert.True(EnumWireNames.TryParse<RobotsUnreachablePolicy>("SKIP-HOST", out var skipHost));
+        Assert.Equal(RobotsUnreachablePolicy.SkipHost, skipHost);
+        Assert.False(EnumWireNames.TryParse<RobotsUnreachablePolicy>("crawlandflag", out _));
+    }
+
+    [Fact]
+    public void CrawlInputDocumentMembersAreAdditiveAndStable()
+    {
+        // Amendment WP-12-A1 (D-041/CR-032): shared member names of the two open
+        // JSON documents (behavior document in crawl_configurations.scope_rules_json,
+        // audit snapshot in audits.configuration_snapshot_json). Renaming these is
+        // a wire break for stored rows; they are additive members only.
+        Assert.Equal("robotsPolicy", CrawlForge.Contracts.Crawl.CrawlBehaviourDocument.RobotsPolicy);
+        Assert.Equal("sitemapSeeds", CrawlForge.Contracts.Crawl.CrawlBehaviourDocument.SitemapSeeds);
+        Assert.Equal("runWithoutRobotsRules", CrawlForge.Contracts.Audit.AuditSnapshotDocument.RunWithoutRobotsRules);
+        Assert.Equal("listBounded", CrawlForge.Contracts.Audit.AuditSnapshotDocument.ListBounded);
     }
 }

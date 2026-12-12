@@ -281,4 +281,12 @@ public static class FindingRuleKeys
     /// <summary>ASP.NET __VIEWSTATE / __EVENTVALIDATION weight exceeds the
     /// configurable threshold (default 100 KB) (§7.19; CAP-C-X05).</summary>
     public const string PerformanceViewstateWeight = "performance.viewstate-weight";
+
+    /// <summary>Additive (WP-12-A1, D-041/CR-032): a host's robots.txt was
+    /// unreachable (5xx, 429 or a network error) after the bounded pre-crawl
+    /// back-off. Severity Critical, category Indexability &amp; status; the
+    /// evidence records the status code or error and the unreachable window
+    /// (FS-CRAWL-001 §4.4.1). Registration in the in-memory rule catalogue is a
+    /// wiring step, not a schema change.</summary>
+    public const string IndexabilityRobotsUnreachable = "indexability.robots-unreachable";
 }

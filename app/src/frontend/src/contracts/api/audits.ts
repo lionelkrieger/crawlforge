@@ -10,7 +10,7 @@
  * detail / semantic relations on URL detail, WAF counts + throttle summary on the
  * dashboard summary, waf-blocks / ngram-top / link-equity-weighted chart metrics,
  * domZone filter + weighted-equity fields on links, hostMapping on compare,
- * urlList/listMode on audit start.
+ * urlList/listMode/listBounded on audit start, runWithoutRobotsRules on audit detail.
  *
  * @module contracts/api/audits
  */
@@ -52,6 +52,12 @@ export interface AuditStartRequest {
   readonly urlList?: readonly string[];
   /** Additive: enable list-mode audit semantics. */
   readonly listMode?: boolean;
+  /**
+   * Additive (WP-12-A1, D-041/CR-032): list-mode discovery selector (§10.2).
+   * true = list-bounded (discovery runs, off-list URLs are skipped); false =
+   * list-only (baseline); absent = list-only. Requires a URL list.
+   */
+  readonly listBounded?: boolean;
 }
 
 /** Audit identifier and initial state; progress flows over the hub. */
@@ -101,6 +107,12 @@ export interface AuditDetail extends AuditSummary {
   readonly elapsedSeconds: number;
   readonly throughputPerSecond: number;
   readonly estimatedRemainderSeconds: number | null;
+  /**
+   * Additive (WP-12-A1, D-041/CR-032): true when the audit ran without robots
+   * rules (robots.txt unreachable and no last-good copy within 30 days,
+   * §4.4.1). null/absent = robots rules were applied normally.
+   */
+  readonly runWithoutRobotsRules?: boolean | null;
 }
 
 /** POST /api/audits/{id}/pause|resume|cancel — new state. */

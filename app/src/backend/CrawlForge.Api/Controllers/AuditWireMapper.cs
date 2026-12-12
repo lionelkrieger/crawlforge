@@ -102,6 +102,7 @@ internal static class AuditWireMapper
         var elapsed = audit.StartedAt is { } started ? Math.Max(0, (end - started).TotalSeconds) : 0;
         var throughput = elapsed > 0 ? counters.Fetched / elapsed : 0;
         double? remainder = counters.Queued > 0 && throughput > 0 ? counters.Queued / throughput : null;
+        var snapshot = ProjectWireMapper.ParseObject(audit.ConfigurationSnapshotJson);
 
         return new AuditDetailWire(
             audit.Id.ToString(),
@@ -117,7 +118,12 @@ internal static class AuditWireMapper
             remainder is { } value ? Math.Round(value, 3) : null)
         {
             ErrorMessage = ErrorMessage(audit.CountersJson),
-            RenderBrowser = ToRenderBrowserWire(audit.RenderBrowserProduct, audit.RenderBrowserVersion)
+            RenderBrowser = ToRenderBrowserWire(audit.RenderBrowserProduct, audit.RenderBrowserVersion),
+            // WP-12-A1 (D-041/CR-032): additive snapshot marker (absent = rules applied).
+            RunWithoutRobotsRules = snapshot[AuditSnapshotDocument.RunWithoutRobotsRules] is JsonValue marker
+                && marker.TryGetValue<bool>(out var marked)
+                    ? marked
+                    : null
         };
     }
 

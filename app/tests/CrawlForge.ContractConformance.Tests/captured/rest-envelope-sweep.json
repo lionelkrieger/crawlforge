@@ -106,7 +106,7 @@
     {
       "key": "projects.update",
       "method": "PUT",
-      "path": "/api/projects/7",
+      "path": "/api/projects/11",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -116,7 +116,7 @@
     {
       "key": "configurations.list",
       "method": "GET",
-      "path": "/api/projects/7/configurations",
+      "path": "/api/projects/11/configurations",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -126,7 +126,7 @@
     {
       "key": "configurations.create",
       "method": "POST",
-      "path": "/api/projects/7/configurations",
+      "path": "/api/projects/11/configurations",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -136,7 +136,7 @@
     {
       "key": "configurations.get",
       "method": "GET",
-      "path": "/api/configurations/8",
+      "path": "/api/configurations/12",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -146,7 +146,7 @@
     {
       "key": "configurations.update",
       "method": "PUT",
-      "path": "/api/configurations/8",
+      "path": "/api/configurations/12",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -336,7 +336,7 @@
     {
       "key": "schedules.list",
       "method": "GET",
-      "path": "/api/projects/7/schedules",
+      "path": "/api/projects/11/schedules",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -346,7 +346,7 @@
     {
       "key": "schedules.create",
       "method": "POST",
-      "path": "/api/projects/7/schedules",
+      "path": "/api/projects/11/schedules",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -546,7 +546,7 @@
     {
       "key": "suppressions.create",
       "method": "POST",
-      "path": "/api/projects/7/suppressions",
+      "path": "/api/projects/11/suppressions",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -826,7 +826,7 @@
     {
       "key": "logs.import",
       "method": "POST",
-      "path": "/api/projects/7/logs/import",
+      "path": "/api/projects/11/logs/import",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -836,7 +836,7 @@
     {
       "key": "logs.list",
       "method": "GET",
-      "path": "/api/projects/7/logs",
+      "path": "/api/projects/11/logs",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1016,7 +1016,7 @@
     {
       "key": "configurations.delete",
       "method": "DELETE",
-      "path": "/api/configurations/8",
+      "path": "/api/configurations/12",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1056,7 +1056,7 @@
     {
       "key": "suppressions.delete",
       "method": "DELETE",
-      "path": "/api/projects/7/suppressions/conformance-missing-key",
+      "path": "/api/projects/11/suppressions/conformance-missing-key",
       "status": 404,
       "contentType": "application/json",
       "enveloped": true,
@@ -1106,7 +1106,7 @@
     {
       "key": "projects.delete",
       "method": "DELETE",
-      "path": "/api/projects/7",
+      "path": "/api/projects/11",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,

@@ -1,7 +1,21 @@
 [
   {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:23:45.5622164\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:23:45.5568265\u002B00:00",
+      "backendWorkingSetBytes": 114954240,
+      "managedHeapBytes": 3427744,
+      "gcGen0Count": 3,
+      "gcGen1Count": 1,
+      "gcGen2Count": 0,
+      "sqliteWalBytes": 675712,
+      "auditId": null
+    }
+  },
+  {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:20.3380552\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:46.1063443\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -13,9 +27,9 @@
       },
       "queued": 30,
       "phase": "crawling",
-      "elapsedSeconds": 0.483,
-      "throughputPerSecond": 2.071,
-      "estimatedRemainderSeconds": 14.969,
+      "elapsedSeconds": 0.511,
+      "throughputPerSecond": 1.958,
+      "estimatedRemainderSeconds": 15.835,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 2
@@ -23,7 +37,7 @@
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:20.3422736\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:46.1102867\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -37,7 +51,7 @@
   },
   {
     "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:20.5706906\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:46.3477453\u002B00:00",
     "payload": {
       "auditId": "1",
       "host": "127.0.0.1",
@@ -46,14 +60,14 @@
       "rateAfter": 2.5,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.6932,
-      "rollingBaselineRate": 22.24573184,
-      "timestamp": "2026-12-02T07:54:20.5634333\u002B00:00"
+      "ttfbSampleMs": 0.6762,
+      "rollingBaselineRate": 15.946532800000002,
+      "timestamp": "2026-12-12T14:23:46.3402193\u002B00:00"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:21.3953732\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:47.1394881\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -65,9 +79,9 @@
       },
       "queued": 28,
       "phase": "crawling",
-      "elapsedSeconds": 1.268,
-      "throughputPerSecond": 2.367,
-      "estimatedRemainderSeconds": 13.099,
+      "elapsedSeconds": 1.302,
+      "throughputPerSecond": 2.305,
+      "estimatedRemainderSeconds": 13.45,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 2.5
@@ -75,7 +89,7 @@
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:21.4686161\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:47.2417278\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -99,7 +113,7 @@
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:21.4819535\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:47.2553516\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -112,21 +126,21 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:21.6006422\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:47.5552362\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:21.5998585\u002B00:00",
-      "backendWorkingSetBytes": 145444864,
-      "managedHeapBytes": 11421552,
-      "gcGen0Count": 4,
-      "gcGen1Count": 1,
-      "gcGen2Count": 0,
+      "timestamp": "2026-12-12T14:23:47.5543033\u002B00:00",
+      "backendWorkingSetBytes": 151330816,
+      "managedHeapBytes": 13677408,
+      "gcGen0Count": 5,
+      "gcGen1Count": 2,
+      "gcGen2Count": 1,
       "sqliteWalBytes": 1491472,
       "auditId": "1"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:22.4965636\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:48.1396147\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -138,9 +152,9 @@
       },
       "queued": 25,
       "phase": "crawling",
-      "elapsedSeconds": 2.432,
-      "throughputPerSecond": 2.467,
-      "estimatedRemainderSeconds": 12.566,
+      "elapsedSeconds": 2.462,
+      "throughputPerSecond": 2.437,
+      "estimatedRemainderSeconds": 12.718,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 2.5
@@ -148,7 +162,7 @@
   },
   {
     "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:22.6661847\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:48.4307035\u002B00:00",
     "payload": {
       "auditId": "1",
       "host": "127.0.0.1",
@@ -157,14 +171,14 @@
       "rateAfter": 3,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.4903,
-      "rollingBaselineRate": 7.670327457331201,
-      "timestamp": "2026-12-02T07:54:22.6654798\u002B00:00"
+      "ttfbSampleMs": 0.5063,
+      "rollingBaselineRate": 5.634929243904002,
+      "timestamp": "2026-12-12T14:23:48.4302531\u002B00:00"
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:22.6742123\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:48.4406214\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -188,7 +202,7 @@
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:23.4965355\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:49.1468362\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -200,9 +214,9 @@
       },
       "queued": 24,
       "phase": "crawling",
-      "elapsedSeconds": 3.227,
-      "throughputPerSecond": 2.479,
-      "estimatedRemainderSeconds": 12.908,
+      "elapsedSeconds": 3.259,
+      "throughputPerSecond": 2.455,
+      "estimatedRemainderSeconds": 13.034,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 3
@@ -210,21 +224,21 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:23.6000301\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:49.5517538\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:23.5994496\u002B00:00",
-      "backendWorkingSetBytes": 151572480,
-      "managedHeapBytes": 11421552,
-      "gcGen0Count": 4,
-      "gcGen1Count": 1,
-      "gcGen2Count": 0,
-      "sqliteWalBytes": 1800472,
+      "timestamp": "2026-12-12T14:23:49.5508408\u002B00:00",
+      "backendWorkingSetBytes": 156479488,
+      "managedHeapBytes": 13677408,
+      "gcGen0Count": 5,
+      "gcGen1Count": 2,
+      "gcGen2Count": 1,
+      "sqliteWalBytes": 1845792,
       "auditId": "1"
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:24.0773093\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:49.8447026\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -243,7 +257,7 @@
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:24.0775129\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:49.8448852\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -257,7 +271,7 @@
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:24.4983604\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:50.1678326\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -269,9 +283,9 @@
       },
       "queued": 21,
       "phase": "crawling",
-      "elapsedSeconds": 4.562,
-      "throughputPerSecond": 2.192,
-      "estimatedRemainderSeconds": 15.056,
+      "elapsedSeconds": 4.584,
+      "throughputPerSecond": 2.181,
+      "estimatedRemainderSeconds": 15.128,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 3
@@ -279,7 +293,7 @@
   },
   {
     "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:25.0706915\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:50.847772\u002B00:00",
     "payload": {
       "auditId": "1",
       "host": "127.0.0.1",
@@ -288,14 +302,14 @@
       "rateAfter": 3.5,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.9337,
-      "rollingBaselineRate": 2.960328645218288,
-      "timestamp": "2026-12-02T07:54:25.0702512\u002B00:00"
+      "ttfbSampleMs": 1.6986,
+      "rollingBaselineRate": 2.475657262642464,
+      "timestamp": "2026-12-12T14:23:50.8473496\u002B00:00"
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:25.4094432\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:50.8533889\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -313,18 +327,13 @@
           "urlId": "14",
           "canonicalUrl": "http://127.0.0.1:47312/pages/js-content.html",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "15",
-          "canonicalUrl": "http://127.0.0.1:47312/pages/late-meta.html",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:25.5990632\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:51.1683935\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -336,9 +345,9 @@
       },
       "queued": 18,
       "phase": "crawling",
-      "elapsedSeconds": 5.564,
-      "throughputPerSecond": 2.336,
-      "estimatedRemainderSeconds": 14.125,
+      "elapsedSeconds": 5.584,
+      "throughputPerSecond": 2.328,
+      "estimatedRemainderSeconds": 14.176,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 3.5
@@ -346,40 +355,29 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:25.6020766\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:51.5432238\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:25.6015586\u002B00:00",
-      "backendWorkingSetBytes": 159301632,
-      "managedHeapBytes": 11421552,
-      "gcGen0Count": 4,
-      "gcGen1Count": 1,
-      "gcGen2Count": 0,
-      "sqliteWalBytes": 2130072,
+      "timestamp": "2026-12-12T14:23:51.5426268\u002B00:00",
+      "backendWorkingSetBytes": 164188160,
+      "managedHeapBytes": 13677408,
+      "gcGen0Count": 5,
+      "gcGen1Count": 2,
+      "gcGen2Count": 1,
+      "sqliteWalBytes": 2171272,
       "auditId": "1"
     }
   },
   {
-    "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:26.5517849\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 3.5,
-      "rateAfter": 4,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.7101,
-      "rollingBaselineRate": 1.3582628584651288,
-      "timestamp": "2026-12-02T07:54:26.5514481\u002B00:00"
-    }
-  },
-  {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:26.5837473\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:52.0452862\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "15",
+          "canonicalUrl": "http://127.0.0.1:47312/pages/late-meta.html",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "16",
           "canonicalUrl": "http://127.0.0.1:47312/pages/soft-404.html",
@@ -394,43 +392,59 @@
           "urlId": "18",
           "canonicalUrl": "http://127.0.0.1:47312/pages/postback.aspx",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "19",
-          "canonicalUrl": "http://127.0.0.1:47312/pages/viewstate-large.aspx",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:26.6001285\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:52.2462594\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 34,
-        "fetched": 17,
+        "fetched": 16,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 15,
+      "queued": 16,
       "phase": "crawling",
-      "elapsedSeconds": 6.739,
-      "throughputPerSecond": 2.523,
-      "estimatedRemainderSeconds": 13.478,
+      "elapsedSeconds": 6.462,
+      "throughputPerSecond": 2.476,
+      "estimatedRemainderSeconds": 13.732,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 4
+      "meanEffectiveRate": 3.5
+    }
+  },
+  {
+    "name": "host-throttle",
+    "receivedAt": "2026-12-12T14:23:52.313013\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "host": "127.0.0.1",
+      "trigger": "additive-increase",
+      "rateBefore": 3.5,
+      "rateAfter": 4,
+      "concurrencyBefore": 1,
+      "concurrencyAfter": 1,
+      "ttfbSampleMs": 0.6511,
+      "rollingBaselineRate": 1.2806345398226828,
+      "timestamp": "2026-12-12T14:23:52.3126906\u002B00:00"
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:27.5919431\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:53.1181287\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "19",
+          "canonicalUrl": "http://127.0.0.1:47312/pages/viewstate-large.aspx",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "20",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red",
@@ -445,18 +459,13 @@
           "urlId": "22",
           "canonicalUrl": "http://127.0.0.1:47312/cookie-gate/",
           "statusClass": "3xx"
-        },
-        {
-          "urlId": "23",
-          "canonicalUrl": "http://127.0.0.1:47312/pages/consent.html",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:27.5921098\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:53.118286\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -469,21 +478,21 @@
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:27.601532\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:53.2511126\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 46,
-        "fetched": 21,
+        "fetched": 20,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 23,
+      "queued": 24,
       "phase": "crawling",
-      "elapsedSeconds": 7.747,
-      "throughputPerSecond": 2.711,
-      "estimatedRemainderSeconds": 16.97,
+      "elapsedSeconds": 7.535,
+      "throughputPerSecond": 2.654,
+      "estimatedRemainderSeconds": 17.331,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 4
@@ -491,21 +500,21 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:27.6045749\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:53.5541049\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:27.6040617\u002B00:00",
-      "backendWorkingSetBytes": 177483776,
-      "managedHeapBytes": 17353984,
+      "timestamp": "2026-12-12T14:23:53.5534452\u002B00:00",
+      "backendWorkingSetBytes": 174170112,
+      "managedHeapBytes": 13677408,
       "gcGen0Count": 5,
       "gcGen1Count": 2,
       "gcGen2Count": 1,
-      "sqliteWalBytes": 2842832,
+      "sqliteWalBytes": 2834592,
       "auditId": "1"
     }
   },
   {
     "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:27.8361674\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:53.601667\u002B00:00",
     "payload": {
       "auditId": "1",
       "host": "127.0.0.1",
@@ -514,14 +523,14 @@
       "rateAfter": 4.5,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.5486,
-      "rollingBaselineRate": 0.8705541654618536,
-      "timestamp": "2026-12-02T07:54:27.8356417\u002B00:00"
+      "ttfbSampleMs": 0.5099,
+      "rollingBaselineRate": 0.8340674780090969,
+      "timestamp": "2026-12-12T14:23:53.6013417\u002B00:00"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:28.8185684\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:54.30959\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -533,9 +542,9 @@
       },
       "queued": 19,
       "phase": "crawling",
-      "elapsedSeconds": 8.705,
-      "throughputPerSecond": 2.872,
-      "estimatedRemainderSeconds": 16.018,
+      "elapsedSeconds": 8.726,
+      "throughputPerSecond": 2.865,
+      "estimatedRemainderSeconds": 16.055,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 4.5
@@ -543,10 +552,15 @@
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:28.8188103\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:54.3096718\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "23",
+          "canonicalUrl": "http://127.0.0.1:47312/pages/consent.html",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "24",
           "canonicalUrl": "http://127.0.0.1:47312/sw-app/",
@@ -566,18 +580,13 @@
           "urlId": "27",
           "canonicalUrl": "http://127.0.0.1:47312/pages/mixed-content.html",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "28",
-          "canonicalUrl": "http://127.0.0.1:47312/pages/hreflang-en.html",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
     "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:28.9703535\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:54.7373333\u002B00:00",
     "payload": {
       "auditId": "1",
       "host": "127.0.0.1",
@@ -586,42 +595,28 @@
       "rateAfter": 5,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.5179,
-      "rollingBaselineRate": 0.6629649169385403,
-      "timestamp": "2026-12-02T07:54:28.9700163\u002B00:00"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:29.5954151\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:29.5949605\u002B00:00",
-      "backendWorkingSetBytes": 179228672,
-      "managedHeapBytes": 17353984,
-      "gcGen0Count": 5,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 3357832,
-      "auditId": "1"
+      "ttfbSampleMs": 0.4794,
+      "rollingBaselineRate": 0.651563167194021,
+      "timestamp": "2026-12-12T14:23:54.7369387\u002B00:00"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:29.7036242\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:55.339682\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 47,
-        "fetched": 30,
+        "fetched": 29,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 15,
+      "queued": 16,
       "phase": "crawling",
-      "elapsedSeconds": 9.748,
-      "throughputPerSecond": 3.078,
-      "estimatedRemainderSeconds": 15.272,
+      "elapsedSeconds": 9.571,
+      "throughputPerSecond": 3.03,
+      "estimatedRemainderSeconds": 15.512,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 5
@@ -629,10 +624,15 @@
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:29.7891127\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:55.3616289\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "28",
+          "canonicalUrl": "http://127.0.0.1:47312/pages/hreflang-en.html",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "29",
           "canonicalUrl": "http://127.0.0.1:47312/pages/dup-title-a.html",
@@ -652,59 +652,57 @@
           "urlId": "32",
           "canonicalUrl": "http://127.0.0.1:47312/spa/markets",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "33",
-          "canonicalUrl": "http://127.0.0.1:47312/pages/does-not-exist.html",
-          "statusClass": "4xx"
         }
       ]
     }
   },
   {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:23:55.5492784\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:23:55.5488708\u002B00:00",
+      "backendWorkingSetBytes": 181579776,
+      "managedHeapBytes": 13677408,
+      "gcGen0Count": 5,
+      "gcGen1Count": 2,
+      "gcGen2Count": 1,
+      "sqliteWalBytes": 3366072,
+      "auditId": "1"
+    }
+  },
+  {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:30.7043109\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:56.3522574\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
-        "queued": 68,
-        "fetched": 35,
+        "queued": 63,
+        "fetched": 34,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 31,
+      "queued": 27,
       "phase": "crawling",
-      "elapsedSeconds": 10.78,
-      "throughputPerSecond": 3.247,
-      "estimatedRemainderSeconds": 20.943,
+      "elapsedSeconds": 10.582,
+      "throughputPerSecond": 3.213,
+      "estimatedRemainderSeconds": 19.608,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 5
     }
   },
   {
-    "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:30.7893228\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 5,
-      "rateAfter": 5.5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.5242,
-      "rollingBaselineRate": 0.5893485388709996,
-      "timestamp": "2026-12-02T07:54:30.7890267\u002B00:00"
-    }
-  },
-  {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:30.7960373\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:56.3698562\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "33",
+          "canonicalUrl": "http://127.0.0.1:47312/pages/does-not-exist.html",
+          "statusClass": "4xx"
+        },
         {
           "urlId": "34",
           "canonicalUrl": "http://127.0.0.1:47312/pages/session.aspx",
@@ -724,18 +722,13 @@
           "urlId": "37",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=s",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "38",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=m",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:30.7962563\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:56.370069\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -747,47 +740,54 @@
     }
   },
   {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:31.6081609\u002B00:00",
+    "name": "host-throttle",
+    "receivedAt": "2026-12-12T14:23:56.5543901\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:31.6077307\u002B00:00",
-      "backendWorkingSetBytes": 181919744,
-      "managedHeapBytes": 17353984,
-      "gcGen0Count": 5,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 4120032,
-      "auditId": "1"
+      "auditId": "1",
+      "host": "127.0.0.1",
+      "trigger": "additive-increase",
+      "rateBefore": 5,
+      "rateAfter": 5.5,
+      "concurrencyBefore": 1,
+      "concurrencyAfter": 1,
+      "ttfbSampleMs": 0.5246,
+      "rollingBaselineRate": 0.5666299349125822,
+      "timestamp": "2026-12-12T14:23:56.5541017\u002B00:00"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:31.7296416\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:57.4502967\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 84,
-        "fetched": 41,
+        "fetched": 40,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 41,
+      "queued": 42,
       "phase": "crawling",
-      "elapsedSeconds": 11.885,
-      "throughputPerSecond": 3.45,
-      "estimatedRemainderSeconds": 24.35,
+      "elapsedSeconds": 11.733,
+      "throughputPerSecond": 3.409,
+      "estimatedRemainderSeconds": 24.64,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 6
+      "meanEffectiveRate": 5.5
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:31.9125486\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:57.4901513\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "38",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=m",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "39",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=l",
@@ -812,18 +812,27 @@
           "urlId": "43",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=2",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "44",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=3",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:23:57.5478657\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:23:57.5473808\u002B00:00",
+      "backendWorkingSetBytes": 193949696,
+      "managedHeapBytes": 13677408,
+      "gcGen0Count": 5,
+      "gcGen1Count": 2,
+      "gcGen2Count": 1,
+      "sqliteWalBytes": 4120032,
+      "auditId": "1"
+    }
+  },
+  {
     "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:32.5732976\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:58.321142\u002B00:00",
     "payload": {
       "auditId": "1",
       "host": "127.0.0.1",
@@ -832,14 +841,14 @@
       "rateAfter": 6.5,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.467,
-      "rollingBaselineRate": 0.5251307119918284,
-      "timestamp": "2026-12-02T07:54:32.572968\u002B00:00"
+      "ttfbSampleMs": 0.5108,
+      "rollingBaselineRate": 0.540061071547484,
+      "timestamp": "2026-12-12T14:23:58.32071\u002B00:00"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:32.7489016\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:58.4956539\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -851,9 +860,9 @@
       },
       "queued": 47,
       "phase": "crawling",
-      "elapsedSeconds": 12.905,
-      "throughputPerSecond": 3.642,
-      "estimatedRemainderSeconds": 26.358,
+      "elapsedSeconds": 12.913,
+      "throughputPerSecond": 3.64,
+      "estimatedRemainderSeconds": 26.375,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 6.5
@@ -861,10 +870,15 @@
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:33.0482094\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:58.4956742\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "44",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=3",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "45",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2026/10",
@@ -889,37 +903,13 @@
           "urlId": "49",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=m",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "50",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=l",
-          "statusClass": "2xx"
-        },
-        {
-          "urlId": "51",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026sort=price",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:33.6097532\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:33.6093601\u002B00:00",
-      "backendWorkingSetBytes": 183001088,
-      "managedHeapBytes": 17353984,
-      "gcGen0Count": 5,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 4124152,
-      "auditId": "1"
-    }
-  },
-  {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:33.7960159\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:59.5515519\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -931,36 +921,44 @@
       },
       "queued": 52,
       "phase": "crawling",
-      "elapsedSeconds": 13.804,
-      "throughputPerSecond": 3.84,
-      "estimatedRemainderSeconds": 27.868,
+      "elapsedSeconds": 13.841,
+      "throughputPerSecond": 3.829,
+      "estimatedRemainderSeconds": 27.943,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 7
     }
   },
   {
-    "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:34.0757887\u002B00:00",
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:23:59.5532151\u002B00:00",
     "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 7,
-      "rateAfter": 7.5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.7172,
-      "rollingBaselineRate": 0.5521572408788525,
-      "timestamp": "2026-12-02T07:54:34.0752985\u002B00:00"
+      "timestamp": "2026-12-12T14:23:59.5528489\u002B00:00",
+      "backendWorkingSetBytes": 205623296,
+      "managedHeapBytes": 19480384,
+      "gcGen0Count": 6,
+      "gcGen1Count": 2,
+      "gcGen2Count": 1,
+      "sqliteWalBytes": 4136512,
+      "auditId": "1"
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:34.0826006\u002B00:00",
+    "receivedAt": "2026-12-12T14:23:59.5592129\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "50",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026size=l",
+          "statusClass": "2xx"
+        },
+        {
+          "urlId": "51",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026sort=price",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "52",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026sort=name",
@@ -985,23 +983,29 @@
           "urlId": "56",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=s",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "57",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=m",
-          "statusClass": "2xx"
-        },
-        {
-          "urlId": "58",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=l",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
+    "name": "host-throttle",
+    "receivedAt": "2026-12-12T14:23:59.8338691\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "host": "127.0.0.1",
+      "trigger": "additive-increase",
+      "rateBefore": 7,
+      "rateAfter": 7.5,
+      "concurrencyBefore": 1,
+      "concurrencyAfter": 1,
+      "ttfbSampleMs": 0.5383,
+      "rollingBaselineRate": 0.4924815491951592,
+      "timestamp": "2026-12-12T14:23:59.8335877\u002B00:00"
+    }
+  },
+  {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:34.8927477\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:00.6438591\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -1013,9 +1017,9 @@
       },
       "queued": 65,
       "phase": "crawling",
-      "elapsedSeconds": 14.906,
-      "throughputPerSecond": 4.092,
-      "estimatedRemainderSeconds": 31.278,
+      "elapsedSeconds": 14.935,
+      "throughputPerSecond": 4.084,
+      "estimatedRemainderSeconds": 31.338,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 8
@@ -1023,10 +1027,20 @@
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:35.134814\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:00.6544515\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "57",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=m",
+          "statusClass": "2xx"
+        },
+        {
+          "urlId": "58",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=l",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "59",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026sort=price",
@@ -1056,23 +1070,13 @@
           "urlId": "64",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=s\u0026sort=price",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "65",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=s\u0026sort=name",
-          "statusClass": "2xx"
-        },
-        {
-          "urlId": "66",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=1\u0026size=s",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
     "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:35.3760452\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:01.143418\u002B00:00",
     "payload": {
       "auditId": "1",
       "host": "127.0.0.1",
@@ -1081,28 +1085,28 @@
       "rateAfter": 8.5,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.4993,
-      "rollingBaselineRate": 0.6652689620492067,
-      "timestamp": "2026-12-02T07:54:35.3757751\u002B00:00"
+      "ttfbSampleMs": 0.4843,
+      "rollingBaselineRate": 0.5726692549047157,
+      "timestamp": "2026-12-12T14:24:01.1431572\u002B00:00"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:35.5952576\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:01.5459649\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:35.5948217\u002B00:00",
-      "backendWorkingSetBytes": 196431872,
-      "managedHeapBytes": 17353984,
-      "gcGen0Count": 5,
+      "timestamp": "2026-12-12T14:24:01.5445203\u002B00:00",
+      "backendWorkingSetBytes": 206589952,
+      "managedHeapBytes": 19480384,
+      "gcGen0Count": 6,
       "gcGen1Count": 2,
       "gcGen2Count": 1,
-      "sqliteWalBytes": 4136512,
+      "sqliteWalBytes": 4144752,
       "auditId": "1"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:35.9860471\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:01.73809\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -1114,9 +1118,9 @@
       },
       "queued": 55,
       "phase": "crawling",
-      "elapsedSeconds": 16.142,
-      "throughputPerSecond": 4.398,
-      "estimatedRemainderSeconds": 29.101,
+      "elapsedSeconds": 16.155,
+      "throughputPerSecond": 4.395,
+      "estimatedRemainderSeconds": 29.125,
       "wafBlocked": 0,
       "throttledHostCount": 0,
       "meanEffectiveRate": 9
@@ -1124,10 +1128,20 @@
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:36.2180388\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:01.7381148\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "65",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=s\u0026sort=name",
+          "statusClass": "2xx"
+        },
+        {
+          "urlId": "66",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=1\u0026size=s",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "67",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=2\u0026size=s",
@@ -1162,7 +1176,54 @@
           "urlId": "73",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=3\u0026size=m",
           "statusClass": "2xx"
-        },
+        }
+      ]
+    }
+  },
+  {
+    "name": "host-throttle",
+    "receivedAt": "2026-12-12T14:24:02.1935158\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "host": "127.0.0.1",
+      "trigger": "additive-increase",
+      "rateBefore": 8.5,
+      "rateAfter": 9,
+      "concurrencyBefore": 1,
+      "concurrencyAfter": 1,
+      "ttfbSampleMs": 1.1486,
+      "rollingBaselineRate": 0.6819371254471774,
+      "timestamp": "2026-12-12T14:24:01.7308477\u002B00:00"
+    }
+  },
+  {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:02.8403106\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 128,
+        "fetched": 81,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 45,
+      "phase": "crawling",
+      "elapsedSeconds": 17.257,
+      "throughputPerSecond": 4.694,
+      "estimatedRemainderSeconds": 27.271,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
+    "name": "url-batch",
+    "receivedAt": "2026-12-12T14:24:02.8403282\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "urls": [
         {
           "urlId": "74",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=l\u0026sort=price",
@@ -1172,54 +1233,7 @@
           "urlId": "75",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026size=l\u0026sort=name",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:36.4511784\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 8.5,
-      "rateAfter": 9,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.6028,
-      "rollingBaselineRate": 0.5893563574842842,
-      "timestamp": "2026-12-02T07:54:35.9784975\u002B00:00"
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:36.9938882\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 128,
-        "fetched": 80,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 46,
-      "phase": "crawling",
-      "elapsedSeconds": 17.141,
-      "throughputPerSecond": 4.667,
-      "estimatedRemainderSeconds": 27.425,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 9.5
-    }
-  },
-  {
-    "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:37.2830887\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "76",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=1\u0026size=l",
@@ -1259,7 +1273,52 @@
           "urlId": "83",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=2\u0026sort=name",
           "statusClass": "2xx"
-        },
+        }
+      ]
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:03.5407334\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:03.540358\u002B00:00",
+      "backendWorkingSetBytes": 206954496,
+      "managedHeapBytes": 19480384,
+      "gcGen0Count": 6,
+      "gcGen1Count": 2,
+      "gcGen2Count": 1,
+      "sqliteWalBytes": 4144752,
+      "auditId": "1"
+    }
+  },
+  {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:03.942337\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 130,
+        "fetched": 91,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 37,
+      "phase": "crawling",
+      "elapsedSeconds": 18.256,
+      "throughputPerSecond": 4.985,
+      "estimatedRemainderSeconds": 26.08,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
+    "name": "url-batch",
+    "receivedAt": "2026-12-12T14:24:03.9520195\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "urls": [
         {
           "urlId": "84",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=red\u0026page=3\u0026sort=name",
@@ -1269,52 +1328,7 @@
           "urlId": "85",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2026/9",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:38.3791041\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:37.596429\u002B00:00",
-      "backendWorkingSetBytes": 205041664,
-      "managedHeapBytes": 19915048,
-      "gcGen0Count": 6,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 4136512,
-      "auditId": "1"
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:38.379123\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 130,
-        "fetched": 90,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 38,
-      "phase": "crawling",
-      "elapsedSeconds": 18.141,
-      "throughputPerSecond": 4.961,
-      "estimatedRemainderSeconds": 26.204,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 10
-    }
-  },
-  {
-    "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:38.379143\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "86",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2027/1",
@@ -1359,59 +1373,59 @@
           "urlId": "94",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=1\u0026size=m",
           "statusClass": "2xx"
-        },
-        {
-          "urlId": "95",
-          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=2\u0026size=m",
-          "statusClass": "2xx"
         }
       ]
     }
   },
   {
     "name": "host-throttle",
-    "receivedAt": "2026-12-02T07:54:38.9151199\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:05.1992602\u002B00:00",
     "payload": {
       "auditId": "1",
       "host": "127.0.0.1",
-      "trigger": "latency-spike",
-      "rateBefore": 10,
-      "rateAfter": 5,
+      "trigger": "additive-increase",
+      "rateBefore": 9.5,
+      "rateAfter": 10,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 25.8781,
-      "rollingBaselineRate": 0.47380119644853314,
-      "timestamp": "2026-12-02T07:54:38.9061819\u002B00:00"
+      "ttfbSampleMs": 0.5063,
+      "rollingBaselineRate": 0.541149092121897,
+      "timestamp": "2026-12-12T14:24:02.8334667\u002B00:00"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:39.0961899\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:05.1992712\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 130,
-        "fetched": 100,
+        "fetched": 101,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 28,
+      "queued": 27,
       "phase": "crawling",
-      "elapsedSeconds": 19.144,
-      "throughputPerSecond": 5.224,
-      "estimatedRemainderSeconds": 24.887,
+      "elapsedSeconds": 19.259,
+      "throughputPerSecond": 5.244,
+      "estimatedRemainderSeconds": 24.789,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:39.3862402\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:05.1992801\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
+        {
+          "urlId": "95",
+          "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=2\u0026size=m",
+          "statusClass": "2xx"
+        },
         {
           "urlId": "96",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=blue\u0026page=3\u0026size=m",
@@ -1462,43 +1476,43 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:39.5998571\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:05.5512013\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:39.5993909\u002B00:00",
-      "backendWorkingSetBytes": 205852672,
-      "managedHeapBytes": 19915048,
-      "gcGen0Count": 6,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 4136512,
+      "timestamp": "2026-12-12T14:24:05.5505486\u002B00:00",
+      "backendWorkingSetBytes": 208822272,
+      "managedHeapBytes": 19831176,
+      "gcGen0Count": 8,
+      "gcGen1Count": 3,
+      "gcGen2Count": 2,
+      "sqliteWalBytes": 4144752,
       "auditId": "1"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:40.0973975\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:05.9470254\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 130,
-        "fetched": 105,
+        "fetched": 111,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 23,
+      "queued": 17,
       "phase": "crawling",
-      "elapsedSeconds": 20.145,
-      "throughputPerSecond": 5.212,
-      "estimatedRemainderSeconds": 24.941,
+      "elapsedSeconds": 20.26,
+      "throughputPerSecond": 5.479,
+      "estimatedRemainderSeconds": 23.728,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:40.3885729\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:05.9643947\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -1526,38 +1540,7 @@
           "urlId": "109",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026size=s\u0026sort=name",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:41.1889856\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 130,
-        "fetched": 111,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 17,
-      "phase": "crawling",
-      "elapsedSeconds": 21.345,
-      "throughputPerSecond": 5.2,
-      "estimatedRemainderSeconds": 24.999,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:41.4438673\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "110",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=1\u0026size=s",
@@ -1587,44 +1570,30 @@
     }
   },
   {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:41.6005068\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:41.5999363\u002B00:00",
-      "backendWorkingSetBytes": 205877248,
-      "managedHeapBytes": 19915048,
-      "gcGen0Count": 6,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 4136512,
-      "auditId": "1"
-    }
-  },
-  {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:42.1907525\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:06.9497156\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
         "queued": 130,
-        "fetched": 116,
+        "fetched": 122,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 12,
+      "queued": 6,
       "phase": "crawling",
-      "elapsedSeconds": 22.347,
-      "throughputPerSecond": 5.191,
-      "estimatedRemainderSeconds": 25.044,
+      "elapsedSeconds": 21.359,
+      "throughputPerSecond": 5.712,
+      "estimatedRemainderSeconds": 22.76,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:42.5916146\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:07.0386623\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -1657,38 +1626,7 @@
           "urlId": "120",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=1\u0026size=l",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:43.1931006\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 130,
-        "fetched": 121,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 7,
-      "phase": "crawling",
-      "elapsedSeconds": 23.349,
-      "throughputPerSecond": 5.182,
-      "estimatedRemainderSeconds": 25.085,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:43.5922378\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "121",
           "canonicalUrl": "http://127.0.0.1:47312/trap/filter?color=green\u0026page=2\u0026size=l",
@@ -1719,43 +1657,43 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:43.5955357\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:07.5541682\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:43.5951999\u002B00:00",
-      "backendWorkingSetBytes": 206041088,
-      "managedHeapBytes": 19915048,
-      "gcGen0Count": 6,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 4136512,
+      "timestamp": "2026-12-12T14:24:07.5537627\u002B00:00",
+      "backendWorkingSetBytes": 209006592,
+      "managedHeapBytes": 19831176,
+      "gcGen0Count": 8,
+      "gcGen1Count": 3,
+      "gcGen2Count": 2,
+      "sqliteWalBytes": 4144752,
       "auditId": "1"
     }
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:44.2017963\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:07.9548963\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
-        "queued": 130,
-        "fetched": 126,
+        "queued": 134,
+        "fetched": 132,
         "error": 1,
         "blocked": 0,
         "wafBlocked": 0
       },
-      "queued": 2,
+      "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 24.349,
-      "throughputPerSecond": 5.175,
-      "estimatedRemainderSeconds": 25.122,
+      "elapsedSeconds": 22.372,
+      "throughputPerSecond": 5.9,
+      "estimatedRemainderSeconds": 22.711,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
     "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:44.8198258\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:07.9549118\u002B00:00",
     "payload": {
       "auditId": "1",
       "urls": [
@@ -1788,38 +1726,7 @@
           "urlId": "131",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2026/7",
           "statusClass": "2xx"
-        }
-      ]
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:45.3014461\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 131,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 1,
-      "phase": "crawling",
-      "elapsedSeconds": 25.347,
-      "throughputPerSecond": 5.168,
-      "estimatedRemainderSeconds": 25.928,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "url-batch",
-    "receivedAt": "2026-12-02T07:54:45.3923222\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "urls": [
+        },
         {
           "urlId": "132",
           "canonicalUrl": "http://127.0.0.1:47312/trap/calendar/2027/3",
@@ -1840,7 +1747,7 @@
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:45.5329772\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:08.1044182\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -1856,7 +1763,7 @@
   },
   {
     "name": "stage-changed",
-    "receivedAt": "2026-12-02T07:54:45.5353147\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:08.1069357\u002B00:00",
     "payload": {
       "auditId": "1",
       "previousState": "running",
@@ -1865,22 +1772,8 @@
     }
   },
   {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:45.6048241\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:45.6044468\u002B00:00",
-      "backendWorkingSetBytes": 209166336,
-      "managedHeapBytes": 18740600,
-      "gcGen0Count": 7,
-      "gcGen1Count": 3,
-      "gcGen2Count": 2,
-      "sqliteWalBytes": 4136512,
-      "auditId": "1"
-    }
-  },
-  {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:46.3032494\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:08.9825228\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -1892,17 +1785,17 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 26.396,
-      "throughputPerSecond": 5.001,
-      "estimatedRemainderSeconds": 26.796,
+      "elapsedSeconds": 23.4,
+      "throughputPerSecond": 5.641,
+      "estimatedRemainderSeconds": 23.754,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:46.6120875\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:09.1730553\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -1923,8 +1816,22 @@
     }
   },
   {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:09.553962\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:09.5530737\u002B00:00",
+      "backendWorkingSetBytes": 235880448,
+      "managedHeapBytes": 29336664,
+      "gcGen0Count": 10,
+      "gcGen1Count": 4,
+      "gcGen2Count": 2,
+      "sqliteWalBytes": 4144752,
+      "auditId": "1"
+    }
+  },
+  {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:47.3041916\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:10.0432721\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -1936,31 +1843,17 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 27.36,
-      "throughputPerSecond": 4.825,
-      "estimatedRemainderSeconds": 27.774,
+      "elapsedSeconds": 24.357,
+      "throughputPerSecond": 5.419,
+      "estimatedRemainderSeconds": 24.726,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:47.5967711\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:47.5963757\u002B00:00",
-      "backendWorkingSetBytes": 226377728,
-      "managedHeapBytes": 23992248,
-      "gcGen0Count": 8,
-      "gcGen1Count": 3,
-      "gcGen2Count": 2,
-      "sqliteWalBytes": 4136512,
-      "auditId": "1"
+      "meanEffectiveRate": 10
     }
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:47.744407\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:10.2973405\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -1982,7 +1875,7 @@
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:48.4036559\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:11.1504712\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -1994,17 +1887,17 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 28.457,
-      "throughputPerSecond": 4.639,
-      "estimatedRemainderSeconds": 28.888,
+      "elapsedSeconds": 25.568,
+      "throughputPerSecond": 5.163,
+      "estimatedRemainderSeconds": 25.955,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:48.7539415\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:11.3190521\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -2022,140 +1915,44 @@
     }
   },
   {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:49.4047642\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 132,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 0,
-      "phase": "crawling",
-      "elapsedSeconds": 29.394,
-      "throughputPerSecond": 4.491,
-      "estimatedRemainderSeconds": 29.839,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:49.6085903\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:11.5505358\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:49.6082286\u002B00:00",
-      "backendWorkingSetBytes": 240689152,
-      "managedHeapBytes": 25665280,
-      "gcGen0Count": 9,
-      "gcGen1Count": 3,
-      "gcGen2Count": 2,
-      "sqliteWalBytes": 4177712,
-      "auditId": "1"
-    }
-  },
-  {
-    "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:49.7733301\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "severityDeltas": {
-        "warning": 30,
-        "notice": 60,
-        "pass": 10
-      },
-      "categoryDeltas": {
-        "indexability": 20,
-        "structureddata": 20,
-        "content": 30,
-        "accessibility": 20,
-        "analyticstagging": 10
-      }
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:50.4060674\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 132,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 0,
-      "phase": "crawling",
-      "elapsedSeconds": 30.488,
-      "throughputPerSecond": 4.33,
-      "estimatedRemainderSeconds": 30.95,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:50.7754357\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "severityDeltas": {
-        "warning": 27,
-        "notice": 54,
-        "pass": 9
-      },
-      "categoryDeltas": {
-        "indexability": 18,
-        "structureddata": 18,
-        "content": 27,
-        "accessibility": 18,
-        "analyticstagging": 9
-      }
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:51.4878607\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 132,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 0,
-      "phase": "crawling",
-      "elapsedSeconds": 31.644,
-      "throughputPerSecond": 4.171,
-      "estimatedRemainderSeconds": 32.123,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:51.5946123\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:51.5942149\u002B00:00",
-      "backendWorkingSetBytes": 246960128,
-      "managedHeapBytes": 26756920,
+      "timestamp": "2026-12-12T14:24:11.5501557\u002B00:00",
+      "backendWorkingSetBytes": 246046720,
+      "managedHeapBytes": 28524080,
       "gcGen0Count": 11,
-      "gcGen1Count": 4,
+      "gcGen1Count": 5,
       "gcGen2Count": 2,
-      "sqliteWalBytes": 4177712,
+      "sqliteWalBytes": 4144752,
       "auditId": "1"
     }
   },
   {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:12.1505294\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 134,
+        "fetched": 132,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 0,
+      "phase": "crawling",
+      "elapsedSeconds": 26.523,
+      "throughputPerSecond": 4.977,
+      "estimatedRemainderSeconds": 26.925,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:51.8634219\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:12.3854538\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
@@ -2174,7 +1971,7 @@
   },
   {
     "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:52.4915694\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:13.16396\u002B00:00",
     "payload": {
       "auditId": "1",
       "counters": {
@@ -2186,265 +1983,339 @@
       },
       "queued": 0,
       "phase": "crawling",
-      "elapsedSeconds": 32.636,
-      "throughputPerSecond": 4.045,
-      "estimatedRemainderSeconds": 33.13,
+      "elapsedSeconds": 27.581,
+      "throughputPerSecond": 4.786,
+      "estimatedRemainderSeconds": 27.999,
       "wafBlocked": 0,
       "throttledHostCount": 0,
-      "meanEffectiveRate": 5
+      "meanEffectiveRate": 10
     }
   },
   {
     "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:52.9373198\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:13.4434789\u002B00:00",
     "payload": {
       "auditId": "1",
       "severityDeltas": {
-        "warning": 34,
-        "notice": 72,
-        "pass": 12
+        "warning": 33,
+        "notice": 66,
+        "pass": 11
       },
       "categoryDeltas": {
-        "indexability": 24,
-        "structureddata": 24,
-        "content": 34,
-        "accessibility": 24,
-        "analyticstagging": 12
+        "indexability": 22,
+        "structureddata": 22,
+        "content": 33,
+        "accessibility": 22,
+        "analyticstagging": 11
       }
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:53.4936611\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 132,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 0,
-      "phase": "crawling",
-      "elapsedSeconds": 33.618,
-      "throughputPerSecond": 3.927,
-      "estimatedRemainderSeconds": 34.127,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:53.5966914\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:13.5443054\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:53.5963032\u002B00:00",
-      "backendWorkingSetBytes": 247132160,
-      "managedHeapBytes": 27522400,
-      "gcGen0Count": 13,
-      "gcGen1Count": 4,
-      "gcGen2Count": 2,
-      "sqliteWalBytes": 4231272,
-      "auditId": "1"
-    }
-  },
-  {
-    "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:53.9981234\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "severityDeltas": {
-        "warning": 30,
-        "notice": 60,
-        "pass": 10
-      },
-      "categoryDeltas": {
-        "indexability": 20,
-        "structureddata": 20,
-        "content": 30,
-        "accessibility": 20,
-        "analyticstagging": 10
-      }
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:54.4949041\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 132,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 0,
-      "phase": "crawling",
-      "elapsedSeconds": 34.531,
-      "throughputPerSecond": 3.823,
-      "estimatedRemainderSeconds": 35.054,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:55.0094517\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "severityDeltas": {
-        "warning": 30,
-        "notice": 60,
-        "pass": 10
-      },
-      "categoryDeltas": {
-        "indexability": 20,
-        "structureddata": 20,
-        "content": 30,
-        "accessibility": 20,
-        "analyticstagging": 10
-      }
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:55.4953849\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 132,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 0,
-      "phase": "crawling",
-      "elapsedSeconds": 35.608,
-      "throughputPerSecond": 3.707,
-      "estimatedRemainderSeconds": 36.148,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:55.596691\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:55.5962784\u002B00:00",
-      "backendWorkingSetBytes": 221917184,
-      "managedHeapBytes": 27650608,
-      "gcGen0Count": 25,
-      "gcGen1Count": 4,
-      "gcGen2Count": 2,
-      "sqliteWalBytes": 4231272,
-      "auditId": "1"
-    }
-  },
-  {
-    "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:56.0322768\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "severityDeltas": {
-        "warning": 30,
-        "notice": 60,
-        "pass": 10
-      },
-      "categoryDeltas": {
-        "indexability": 20,
-        "structureddata": 20,
-        "content": 30,
-        "accessibility": 20,
-        "analyticstagging": 10
-      }
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:56.4962162\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 132,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 0,
-      "phase": "crawling",
-      "elapsedSeconds": 36.62,
-      "throughputPerSecond": 3.605,
-      "estimatedRemainderSeconds": 37.175,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "findings-updated",
-    "receivedAt": "2026-12-02T07:54:57.5551944\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "severityDeltas": {
-        "warning": 48,
-        "notice": 171,
-        "pass": 14
-      },
-      "categoryDeltas": {
-        "indexability": 28,
-        "structureddata": 28,
-        "content": 134,
-        "accessibility": 28,
-        "internationalization": 1,
-        "analyticstagging": 14
-      }
-    }
-  },
-  {
-    "name": "crawl-progress",
-    "receivedAt": "2026-12-02T07:54:57.5934376\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "counters": {
-        "queued": 134,
-        "fetched": 132,
-        "error": 1,
-        "blocked": 0,
-        "wafBlocked": 0
-      },
-      "queued": 0,
-      "phase": "crawling",
-      "elapsedSeconds": 37.151,
-      "throughputPerSecond": 3.553,
-      "estimatedRemainderSeconds": 37.714,
-      "wafBlocked": 0,
-      "throttledHostCount": 0,
-      "meanEffectiveRate": 5
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:57.5962446\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:54:57.5959679\u002B00:00",
-      "backendWorkingSetBytes": 196661248,
-      "managedHeapBytes": 31727648,
-      "gcGen0Count": 53,
+      "timestamp": "2026-12-12T14:24:13.5439229\u002B00:00",
+      "backendWorkingSetBytes": 247713792,
+      "managedHeapBytes": 29128328,
+      "gcGen0Count": 12,
       "gcGen1Count": 5,
+      "gcGen2Count": 2,
+      "sqliteWalBytes": 4144752,
+      "auditId": "1"
+    }
+  },
+  {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:14.2050635\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 134,
+        "fetched": 132,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 0,
+      "phase": "crawling",
+      "elapsedSeconds": 28.622,
+      "throughputPerSecond": 4.612,
+      "estimatedRemainderSeconds": 29.055,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
+    "name": "findings-updated",
+    "receivedAt": "2026-12-12T14:24:14.4966311\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "severityDeltas": {
+        "warning": 33,
+        "notice": 66,
+        "pass": 11
+      },
+      "categoryDeltas": {
+        "indexability": 22,
+        "structureddata": 22,
+        "content": 33,
+        "accessibility": 22,
+        "analyticstagging": 11
+      }
+    }
+  },
+  {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:15.2392621\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 134,
+        "fetched": 132,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 0,
+      "phase": "crawling",
+      "elapsedSeconds": 29.603,
+      "throughputPerSecond": 4.459,
+      "estimatedRemainderSeconds": 30.052,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:15.5426797\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:15.542185\u002B00:00",
+      "backendWorkingSetBytes": 246890496,
+      "managedHeapBytes": 29510776,
+      "gcGen0Count": 15,
+      "gcGen1Count": 5,
+      "gcGen2Count": 2,
+      "sqliteWalBytes": 4231272,
+      "auditId": "1"
+    }
+  },
+  {
+    "name": "findings-updated",
+    "receivedAt": "2026-12-12T14:24:15.5696231\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "severityDeltas": {
+        "warning": 37,
+        "notice": 78,
+        "pass": 13
+      },
+      "categoryDeltas": {
+        "indexability": 26,
+        "structureddata": 26,
+        "content": 37,
+        "accessibility": 26,
+        "analyticstagging": 13
+      }
+    }
+  },
+  {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:16.2395301\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 134,
+        "fetched": 132,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 0,
+      "phase": "crawling",
+      "elapsedSeconds": 30.657,
+      "throughputPerSecond": 4.306,
+      "estimatedRemainderSeconds": 31.121,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
+    "name": "findings-updated",
+    "receivedAt": "2026-12-12T14:24:16.6269393\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "severityDeltas": {
+        "warning": 33,
+        "notice": 66,
+        "pass": 11
+      },
+      "categoryDeltas": {
+        "indexability": 22,
+        "structureddata": 22,
+        "content": 33,
+        "accessibility": 22,
+        "analyticstagging": 11
+      }
+    }
+  },
+  {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:17.2421677\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 134,
+        "fetched": 132,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 0,
+      "phase": "crawling",
+      "elapsedSeconds": 31.637,
+      "throughputPerSecond": 4.172,
+      "estimatedRemainderSeconds": 32.116,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:17.5448103\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:17.544006\u002B00:00",
+      "backendWorkingSetBytes": 228319232,
+      "managedHeapBytes": 29335168,
+      "gcGen0Count": 20,
+      "gcGen1Count": 5,
+      "gcGen2Count": 2,
+      "sqliteWalBytes": 4231272,
+      "auditId": "1"
+    }
+  },
+  {
+    "name": "findings-updated",
+    "receivedAt": "2026-12-12T14:24:17.6772674\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "severityDeltas": {
+        "warning": 30,
+        "notice": 60,
+        "pass": 10
+      },
+      "categoryDeltas": {
+        "indexability": 20,
+        "structureddata": 20,
+        "content": 30,
+        "accessibility": 20,
+        "analyticstagging": 10
+      }
+    }
+  },
+  {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:18.248903\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 134,
+        "fetched": 132,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 0,
+      "phase": "crawling",
+      "elapsedSeconds": 32.583,
+      "throughputPerSecond": 4.051,
+      "estimatedRemainderSeconds": 33.076,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
+    "name": "findings-updated",
+    "receivedAt": "2026-12-12T14:24:18.7496177\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "severityDeltas": {
+        "warning": 33,
+        "notice": 66,
+        "pass": 11
+      },
+      "categoryDeltas": {
+        "indexability": 22,
+        "structureddata": 22,
+        "content": 33,
+        "accessibility": 22,
+        "analyticstagging": 11
+      }
+    }
+  },
+  {
+    "name": "crawl-progress",
+    "receivedAt": "2026-12-12T14:24:19.3434463\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "counters": {
+        "queued": 134,
+        "fetched": 132,
+        "error": 1,
+        "blocked": 0,
+        "wafBlocked": 0
+      },
+      "queued": 0,
+      "phase": "crawling",
+      "elapsedSeconds": 33.434,
+      "throughputPerSecond": 3.948,
+      "estimatedRemainderSeconds": 33.941,
+      "wafBlocked": 0,
+      "throttledHostCount": 0,
+      "meanEffectiveRate": 10
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:19.5517595\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:19.5514406\u002B00:00",
+      "backendWorkingSetBytes": 218107904,
+      "managedHeapBytes": 30600360,
+      "gcGen0Count": 38,
+      "gcGen1Count": 6,
       "gcGen2Count": 3,
       "sqliteWalBytes": 4231272,
       "auditId": "1"
     }
   },
   {
+    "name": "findings-updated",
+    "receivedAt": "2026-12-12T14:24:19.5592646\u002B00:00",
+    "payload": {
+      "auditId": "1",
+      "severityDeltas": {
+        "warning": 30,
+        "notice": 135,
+        "pass": 8
+      },
+      "categoryDeltas": {
+        "indexability": 16,
+        "structureddata": 16,
+        "content": 116,
+        "accessibility": 16,
+        "internationalization": 1,
+        "analyticstagging": 8
+      }
+    }
+  },
+  {
     "name": "stage-changed",
-    "receivedAt": "2026-12-02T07:54:58.3060475\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:20.3704005\u002B00:00",
     "payload": {
       "auditId": "1",
       "previousState": "running",
@@ -2454,7 +2325,7 @@
   },
   {
     "name": "audit-completed",
-    "receivedAt": "2026-12-02T07:54:58.3074898\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:20.3718613\u002B00:00",
     "payload": {
       "auditId": "1",
       "finalCounters": {
@@ -2469,7 +2340,7 @@
   },
   {
     "name": "export-progress",
-    "receivedAt": "2026-12-02T07:54:58.7163228\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:20.8589716\u002B00:00",
     "payload": {
       "exportId": "1",
       "auditId": "1",
@@ -2479,18 +2350,18 @@
   },
   {
     "name": "export-progress",
-    "receivedAt": "2026-12-02T07:54:58.9984333\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:21.1506743\u002B00:00",
     "payload": {
       "exportId": "1",
       "auditId": "1",
       "format": "csv",
       "state": "completed",
-      "filePath": "C:\\Users\\lione\\AppData\\Local\\CrawlForge-conformance-wp0803\\run-20261202-073910-c9a82f1d\\exports\\export-1.zip"
+      "filePath": "C:\\Users\\lione\\AppData\\Local\\CrawlForge-conformance-wp0803\\run-20261212-142337-afbd087c\\exports\\export-1.zip"
     }
   },
   {
     "name": "export-delivery",
-    "receivedAt": "2026-12-02T07:54:59.0188774\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:21.1566161\u002B00:00",
     "payload": {
       "exportId": "1",
       "destinationId": "1",
@@ -2499,7 +2370,7 @@
   },
   {
     "name": "log-import-progress",
-    "receivedAt": "2026-12-02T07:54:59.0838194\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:21.2241058\u002B00:00",
     "payload": {
       "importId": "1",
       "counters": {
@@ -2512,7 +2383,7 @@
   },
   {
     "name": "log-import-completed",
-    "receivedAt": "2026-12-02T07:54:59.115265\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:21.2576288\u002B00:00",
     "payload": {
       "importId": "1",
       "finalCounters": {
@@ -2551,119 +2422,119 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:54:59.6023598\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:21.5498875\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:54:59.6019422\u002B00:00",
-      "backendWorkingSetBytes": 208076800,
-      "managedHeapBytes": 37315728,
-      "gcGen0Count": 76,
-      "gcGen1Count": 8,
-      "gcGen2Count": 5,
+      "timestamp": "2026-12-12T14:24:21.5493367\u002B00:00",
+      "backendWorkingSetBytes": 236064768,
+      "managedHeapBytes": 40484592,
+      "gcGen0Count": 53,
+      "gcGen1Count": 7,
+      "gcGen2Count": 4,
       "sqliteWalBytes": 4231272,
       "auditId": "2"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:01.5961306\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:23.5544039\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:01.5958516\u002B00:00",
-      "backendWorkingSetBytes": 228667392,
-      "managedHeapBytes": 35647696,
-      "gcGen0Count": 77,
+      "timestamp": "2026-12-12T14:24:23.5539713\u002B00:00",
+      "backendWorkingSetBytes": 237805568,
+      "managedHeapBytes": 40484592,
+      "gcGen0Count": 53,
+      "gcGen1Count": 7,
+      "gcGen2Count": 4,
+      "sqliteWalBytes": 4231272,
+      "auditId": "2"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:25.5474194\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:25.5469844\u002B00:00",
+      "backendWorkingSetBytes": 239579136,
+      "managedHeapBytes": 41709544,
+      "gcGen0Count": 65,
+      "gcGen1Count": 8,
+      "gcGen2Count": 4,
+      "sqliteWalBytes": 4404312,
+      "auditId": "3"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:27.5442893\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:27.5438735\u002B00:00",
+      "backendWorkingSetBytes": 231735296,
+      "managedHeapBytes": 41711848,
+      "gcGen0Count": 74,
+      "gcGen1Count": 8,
+      "gcGen2Count": 4,
+      "sqliteWalBytes": 4404312,
+      "auditId": "3"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:29.542348\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:29.5419064\u002B00:00",
+      "backendWorkingSetBytes": 207126528,
+      "managedHeapBytes": 36891656,
+      "gcGen0Count": 83,
       "gcGen1Count": 9,
       "gcGen2Count": 5,
-      "sqliteWalBytes": 4231272,
-      "auditId": "2"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:03.6058666\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:03.6054946\u002B00:00",
-      "backendWorkingSetBytes": 233668608,
-      "managedHeapBytes": 36793584,
-      "gcGen0Count": 82,
-      "gcGen1Count": 10,
-      "gcGen2Count": 5,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "3"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:05.6073723\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:32.1018581\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:05.6069953\u002B00:00",
-      "backendWorkingSetBytes": 218148864,
-      "managedHeapBytes": 35220080,
-      "gcGen0Count": 95,
+      "timestamp": "2026-12-12T14:24:31.5519904\u002B00:00",
+      "backendWorkingSetBytes": 207417344,
+      "managedHeapBytes": 36891656,
+      "gcGen0Count": 92,
+      "gcGen1Count": 9,
+      "gcGen2Count": 5,
+      "sqliteWalBytes": 4404312,
+      "auditId": "3"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:33.5533935\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:33.5530287\u002B00:00",
+      "backendWorkingSetBytes": 209350656,
+      "managedHeapBytes": 36891656,
+      "gcGen0Count": 100,
+      "gcGen1Count": 9,
+      "gcGen2Count": 5,
+      "sqliteWalBytes": 4404312,
+      "auditId": "3"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:35.5409541\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:35.5406096\u002B00:00",
+      "backendWorkingSetBytes": 216813568,
+      "managedHeapBytes": 40765864,
+      "gcGen0Count": 131,
       "gcGen1Count": 11,
-      "gcGen2Count": 5,
-      "sqliteWalBytes": 5199472,
-      "auditId": "3"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:07.6087097\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:07.6083379\u002B00:00",
-      "backendWorkingSetBytes": 194568192,
-      "managedHeapBytes": 35220080,
-      "gcGen0Count": 114,
-      "gcGen1Count": 11,
-      "gcGen2Count": 5,
-      "sqliteWalBytes": 5199472,
-      "auditId": "3"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:09.5960805\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:09.5957156\u002B00:00",
-      "backendWorkingSetBytes": 196947968,
-      "managedHeapBytes": 35220080,
-      "gcGen0Count": 132,
-      "gcGen1Count": 11,
-      "gcGen2Count": 5,
-      "sqliteWalBytes": 5199472,
-      "auditId": "3"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:11.5965001\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:11.5960832\u002B00:00",
-      "backendWorkingSetBytes": 199065600,
-      "managedHeapBytes": 35220080,
-      "gcGen0Count": 148,
-      "gcGen1Count": 11,
-      "gcGen2Count": 5,
-      "sqliteWalBytes": 5199472,
-      "auditId": "3"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:13.5966278\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:13.5962614\u002B00:00",
-      "backendWorkingSetBytes": 210333696,
-      "managedHeapBytes": 38561272,
-      "gcGen0Count": 181,
-      "gcGen1Count": 12,
       "gcGen2Count": 6,
-      "sqliteWalBytes": 5199472,
-      "auditId": "3"
+      "sqliteWalBytes": 4404312,
+      "auditId": null
     }
   },
   {
     "name": "matrix-row-validated",
-    "receivedAt": "2026-12-02T07:55:14.2207804\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:35.6964672\u002B00:00",
     "payload": {
       "auditId": "1",
       "rows": [
@@ -2677,175 +2548,161 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:15.6050233\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:38.182493\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:15.604644\u002B00:00",
-      "backendWorkingSetBytes": 215101440,
-      "managedHeapBytes": 40012696,
-      "gcGen0Count": 188,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:37.5531862\u002B00:00",
+      "backendWorkingSetBytes": 219357184,
+      "managedHeapBytes": 41123488,
+      "gcGen0Count": 132,
+      "gcGen1Count": 11,
+      "gcGen2Count": 6,
+      "sqliteWalBytes": 4404312,
+      "auditId": "5"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:39.5402176\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:39.5399099\u002B00:00",
+      "backendWorkingSetBytes": 220352512,
+      "managedHeapBytes": 45039600,
+      "gcGen0Count": 133,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:17.605462\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:41.5547871\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:17.6050129\u002B00:00",
-      "backendWorkingSetBytes": 218079232,
-      "managedHeapBytes": 43827760,
-      "gcGen0Count": 189,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:41.5543653\u002B00:00",
+      "backendWorkingSetBytes": 212144128,
+      "managedHeapBytes": 40202240,
+      "gcGen0Count": 134,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:19.6050775\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:44.2584356\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:19.6046911\u002B00:00",
-      "backendWorkingSetBytes": 218238976,
-      "managedHeapBytes": 43827760,
-      "gcGen0Count": 189,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:43.5498397\u002B00:00",
+      "backendWorkingSetBytes": 212283392,
+      "managedHeapBytes": 40202240,
+      "gcGen0Count": 134,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:21.8058409\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:45.786811\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:21.6078091\u002B00:00",
-      "backendWorkingSetBytes": 212246528,
-      "managedHeapBytes": 43827760,
-      "gcGen0Count": 189,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:45.5541251\u002B00:00",
+      "backendWorkingSetBytes": 214544384,
+      "managedHeapBytes": 40202240,
+      "gcGen0Count": 134,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:23.8262596\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:47.5398769\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:23.6041665\u002B00:00",
-      "backendWorkingSetBytes": 217137152,
-      "managedHeapBytes": 43827760,
-      "gcGen0Count": 189,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:47.5393039\u002B00:00",
+      "backendWorkingSetBytes": 215597056,
+      "managedHeapBytes": 40202240,
+      "gcGen0Count": 134,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:25.6162415\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:49.5478154\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:25.6034617\u002B00:00",
-      "backendWorkingSetBytes": 217509888,
-      "managedHeapBytes": 44320936,
-      "gcGen0Count": 190,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:49.547263\u002B00:00",
+      "backendWorkingSetBytes": 218124288,
+      "managedHeapBytes": 40202240,
+      "gcGen0Count": 134,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:27.5991117\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:51.5420727\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:27.5986804\u002B00:00",
-      "backendWorkingSetBytes": 217645056,
-      "managedHeapBytes": 44320936,
-      "gcGen0Count": 190,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:51.5415996\u002B00:00",
+      "backendWorkingSetBytes": 220143616,
+      "managedHeapBytes": 40202240,
+      "gcGen0Count": 134,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:29.599433\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:53.5506953\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:29.5990644\u002B00:00",
-      "backendWorkingSetBytes": 217776128,
-      "managedHeapBytes": 44320936,
-      "gcGen0Count": 190,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:53.5490516\u002B00:00",
+      "backendWorkingSetBytes": 221085696,
+      "managedHeapBytes": 40368240,
+      "gcGen0Count": 135,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:31.9991952\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:55.5536948\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:31.6004214\u002B00:00",
-      "backendWorkingSetBytes": 218349568,
-      "managedHeapBytes": 44320936,
-      "gcGen0Count": 190,
-      "gcGen1Count": 13,
+      "timestamp": "2026-12-12T14:24:55.5533919\u002B00:00",
+      "backendWorkingSetBytes": 219877376,
+      "managedHeapBytes": 40368240,
+      "gcGen0Count": 135,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:33.6033514\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:57.5471224\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:33.6030209\u002B00:00",
-      "backendWorkingSetBytes": 217042944,
-      "managedHeapBytes": 40910928,
-      "gcGen0Count": 191,
-      "gcGen1Count": 14,
+      "timestamp": "2026-12-12T14:24:57.5467382\u002B00:00",
+      "backendWorkingSetBytes": 220286976,
+      "managedHeapBytes": 40368240,
+      "gcGen0Count": 135,
+      "gcGen1Count": 12,
       "gcGen2Count": 7,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "5"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:35.6047131\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:35.6044217\u002B00:00",
-      "backendWorkingSetBytes": 217382912,
-      "managedHeapBytes": 42918976,
-      "gcGen0Count": 193,
-      "gcGen1Count": 15,
-      "gcGen2Count": 8,
-      "sqliteWalBytes": 5199472,
-      "auditId": "5"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:37.6075934\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:37.6073523\u002B00:00",
-      "backendWorkingSetBytes": 229953536,
-      "managedHeapBytes": 44183680,
-      "gcGen0Count": 207,
-      "gcGen1Count": 16,
-      "gcGen2Count": 9,
-      "sqliteWalBytes": 5199472,
-      "auditId": null
     }
   },
   {
     "name": "log-import-progress",
-    "receivedAt": "2026-12-02T07:55:37.7048704\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:59.3888781\u002B00:00",
     "payload": {
       "importId": "2",
       "counters": {
@@ -2858,7 +2715,7 @@
   },
   {
     "name": "log-import-completed",
-    "receivedAt": "2026-12-02T07:55:37.7063082\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:59.3906608\u002B00:00",
     "payload": {
       "importId": "2",
       "finalCounters": {
@@ -2896,8 +2753,22 @@
     }
   },
   {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:24:59.5515551\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:24:59.5513013\u002B00:00",
+      "backendWorkingSetBytes": 229330944,
+      "managedHeapBytes": 46152328,
+      "gcGen0Count": 152,
+      "gcGen1Count": 14,
+      "gcGen2Count": 9,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
     "name": "export-progress",
-    "receivedAt": "2026-12-02T07:55:38.1382257\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:59.8764165\u002B00:00",
     "payload": {
       "exportId": "2",
       "auditId": "1",
@@ -2907,28 +2778,28 @@
   },
   {
     "name": "schedule-fired",
-    "receivedAt": "2026-12-02T07:55:38.231464\u002B00:00",
+    "receivedAt": "2026-12-12T14:24:59.9745161\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "auditId": "6",
       "triggerType": "manual",
-      "startedAt": "2026-12-02T07:55:38.2246219\u002B00:00"
+      "startedAt": "2026-12-12T14:24:59.9666405\u002B00:00"
     }
   },
   {
     "name": "export-progress",
-    "receivedAt": "2026-12-02T07:55:38.4043207\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:00.1509034\u002B00:00",
     "payload": {
       "exportId": "2",
       "auditId": "1",
       "format": "csv",
       "state": "completed",
-      "filePath": "C:\\Users\\lione\\AppData\\Local\\CrawlForge-conformance-wp0803\\run-20261202-073910-c9a82f1d\\exports\\export-2.zip"
+      "filePath": "C:\\Users\\lione\\AppData\\Local\\CrawlForge-conformance-wp0803\\run-20261212-142337-afbd087c\\exports\\export-2.zip"
     }
   },
   {
     "name": "matrix-row-validated",
-    "receivedAt": "2026-12-02T07:55:38.7416216\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:00.5324492\u002B00:00",
     "payload": {
       "auditId": "1",
       "rows": [
@@ -2942,7 +2813,7 @@
   },
   {
     "name": "log-import-progress",
-    "receivedAt": "2026-12-02T07:55:38.7552926\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:00.5471603\u002B00:00",
     "payload": {
       "importId": "3",
       "counters": {
@@ -2955,7 +2826,7 @@
   },
   {
     "name": "log-import-completed",
-    "receivedAt": "2026-12-02T07:55:38.7560673\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:00.5486858\u002B00:00",
     "payload": {
       "importId": "3",
       "finalCounters": {
@@ -2994,716 +2865,1218 @@
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:39.6179244\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:01.5935012\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:39.617113\u002B00:00",
-      "backendWorkingSetBytes": 418816000,
-      "managedHeapBytes": 45532504,
-      "gcGen0Count": 211,
+      "timestamp": "2026-12-12T14:25:01.5693475\u002B00:00",
+      "backendWorkingSetBytes": 444190720,
+      "managedHeapBytes": 52430608,
+      "gcGen0Count": 154,
+      "gcGen1Count": 15,
+      "gcGen2Count": 9,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:03.5889291\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:03.5656932\u002B00:00",
+      "backendWorkingSetBytes": 487153664,
+      "managedHeapBytes": 57752576,
+      "gcGen0Count": 156,
+      "gcGen1Count": 15,
+      "gcGen2Count": 9,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:05.5516061\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:05.5512905\u002B00:00",
+      "backendWorkingSetBytes": 462405632,
+      "managedHeapBytes": 52213208,
+      "gcGen0Count": 161,
       "gcGen1Count": 17,
-      "gcGen2Count": 9,
-      "sqliteWalBytes": 5199472,
+      "gcGen2Count": 10,
+      "sqliteWalBytes": 4404312,
       "auditId": "6"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:41.6029843\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:07.5455382\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:41.6023749\u002B00:00",
-      "backendWorkingSetBytes": 456658944,
-      "managedHeapBytes": 50771384,
-      "gcGen0Count": 214,
+      "timestamp": "2026-12-12T14:25:07.5451039\u002B00:00",
+      "backendWorkingSetBytes": 452698112,
+      "managedHeapBytes": 54187896,
+      "gcGen0Count": 164,
       "gcGen1Count": 18,
-      "gcGen2Count": 9,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:43.598029\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:43.5977506\u002B00:00",
-      "backendWorkingSetBytes": 429289472,
-      "managedHeapBytes": 46915704,
-      "gcGen0Count": 233,
-      "gcGen1Count": 21,
       "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "6"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:45.5992813\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:09.5463489\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:45.5989476\u002B00:00",
-      "backendWorkingSetBytes": 413847552,
-      "managedHeapBytes": 47509480,
-      "gcGen0Count": 234,
-      "gcGen1Count": 21,
+      "timestamp": "2026-12-12T14:25:09.5458146\u002B00:00",
+      "backendWorkingSetBytes": 452915200,
+      "managedHeapBytes": 54187896,
+      "gcGen0Count": 164,
+      "gcGen1Count": 18,
       "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "6"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:47.6030647\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:11.547738\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:47.6026598\u002B00:00",
-      "backendWorkingSetBytes": 414519296,
-      "managedHeapBytes": 47509480,
-      "gcGen0Count": 234,
-      "gcGen1Count": 21,
+      "timestamp": "2026-12-12T14:25:11.547323\u002B00:00",
+      "backendWorkingSetBytes": 449413120,
+      "managedHeapBytes": 54743776,
+      "gcGen0Count": 165,
+      "gcGen1Count": 18,
       "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
+      "sqliteWalBytes": 4404312,
       "auditId": "6"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:49.6027195\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:13.5495724\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:49.6023519\u002B00:00",
-      "backendWorkingSetBytes": 410632192,
-      "managedHeapBytes": 45549552,
+      "timestamp": "2026-12-12T14:25:13.5491655\u002B00:00",
+      "backendWorkingSetBytes": 449515520,
+      "managedHeapBytes": 54743776,
+      "gcGen0Count": 165,
+      "gcGen1Count": 18,
+      "gcGen2Count": 11,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:15.5429367\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:15.5425114\u002B00:00",
+      "backendWorkingSetBytes": 440750080,
+      "managedHeapBytes": 54883880,
+      "gcGen0Count": 166,
+      "gcGen1Count": 18,
+      "gcGen2Count": 11,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:17.5429799\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:17.5426125\u002B00:00",
+      "backendWorkingSetBytes": 441909248,
+      "managedHeapBytes": 52675680,
+      "gcGen0Count": 167,
+      "gcGen1Count": 19,
+      "gcGen2Count": 11,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:19.5399079\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:19.5390915\u002B00:00",
+      "backendWorkingSetBytes": 436121600,
+      "managedHeapBytes": 52954232,
+      "gcGen0Count": 169,
+      "gcGen1Count": 19,
+      "gcGen2Count": 11,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:21.550804\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:21.5504313\u002B00:00",
+      "backendWorkingSetBytes": 435056640,
+      "managedHeapBytes": 52964072,
+      "gcGen0Count": 172,
+      "gcGen1Count": 19,
+      "gcGen2Count": 11,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:23.5538434\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:23.5535196\u002B00:00",
+      "backendWorkingSetBytes": 434532352,
+      "managedHeapBytes": 52944976,
+      "gcGen0Count": 175,
+      "gcGen1Count": 19,
+      "gcGen2Count": 11,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:25.5443749\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:25.5440566\u002B00:00",
+      "backendWorkingSetBytes": 408170496,
+      "managedHeapBytes": 47809272,
+      "gcGen0Count": 181,
+      "gcGen1Count": 20,
+      "gcGen2Count": 12,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:27.5482739\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:27.5478302\u002B00:00",
+      "backendWorkingSetBytes": 403881984,
+      "managedHeapBytes": 47823264,
+      "gcGen0Count": 187,
+      "gcGen1Count": 20,
+      "gcGen2Count": 12,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:29.5523552\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:29.5519441\u002B00:00",
+      "backendWorkingSetBytes": 401960960,
+      "managedHeapBytes": 48031472,
+      "gcGen0Count": 207,
+      "gcGen1Count": 20,
+      "gcGen2Count": 12,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:31.5487234\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:31.5483791\u002B00:00",
+      "backendWorkingSetBytes": 402243584,
+      "managedHeapBytes": 48031472,
+      "gcGen0Count": 222,
+      "gcGen1Count": 20,
+      "gcGen2Count": 12,
+      "sqliteWalBytes": 4404312,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:33.5457013\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:33.5453904\u002B00:00",
+      "backendWorkingSetBytes": 402161664,
+      "managedHeapBytes": 48301648,
       "gcGen0Count": 236,
-      "gcGen1Count": 22,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
+      "gcGen1Count": 20,
+      "gcGen2Count": 12,
+      "sqliteWalBytes": 4404312,
       "auditId": "6"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:51.60572\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:35.550553\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:51.6053805\u002B00:00",
-      "backendWorkingSetBytes": 410816512,
-      "managedHeapBytes": 45724144,
-      "gcGen0Count": 238,
-      "gcGen1Count": 22,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:53.5956815\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:53.5954102\u002B00:00",
-      "backendWorkingSetBytes": 411668480,
-      "managedHeapBytes": 45714616,
-      "gcGen0Count": 243,
-      "gcGen1Count": 22,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:55.6070284\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:55.6066963\u002B00:00",
-      "backendWorkingSetBytes": 411885568,
-      "managedHeapBytes": 45758424,
-      "gcGen0Count": 248,
-      "gcGen1Count": 22,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:57.6413637\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:55:57.6293526\u002B00:00",
-      "backendWorkingSetBytes": 407842816,
-      "managedHeapBytes": 45766072,
+      "timestamp": "2026-12-12T14:25:35.5502009\u002B00:00",
+      "backendWorkingSetBytes": 402448384,
+      "managedHeapBytes": 48301648,
       "gcGen0Count": 254,
-      "gcGen1Count": 22,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
+      "gcGen1Count": 20,
+      "gcGen2Count": 12,
+      "sqliteWalBytes": 4404312,
       "auditId": "6"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:55:59.5960048\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:37.555148\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:55:59.59561\u002B00:00",
-      "backendWorkingSetBytes": 399626240,
-      "managedHeapBytes": 45763848,
-      "gcGen0Count": 257,
-      "gcGen1Count": 22,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
+      "timestamp": "2026-12-12T14:25:37.5548478\u002B00:00",
+      "backendWorkingSetBytes": 403406848,
+      "managedHeapBytes": 47478392,
+      "gcGen0Count": 273,
+      "gcGen1Count": 21,
+      "gcGen2Count": 12,
+      "sqliteWalBytes": 4404312,
       "auditId": "6"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:01.5978536\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:39.5451575\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:01.5974373\u002B00:00",
-      "backendWorkingSetBytes": 399679488,
-      "managedHeapBytes": 45787944,
-      "gcGen0Count": 260,
-      "gcGen1Count": 22,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:03.5984119\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:03.5981363\u002B00:00",
-      "backendWorkingSetBytes": 402907136,
-      "managedHeapBytes": 47166552,
-      "gcGen0Count": 279,
+      "timestamp": "2026-12-12T14:25:39.5445143\u002B00:00",
+      "backendWorkingSetBytes": 417746944,
+      "managedHeapBytes": 60659648,
+      "gcGen0Count": 309,
       "gcGen1Count": 23,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
+      "gcGen2Count": 14,
+      "sqliteWalBytes": 4408432,
       "auditId": "6"
     }
   },
   {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:05.6032843\u002B00:00",
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:40.422501\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:05.6029111\u002B00:00",
-      "backendWorkingSetBytes": 402087936,
-      "managedHeapBytes": 47225384,
-      "gcGen0Count": 298,
-      "gcGen1Count": 23,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:07.5963373\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:07.5959284\u002B00:00",
-      "backendWorkingSetBytes": 402726912,
-      "managedHeapBytes": 47449784,
-      "gcGen0Count": 318,
-      "gcGen1Count": 23,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:09.6058565\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:09.605472\u002B00:00",
-      "backendWorkingSetBytes": 402751488,
-      "managedHeapBytes": 47592984,
-      "gcGen0Count": 336,
-      "gcGen1Count": 23,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:11.6041556\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:11.6037958\u002B00:00",
-      "backendWorkingSetBytes": 402522112,
-      "managedHeapBytes": 47849760,
-      "gcGen0Count": 357,
-      "gcGen1Count": 23,
-      "gcGen2Count": 11,
-      "sqliteWalBytes": 5199472,
-      "auditId": "6"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:13.6102848\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:13.6098837\u002B00:00",
-      "backendWorkingSetBytes": 407990272,
-      "managedHeapBytes": 50401504,
-      "gcGen0Count": 400,
-      "gcGen1Count": 26,
-      "gcGen2Count": 13,
-      "sqliteWalBytes": 5199472,
-      "auditId": "8"
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:40.4202108\u002B00:00"
     }
   },
   {
     "name": "schedule-run-completed",
-    "receivedAt": "2026-12-02T07:56:14.3455622\u002B00:00",
+    "receivedAt": "2026-12-12T14:25:40.4251957\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:40.4202108\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:40.4202108\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:41.4293839\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:41.4282366\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:41.4295332\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:41.4282366\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:41.4282366\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:41.540399\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:41.5401104\u002B00:00",
+      "backendWorkingSetBytes": 421642240,
+      "managedHeapBytes": 58454680,
+      "gcGen0Count": 320,
+      "gcGen1Count": 26,
+      "gcGen2Count": 14,
+      "sqliteWalBytes": 4408432,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:42.4366209\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:42.4361501\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:42.436625\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:42.4361501\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:42.4361501\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:43.4502598\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:43.4497014\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:43.4502644\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:43.4497014\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:43.4497014\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:43.5456218\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:43.5452854\u002B00:00",
+      "backendWorkingSetBytes": 413245440,
+      "managedHeapBytes": 58454680,
+      "gcGen0Count": 339,
+      "gcGen1Count": 26,
+      "gcGen2Count": 14,
+      "sqliteWalBytes": 4408432,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:44.4670566\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:44.4664625\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:44.4670607\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:44.4664625\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:44.4664625\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:45.4808975\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:45.4804178\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:45.4809018\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:45.4804178\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:45.4804178\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:45.5453898\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:45.5450896\u002B00:00",
+      "backendWorkingSetBytes": 410058752,
+      "managedHeapBytes": 59541472,
+      "gcGen0Count": 358,
+      "gcGen1Count": 26,
+      "gcGen2Count": 14,
+      "sqliteWalBytes": 4408432,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:46.4901945\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:46.4897574\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:46.4901987\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:46.4897574\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:46.4897574\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:47.5031338\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:47.5025843\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:47.5031388\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:47.5025843\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:47.5025843\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:47.5535322\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:47.5529665\u002B00:00",
+      "backendWorkingSetBytes": 411029504,
+      "managedHeapBytes": 58737000,
+      "gcGen0Count": 379,
+      "gcGen1Count": 26,
+      "gcGen2Count": 14,
+      "sqliteWalBytes": 4408432,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:48.5203926\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:48.5194543\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:48.5204024\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:48.5194543\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:48.5194543\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:49.5337984\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:49.5330963\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:49.5338023\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:49.5330963\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:49.5330963\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:49.5489037\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:49.5486018\u002B00:00",
+      "backendWorkingSetBytes": 415977472,
+      "managedHeapBytes": 59586928,
+      "gcGen0Count": 425,
+      "gcGen1Count": 30,
+      "gcGen2Count": 16,
+      "sqliteWalBytes": 4803952,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:50.5774757\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:50.5459025\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:50.5774839\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:50.5459025\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:50.5459025\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:51.5467332\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:51.5461938\u002B00:00",
+      "backendWorkingSetBytes": 425463808,
+      "managedHeapBytes": 64831320,
+      "gcGen0Count": 445,
+      "gcGen1Count": 35,
+      "gcGen2Count": 17,
+      "sqliteWalBytes": 4803952,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:51.5932321\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:51.5927266\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:51.5932363\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:51.5927266\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:51.5927266\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:52.6087285\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:52.608243\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:52.6087328\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:52.608243\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:52.608243\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:53.5431236\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:53.5426527\u002B00:00",
+      "backendWorkingSetBytes": 415719424,
+      "managedHeapBytes": 62062552,
+      "gcGen0Count": 454,
+      "gcGen1Count": 36,
+      "gcGen2Count": 18,
+      "sqliteWalBytes": 4803952,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:53.6209622\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:53.620451\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:53.6209662\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:53.620451\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:53.620451\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:54.6251666\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:54.6242576\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:54.6251718\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:54.6242576\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:54.6242576\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:55.5449726\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:55.5445204\u002B00:00",
+      "backendWorkingSetBytes": 415440896,
+      "managedHeapBytes": 62062120,
+      "gcGen0Count": 462,
+      "gcGen1Count": 36,
+      "gcGen2Count": 18,
+      "sqliteWalBytes": 4803952,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:55.639218\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:55.6387486\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:55.6392221\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:55.6387486\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:55.6387486\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:56.6394656\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:56.6390135\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:56.6394719\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:56.6390135\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:56.6390135\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:57.5409767\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:57.5406342\u002B00:00",
+      "backendWorkingSetBytes": 417325056,
+      "managedHeapBytes": 62657240,
+      "gcGen0Count": 480,
+      "gcGen1Count": 37,
+      "gcGen2Count": 18,
+      "sqliteWalBytes": 4803952,
+      "auditId": "6"
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:57.6511435\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:57.6506744\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:57.6511479\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:57.6506744\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:57.6506744\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:58.6585718\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:58.6581241\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:58.6585771\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:58.6581241\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:58.6581241\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:25:59.545365\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:25:59.5449979\u002B00:00",
+      "backendWorkingSetBytes": 418603008,
+      "managedHeapBytes": 62134272,
+      "gcGen0Count": 498,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
+      "auditId": null
+    }
+  },
+  {
+    "name": "schedule-fired",
+    "receivedAt": "2026-12-12T14:25:59.6635206\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "startedAt": "2026-12-12T14:25:59.6628187\u002B00:00"
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:25:59.6635251\u002B00:00",
+    "payload": {
+      "scheduleDefinitionId": "1",
+      "triggerType": "manual",
+      "outcome": "skipped",
+      "startedAt": "2026-12-12T14:25:59.6628187\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:59.6628187\u002B00:00",
+      "completionActions": [],
+      "failureReason": "Previous run still active (skipped-overlap)."
+    }
+  },
+  {
+    "name": "schedule-run-completed",
+    "receivedAt": "2026-12-12T14:26:00.2363071\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "auditId": "6",
       "triggerType": "manual",
       "outcome": "success",
-      "startedAt": "2026-12-02T07:55:38.2246219\u002B00:00",
-      "finishedAt": "2026-12-02T07:56:12.7378694\u002B00:00",
+      "startedAt": "2026-12-12T14:24:59.9666405\u002B00:00",
+      "finishedAt": "2026-12-12T14:25:58.4458368\u002B00:00",
       "completionActions": []
     }
   },
   {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:15.5940555\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:15.593721\u002B00:00",
-      "backendWorkingSetBytes": 408014848,
-      "managedHeapBytes": 50174064,
-      "gcGen0Count": 402,
-      "gcGen1Count": 26,
-      "gcGen2Count": 13,
-      "sqliteWalBytes": 5199472,
-      "auditId": "8"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:17.5961483\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:17.5957454\u002B00:00",
-      "backendWorkingSetBytes": 407060480,
-      "managedHeapBytes": 50403824,
-      "gcGen0Count": 428,
-      "gcGen1Count": 26,
-      "gcGen2Count": 13,
-      "sqliteWalBytes": 5199472,
-      "auditId": "8"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:19.5989335\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:19.5985742\u002B00:00",
-      "backendWorkingSetBytes": 407199744,
-      "managedHeapBytes": 50390800,
-      "gcGen0Count": 449,
-      "gcGen1Count": 26,
-      "gcGen2Count": 13,
-      "sqliteWalBytes": 5199472,
-      "auditId": "8"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:21.6017772\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:21.6014188\u002B00:00",
-      "backendWorkingSetBytes": 400072704,
-      "managedHeapBytes": 50401208,
-      "gcGen0Count": 471,
-      "gcGen1Count": 26,
-      "gcGen2Count": 13,
-      "sqliteWalBytes": 5199472,
-      "auditId": "8"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:23.6042934\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:23.6039028\u002B00:00",
-      "backendWorkingSetBytes": 400621568,
-      "managedHeapBytes": 50450184,
-      "gcGen0Count": 489,
-      "gcGen1Count": 26,
-      "gcGen2Count": 13,
-      "sqliteWalBytes": 5199472,
-      "auditId": "8"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:25.6052121\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:25.6049419\u002B00:00",
-      "backendWorkingSetBytes": 413392896,
-      "managedHeapBytes": 49179024,
-      "gcGen0Count": 518,
-      "gcGen1Count": 27,
-      "gcGen2Count": 13,
-      "sqliteWalBytes": 5199472,
-      "auditId": "8"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:27.6039068\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:27.6035791\u002B00:00",
-      "backendWorkingSetBytes": 420966400,
-      "managedHeapBytes": 60135632,
-      "gcGen0Count": 547,
-      "gcGen1Count": 31,
-      "gcGen2Count": 15,
-      "sqliteWalBytes": 5199472,
-      "auditId": "9"
-    }
-  },
-  {
     "name": "schedule-fired",
-    "receivedAt": "2026-12-02T07:56:27.7714561\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:00.6670278\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "auditId": "14",
       "triggerType": "manual",
-      "startedAt": "2026-12-02T07:56:27.7693047\u002B00:00"
+      "startedAt": "2026-12-12T14:26:00.6648382\u002B00:00"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:26:01.9179039\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:26:01.5389149\u002B00:00",
+      "backendWorkingSetBytes": 418635776,
+      "managedHeapBytes": 62134272,
+      "gcGen0Count": 498,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
+      "auditId": "14"
     }
   },
   {
     "name": "schedule-fired",
-    "receivedAt": "2026-12-02T07:56:28.3597274\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:02.2217147\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "triggerType": "manual",
-      "startedAt": "2026-12-02T07:56:28.3579235\u002B00:00"
+      "startedAt": "2026-12-12T14:26:02.2211318\u002B00:00"
     }
   },
   {
     "name": "schedule-run-completed",
-    "receivedAt": "2026-12-02T07:56:28.3597812\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:02.2217242\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "triggerType": "manual",
       "outcome": "skipped",
-      "startedAt": "2026-12-02T07:56:28.3579235\u002B00:00",
-      "finishedAt": "2026-12-02T07:56:28.3579235\u002B00:00",
+      "startedAt": "2026-12-12T14:26:02.2211318\u002B00:00",
+      "finishedAt": "2026-12-12T14:26:02.2211318\u002B00:00",
       "completionActions": [],
       "failureReason": "Previous run still active (skipped-overlap)."
     }
   },
   {
-    "name": "schedule-fired",
-    "receivedAt": "2026-12-02T07:56:29.3749403\u002B00:00",
-    "payload": {
-      "scheduleDefinitionId": "1",
-      "triggerType": "manual",
-      "startedAt": "2026-12-02T07:56:29.3744018\u002B00:00"
-    }
-  },
-  {
     "name": "schedule-run-completed",
-    "receivedAt": "2026-12-02T07:56:29.3749448\u002B00:00",
-    "payload": {
-      "scheduleDefinitionId": "1",
-      "triggerType": "manual",
-      "outcome": "skipped",
-      "startedAt": "2026-12-02T07:56:29.3744018\u002B00:00",
-      "finishedAt": "2026-12-02T07:56:29.3744018\u002B00:00",
-      "completionActions": [],
-      "failureReason": "Previous run still active (skipped-overlap)."
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:29.6082717\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:29.6079797\u002B00:00",
-      "backendWorkingSetBytes": 419815424,
-      "managedHeapBytes": 59745616,
-      "gcGen0Count": 564,
-      "gcGen1Count": 32,
-      "gcGen2Count": 15,
-      "sqliteWalBytes": 5199472,
-      "auditId": "9"
-    }
-  },
-  {
-    "name": "schedule-run-completed",
-    "receivedAt": "2026-12-02T07:56:29.7720519\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:02.683047\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "auditId": "14",
       "triggerType": "manual",
       "outcome": "success",
-      "startedAt": "2026-12-02T07:56:27.7693047\u002B00:00",
-      "finishedAt": "2026-12-02T07:56:28.2887711\u002B00:00",
+      "startedAt": "2026-12-12T14:26:00.6648382\u002B00:00",
+      "finishedAt": "2026-12-12T14:26:01.8695607\u002B00:00",
       "completionActions": []
     }
   },
   {
     "name": "schedule-fired",
-    "receivedAt": "2026-12-02T07:56:30.3854988\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:03.2263823\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "auditId": "15",
       "triggerType": "manual",
-      "startedAt": "2026-12-02T07:56:30.382287\u002B00:00"
+      "startedAt": "2026-12-12T14:26:03.2249192\u002B00:00"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:31.5947991\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:03.5419179\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:31.5944944\u002B00:00",
-      "backendWorkingSetBytes": 413331456,
-      "managedHeapBytes": 60359712,
-      "gcGen0Count": 587,
-      "gcGen1Count": 32,
-      "gcGen2Count": 15,
-      "sqliteWalBytes": 5199472,
-      "auditId": "9"
+      "timestamp": "2026-12-12T14:26:03.5415855\u002B00:00",
+      "backendWorkingSetBytes": 418430976,
+      "managedHeapBytes": 65320464,
+      "gcGen0Count": 501,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
+      "auditId": "15"
     }
   },
   {
     "name": "schedule-run-completed",
-    "receivedAt": "2026-12-02T07:56:32.3916997\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:05.2236174\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "auditId": "15",
       "triggerType": "manual",
       "outcome": "success",
-      "startedAt": "2026-12-02T07:56:30.382287\u002B00:00",
-      "finishedAt": "2026-12-02T07:56:31.595852\u002B00:00",
+      "startedAt": "2026-12-12T14:26:03.2249192\u002B00:00",
+      "finishedAt": "2026-12-12T14:26:04.408232\u002B00:00",
       "completionActions": []
     }
   },
   {
     "name": "schedule-fired",
-    "receivedAt": "2026-12-02T07:56:32.5019697\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:05.3575452\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "auditId": "16",
       "triggerType": "manual",
-      "startedAt": "2026-12-02T07:56:32.5002604\u002B00:00"
+      "startedAt": "2026-12-12T14:26:05.3556968\u002B00:00"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:33.6085982\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:05.5404657\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:33.6082663\u002B00:00",
-      "backendWorkingSetBytes": 414347264,
-      "managedHeapBytes": 60274992,
-      "gcGen0Count": 603,
-      "gcGen1Count": 33,
-      "gcGen2Count": 15,
-      "sqliteWalBytes": 5199472,
-      "auditId": "9"
+      "timestamp": "2026-12-12T14:26:05.5400514\u002B00:00",
+      "backendWorkingSetBytes": 418455552,
+      "managedHeapBytes": 65419392,
+      "gcGen0Count": 504,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
+      "auditId": "16"
     }
   },
   {
     "name": "schedule-run-completed",
-    "receivedAt": "2026-12-02T07:56:34.5096523\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:07.3698121\u002B00:00",
     "payload": {
       "scheduleDefinitionId": "1",
       "auditId": "16",
       "triggerType": "manual",
       "outcome": "success",
-      "startedAt": "2026-12-02T07:56:32.5002604\u002B00:00",
-      "finishedAt": "2026-12-02T07:56:33.6751675\u002B00:00",
+      "startedAt": "2026-12-12T14:26:05.3556968\u002B00:00",
+      "finishedAt": "2026-12-12T14:26:06.5401214\u002B00:00",
       "completionActions": []
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:35.6025566\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:07.544562\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:35.6021941\u002B00:00",
-      "backendWorkingSetBytes": 411975680,
-      "managedHeapBytes": 60068464,
-      "gcGen0Count": 617,
-      "gcGen1Count": 36,
-      "gcGen2Count": 15,
-      "sqliteWalBytes": 5199472,
-      "auditId": "9"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:37.616023\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:37.6154454\u002B00:00",
-      "backendWorkingSetBytes": 423333888,
-      "managedHeapBytes": 61258736,
-      "gcGen0Count": 640,
-      "gcGen1Count": 38,
-      "gcGen2Count": 15,
-      "sqliteWalBytes": 5199472,
-      "auditId": "9"
-    }
-  },
-  {
-    "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:39.6148832\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-02T07:56:39.609078\u002B00:00",
-      "backendWorkingSetBytes": 427462656,
-      "managedHeapBytes": 68223672,
-      "gcGen0Count": 661,
+      "timestamp": "2026-12-12T14:26:07.5442245\u002B00:00",
+      "backendWorkingSetBytes": 419028992,
+      "managedHeapBytes": 65398040,
+      "gcGen0Count": 506,
       "gcGen1Count": 40,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "17"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:41.6047459\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:09.5436078\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:41.6043909\u002B00:00",
-      "backendWorkingSetBytes": 428118016,
-      "managedHeapBytes": 68223672,
-      "gcGen0Count": 661,
+      "timestamp": "2026-12-12T14:26:09.5432366\u002B00:00",
+      "backendWorkingSetBytes": 419975168,
+      "managedHeapBytes": 71236448,
+      "gcGen0Count": 507,
       "gcGen1Count": 40,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "17"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:43.5980022\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:11.5438907\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:43.5973172\u002B00:00",
-      "backendWorkingSetBytes": 428392448,
-      "managedHeapBytes": 68556080,
-      "gcGen0Count": 662,
+      "timestamp": "2026-12-12T14:26:11.5433257\u002B00:00",
+      "backendWorkingSetBytes": 416460800,
+      "managedHeapBytes": 71236448,
+      "gcGen0Count": 507,
       "gcGen1Count": 40,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "17"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:45.606725\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:13.5478177\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:45.6063389\u002B00:00",
-      "backendWorkingSetBytes": 428392448,
-      "managedHeapBytes": 68556080,
-      "gcGen0Count": 662,
+      "timestamp": "2026-12-12T14:26:13.5470148\u002B00:00",
+      "backendWorkingSetBytes": 419053568,
+      "managedHeapBytes": 71236448,
+      "gcGen0Count": 507,
       "gcGen1Count": 40,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "17"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:47.6099446\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:15.5551217\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:47.6096198\u002B00:00",
-      "backendWorkingSetBytes": 424636416,
-      "managedHeapBytes": 66617848,
-      "gcGen0Count": 669,
-      "gcGen1Count": 41,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "timestamp": "2026-12-12T14:26:15.5547606\u002B00:00",
+      "backendWorkingSetBytes": 420962304,
+      "managedHeapBytes": 71674568,
+      "gcGen0Count": 508,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "17"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:49.5999014\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:17.5498598\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:49.5994564\u002B00:00",
-      "backendWorkingSetBytes": 424402944,
-      "managedHeapBytes": 67152472,
-      "gcGen0Count": 672,
-      "gcGen1Count": 41,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "timestamp": "2026-12-12T14:26:17.5492179\u002B00:00",
+      "backendWorkingSetBytes": 421138432,
+      "managedHeapBytes": 71674568,
+      "gcGen0Count": 508,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
+      "auditId": "17"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:26:19.5495288\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:26:19.549134\u002B00:00",
+      "backendWorkingSetBytes": 421322752,
+      "managedHeapBytes": 71674568,
+      "gcGen0Count": 508,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
+      "auditId": "17"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:26:21.6077314\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:26:21.582824\u002B00:00",
+      "backendWorkingSetBytes": 431591424,
+      "managedHeapBytes": 70114944,
+      "gcGen0Count": 515,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "18"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:51.6050978\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:23.5414308\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:51.6048068\u002B00:00",
-      "backendWorkingSetBytes": 424386560,
-      "managedHeapBytes": 67821984,
-      "gcGen0Count": 673,
-      "gcGen1Count": 41,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "timestamp": "2026-12-12T14:26:23.5410075\u002B00:00",
+      "backendWorkingSetBytes": 432959488,
+      "managedHeapBytes": 70114944,
+      "gcGen0Count": 515,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "18"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:53.5967035\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:25.5516205\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:53.596351\u002B00:00",
-      "backendWorkingSetBytes": 424378368,
-      "managedHeapBytes": 67821984,
-      "gcGen0Count": 673,
-      "gcGen1Count": 41,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "timestamp": "2026-12-12T14:26:25.5512638\u002B00:00",
+      "backendWorkingSetBytes": 432615424,
+      "managedHeapBytes": 70508488,
+      "gcGen0Count": 516,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "18"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:55.6025407\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:27.540248\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:55.6021903\u002B00:00",
-      "backendWorkingSetBytes": 424931328,
-      "managedHeapBytes": 68031664,
-      "gcGen0Count": 674,
-      "gcGen1Count": 41,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "timestamp": "2026-12-12T14:26:27.5397538\u002B00:00",
+      "backendWorkingSetBytes": 432726016,
+      "managedHeapBytes": 70508488,
+      "gcGen0Count": 516,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "18"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:57.6030491\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:29.5456698\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:57.6026963\u002B00:00",
-      "backendWorkingSetBytes": 425168896,
-      "managedHeapBytes": 68031664,
-      "gcGen0Count": 674,
-      "gcGen1Count": 41,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "timestamp": "2026-12-12T14:26:29.5452364\u002B00:00",
+      "backendWorkingSetBytes": 434401280,
+      "managedHeapBytes": 70508488,
+      "gcGen0Count": 516,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "18"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:56:59.6058025\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:31.5467268\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:56:59.6052896\u002B00:00",
-      "backendWorkingSetBytes": 425349120,
-      "managedHeapBytes": 68562400,
-      "gcGen0Count": 675,
-      "gcGen1Count": 41,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
+      "timestamp": "2026-12-12T14:26:31.5459488\u002B00:00",
+      "backendWorkingSetBytes": 435441664,
+      "managedHeapBytes": 70508488,
+      "gcGen0Count": 516,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
       "auditId": "18"
     }
   },
   {
     "name": "system-health",
-    "receivedAt": "2026-12-02T07:57:01.6078648\u002B00:00",
+    "receivedAt": "2026-12-12T14:26:33.5544207\u002B00:00",
     "payload": {
-      "timestamp": "2026-12-02T07:57:01.6075817\u002B00:00",
-      "backendWorkingSetBytes": 424546304,
-      "managedHeapBytes": 67746464,
-      "gcGen0Count": 688,
-      "gcGen1Count": 45,
-      "gcGen2Count": 16,
-      "sqliteWalBytes": 5199472,
-      "auditId": null
+      "timestamp": "2026-12-12T14:26:33.5539968\u002B00:00",
+      "backendWorkingSetBytes": 435216384,
+      "managedHeapBytes": 70773648,
+      "gcGen0Count": 517,
+      "gcGen1Count": 40,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
+      "auditId": "18"
+    }
+  },
+  {
+    "name": "system-health",
+    "receivedAt": "2026-12-12T14:26:35.5417914\u002B00:00",
+    "payload": {
+      "timestamp": "2026-12-12T14:26:35.5414989\u002B00:00",
+      "backendWorkingSetBytes": 423878656,
+      "managedHeapBytes": 66681720,
+      "gcGen0Count": 526,
+      "gcGen1Count": 41,
+      "gcGen2Count": 19,
+      "sqliteWalBytes": 4803952,
+      "auditId": "20"
     }
   }
 ]

@@ -42,16 +42,16 @@ metadata:
 
 status_summary:
   phases:
-    pending: 4
-    in_progress: 0
+    pending: 3
+    in_progress: 1
     completed: 4
     blocked: 0
     unscheduled: 1
   workpieces:
-    pending: 34
+    pending: 33
     in_progress: 0
     verifying: 0
-    completed: 33
+    completed: 34
     blocked: 0
   acceptance_criteria:
     pending: 49
@@ -98,7 +98,7 @@ phases:
   - phase_id: "phase-12"
     name: "Flow 4 — Report Surfaces and Specialist Analysis"
     file: "phases/phase-12-flow-4-report-surfaces-and-specialist-analysis.yaml"
-    status: "pending"
+    status: "in_progress"
     depends_on_phases: ["phase-08", "phase-09", "phase-10"]   # D-025(a): no whole-phase wait on phase-11; engines start beside it
     max_parallel_agents: 8   # D-040: largest build wave (12-V2, 8 workpieces)
     workpiece_ids: ["WP-12-A1", "WP-12-01", "WP-12-02", "WP-12-03", "WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-10", "WP-12-11", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-15", "WP-12-16", "WP-12-17", "WP-12-18", "WP-12-19", "WP-12-20"]

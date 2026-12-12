@@ -33,6 +33,14 @@ public static class EnumWireNames
     /// manual override; hyphenated per the catch-up convention).</summary>
     public const string NonRenderedCapture = "non-rendered";
 
+    /// <summary>RobotsUnreachablePolicy.CrawlAndFlag wire token (FS-CRAWL-001
+    /// §4.4.1; additive WP-12-A1, D-041/CR-032).</summary>
+    public const string RobotsCrawlAndFlag = "crawl-and-flag";
+
+    /// <summary>RobotsUnreachablePolicy.SkipHost wire token (FS-CRAWL-001
+    /// §4.4.1; additive WP-12-A1, D-041/CR-032).</summary>
+    public const string RobotsSkipHost = "skip-host";
+
     /// <summary>
     /// Returns the locked wire name of an enum member: the lowercase CLR name,
     /// except for the frozen hyphenated spec tokens.
@@ -66,6 +74,16 @@ public static class EnumWireNames
         if (value is PatternCaptureMode.NonRendered)
         {
             return NonRenderedCapture;
+        }
+
+        if (value is RobotsUnreachablePolicy.CrawlAndFlag)
+        {
+            return RobotsCrawlAndFlag;
+        }
+
+        if (value is RobotsUnreachablePolicy.SkipHost)
+        {
+            return RobotsSkipHost;
         }
 
         return value.ToString().ToLowerInvariant();
