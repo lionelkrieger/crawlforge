@@ -13,9 +13,9 @@ Tagged: 250 · Untagged (accounted for): 25 · Total: 275
 | CAP-A-003 | Internal and external link analysis | `03-crawl-engine/02-frontier-fetching-and-waf.md` · 5.5 Link discovery |
 | CAP-A-004 | JavaScript-rendered crawling (Chromium) | `03-crawl-engine/03-rendering-and-proxy-routing.md` · 5.6 Rendering mode (optional) |
 | CAP-A-005 | Configurable user agents, including Googlebot simulation | `03-crawl-engine/01-limits-and-aimd-politeness.md` · 4.4 Politeness (independent of limits)<br>`03-crawl-engine/02-frontier-fetching-and-waf.md` · 5.1 Audit inputs |
-| CAP-A-006 | robots.txt handling | `03-crawl-engine/01-limits-and-aimd-politeness.md` · 4.4 Politeness (independent of limits) |
+| CAP-A-006 | robots.txt handling | `03-crawl-engine/01-limits-and-aimd-politeness.md` · 4.4 Politeness (independent of limits)<br>`03-crawl-engine/01-limits-and-aimd-politeness.md` · 4.4.1 Robots fetch status mapping and unreachable policy |
 | CAP-A-007 | Meta robots handling | `04-audit-and-analysis-engine/01-pipeline-and-content-scoping.md` · 7.3 Element extraction inventory<br>`04-audit-and-analysis-engine/01-pipeline-and-content-scoping.md` · 7.4 Rule taxonomy (generic, industry-standard) |
-| CAP-A-008 | XML sitemap discovery and crawling | `03-crawl-engine/02-frontier-fetching-and-waf.md` · 5.5 Link discovery |
+| CAP-A-008 | XML sitemap discovery and crawling | `03-crawl-engine/01-limits-and-aimd-politeness.md` · 4.4.1 Robots fetch status mapping and unreachable policy<br>`03-crawl-engine/02-frontier-fetching-and-waf.md` · 5.5 Link discovery |
 | CAP-A-009 | Canonical URL detection | `04-audit-and-analysis-engine/01-pipeline-and-content-scoping.md` · 7.3 Element extraction inventory |
 | CAP-A-010 | Redirect chain detection | `03-crawl-engine/02-frontier-fetching-and-waf.md` · 5.4 Fetching |
 | CAP-A-011 | Redirect loop detection | `03-crawl-engine/02-frontier-fetching-and-waf.md` · 5.4 Fetching |

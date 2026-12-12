@@ -38,7 +38,7 @@
 | `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Applebot-Extended` | `llm-training` |
 
 - **Inputs evaluated per agent:** robots.txt rules (the §4.4 parser), `X-Robots-Tag` response headers (including agent-specific directives and `noai` / `noimageai`), and HTML `<meta name="robots">` plus agent-specific meta tags (§7.3).
-- **Evaluation:** for each agent × path prefix (prefixes derived from robots rules and the URL tree) × sampled URLs, compute allow/deny/unknown verdicts for three purposes: **search indexing**, **AI RAG citation**, **LLM training**.
+- **Evaluation:** for each agent × path prefix (prefixes derived from robots rules and the URL tree) × sampled URLs, compute **allow / deny / unknown / unreachable** verdicts for three purposes: search indexing, AI RAG citation, LLM training. **When a host's robots.txt is unreachable (§4.4.1), the matrix reports `unreachable` for that host's scopes, stating the status/error and time, and makes no per-bot allow/deny prediction from an empty document.** **[Amended by CR-032, D-041]**
 - **Contradictions** (e.g. robots allows an agent while `X-Robots-Tag` or meta denies it) emit `geo.governance-conflict` (**Notice**) with both evidence values.
 - **Site-wide matrix surface:** rows = path prefixes / URLs, columns = agents, purpose toggles (indexing / RAG / training); virtualized per FS-CRAWL-002 §7.1. The matrix is a report, not a gate — it never alters crawl behavior.
 

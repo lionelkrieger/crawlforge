@@ -64,7 +64,7 @@ capabilities:
   checklist_row: 6
   description: null
   discovered_in: []
-  notes: 'Sub-capabilities recorded here: robots crawl-delay as an inviolable AIMD floor (05-functionality-audit-results.md §3, suggested section A, "Crawl-delay source"); virtual robots override (project-configuration-review.md §3.3). Directive-handling toggles are CAP-A-X21.'
+  notes: 'Sub-capabilities recorded here: robots crawl-delay as an inviolable AIMD floor (05-functionality-audit-results.md §3, suggested section A, "Crawl-delay source"); virtual robots override (project-configuration-review.md §3.3). Directive-handling toggles are CAP-A-X21. D-041 / CR-032: duplicate user-agent groups merged per RFC 9309 §2.2.1; status mapping (4xx except 429 = no robots.txt, 5xx/429/network errors = unreachable); crawl-and-flag default (bounded back-off, critical finding, diagnostic browser-UA probe, 30-day last-good copy, sitemap fallback, during-crawl recovery) with per-configuration skip-host strict option; specified in architecture 03/01 §4.4 and §4.4.1.'
 - id: CAP-A-007
   section: A
   section_title: Crawl engine
@@ -82,7 +82,7 @@ capabilities:
   checklist_row: 8
   description: null
   discovered_in: []
-  notes: Sitemap ingestion is absent (UNDERBUILD-AUDIT.md G08); the separate sitemap generation tool is CAP-H-X03.
+  notes: 'Sitemap ingestion is absent (UNDERBUILD-AUDIT.md G08); the separate sitemap generation tool is CAP-H-X03. D-041 / CR-032: sitemap fallback from the last-good robots.txt Sitemap: lines plus /sitemap.xml and /sitemap_index.xml, specified in architecture 03/01 §4.4.1; delivery tracked in phase-12 slice V1.'
 - id: CAP-A-009
   section: A
   section_title: Crawl engine
@@ -2560,7 +2560,7 @@ capabilities:
     locator: §1.10 GEO / AI-bot governance
   - doc: UNDERBUILD-AUDIT.md
     locator: §5.5 (GEO validator/governance matrix)
-  notes: null
+  notes: 'D-041 / CR-032: first-class unreachable governance verdict (status/error and time; no per-bot allow/deny prediction from an empty document) added to architecture 04/06 §13.2; §13.4 stores the verdict.'
 - id: CAP-K-X01
   section: K
   section_title: Projects and configuration

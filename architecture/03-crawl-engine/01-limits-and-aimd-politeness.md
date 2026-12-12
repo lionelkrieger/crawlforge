@@ -49,10 +49,30 @@
 ### 4.4 Politeness (independent of limits)
 > Capabilities: CAP-A-005, CAP-A-006
 
-- The robots exclusion protocol is fetched, cached per host, and obeyed (allow/disallow rules; crawl-delay directives when present). Sitemaps declared there are discovered automatically.
+- The robots exclusion protocol is fetched, cached per host, and obeyed (allow/disallow rules; crawl-delay directives when present). Sitemaps declared there are discovered automatically. Groups whose user-agent lines match the same token are merged into one group before selection (RFC 9309 §2.2.1); merging applies everywhere a group is selected — crawl allow/disallow decisions, crawl-delay lookup, robots-block findings and the AI governance matrix. Fetch outcomes are classified by §4.4.1. **[Amended by CR-032, D-041]**
 - When a throughput ceiling is set, it is enforced by token-bucket-style request spacing; when unset, per-host concurrency is still bounded adaptively to avoid overloading a single origin.
 - Rate-limit and server-error responses trigger exponential backoff; explicit retry-after hints are honored when present.
 - Requests carry an identifiable user-agent (product name and version; optional contact detail), configurable by the user.
+
+### 4.4.1 Robots fetch status mapping and unreachable policy
+> Capabilities: CAP-A-006, CAP-A-008 · Decisions: D-041 · Change records: CR-032
+
+**[Added by CR-032, D-041]**
+
+**Status mapping.** A 200 response yields the parsed document. **4xx except 429** (including 404/410) means *no robots.txt* — no restrictions, cached for the normal positive TTL. **5xx, 429, and network errors** (name resolution failure, timeout, connection reset, truncated response) mean *robots.txt unreachable*. An unreachable host is never represented by a permissive empty document; the unreachable state carries the status code or error and the first-unreachable timestamp. A **429 honours `Retry-After` when present**, within the bounded back-off limits below.
+
+**Default policy — crawl-and-flag.** CrawlForge is an audit tool and deliberately diverges from RFC 9309 §2.3.1.4 (which strict mode follows). On unreachable:
+
+1. **Bounded pre-crawl back-off.** Retry robots.txt up to **3 times** with exponential delays **1 s, 2 s, 4 s** (factor 2, per-delay cap 4 s; total added pre-crawl latency ≤ 7 s per host), honouring `Retry-After` on 429 within these bounds, before crawling the host.
+2. **Critical finding.** If still unreachable, raise a **Critical** finding (`indexability.robots-unreachable`, category *Indexability & status*) recording the status code or error and the unreachable window.
+3. **Bot-specific probe (diagnostic only).** Re-request robots.txt **once** with a standard browser user-agent and record whether the failure is bot-specific (browser UA succeeds while the crawler UA fails). This result is diagnostic only and is never used as crawl rules.
+4. **Seed and rules.** Crawl from the audit's normal seeds (start URL and discovered links, or the supplied URL list and sitemap seeds). Use the **last successfully fetched robots.txt from an earlier audit of the same project** for that host **only when one exists and was fetched within the previous 30 days**; the finding records the **date of the copy used**. The last-good copy is available only for audits run after robots-body persistence lands (the additive `RobotsTxt` content-artifact kind, WP-12-A1; the body is stored attached to a materialized `/robots.txt` URL record). Older than 30 days, or none → crawl with **no robots rules** and mark the audit **run without robots rules**.
+5. **Sitemap fallback.** Discover sitemaps through the last good robots.txt `Sitemap:` lines plus `/sitemap.xml` and `/sitemap_index.xml`.
+6. **During-crawl recovery.** Keep retrying robots.txt while unreachable, at most **once per 60 s** per host, honoring the AIMD and crawl-delay floor (§3). Apply its rules from the moment it recovers, and flag already-crawled URLs that turn out disallowed.
+
+**Strict policy — skip-host (per-configuration option).** When the configuration selects `skip-host`, a host whose robots.txt is unreachable is **not crawled** (RFC 9309 §2.3.1.4 behaviour), for sites the user does not own. Recovery probes continue during the audit; if robots.txt recovers, the host is crawled under its rules from then on. The default remains `crawl-and-flag`. The policy is a per-configuration option on the existing behaviour document; absent/null preserves the default.
+
+**Politeness invariant.** AIMD (§3) and the robots crawl-delay floor apply throughout, including to robots.txt retries and recovery probes.
 
 ---
 
