@@ -175,3 +175,11 @@ where `R_cap_h` = the resolved §4.2 per-host throughput ceiling when set, else 
 **Acceptance hook:** FS-CRAWL-002 §9, criterion #36.
 
 ---
+
+## Amendment history
+
+### CR-032 (2026-12-04; D-041)
+
+Replaced text in §4.4:
+
+> - The robots exclusion protocol is fetched, cached per host, and obeyed (allow/disallow rules; crawl-delay directives when present). Sitemaps declared there are discovered automatically.

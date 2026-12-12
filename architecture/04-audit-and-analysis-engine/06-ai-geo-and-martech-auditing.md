@@ -157,3 +157,11 @@ A new report surface, additive to the §8.2 catalog:
 - Content analysis uses the **no interaction** render, which matches what search-engine crawlers see.
 
 ---
+
+## Amendment history
+
+### CR-032 (2026-12-04; D-041)
+
+Replaced text in §13.2:
+
+> - **Evaluation:** for each agent × path prefix (prefixes derived from robots rules and the URL tree) × sampled URLs, compute allow/deny/unknown verdicts for three purposes: **search indexing**, **AI RAG citation**, **LLM training**.
