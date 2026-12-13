@@ -104,7 +104,7 @@ seam_owners:
     crawler_rendering: "n/a"
     crawler_capture: "n/a"
     surfaces_project: "n/a"
-    surfaces_url_detail_panel: "n/a"
+    surfaces_url_detail_panel: "WP-12-17"   # R2-3 correction: UI-13 tlsOutcome mount assigned by WP-12-A2 deliverable + A2 handoff §3.4
   wave-12-V2:
     host_execution: "n/a"             # WP-12-18 owns it in wave-12-V2W
     host_composition: "n/a"           # WP-12-18 owns it in wave-12-V2W
@@ -1322,16 +1322,30 @@ workpieces:
     # is DEFERRED (no fixture cert/key material in this environment) — it is the
     # WP-12-03/A2 TLS follow-up, not a V1W slice-gate blocker. Handoff §3 lists 7
     # non-blocking follow-up wiring notes for later slices / the 03 reopen.
-    # CORRECTION (21b0a15 → this commit): an interim ledger edit mistakenly
-    # reverted 17 to in_progress off a STALE pre-gate handoff reading; the gate
-    # run (22f4128) had already proven done_when. Restored to completed.
-    # NOTE: the WP-12-03 reopen (ece6684) armed the cert/TLS evaluators + added
-    # the AnalyzeTransport call site AFTER this gate run; it is verified by
-    # Security 83/0 + Audit.Tests 1060/0 + Host.Tests 46/0, and its live --tls
-    # proof remains deferred with the cert/key material.
-    status: "completed"
+    # CORRECTION (21b0a15 → 88a9ff7): an interim ledger edit mistakenly reverted
+    # 17 to in_progress off a STALE pre-gate handoff reading; the gate run
+    # (22f4128) had proven done_when, so it was restored to completed.
+    # SECOND REVIEW (tencent/hy4, fb826d91, 2026-12-13 ~20:05 SAST): CHANGES-REQUESTED.
+    # The proven V1W slice-gate evidence (22f4128) STANDS — surfaces 4/4, robots
+    # traps pass, WiringGate 4/4, F5 satisfied, reopen ece6684 clean (hy4 spot
+    # re-runs Host.Tests 46/0 + Security 83/0). But two MAJOR deliverable-edge gaps:
+    #   R2-1: start-wire wired but INERT — both call sites pass DEFAULT_LIST_MODE;
+    #         the engine never reads AuditSnapshotDocument.ListBounded (hardcodes
+    #         ListOnly / allowDiscovery:false); CAP-A-X05 list-bounded end-to-end
+    #         NOT delivered (deliverable :1390; architecture §10.2).
+    #   R2-2: skip-host + unreachable robots still permits sitemap-phase probes /
+    #         fetches of the host (SitemapDiscoverer/Ingestor) before the crawl loop;
+    #         strict "host not crawled" (§4.4.1) not fully honored; the skip-host
+    #         control was never gate-run (the 503 control ran crawl-and-flag only).
+    # Minor: R2-3 ledger path contradiction (CORRECTED this commit — UrlDetailPanel
+    # added to owned_paths + V1W seam owner set); R2-4 RunWithoutRobotsRules marker
+    # not written (tracked follow-up); R2-5 TLS failure-row uses entry.Url not the
+    # failed redirect hop (tracked); R2-6 catalog DefaultSeverity vs producer
+    # (metadata-only note); R2-7 LabVitalsSampleCache.Clear() has no call site (note).
+    # Reopened to in_progress pending OWNER DECISION: narrow lead-built corrective
+    # commit for R2-1/R2-2 (+ gate re-run) vs tracked follow-ups. NOT a V2 dispatch.
+    status: "in_progress"
     started_at: "2026-12-13T17:11:00Z"
-    completed_at: "2026-12-13T17:20:47Z"
     assigned_agent: "lead"
     parallel_group: "wave-12-V1W"
     depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20", "WP-12-A2"]   # D-046: V1W waits on the TLS amendment + the WP-12-03 reopen
@@ -1385,6 +1399,7 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\explorerTypes.ts"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\index.ts"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\specialist\\index.ts"
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\urls\\UrlDetailPanel.tsx"   # R2-3 correction: UI-13 tlsOutcome mount (WP-12-A2 deliverable + A2 handoff §3.4)
     deliverables:
       - "Slice V1 DI/pipeline registration only: lab CWV/performance probe, budgets and coverage/composition (WP-12-01), accessibility rule family (WP-12-02), security rule family (WP-12-03), robots resilience policy + last-good robots artifact reader + governance unreachable verdict + sitemap fallback call site (WP-12-19)"
       - "Slice V1 crawl-input wiring: configured sitemap seeds passed from the persisted configuration to the engine's sitemap ingestor, the list-bounded start-wire flag consumed by the engine, and the robots policy member reaching the robots cache (WP-12-20's UI feeds these through the amended contracts)"

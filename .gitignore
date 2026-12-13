@@ -43,3 +43,11 @@ app/tests/**/artifacts/
 
 # Session scratch files kept for reference only
 audit-work/history/scratch/
+
+# Per-builder scratch trees (CF_AGENT_ID-scoped obj/bin/runner/tmp redirects).
+# Builders recreate these every dispatch; disposable, never committed.
+artifacts-cf-wp-*/
+runner-cf-wp-*/
+
+# Serena MCP tooling cache (regenerated; not part of the project)
+.serena/
