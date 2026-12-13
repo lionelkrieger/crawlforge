@@ -298,7 +298,7 @@ workpieces:
     # Successor #3 (47c9fe29) dispatched ~11:40Z to diagnose/fix (test-vs-implementation
     # per spec; SQLite stack isolation hypothesis first). WP-12-03 re-dispatches after
     # 01 closes; WP-12-02 after 03 (one LongCat stream).
-    # Completed 2026-12-13 ~12:05Z, commit d26c69b (successor #3, 47c9fe29):
+    # Completed 2026-12-13 ~11:45Z, commit d26c69b (successor #3, 47c9fe29):
     # lead review APPROVED — ownership clean; spot re-run Performance filter 49/0
     # + governance PASS (802 files). #3 fixed the 6 lead-baseline failures in
     # ~10 min (13:31-13:42 SAST): 2 implementation bugs (capture-gated page weight
@@ -311,7 +311,7 @@ workpieces:
     # #3 ~10 min clean; tokens not exposed; finish tier standard; 1 review round.
     status: "completed"
     started_at: "2026-12-13T09:50:00Z"
-    completed_at: "2026-12-13T12:05:00Z"
+    completed_at: "2026-12-13T11:45:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-01"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-10-04"]
@@ -366,7 +366,11 @@ workpieces:
   - workpiece_id: "WP-12-02"
     title: "Accessibility Engine Completion & Accessibility/Performance/Mobile Specialist Surfaces"
     phase_id: "phase-12"
-    status: "pending"
+    # Dispatched 2026-12-13 ~12:35Z after WP-12-03 closed (b6c6cd2) — one LongCat
+    # stream at a time (owner instruction). Depends on WP-12-01 (closed, d26c69b):
+    # the Performance surface consumes 01's persisted findings/metric_summaries.
+    status: "in_progress"
+    started_at: "2026-12-13T12:35:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-02"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces: ["WP-12-01"]
@@ -410,6 +414,14 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\specialist\\accessibility\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Audit.Tests\\Accessibility\\"
       - "E:\\Crawlforge\\app\\tests\\frontend\\accessibility\\"
+      # Orchestrator plan correction 2026-12-13 (pre-dispatch, §4.2/§10.1, precedent
+      # WP-12-19 Geo grant): the deliverables name the UI-16 Performance surface
+      # (per-URL vitals, budgets, coverage/composition) but no workpiece owned its
+      # component folder (WP-12-08 owns content/WAF surfaces in V2; WP-12-17 only
+      # mounts). Granted here for wave-12-V1; the specialist root index.ts stays
+      # WP-12-17's mounting seam.
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\specialist\\performance\\"
+      - "E:\\Crawlforge\\app\\tests\\frontend\\performance\\"
     deliverables:
       - "Accessibility engine completed: WCAG 2.2 AA automatable checks, colour contrast from rendered styles, form labels, heading/landmark structure, accessible names, link purpose, ARIA misuse; machine-detectable vs human-assessment distinction; rule-set configuration and versioning"
       - "UI-16 Accessibility surface: violations with locators/remediation, aggregation by rule, score impact; Performance surface: per-URL vitals, budgets, coverage/composition; mobile-friendliness rule set with viewport/responsive checks"
@@ -437,12 +449,28 @@ workpieces:
     # BEFORE D-046 — reconcile with the ruling (blocked-on-contract; no invented
     # findings; dormant or removed with a record). Successor #1 (2bf16b8b, ~11:05Z)
     # died ~11:23Z with zero output; re-dispatch after WP-12-01 closes (stagger).
-    # Successor #2 (2c8ea59d) dispatched ~12:05Z after WP-12-01 closed (d26c69b);
+    # Successor #2 (2c8ea59d) dispatched ~11:45Z after WP-12-01 closed (d26c69b);
     # packet carries the D-046 scope, the cookie-fact layering ruling, and the
     # reconciliation of the pre-D-046 certificate/TLS evaluators (dormant or
     # removed with a record; no invented findings). WP-12-02 dispatches after 03.
-    status: "in_progress"
-    started_at: "2026-12-13T12:05:00Z"
+    # Completed 2026-12-13 ~12:30Z, commit b6c6cd2 (successor #2): lead review
+    # APPROVED — ownership clean; spot re-runs Security 61/0, full Audit.Tests
+    # regression 1010/0, governance PASS (803 files). D-046 reconciliation
+    # accepted: cert/TLS dormant+armed+default-off, invented certificate notice
+    # removed, proof tests present; 17 must NOT call AnalyzeTransport. Correctness
+    # fixes verified: timing_json.finalUrl is engine-written (AuditExecutionEngine
+    # :1401) — a legitimate read, not a D-046 repurposing; XFO/CSP frame-ancestors
+    # equivalence documented. Lead rulings: (1) emission through the shared
+    # FindingEmitter (superset: catalog enrichment); WP-12-17 deletes
+    # SecurityFindingPersistence + its tests (parity proven). (2) security.* key
+    # promotion folded into WP-12-A2 (additive FindingRuleKeys constants); the
+    # reopen switches SecurityRuleKeys to delegate. Bake-off: longcat/
+    # LongCat-2.5-Preview; lineage #1 died mid-build (TLS-gap finding → D-046),
+    # successor #1 zero-output death, #2 ~33 min (13:45-14:18 SAST) clean;
+    # tokens not exposed; finish tier standard; 1 review round.
+    status: "completed"
+    started_at: "2026-12-13T11:45:00Z"
+    completed_at: "2026-12-13T12:30:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-03"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-09-11"]
@@ -534,6 +562,7 @@ workpieces:
       - "url_records.tls_outcome_json nullable column via migration v8 (new ledger version; null = baseline); UrlRecordDto additive [AdditiveMember] TlsOutcomeJson; repository read/write mapping"
       - "URL-detail wire additive tlsOutcome member + TypeScript mirror; the UI-13 display mounting is handed to WP-12-17 (UrlDetailPanel seam)"
       - "TlsOutcomeConformanceTests: real fetch producer -> real persistence -> real wire consumer; absent/null preserves baseline; migration verified on a fresh and an upgraded database"
+      - "Promote the eight security.* rule-key constants into Contracts.Constants.FindingRuleKeys (additive; WP-12-03 handoff §4.6, lead ruling 2026-12-13; spelling frozen by AuditScoreWireConformanceTests consumption). WP-12-03's reopen switches SecurityRuleKeys to delegate to the promoted constants."
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests"
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
@@ -1213,6 +1242,12 @@ workpieces:
     # probe, AIMD-on-retries note; WP-12-20-HANDOFF.md (frontend project, b5fa029)
     # — buildAuditStartRequest at the start call sites + engine sitemap-seeds /
     # robots-policy call sites. Gate proof includes a dedicated --robots-503 run.
+    # Lead rulings 2026-12-13 (WP-12-03 review): emit security drafts through the
+    # shared FindingEmitter and DELETE SecurityFindingPersistence + its tests
+    # (parity proven); register the 8 security keys in AuditRuleCatalog (incl.
+    # the 2 dormant ones); invoke SecuritySiteAnalyzer.AnalyzeSiteAsync once per
+    # audit; do NOT call SecurityRuleAnalyzer.AnalyzeTransport (D-046 dormancy —
+    # the reopen owns it). Cookie adapter: WP-12-03-HANDOFF.md §3 (verbatim copy).
     context_files:
       - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
