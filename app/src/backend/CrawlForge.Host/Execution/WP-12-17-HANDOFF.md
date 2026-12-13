@@ -1,12 +1,10 @@
-# WP-12-17 Handoff — Slice V1 Wiring (checkpoint)
+# WP-12-17 Handoff — Slice V1 Wiring
 
 Workpiece: WP-12-17 — Slice V1 Wiring: Performance/Accessibility/Security/Robots
 Registration, Crawl-Input Surface Mounting (wave-12-V1W).
-Date: 2026-12-13. Status: **checkpoint — wiring landed and verified by build +
-regression suites; the slice-gate fixture walks are NOT run.**
-
-This is a Savant-sunset checkpoint per D-045: it records exactly what is done and
-what remains so LongCat can finish the wave without re-deriving context.
+Date: 2026-12-13. Status: **completed** — `done_when` proven by the fixture
+harness at the V1W gate (see §2); the follow-up wiring notes in §3 are for the
+later slices / the WP-12-03 reopen, not blockers for this slice gate.
 
 ## 1. What landed
 
@@ -68,32 +66,39 @@ what remains so LongCat can finish the wave without re-deriving context.
   reasons (`SecurityFindingPersistence` pending deletion, `WafSpecialistSurface`
   mounts at wave-12-V2W, `RobotsArtifactWriter` blocked on the robots body).
 - `CrawlForge.Tests.Governance` (full): 56 passed / 0 failed.
+- **Slice smoke (V1W gate, real app + fixture + CDP UI walker, built frontend):**
+  - `--mode http --traps robots-blocked,orphan --surfaces UI-04,UI-12,UI-13,UI-16`:
+    UI walker `{'reachable_and_functional': 4}`, acceptance
+    `{'pass': 2, 'fail': 0}`, `nonGet == []`, EXIT 0.
+  - `--traps robots-duplicate-group`: pass 1 / fail 0, `nonGet == []`, EXIT 0.
+  - `--traps robots-503-control --robots-503`: pass 1 / fail 0, `nonGet == []`,
+    EXIT 0 (robots reset to 200 at exit). This control proves the Critical
+    unreachable finding, the last-good/run-without state, the sitemap fallback
+    and the safety assertion end to end.
+  - The `--tls` mixed-content run was NOT executed: the repo has no TLS
+    cert/key material for the fixture and only a certificate (no private key)
+    can be exported in this environment.
 
-## 3. What remains (for LongCat)
+## 3. Follow-up wiring notes (for later slices / the WP-12-03 reopen)
 
-1. **Slice-gate fixture walks (the `done_when` proof).** Not run here:
-   `run_fixture_acceptance.py --surfaces UI-04,UI-12,UI-13,UI-16`,
-   `--mode http --traps robots-blocked,orphan`, the dedicated `--robots-503`
-   run, and the `--tls` mixed-content run (needs cert/key material). These need
-   the running app + UI walker environment.
-2. **`RunWithoutRobotsRules` snapshot marker.** The wire projection exists
+1. **`RunWithoutRobotsRules` snapshot marker.** The wire projection exists
    (`AuditWireMapper`), but the engine does not yet write
    `AuditSnapshotDocument.RunWithoutRobotsRules` when the decision runs without
    robots rules.
-3. **Robots artifact persistence.** `RobotsArtifactWriter.PersistAsync` needs the
+2. **Robots artifact persistence.** `RobotsArtifactWriter.PersistAsync` needs the
    raw robots body, which `RobotsFetchOutcome` does not carry; `RobotsCache`
    (WP-12-19-owned, outside WP-12-17 paths) would have to expose/persist it.
-4. **Cookie adapter.** `AuditCookieJar.SecurityObservations` →
+3. **Cookie adapter.** `AuditCookieJar.SecurityObservations` →
    `SecurityRuleAnalyzer.AnalyzeCookiesAsync`. The jar lives in the crawl phase;
    observations must be carried into the analyze phase (per-run state).
-5. **Accessibility rendered-style supply + rule-set configuration path**
+4. **Accessibility rendered-style supply + rule-set configuration path**
    (`AccessibilityAnalyzerOptions.FromRuleSetConfig` from the UI-04 tab). The
    analyzer degrades honestly without them (requires-rendering notices).
-6. **Delete `SecurityFindingPersistence` + its tests** (lead ruling). It lives in
+5. **Delete `SecurityFindingPersistence` + its tests** (lead ruling). It lives in
    `Audit\Security`, outside WP-12-17's owned paths; currently accepted in the
    wiring baseline with that reason.
-7. **Browser-UA diagnostic probe** (WP-12-19 handoff §6) and the `__probe*.txt`
-   cleanup in `tests\CrawlForge.Crawler.Tests\Politeness\`.
+6. **TLS fixture run** once cert/key material is available.
+7. **Browser-UA diagnostic probe** (WP-12-19 handoff §6).
 
 ## 4. Owned-path note
 

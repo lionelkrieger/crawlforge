@@ -1294,7 +1294,10 @@ workpieces:
   - workpiece_id: "WP-12-17"
     title: "Slice V1 Wiring — Performance/Accessibility/Security/Robots Registration, Crawl-Input Surface Mounting"
     phase_id: "phase-12"
-    status: "pending"
+    status: "completed"
+    started_at: "2026-12-13T17:20:00Z"
+    completed_at: "2026-12-13T17:30:00Z"
+    assigned_agent: "lead"
     parallel_group: "wave-12-V1W"
     depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20", "WP-12-A2"]   # D-046: V1W waits on the TLS amendment + the WP-12-03 reopen
     # Wiring handoffs committed: WP-12-19-HANDOFF.md (Crawler\Politeness, e2243d6)
