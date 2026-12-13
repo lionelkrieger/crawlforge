@@ -298,8 +298,20 @@ workpieces:
     # Successor #3 (47c9fe29) dispatched ~11:40Z to diagnose/fix (test-vs-implementation
     # per spec; SQLite stack isolation hypothesis first). WP-12-03 re-dispatches after
     # 01 closes; WP-12-02 after 03 (one LongCat stream).
-    status: "in_progress"
+    # Completed 2026-12-13 ~12:05Z, commit d26c69b (successor #3, 47c9fe29):
+    # lead review APPROVED — ownership clean; spot re-run Performance filter 49/0
+    # + governance PASS (802 files). #3 fixed the 6 lead-baseline failures in
+    # ~10 min (13:31-13:42 SAST): 2 implementation bugs (capture-gated page weight
+    # per §7.11; concrete analyzer type names in isolation diagnostics) + 4
+    # spec-cited test corrections (per-metric budgets = 3 findings; §4.2 notice
+    # isolation; large-unused-payload threshold), no weakened assertions; the
+    # lead's SQLite-contamination hypothesis was disproven with evidence (unique
+    # Guid temp dir per stack). Bake-off: longcat/LongCat-2.5-Preview; lineage
+    # a died mid-build, b orphaned by harness restart after completing impl+tests,
+    # #3 ~10 min clean; tokens not exposed; finish tier standard; 1 review round.
+    status: "completed"
     started_at: "2026-12-13T09:50:00Z"
+    completed_at: "2026-12-13T12:05:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-01"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-10-04"]
@@ -425,7 +437,12 @@ workpieces:
     # BEFORE D-046 — reconcile with the ruling (blocked-on-contract; no invented
     # findings; dormant or removed with a record). Successor #1 (2bf16b8b, ~11:05Z)
     # died ~11:23Z with zero output; re-dispatch after WP-12-01 closes (stagger).
-    status: "pending"
+    # Successor #2 (2c8ea59d) dispatched ~12:05Z after WP-12-01 closed (d26c69b);
+    # packet carries the D-046 scope, the cookie-fact layering ruling, and the
+    # reconciliation of the pre-D-046 certificate/TLS evaluators (dormant or
+    # removed with a record; no invented findings). WP-12-02 dispatches after 03.
+    status: "in_progress"
+    started_at: "2026-12-13T12:05:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-03"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-09-11"]
