@@ -284,8 +284,14 @@ workpieces:
   - workpiece_id: "WP-12-01"
     title: "Rendered Performance & Core Web Vitals Pipeline — Lab Probe, Budgets, Coverage, Composition"
     phase_id: "phase-12"
+    # 2026-12-13: first LongCat builder (subagent 307cd081) failed mid-build with no
+    # closing message (route-level failure; the Savant builders were unaffected).
+    # Reset per §10.4; partial files inherited (PerformanceAnalyzerOptions.cs,
+    # PerformanceKeys.cs, PerformanceMetricContributions.cs, ResourceWaterfallAnalyzer.cs).
+    # Re-dispatched staggered: one LongCat stream at a time (owner instruction).
+    # Successor dispatched 2026-12-13 ~09:50Z; WP-12-03 re-dispatches after 01 closes.
     status: "in_progress"
-    started_at: "2026-12-13T09:10:00Z"
+    started_at: "2026-12-13T09:50:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-01"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-10-04"]
@@ -396,8 +402,14 @@ workpieces:
   - workpiece_id: "WP-12-03"
     title: "Security Rules — HTTPS, Certificates, Headers, Mixed Content, Cookies, TLS"
     phase_id: "phase-12"
-    status: "in_progress"
-    started_at: "2026-12-13T09:10:00Z"
+    # 2026-12-13: first LongCat builder (subagent 2815c9ad) failed mid-build with no
+    # closing message (route-level failure; the Savant builders were unaffected).
+    # Reset per §10.4; substantial partial work inherited (Audit/Security: SecurityFacts,
+    # SecurityFindingPersistence, SecurityResourceScanner, SecurityRuleAnalyzer,
+    # SecurityRuleKeys, SecurityRuleOptions, WafSpecialistSurface; no tests yet).
+    # Re-dispatch staggered after WP-12-01 (one LongCat stream at a time, owner instruction).
+    # D-046: CAP-D2-112/118 blocked-on-contract; six implementable capabilities in scope.
+    status: "pending"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-03"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-09-11"]
@@ -1334,8 +1346,12 @@ workpieces:
   - workpiece_id: "WP-12-20"
     title: "Crawl Inputs in Project Setup — Sitemap Seeds, List Mode Panel, Robots Policy Selector & Start-Wire Mapping"
     phase_id: "phase-12"
-    status: "in_progress"
+    # Completed per phase-11 precedent (builder-verified + orchestrator-reviewed,
+    # commit b5fa029): spot re-run 87/87, contract parity vs WP-12-A1 verified.
+    # done_when UI proof follows at the slice gate via WP-12-20-HANDOFF.md §3.
+    status: "completed"
     started_at: "2026-12-13T09:09:00Z"
+    completed_at: "2026-12-13T09:47:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-20"   # D-045: subq / subq-savant-1.4 (2026-12-13 only)
     depends_on_workpieces: ["WP-12-A1"]
