@@ -11,7 +11,7 @@
 
 import { useState } from 'react';
 import { ActionIcon, Button, Group, NumberInput, Stack, Switch, Text, Textarea, TextInput, Title } from '@mantine/core';
-import { validateLimit } from './configurationModel';
+import { validateLimit, validateSitemapSeed } from './configurationModel';
 
 /** A titled editor section. */
 export function FieldSection({ title, note, children, testid }: {
@@ -160,6 +160,56 @@ export function PatternListField({ label, description, lines, onChange, testid, 
       onChange={(event) => onChange(event.currentTarget.value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0))}
       data-testid={testid}
     />
+  );
+}
+
+/**
+ * Row editor for sitemap seeds (§5.1; WP-12-A1 wire `sitemapSeeds`):
+ * add/edit/remove with per-row absolute http(s) validation. A null list is
+ * "untouched" (the stored member is preserved on update); removing the last
+ * row emits [] (an explicit clear that removes the stored member).
+ */
+export function SitemapSeedsEditor({ seeds, onChange, testid }: {
+  readonly seeds: readonly string[] | null;
+  readonly onChange: (next: readonly string[]) => void;
+  readonly testid: string;
+}) {
+  const rows = seeds ?? [];
+  return (
+    <Stack gap="xs" data-testid={testid}>
+      {rows.length === 0 ? (
+        <Text size="xs" c="dimmed" data-testid={`${testid}-empty`}>
+          No sitemap seeds configured.
+        </Text>
+      ) : null}
+      {rows.map((seed, index) => (
+        <Group key={index} gap="xs" wrap="nowrap" align="flex-start">
+          <TextInput
+            value={seed}
+            placeholder="https://example.com/sitemap.xml"
+            aria-label={`Sitemap seed ${index + 1}`}
+            error={validateSitemapSeed(seed)}
+            onChange={(event) => onChange(rows.map((entry, position) => (position === index ? event.currentTarget.value : entry)))}
+            data-testid={`${testid}-input-${index}`}
+            style={{ flex: 1 }}
+          />
+          <ActionIcon
+            variant="subtle"
+            color="red"
+            aria-label={`Remove sitemap seed ${index + 1}`}
+            onClick={() => onChange(rows.filter((_entry, position) => position !== index))}
+            data-testid={`${testid}-remove-${index}`}
+          >
+            ×
+          </ActionIcon>
+        </Group>
+      ))}
+      <div>
+        <Button variant="light" size="compact-xs" onClick={() => onChange([...rows, ''])} data-testid={`${testid}-add`}>
+          Add sitemap seed
+        </Button>
+      </div>
+    </Stack>
   );
 }
 

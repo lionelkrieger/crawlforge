@@ -116,11 +116,17 @@ describe('configuration editor ↔ REST DTO conformance', () => {
     // WP-11-A1/A2 additive members: hashRouteMode + clickDiscovery are config wire
     // members (persisted via ApplyExtensions); the consent group is optional and
     // OMITTED when unconfigured (null→undefined at the wire boundary, D-029), so a
-    // fresh default form carries 15 keys (consent absent = PRESERVE stored).
+    // fresh default form carries 17 keys (consent absent = PRESERVE stored).
+    // WP-12-A1 (D-041/CR-032) adds the robotsPolicy + sitemapSeeds members,
+    // persisted into the same behaviour document.
     expect(Object.keys(json).sort()).toEqual([
       'aimd', 'captureMode', 'captureSettings', 'clickDiscovery', 'enabledCategories', 'hashRouteMode', 'limits', 'name',
-      'redirectChecks', 'rendering', 'respectRobotsTxt', 'rewrite', 'scopeRules', 'startUrls', 'virtualRobotsTxt'
+      'redirectChecks', 'rendering', 'respectRobotsTxt', 'rewrite', 'robotsPolicy', 'scopeRules', 'sitemapSeeds', 'startUrls',
+      'virtualRobotsTxt'
     ]);
+    // WP-12-A1: null = default/untouched (crawl-and-flag; no seeds configured).
+    expect(json.robotsPolicy).toBeNull();
+    expect(json.sitemapSeeds).toBeNull();
     // WP-11-04: site-type baselines — hash-route mode OFF, click discovery null
     // (default group collapses to the null sentinel, PRESERVE stored behavior).
     expect(json.hashRouteMode).toBe(false);

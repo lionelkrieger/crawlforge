@@ -43,7 +43,9 @@ import type {
   RewriteSettings,
   ZoneWeightSettings
 } from '../../contracts/api/projects';
-import type { CaptureModeWire } from '../../contracts/api/vocabulary';
+import type { CaptureModeWire, RobotsUnreachablePolicyWire } from '../../contracts/api/vocabulary';
+import { isRobotsUnreachablePolicyWire } from '../../contracts/api/vocabulary';
+import { DEFAULT_LIST_MODE, isAbsoluteHttpUrl, type ListModeFormValue } from './listMode';
 import {
   clickDiscoveryFromWire,
   clickDiscoveryToWire,
@@ -347,6 +349,24 @@ export interface ConfigurationFormValue {
    * baseline is `none` only. Merged back under `consent` on emit.
    */
   readonly consentStates: ConsentStatesFormValue;
+  /**
+   * §4.4.1 unreachable-robots.txt policy (WP-12-A1 wire `robotsPolicy`).
+   * null = not configured: the engine default (crawl-and-flag) applies and an
+   * update preserves the stored member. An explicit token always emits.
+   */
+  readonly robotsPolicy: RobotsUnreachablePolicyWire | null;
+  /**
+   * §5.1 sitemap seeds (WP-12-A1 wire `sitemapSeeds`). null = untouched
+   * (preserve the stored member); [] = explicitly cleared (the backend removes
+   * the behaviour-document member); a non-empty list replaces it.
+   */
+  readonly sitemapSeeds: readonly string[] | null;
+  /**
+   * §10.2 List Mode panel state (URL list, format/header/column selection and
+   * the list-only/list-bounded discovery selector). Session-only: it feeds the
+   * audit-start wire (`buildAuditStartRequest`), never a configuration write.
+   */
+  readonly listMode: ListModeFormValue;
   readonly contentScope?: ContentScopeSettings;
   readonly rewrite?: RewriteSettings;
   readonly consent?: ConsentSettings;
@@ -396,6 +416,9 @@ export function defaultConfigurationForm(seedUrl?: string): ConfigurationFormVal
     hashRouteMode: false,
     clickDiscovery: { ...DEFAULT_CLICK_DISCOVERY, safetyExclusions: [] },
     consentStates: { ...DEFAULT_CONSENT_STATES, states: ['none'], platformSelectors: [] },
+    robotsPolicy: null,
+    sitemapSeeds: null,
+    listMode: { ...DEFAULT_LIST_MODE },
     rewrite: { rules: [], hostMappings: [] }
   };
 }
@@ -456,6 +479,9 @@ export function configurationFromWire(dto: ConfigurationWireDto): ConfigurationF
     hashRouteMode: hashRouteModeFromWire(dto.hashRouteMode),
     clickDiscovery: clickDiscoveryFromWire(dto.clickDiscovery),
     consentStates: consentStatesFromWire(dto.consent?.consentStates),
+    robotsPolicy: robotsPolicyFromWire(dto.robotsPolicy),
+    sitemapSeeds: dto.sitemapSeeds ? [...dto.sitemapSeeds] : null,
+    listMode: { ...DEFAULT_LIST_MODE },
     ...(dto.contentScope ? { contentScope: dto.contentScope } : {}),
     ...(dto.rewrite ? { rewrite: dto.rewrite } : {}),
     ...(dto.consent ? { consent: dto.consent } : {}),
@@ -487,6 +513,12 @@ export function configurationToCreateRequest(value: ConfigurationFormValue): Con
     captureSettings: captureSettingsToWire(value.captureSettings),
     hashRouteMode: value.hashRouteMode,
     clickDiscovery: clickDiscoveryToWire(value.clickDiscovery),
+    // WP-12-A1 (D-041/CR-032): the behaviour-document members travel as
+    // TOP-LEVEL wire fields; the backend merges them into scope_rules_json.
+    // null = preserve the stored member (robots policy default / untouched
+    // seeds); [] clears the sitemap-seed member.
+    robotsPolicy: value.robotsPolicy,
+    sitemapSeeds: value.sitemapSeeds,
     ...(value.contentScope ? { contentScope: value.contentScope } : {}),
     ...(value.rewrite ? { rewrite: value.rewrite } : {}),
     // Consent merges the normalized consent-states group back under `consent`,
@@ -524,6 +556,10 @@ export function configurationToUpdateRequest(value: ConfigurationFormValue): Con
     captureSettings: captureSettingsToWire(value.captureSettings),
     hashRouteMode: value.hashRouteMode,
     clickDiscovery: clickDiscoveryToWire(value.clickDiscovery),
+    // Top-level behaviour-document members (see the create payload): null
+    // preserves the stored member, [] clears the sitemap seeds.
+    robotsPolicy: value.robotsPolicy,
+    sitemapSeeds: value.sitemapSeeds,
     ...(value.contentScope ? { contentScope: value.contentScope } : {}),
     ...(value.rewrite ? { rewrite: value.rewrite } : {}),
     // Consent merges the normalized consent-states group back under `consent`,
@@ -535,6 +571,53 @@ export function configurationToUpdateRequest(value: ConfigurationFormValue): Con
     consent: consentToWire(value.consent, value.consentStates) ?? undefined,
     ...(value.zoneWeights ? { zoneWeights: value.zoneWeights } : {})
   };
+}
+
+// ── Robots policy + sitemap seeds (WP-12-A1 wire members, §4.4.1/§5.1) ──────
+
+/**
+ * Tolerant read of the `robotsPolicy` wire token: a known locked token is
+ * kept, anything else (absent/null/unknown) becomes null = engine default
+ * (crawl-and-flag) with the stored member preserved on update.
+ */
+export function robotsPolicyFromWire(value: unknown): RobotsUnreachablePolicyWire | null {
+  return isRobotsUnreachablePolicyWire(value) ? value : null;
+}
+
+/** Selector options in display order (default first; tokens are the locked wire values). */
+export const ROBOTS_POLICY_OPTIONS: readonly { readonly value: RobotsUnreachablePolicyWire; readonly label: string }[] = [
+  { value: 'crawl-and-flag', label: 'Crawl and flag (default)' },
+  { value: 'skip-host', label: 'Skip host (strict)' }
+];
+
+/** Per-entry sitemap-seed validation (mirror of the backend absolute http(s) rule). */
+export function validateSitemapSeed(value: string): string | null {
+  if (value.trim().length === 0) return 'Enter a sitemap URL.';
+  if (!isAbsoluteHttpUrl(value)) return 'Must be an absolute http or https URL.';
+  return null;
+}
+
+/** Row errors for the seed editor, aligned with the seed list (null = valid). */
+export function sitemapSeedErrors(seeds: readonly string[] | null): readonly (string | null)[] {
+  return (seeds ?? []).map(validateSitemapSeed);
+}
+
+/** Appends an empty (or given) seed row; null becomes an explicit list. */
+export function addSitemapSeed(current: readonly string[] | null, seed = ''): readonly string[] {
+  return [...(current ?? []), seed];
+}
+
+/** Replaces one seed row (immutable). */
+export function updateSitemapSeed(current: readonly string[] | null, index: number, seed: string): readonly string[] {
+  return (current ?? []).map((entry, position) => (position === index ? seed : entry));
+}
+
+/**
+ * Removes one seed row. Removing the last row yields [] (an EXPLICIT clear,
+ * which removes the stored behaviour-document member), never null.
+ */
+export function removeSitemapSeed(current: readonly string[] | null, index: number): readonly string[] {
+  return (current ?? []).filter((_entry, position) => position !== index);
 }
 
 // ── Tabs, categories, presets ───────────────────────────────────────────────
@@ -666,6 +749,11 @@ export function configurationFormErrors(value: ConfigurationFormValue): Record<s
     const problem = validateLimit(limit as number | null);
     if (problem) errors[`limits.${key}`] = problem;
   }
+  // §5.1 sitemap seeds: the backend rejects malformed entries with
+  // fieldErrors["sitemapSeeds[i]"], so the editor blocks the same rows.
+  sitemapSeedErrors(value.sitemapSeeds).forEach((problem, index) => {
+    if (problem) errors[`sitemapSeeds[${index}]`] = problem;
+  });
   return errors;
 }
 

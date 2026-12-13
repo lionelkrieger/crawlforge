@@ -22,7 +22,7 @@
 
 import { useState } from 'react';
 import { ActionIcon, Badge, Button, Checkbox, Group, NativeSelect, NumberInput, Select, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core';
-import type { CaptureModeWire, PatternCaptureWire } from '../../contracts/api/vocabulary';
+import type { CaptureModeWire, PatternCaptureWire, RobotsUnreachablePolicyWire } from '../../contracts/api/vocabulary';
 import type { ConsentPlatformSelector } from '../../contracts/api/projects';
 import type { CaptureSettingsFormValue, ConfigurationFormValue, ScopeRulesDocument } from './configurationModel';
 import {
@@ -31,6 +31,7 @@ import {
   joinLines,
   presetFromUserAgent,
   REDIRECT_CHECK_CASES,
+  ROBOTS_POLICY_OPTIONS,
   splitLines,
   toggleCategory,
   toggleRedirectCheck,
@@ -45,7 +46,8 @@ import {
   toggleConsentState
 } from '../sitetypes/siteTypeModel';
 import { BUILT_IN_SAFETY_EXCLUSIONS, SITE_TYPE_RULES } from '../sitetypes/siteTypeRules';
-import { DisabledSection, FieldSection, KeyValueEditor, LaterPhaseSection, LimitField, PatternListField, ToggleRow } from './editorFields';
+import { DisabledSection, FieldSection, KeyValueEditor, LaterPhaseSection, LimitField, PatternListField, SitemapSeedsEditor, ToggleRow } from './editorFields';
+import { ListModePanel } from './ListModePanel';
 
 /** Panel props: the whole form value + a whole-value change callback. */
 export interface PanelProps {
@@ -74,6 +76,7 @@ export function ScopePanel({ value, onChange }: PanelProps) {
         onChange={(event) => onChange({ ...value, startUrls: event.currentTarget.value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0) })}
         data-testid="config-start-urls"
       />
+      <ListModePanel value={value.listMode} onChange={(next) => onChange({ ...value, listMode: next })} />
       <Select
         label="Host scope"
         description="Which hosts are in scope relative to the seeds."
@@ -180,6 +183,14 @@ export function CrawlAsPanel({ value, onChange }: PanelProps) {
           checked={value.respectRobotsTxt}
           onChange={(next) => onChange({ ...value, respectRobotsTxt: next })}
           testid="config-respect-robots"
+        />
+        <NativeSelect
+          label="Unreachable robots.txt policy"
+          description="§4.4.1: crawl-and-flag backs off, records a Critical finding and keeps crawling the host; skip-host stops the host instead. Applies only when robots.txt cannot be fetched (5xx/429/network)."
+          value={value.robotsPolicy ?? 'crawl-and-flag'}
+          data={[...ROBOTS_POLICY_OPTIONS]}
+          onChange={(event) => onChange({ ...value, robotsPolicy: event.currentTarget.value as RobotsUnreachablePolicyWire })}
+          data-testid="config-robots-policy"
         />
         <Textarea
           label="Virtual robots.txt"
@@ -627,6 +638,17 @@ export function DirectivesPanel({ value, onChange }: PanelProps) {
         <ToggleRow label="Use hreflang and pagination discovery" description="rel=alternate hreflang and rel next/previous." checked={directives.useHreflangAndPaginationDiscovery} onChange={(next) => set({ useHreflangAndPaginationDiscovery: next })} testid="config-hreflang-discovery" />
         <ToggleRow label="Follow meta refresh targets" checked={directives.followMetaRefresh} onChange={(next) => set({ followMetaRefresh: next })} testid="config-meta-refresh" />
         <ToggleRow label="Follow iframe sources" checked={directives.followIframes} onChange={(next) => set({ followIframes: next })} testid="config-follow-iframes" />
+      </FieldSection>
+      <FieldSection
+        title="Sitemap seeds (§5.1)"
+        note="Additional sitemap URLs expanded at crawl start, in addition to sitemaps discovered from robots.txt and the site. Absolute http(s) URLs only."
+        testid="config-sitemap-seeds-section"
+      >
+        <SitemapSeedsEditor
+          seeds={value.sitemapSeeds}
+          onChange={(next) => onChange({ ...value, sitemapSeeds: next })}
+          testid="config-sitemap-seeds"
+        />
       </FieldSection>
     </Stack>
   );

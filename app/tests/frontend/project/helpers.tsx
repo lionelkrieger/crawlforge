@@ -82,6 +82,26 @@ export async function selectOption(container: HTMLElement, selectTestId: string,
   await flush(20);
 }
 
+/** Selects a native <select> option by value and fires the change event. */
+export async function selectNative(container: HTMLElement, selectTestId: string, optionValue: string): Promise<void> {
+  const select = byTestId(container, selectTestId) as HTMLSelectElement | null;
+  if (!select) throw new Error(`Native select not found: ${selectTestId}`);
+  await act(async () => {
+    select.value = optionValue;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
+/** Feeds a File into a file input and waits for the change handler. */
+export async function uploadFile(container: HTMLElement, inputTestId: string, file: File): Promise<void> {
+  const input = byTestId(container, inputTestId) as HTMLInputElement | null;
+  if (!input) throw new Error(`File input not found: ${inputTestId}`);
+  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  await act(async () => {
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
 /** Clicks a Mantine Tabs tab by its exact visible label. */
 export async function clickTab(container: HTMLElement, label: string): Promise<void> {
   const tab = Array.from(container.querySelectorAll<HTMLElement>('[role="tab"]'))
