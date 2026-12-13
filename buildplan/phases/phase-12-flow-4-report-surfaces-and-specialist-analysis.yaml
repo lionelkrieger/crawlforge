@@ -552,9 +552,36 @@ workpieces:
   - workpiece_id: "WP-12-A2"
     title: "TLS Outcome Contract Amendment — Fetch Capture, url_records Migration v8, Wire Exposure"
     phase_id: "phase-12"
-    status: "pending"
+    status: "completed"
+    started_at: "2026-12-13T15:27:00Z"
+    completed_at: "2026-12-13T16:26:00Z"
     parallel_group: "wave-12-V1A"
     assigned_agent: "lead"   # orchestrator-tier serialized amendment (§10.5); runs alone
+    # Completed 2026-12-13, commit cb35775. Lead-built serialized amendment
+    # (orchestrator tier, runs alone per §11; migration v8 disqualified the
+    # D-025(c) fast track). Full verification re-run by the lead before close:
+    # Contracts.Tests 92/0; ContractConformance 149/0 (8 skipped) incl.
+    # TlsOutcomeConformanceTests 4/4 (real fetch producer -> real SQLite
+    # persistence -> real URL-detail route; baseline null; TLS-failure outcome;
+    # fresh-DB v8 proof); Crawler.Tests~Fetching 179/0 incl. TlsCaptureTests 7/7
+    # over real loopback HTTPS sockets; Data.Migrations.Tests 64/0 (3 MySQL
+    # skips) incl. TlsOutcomeMigrationTests 4/4 (catalog v8, fresh nullable
+    # column, double-apply idempotence, incremental v7->v8); CrawlForge.sln
+    # build 0 warnings / 0 errors; frontend build clean. Governance analyzer
+    # PASS recorded at the wave gate. Ownership clean — every write inside
+    # owned_paths (+ the D-048 Migrations.Tests grant below).
+    # Deliverable reconciliation: the repository read/write mapping needed NO
+    # code change — EntityMapping.ToColumnName already projects
+    # UrlRecordDto.TlsOutcomeJson -> tls_outcome_json by reflection, proven by
+    # the conformance round-trip rather than by inspection.
+    # Contracts are re-locked by this close. Next per done_when: WP-12-03 is
+    # REOPENED for the CAP-D2-112/118 fact-driven rule checks (SecurityRuleKeys
+    # delegating to the promoted constants, the two dormant evaluators armed);
+    # wave-12-V1W (WP-12-17) dispatches only after that reopen completes.
+    # Wiring hand-off: Crawler/Fetching/WP-12-A2-HANDOFF.md §3 (composition
+    # switch to CreateWithTlsCapture, success + FetchFailedException(Tls)
+    # persistence, UI-13 mounting, --tls fixture gate at V1W).
+    # Bake-off fields not applicable: orchestrator-tier build, no builder model.
     depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20"]
     additive_only: true
     schema_migration: true   # migration v8 — full serialized block (§11); no fast track
@@ -585,6 +612,12 @@ workpieces:
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Fetching\\"
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\api\\"
+      # Orchestrator plan correction 2026-12-13 (D-048; precedent D-036
+      # acceptance infrastructure / WP-12-02 Performance-folder grant): the v8
+      # ledger version necessarily breaks the four hardcoded version-7
+      # assertions in ConsentStateMigrationTests, and the new
+      # TlsOutcomeMigrationTests belongs beside its v7 sibling.
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Migrations.Tests\\"
     deliverables:
       - "Additive HttpFetchResult.TlsOutcomeJson (string?) carrying scheme, TLS version, certificate status/subject/issuer/not-after and handshake error; null = no TLS facts (baseline/http); no parent-member change"
       - "TLS capture in the fetch transport (SocketsHttpHandler connect/callback or equivalent) without changing redirect/retry/proxy behaviour; permanent TLS failures classified and stored with the URL record per §5.4"
