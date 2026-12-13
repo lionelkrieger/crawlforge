@@ -369,6 +369,14 @@ workpieces:
     # Dispatched 2026-12-13 ~12:35Z after WP-12-03 closed (b6c6cd2) — one LongCat
     # stream at a time (owner instruction). Depends on WP-12-01 (closed, d26c69b):
     # the Performance surface consumes 01's persisted findings/metric_summaries.
+    # Builder #1 (dd1d2958) died ~12:44Z without verifying but left a substantial
+    # backend (rendered-style ColorContrastRule, AccessibleNameRule,
+    # MobileFriendlinessRule, RuleSetConfig, RenderedStyleSample + all three test
+    # files incl. both named suites; no frontend). Lead baseline ~12:45Z: Audit
+    # compiles, governance PASS (807); Audit.Tests blocked by 3 compile errors —
+    # the conformance suite calls ApiEnumConverter (Api project, not referenced
+    # by Audit.Tests; house pattern is Contracts.EnumWireNames). Successor #2
+    # dispatched ~12:50Z with the fix guidance + remaining frontend scope.
     status: "in_progress"
     started_at: "2026-12-13T12:35:00Z"
     parallel_group: "wave-12-V1"
