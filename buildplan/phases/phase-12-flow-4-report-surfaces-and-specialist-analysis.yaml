@@ -263,7 +263,8 @@ workpieces:
   - workpiece_id: "WP-12-01"
     title: "Rendered Performance & Core Web Vitals Pipeline — Lab Probe, Budgets, Coverage, Composition"
     phase_id: "phase-12"
-    status: "pending"
+    status: "in_progress"
+    started_at: "2026-12-13T09:10:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-01"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-10-04"]
@@ -374,7 +375,8 @@ workpieces:
   - workpiece_id: "WP-12-03"
     title: "Security Rules — HTTPS, Certificates, Headers, Mixed Content, Cookies, TLS"
     phase_id: "phase-12"
-    status: "pending"
+    status: "in_progress"
+    started_at: "2026-12-13T09:10:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-03"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-09-11"]
@@ -1067,6 +1069,11 @@ workpieces:
   # D-025(b)/D-040: per-slice wiring workpieces. Each owns the same shared wiring paths
   # WP-12-16 lists (in its own wave, so no within-wave overlap), depends on all build
   # workpieces of its slice, and registers/mounts ONLY its slice's engines and surfaces.
+  # Lead review 2026-12-13 finding F5 (audit-work/reviews/2026-12-13-wp-12-a1-retrospective-review.md):
+  # this workpiece's dispatch brief must name explicitly the in-memory
+  # AuditRuleCatalog.Register of FindingRuleKeys.IndexabilityRobotsUnreachable
+  # ("indexability.robots-unreachable") alongside the slice-V1 registrations —
+  # WP-12-A1 delivered the key and wire shape, but Audit is outside its owned_paths.
   - workpiece_id: "WP-12-17"
     title: "Slice V1 Wiring — Performance/Accessibility/Security/Robots Registration, Crawl-Input Surface Mounting"
     phase_id: "phase-12"
@@ -1167,7 +1174,8 @@ workpieces:
   - workpiece_id: "WP-12-19"
     title: "Robots Resilience — Status Mapping, Unreachable Policy, Duplicate Groups, Last-Good & Sitemap Fallback; Governance Unreachable Verdict"
     phase_id: "phase-12"
-    status: "pending"
+    status: "in_progress"
+    started_at: "2026-12-13T09:09:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-19"   # D-045: subq / subq-savant-1.4 (2026-12-13 only)
     depends_on_workpieces: ["WP-12-A1"]
@@ -1210,6 +1218,14 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Sitemaps\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Politeness\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Sitemaps\\"
+      # Orchestrator plan correction 2026-12-13 (pre-dispatch, §4.2/§10.1): the
+      # governance 'unreachable' verdict producer is AiBotGovernanceMatrix in
+      # CrawlForge.Intelligence\Geo — named in this workpiece's deliverables and
+      # contract_tests (GovernanceUnreachableVerdictConformanceTests) but missing
+      # from owned_paths as drafted. Granted here for wave-12-V1; WP-12-11 owns the
+      # same folders in wave-12-V2 (sequential waves, no within-wave overlap).
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Intelligence\\Geo\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Intelligence.Tests\\Geo\\"
       # D-044 (6) grant (precedent D-036: harness verdict files go to the workpiece
       # that proves them): the robots-duplicate-group and robots-503-control
       # evaluators, the 503-control run setup/reset through the real fixture
@@ -1229,13 +1245,16 @@ workpieces:
       - "AIMD and the robots crawl-delay floor apply throughout, including retries and recovery probes"
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests --filter \"FullyQualifiedName~Politeness|FullyQualifiedName~Sitemaps\""
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Intelligence.Tests --filter FullyQualifiedName~Geo"
+      - "cd E:\\Crawlforge\\app\\tests\\fixture-acceptance && python -m unittest discover -s tests"
     done_when: "The CR-032 fixture cases landed by WP-12-A1 (5e5f602; D-041 ruling 6) prove it end to end through this workpiece's harness evaluators (D-044 (6), precedent D-036; until the evaluators land both traps report not_testable): the second User-agent group blocks the linked page under the newly disallowed path, and the robots 503 control yields crawl-and-flag behaviour (Critical indexability.robots-unreachable with status and window; last-good only within 30 days with the copy date; otherwise the audit is marked run without robots rules; sitemap fallback still finds the fixture sitemap) with /__fixture/requests nonGet == []; contract-conformance tests feed real producer output into real consumers; the governance matrix reports 'unreachable' with status/error and time; the acceptance-harness self-tests pass with the new evaluators."
     acceptance_criteria_refs: [49]
 
   - workpiece_id: "WP-12-20"
     title: "Crawl Inputs in Project Setup — Sitemap Seeds, List Mode Panel, Robots Policy Selector & Start-Wire Mapping"
     phase_id: "phase-12"
-    status: "pending"
+    status: "in_progress"
+    started_at: "2026-12-13T09:09:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-20"   # D-045: subq / subq-savant-1.4 (2026-12-13 only)
     depends_on_workpieces: ["WP-12-A1"]
