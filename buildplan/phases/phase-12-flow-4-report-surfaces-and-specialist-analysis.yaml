@@ -377,8 +377,29 @@ workpieces:
     # the conformance suite calls ApiEnumConverter (Api project, not referenced
     # by Audit.Tests; house pattern is Contracts.EnumWireNames). Successor #2
     # dispatched ~12:50Z with the fix guidance + remaining frontend scope.
-    status: "in_progress"
+    # Successor #2 (f0b829da) fixed the 3 enum compile errors (EnumWireNames house
+    # pattern) and landed both UI-16 surfaces + all 4 frontend test files, then died
+    # with no closing report. Lead takeover ~13:40-14:05Z (owner request): full
+    # review + verification; no implementation changes were needed.
+    # Completed 2026-12-13 ~14:05Z, commit 9a552f4: spot re-runs Accessibility 98/0,
+    # full Audit.Tests regression 1038/0, governance PASS (817 files), frontend
+    # accessibility+performance 35/35 (4 files), typecheck + vite build, full
+    # solution build (SDK 10.0.404 from app/). Conformance real producer->consumer
+    # (analyzer -> rule host -> FindingEmitter -> migrated SQLite); frontend wire
+    # tests consume real engine evidence projected per AuditWireMapper. Bake-off:
+    # longcat/LongCat-2.5-Preview; lineage #1 ~9min productive death (backend+tests,
+    # 3 compile errors), #2 died after enum fix + surfaces landed, lead takeover
+    # close; tokens not exposed; finish tier standard; 1 review round. done_when UI
+    # walk moves to the wave-12-V1W gate per 19/20 precedent; WP-12-02-HANDOFF.md
+    # (Audit/Accessibility) carries 17's wiring seams (rule-host adapter,
+    # rendered-style supply, rule-set config path, specialist mounting) + Tier-2
+    # observations: grid-bench harness stale Nov-14 cf-wp-00-03 host pin (passes 7/7
+    # incl. criterion-#40 with a fresh binary via CF_BENCH_HOST_DLL; refresh the pin
+    # at V1W), queryBuilder depth-cap load flake (8/8 isolated). Wave-12-V1 is now
+    # 5/5 closed; WP-12-A2 (wave-12-V1A) is dispatchable.
+    status: "completed"
     started_at: "2026-12-13T12:35:00Z"
+    completed_at: "2026-12-13T14:05:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-02"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces: ["WP-12-01"]
