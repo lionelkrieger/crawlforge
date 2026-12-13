@@ -63,7 +63,7 @@ public enum SitemapSourceKind
     /// <summary>Declared in a robots.txt <c>Sitemap:</c> directive.</summary>
     RobotsDirective = 0,
 
-    /// <summary>Found by probing the origin's <c>/sitemap.xml</c> default location.</summary>
+    /// <summary>Found by probing the origin's <c>/sitemap.xml</c> or <c>/sitemap_index.xml</c> default location.</summary>
     DefaultProbe = 1,
 
     /// <summary>User-supplied sitemap seed (§5.1 "Sitemap seeds" input).</summary>

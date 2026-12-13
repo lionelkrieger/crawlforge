@@ -131,6 +131,9 @@ def make_ctx(mode: str, run: dict, data: dict, fixture: FixtureServer, tls_activ
         "tag_hits": (run.get("safety") or {}).get("tag_hits") or {},
         "audit_state": run.get("state"),
         "limit_overrides": run.get("limit_overrides"),
+        # CR-032 unreachable control: the 503 trap is not_testable unless the
+        # fixture actually served 503 for robots.txt during this run.
+        "robots_503_active": fixture.robots_status == 503,
     }
 
 
@@ -1083,6 +1086,9 @@ def main() -> int:
     ap.add_argument("--mcp", action="store_true", help="also run the MCP entry-point flow")
     ap.add_argument("--scheduled", action="store_true", help="also run the schedule entry-point flow")
     ap.add_argument("--tls", action="store_true", help="TLS variant convenience switch (see --tls-cert/--tls-key)")
+    ap.add_argument("--robots-503", action="store_true",
+                    help="serve robots.txt as 503 for the whole run (CR-032 unreachable control; "
+                         "GET /__fixture/robots-status?code=503, reset to 200 afterwards)")
     ap.add_argument("--tls-cert", default=None, help="PEM certificate for the fixture HTTPS variant")
     ap.add_argument("--tls-key", default=None, help="PEM private key for the fixture HTTPS variant")
     ap.add_argument("--rest-start", action="store_true", help="start the http bulk audit via REST instead of the UI (debug)")
@@ -1139,6 +1145,11 @@ def main() -> int:
         log(f"pinned SDK: dotnet {sdk}")
         fixture.ensure_running(results.path("fixture-server.log"))
         log(f"fixture ready at {fixture.base_url} (started_by_us={fixture.started_by_us}, reused={fixture.reused})")
+        if args.robots_503:
+            # CR-032 unreachable control through the real fixture control; the
+            # FixtureServer re-applies it after every /__fixture/reset.
+            fixture.set_robots_status(503)
+            log("robots control: /__fixture/robots-status?code=503 (crawl-and-flag run; reset to 200 at exit)")
 
         # App launch (normal entry point) or reuse.
         port_notes: list[str] = []
@@ -1236,6 +1247,7 @@ def main() -> int:
                 "base_url": fixture.base_url, "tls_active": tls_active,
                 "rendering_inert": inert, "click_activity": click_discovery_activity(pooled),
                 "fixture_requests": merged_req, "tag_hits": inspect_tag_hits(merged_req),
+                "robots_503_active": fixture.robots_status == 503,
                 "audit_state": "completed" if all(
                     next(x for x in runs if x.get("mode") == m and x.get("run_id") in (f"{m}-rest", f"{m}-ui", "http-ui")).get("state") == "completed"
                     for m in bulk_modes) else "incomplete",
@@ -1392,6 +1404,12 @@ def main() -> int:
             log(f"shutdown warning: {e}")
         if cdp is not None:
             cdp.close()
+        if fixture.robots_status != 200:
+            try:
+                fixture.set_robots_status(200)
+                log("robots control reset to 200")
+            except Exception as e:  # noqa: BLE001
+                log(f"robots control reset warning: {e}")
         fixture.stop()
         log("fixture stopped" if fixture.started_by_us else "fixture left running (reused, not started by harness)")
 

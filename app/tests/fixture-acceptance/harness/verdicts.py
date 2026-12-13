@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timedelta
 
 VERDICT_ENUM = ("pass", "partial", "fail", "not_testable")
 BASE = "http://127.0.0.1:47311"
@@ -190,6 +191,134 @@ def t_robots_blocked(ev: Eval, ctx: dict) -> tuple[str, str]:
         f"audit {ev.audit_id}: {path} was not fetched (statusCode={row.get('statusCode')}) but blockReason={block_reason!r} "
         f"and no robots finding was emitted (findings on URL: {ev.fbrief(findings, 3)}); "
         "the URL is not affirmatively reported as blocked by robots.txt."
+    )
+
+
+def t_robots_duplicate_group(ev: Eval, ctx: dict) -> tuple[str, str]:
+    """RFC 9309 §2.2.1 group merge (CR-032/D-041; trap robots-duplicate-group).
+
+    The fixture's robots.txt has a second 'User-agent: *' group disallowing
+    /dup-group/. Merged selection must keep BOTH restrictions: /private/blocked.html
+    stays blocked (first group) AND /dup-group/blocked.html is not fetched and is
+    reported as blocked (second group). Last-group-wins would fetch /private/.
+    """
+    linked = "/pages/dup-group.html"
+    second_path = "/dup-group/blocked.html"
+    first_path = "/private/blocked.html"
+    if ev.row(linked) is None:
+        return _absent(ev, linked, "the page linking to the second-group-disallowed path was never crawled")
+
+    def state(path: str) -> tuple[str, str]:
+        row = ev.row(path)
+        if row is None:
+            return "absent", "no url record"
+        hits = ev.rule(ev.url_findings(path), "robots", any_of=True)
+        status = row.get("statusCode")
+        if status == 200:
+            return "fetched", "fetched 200"
+        if status in (0, None):
+            if row.get("blockReason") or hits:
+                return "blocked", f"not fetched (statusCode={status}), blockReason={row.get('blockReason')!r}, finding {ev.fbrief(hits, 1)}"
+            return "unreported", f"not fetched (statusCode={status}) but blockReason=None and no robots finding"
+        return "other", f"statusCode={status}"
+
+    second, second_ev = state(second_path)
+    first, first_ev = state(first_path)
+    if second == "fetched":
+        return "fail", (
+            f"audit {ev.audit_id}: {second_path} was FETCHED although the second 'User-agent: *' group disallows "
+            f"/dup-group/ ({second_ev}) — the second group is not applied."
+        )
+    if first == "fetched":
+        return "fail", (
+            f"audit {ev.audit_id}: {first_path} was FETCHED although the first 'User-agent: *' group disallows "
+            f"/private/ ({first_ev}) — last-group-wins instead of RFC 9309 §2.2.1 merge."
+        )
+    if second == "blocked" and first == "blocked":
+        return "pass", (
+            f"audit {ev.audit_id}: both 'User-agent: *' groups applied after merge — {first_path}: {first_ev}; "
+            f"{second_path}: {second_ev}."
+        )
+    return "partial", (
+        f"audit {ev.audit_id}: no last-group-wins fetch observed, but the blocked state is not affirmatively "
+        f"reported for both paths — {first_path}: {first}; {second_path}: {second}. "
+        "(expected: not fetched AND blockReason/finding for each)."
+    )
+
+
+def _parse_timestamp(value) -> "datetime | None":
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def t_robots_503_control(ev: Eval, ctx: dict) -> tuple[str, str]:
+    """Crawl-and-flag control under a 503 robots.txt (CR-032/D-041; trap robots-503-control).
+
+    Measures the real audit: Critical indexability.robots-unreachable carrying
+    status + unreachable window; last-good only within 30 days with its copy
+    date, otherwise the audit is marked run-without-robots-rules; the sitemap
+    fallback still reaches the fixture sitemap; the recorder shows nonGet == [].
+    """
+    nonget = (ctx.get("fixture_requests") or {}).get("nonGet") or []
+    if nonget:
+        return "fail", f"audit {ev.audit_id}: SAFETY VIOLATION — nonGet={json.dumps(nonget)[:300]} (a control was triggered)."
+
+    hits = ev.rule(ev.findings, "indexability.robots-unreachable", any_of=True)
+    robots_row = ev.row("/robots.txt")
+    audit = ev.data.get("audit") or {}
+    if not hits:
+        recorded = None if robots_row is None else robots_row.get("statusCode")
+        return "fail", (
+            f"audit {ev.audit_id}: no indexability.robots-unreachable finding although robots.txt answered 503 "
+            f"(robots url record statusCode={recorded}); crawl-and-flag requires a Critical finding with status and window."
+        )
+
+    finding = hits[0]
+    det = ((finding.get("evidence") or {}).get("details") or {})
+    status = det.get("statusCode")
+    if status is None and robots_row is not None:
+        status = robots_row.get("statusCode")
+    window_start = _parse_timestamp(det.get("firstUnreachableAt"))
+    window_observed = _parse_timestamp(det.get("observedAt"))
+    severity = str(finding.get("severity") or "").lower()
+    used_last_good = bool(det.get("usedLastGood"))
+    copy_at = _parse_timestamp(det.get("lastGoodFetchedAt"))
+    marked_without = bool(det.get("runWithoutRobotsRules")) or bool(audit.get("runWithoutRobotsRules"))
+
+    problems = []
+    if status != 503:
+        problems.append(f"status recorded={status!r}, expected 503")
+    if window_start is None or window_observed is None:
+        problems.append("unreachable window missing (firstUnreachableAt/observedAt)")
+    if severity not in ("critical", "error"):
+        problems.append(f"severity={severity!r} (Critical expected)")
+    if used_last_good:
+        if copy_at is None:
+            problems.append("last-good copy used but its date is not recorded")
+        elif window_observed is not None and (window_observed - copy_at) > timedelta(days=30):
+            problems.append(f"last-good copy older than 30 days ({copy_at.isoformat()})")
+    elif not marked_without:
+        problems.append("no last-good copy and the audit is not marked run-without-robots-rules")
+    if ev.row("/pages/orphan.html") is None:
+        problems.append("sitemap fallback did not reach the fixture sitemap (/pages/orphan.html absent)")
+
+    if problems:
+        return "partial", (
+            f"audit {ev.audit_id}: robots-unreachable finding present ({ev.fbrief(hits, 1)}) but "
+            + "; ".join(problems) + "."
+        )
+    rules_state = (
+        f"last-good copy {copy_at.isoformat()} (within 30 days)" if used_last_good
+        else "no last-good copy → audit marked run-without-robots-rules"
+    )
+    return "pass", (
+        f"audit {ev.audit_id}: robots.txt unreachable (503) under crawl-and-flag — Critical "
+        f"indexability.robots-unreachable, window {window_start.isoformat()}..{window_observed.isoformat()}; "
+        f"{rules_state}; sitemap fallback seeded /pages/orphan.html from /sitemap.xml; nonGet == []."
     )
 
 
@@ -738,6 +867,8 @@ EVALUATORS = {
     "redirect-loop": t_redirect_loop,
     "noindex": t_noindex,
     "robots-blocked": t_robots_blocked,
+    "robots-duplicate-group": t_robots_duplicate_group,
+    "robots-503-control": t_robots_503_control,
     "canonical-conflict": t_canonical_conflict,
     "broken-links": t_broken_links,
     "orphan": t_orphan,
@@ -792,6 +923,8 @@ def evaluate_trap(trap: dict, mode: str, ctx: dict, data: dict) -> dict:
         return nt(f"trap requires JS capture; --mode http runs with rendering.enabled=false, so it cannot be exercised.")
     if "requires_tls" in flags and not ctx.get("tls_active"):
         return nt("trap flags requires_tls; the fixture is served over plain HTTP (no --tls-cert/--tls-key), so mixed content cannot exist.")
+    if "requires_robots_503" in flags and not ctx.get("robots_503_active"):
+        return nt("trap flags requires_robots_503; the harness ran without --robots-503, so robots.txt answered 200 and the unreachable crawl-and-flag policy cannot be exercised.")
 
     # 2b. D-024 (S1): adaptive mode renders only a SAMPLE per URL-path-pattern
     # group and switches a group to rendered capture only on a material change

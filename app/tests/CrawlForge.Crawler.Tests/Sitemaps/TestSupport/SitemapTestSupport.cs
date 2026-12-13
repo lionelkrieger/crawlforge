@@ -50,7 +50,10 @@ internal sealed class RoutingHttpMessageHandler : HttpMessageHandler
             return Task.FromResult(Fallback(request));
         }
 
-        throw new InvalidOperationException($"No scripted route for '{key}'.");
+        // An unscripted location behaves like a real origin: 404. Discovery probes
+        // (/sitemap.xml, /sitemap_index.xml) rely on misses being diagnostics, not
+        // transport failures.
+        return Task.FromResult(ScriptedHttpMessageHandler.Response(404, "not found"));
     }
 }
 

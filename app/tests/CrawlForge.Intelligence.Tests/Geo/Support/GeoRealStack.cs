@@ -105,15 +105,39 @@ public sealed class GeoRealStack : IAsyncDisposable
             isIndexable));
     }
 
+    /// <summary>Adds a robots.txt URL record in an explicit fetch state.</summary>
+    /// <param name="canonicalUrl">Robots URL (e.g. <c>https://host/robots.txt</c>).</param>
+    /// <param name="finalStatusCode">Observed HTTP status, or null for a transport error.</param>
+    /// <param name="statusClass">Crawl outcome class (ServerError/ClientError/FetchError).</param>
+    /// <param name="blockReason">Transport error or block reason, when any.</param>
+    /// <returns>The persisted URL record.</returns>
+    public async Task<UrlRecordDto> AddRobotsUrlAsync(
+        string canonicalUrl,
+        int? finalStatusCode,
+        CrawlStatusClass statusClass,
+        string? blockReason = null)
+    {
+        var uri = new Uri(canonicalUrl);
+        return await new SqlRepository<UrlRecordDto>(Provider).CreateAsync(new UrlRecordDto(
+            0, AuditId, canonicalUrl, uri.Host, uri.AbsolutePath, 0, DiscoverySource.Seed,
+            statusClass, finalStatusCode, null, "text/plain", null, null,
+            RobotsState.Unknown, IndexabilityFlags.None, false)
+        {
+            BlockReason = blockReason,
+        });
+    }
+
     /// <summary>Stores a body artifact for a URL.</summary>
     /// <param name="urlId">URL record identifier.</param>
     /// <param name="body">Body text (UTF-8).</param>
     /// <param name="auditId">Owning audit (defaults to the seeded audit).</param>
+    /// <param name="kind">Content-artifact kind (Body by default; RobotsTxt for robots bodies).</param>
     /// <returns>The stored artifact.</returns>
-    public async Task<ContentArtifactDto> StoreBodyAsync(long urlId, string body, long? auditId = null)
+    public async Task<ContentArtifactDto> StoreBodyAsync(
+        long urlId, string body, long? auditId = null, ContentArtifactKind kind = ContentArtifactKind.Body)
     {
         return await ContentStore.PutAsync(
-            auditId ?? AuditId, urlId, ContentArtifactKind.Body,
+            auditId ?? AuditId, urlId, kind,
             new MemoryStream(System.Text.Encoding.UTF8.GetBytes(body)));
     }
 

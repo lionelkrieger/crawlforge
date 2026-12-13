@@ -41,7 +41,8 @@ public sealed class SitemapIngestorTests
         Assert.Equal(0, entry.Depth);
         Assert.Equal(seeded.CanonicalUrl, entry.Url);
         Assert.Single(result.Sitemaps);
-        Assert.Empty(result.Diagnostics);
+        // The missing /sitemap_index.xml default location is a probe miss (diagnostic), never a failure.
+        Assert.DoesNotContain(result.Diagnostics, d => d.Contains("failed", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -82,7 +83,7 @@ public sealed class SitemapIngestorTests
 
         Assert.Single(result.Urls);
         Assert.Equal(2, result.Sitemaps.Count); // loop.xml + leaf.xml, no repeat
-        Assert.Equal(4, handler.Requests.Count); // robots, probe, loop.xml, leaf.xml
+        Assert.Equal(5, handler.Requests.Count); // robots, both default probes, loop.xml, leaf.xml
     }
 
     [Fact]

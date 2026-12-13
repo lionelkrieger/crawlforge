@@ -6,9 +6,12 @@ namespace CrawlForge.Crawler.Sitemaps;
 /// <summary>
 /// Discovers XML sitemap locations for a crawl origin (FS-CRAWL-001 §5.1
 /// "Sitemap seeds" input; CAP-A-008): robots.txt <c>Sitemap:</c> directives,
-/// the <c>/sitemap.xml</c> default-location probe, and user-supplied sitemap
-/// seeds. Outbound traffic goes only to the crawl target origin (network
-/// boundary §2.6). Discovery is tolerant: unreachable robots.txt imposes no
+/// the <c>/sitemap.xml</c> and <c>/sitemap_index.xml</c> default-location
+/// probes, and user-supplied sitemap seeds. When robots.txt is unreachable the
+/// caller passes the last-good robots document (§4.4.1 item 5) so its
+/// <c>Sitemap:</c> lines still drive discovery alongside both probes.
+/// Outbound traffic goes only to the crawl target origin (network boundary
+/// §2.6). Discovery is tolerant: unreachable robots.txt imposes no
 /// restriction (RFC 9309) and probe misses become diagnostics, never audit
 /// failures. Stateless per call; safe as a singleton.
 /// </summary>
@@ -35,7 +38,9 @@ public sealed class SitemapDiscoverer
     /// <param name="seedUrl">A crawl seed URL; its scheme://host:port defines the origin.</param>
     /// <param name="robots">
     /// Already-fetched robots document for the origin, when the caller has one
-    /// (the engine caches robots per host). When null, robots.txt is fetched.
+    /// (the engine caches robots per host). When robots.txt is unreachable this
+    /// is the last-good document from an earlier audit (§4.4.1 item 5), so its
+    /// <c>Sitemap:</c> lines still seed discovery. When null, robots.txt is fetched.
     /// </param>
     /// <param name="configuredSitemapSeeds">User-supplied sitemap URLs (§5.1), when configured.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -78,7 +83,8 @@ public sealed class SitemapDiscoverer
             }
         }
 
-        await ProbeDefaultSitemapAsync(origin, candidates, diagnostics, cancellationToken).ConfigureAwait(false);
+        await ProbeDefaultSitemapAsync(origin + "/sitemap.xml", candidates, diagnostics, cancellationToken).ConfigureAwait(false);
+        await ProbeDefaultSitemapAsync(origin + "/sitemap_index.xml", candidates, diagnostics, cancellationToken).ConfigureAwait(false);
 
         if (configuredSitemapSeeds is not null)
         {
@@ -132,9 +138,8 @@ public sealed class SitemapDiscoverer
         }
     }
 
-    private async Task ProbeDefaultSitemapAsync(string origin, List<DiscoveredSitemap> candidates, List<string> diagnostics, CancellationToken cancellationToken)
+    private async Task ProbeDefaultSitemapAsync(string probeUrl, List<DiscoveredSitemap> candidates, List<string> diagnostics, CancellationToken cancellationToken)
     {
-        var probeUrl = origin + "/sitemap.xml";
         try
         {
             HttpFetchResult result = await _fetcher

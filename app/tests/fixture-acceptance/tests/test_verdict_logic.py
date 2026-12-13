@@ -26,8 +26,25 @@ PROBE2_COUNTS = {"pass": 4, "partial": 5, "fail": 10, "not_testable": 12}
 # logic") until its owning workpiece lands the evaluator (D-044 (6): WP-12-19
 # owns the robots-duplicate-group / robots-503-control evaluators).
 UNEVALUATED_TRAPS = [t["id"] for t in TRAPS if t["id"] not in EVALUATORS]
-PROBE2_EXPECTED_COUNTS = dict(
-    PROBE2_COUNTS, not_testable=PROBE2_COUNTS["not_testable"] + len(UNEVALUATED_TRAPS))
+# Baseline verdict of a post-probe-2 trap on probe-2-shaped synthetic data:
+# the CR-032 duplicate-group pages are absent from that data (fail), and the
+# 503 control is inactive without --robots-503 (not_testable). Derived from
+# the live trap document + registry, never a hardcoded total.
+POST_PROBE2_BASELINE = {
+    "robots-duplicate-group": "fail",
+    "robots-503-control": "not_testable",
+}
+
+
+def expected_probe2_counts() -> dict:
+    counts = dict(PROBE2_COUNTS, not_testable=PROBE2_COUNTS["not_testable"] + len(UNEVALUATED_TRAPS))
+    for tid, verdict in POST_PROBE2_BASELINE.items():
+        if tid not in UNEVALUATED_TRAPS:
+            counts[verdict] += 1
+    return counts
+
+
+PROBE2_EXPECTED_COUNTS = expected_probe2_counts()
 PROBE2_RESULTS = {
     "noindex": "pass", "canonical-conflict": "pass", "soft-404-server": "pass", "missing-alt": "pass",
     "redirect-chain": "partial", "redirect-loop": "partial", "robots-blocked": "partial",

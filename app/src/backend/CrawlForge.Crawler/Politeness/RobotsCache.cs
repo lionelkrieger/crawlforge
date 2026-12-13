@@ -14,6 +14,21 @@ public sealed record RobotsCacheOptions
     /// <summary>Lifetime of a permissive fallback cached after a transient fetch failure.</summary>
     public TimeSpan NegativeTtl { get; init; } = TimeSpan.FromMinutes(5);
 
+    /// <summary>
+    /// Lifetime of an unreachable outcome (§4.4.1 item 6): while unreachable, robots.txt is
+    /// retried at most once per 60 seconds per host.
+    /// </summary>
+    public TimeSpan UnreachableTtl { get; init; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// Bounded pre-crawl back-off delays between robots.txt attempts (§4.4.1 item 1):
+    /// exponential 1 s, 2 s, 4 s, total added pre-crawl latency at most 7 s per host.
+    /// The final delay is the per-delay cap (4 s): a Retry-After hint can shorten a
+    /// delay but never extends it beyond this bounded schedule.
+    /// </summary>
+    public IReadOnlyList<TimeSpan> RetryDelays { get; init; } =
+        [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4)];
+
     /// <summary>Scheme used to fetch <c>/robots.txt</c> from each host.</summary>
     public string Scheme { get; init; } = "https";
 
@@ -37,7 +52,11 @@ public sealed class RobotsCache : ICrawlDelaySource
     private readonly VirtualRobotsStore? _virtualRobots;
     private readonly RobotsCacheOptions _options;
     private readonly TimeProvider _time;
+    private readonly IRobotsLastGoodStore? _lastGoodStore;
+    private readonly Func<TimeSpan, CancellationToken, Task> _delayAsync;
     private readonly ConcurrentDictionary<string, CacheEntry> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, OutcomeEntry> _outcomeCache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _firstUnreachable = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Creates the cache over the locked fetching and parsing contracts.</summary>
     /// <param name="fetcher">HTTP fetcher used to retrieve robots documents.</param>
@@ -45,12 +64,16 @@ public sealed class RobotsCache : ICrawlDelaySource
     /// <param name="virtualRobots">Optional user-local virtual robots overrides.</param>
     /// <param name="options">Cache options; null uses the baseline defaults.</param>
     /// <param name="timeProvider">Clock for TTL expiry; null uses the system clock.</param>
+    /// <param name="lastGoodStore">Optional last-good robots lookup for unreachable hosts (§4.4.1).</param>
+    /// <param name="delayAsync">Optional back-off delay hook (tests); null uses <see cref="Task.Delay(TimeSpan, CancellationToken)"/>.</param>
     public RobotsCache(
         IHttpFetcher fetcher,
         IRobotsTxtParser parser,
         VirtualRobotsStore? virtualRobots = null,
         RobotsCacheOptions? options = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IRobotsLastGoodStore? lastGoodStore = null,
+        Func<TimeSpan, CancellationToken, Task>? delayAsync = null)
     {
         ArgumentNullException.ThrowIfNull(fetcher);
         ArgumentNullException.ThrowIfNull(parser);
@@ -59,6 +82,8 @@ public sealed class RobotsCache : ICrawlDelaySource
         _virtualRobots = virtualRobots;
         _options = options ?? new RobotsCacheOptions();
         _time = timeProvider ?? TimeProvider.System;
+        _lastGoodStore = lastGoodStore;
+        _delayAsync = delayAsync ?? ((delay, token) => Task.Delay(delay, token));
     }
 
     /// <summary>
@@ -124,6 +149,149 @@ public sealed class RobotsCache : ICrawlDelaySource
     }
 
     /// <summary>
+    /// Resolves the robots outcome for a host under §4.4.1: classifies the fetch
+    /// (fetched / absent / unreachable), retries unreachable documents up to the
+    /// bounded exponential back-off (honouring Retry-After on 429), tracks the
+    /// first-unreachable timestamp, and attaches the last-good copy from an
+    /// earlier audit of the same project when it is within the 30-day window.
+    /// Never represents an unreachable host as a permissive empty document
+    /// without recording the unreachable state.
+    /// </summary>
+    /// <param name="host">Target host.</param>
+    /// <param name="currentAuditId">Audit being executed, for the last-good project lookup.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The classified outcome.</returns>
+    public async Task<RobotsFetchOutcome> GetOutcomeAsync(
+        string host,
+        long? currentAuditId = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(host);
+        var normalized = Normalize(host);
+        var now = _time.GetUtcNow();
+
+        if (_virtualRobots is not null && _virtualRobots.TryGet(normalized, out var virtualBody) && virtualBody is not null)
+        {
+            return new RobotsFetchOutcome(normalized, RobotsFetchStatus.Fetched, _parser.Parse(virtualBody), now);
+        }
+
+        if (_outcomeCache.TryGetValue(normalized, out var cached) && now < cached.ExpiresAt)
+        {
+            return cached.Outcome;
+        }
+
+        var url = string.Concat(_options.Scheme, "://", normalized, "/robots.txt");
+        var delays = _options.RetryDelays;
+        var attempts = 0;
+        int? statusCode = null;
+        string? error = null;
+        TimeSpan? observedRetryAfter = null;
+        RobotsDocument? fetchedDocument = null;
+        var absent = false;
+
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            attempts++;
+            statusCode = null;
+            error = null;
+            try
+            {
+                var request = new HttpFetchRequest(url, Method: "GET", FollowRedirects: true);
+                var response = await _fetcher.FetchAsync(request, cancellationToken).ConfigureAwait(false);
+                statusCode = response.StatusCode;
+                if (response.StatusCode == 200)
+                {
+                    fetchedDocument = _parser.Parse(System.Text.Encoding.UTF8.GetString(response.Body.Span));
+                    break;
+                }
+
+                if (response.StatusCode is >= 400 and < 500 and not 429)
+                {
+                    absent = true;
+                    break;
+                }
+
+                if (response.StatusCode == 429 && TryGetRetryAfter(response.Headers, now, out var hinted))
+                {
+                    observedRetryAfter = hinted;
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                error = ex.Message;
+            }
+            catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                error = "timeout";
+            }
+
+            if (attempts > delays.Count)
+            {
+                break;
+            }
+
+            var baseDelay = delays[attempts - 1];
+            var delay = observedRetryAfter is { } hint && hint < baseDelay ? hint : baseDelay;
+            if (delay < TimeSpan.Zero)
+            {
+                delay = TimeSpan.Zero;
+            }
+
+            await _delayAsync(delay, cancellationToken).ConfigureAwait(false);
+            now = _time.GetUtcNow();
+        }
+
+        now = _time.GetUtcNow();
+        RobotsFetchOutcome outcome;
+        TimeSpan ttl;
+        if (fetchedDocument is not null)
+        {
+            _firstUnreachable.TryRemove(normalized, out _);
+            outcome = new RobotsFetchOutcome(normalized, RobotsFetchStatus.Fetched, fetchedDocument, now, statusCode, Attempts: attempts, RetryAfter: observedRetryAfter);
+            ttl = _options.Ttl;
+        }
+        else if (absent)
+        {
+            _firstUnreachable.TryRemove(normalized, out _);
+            outcome = new RobotsFetchOutcome(normalized, RobotsFetchStatus.Absent, EmptyDocument(), now, statusCode, Attempts: attempts, RetryAfter: observedRetryAfter);
+            ttl = _options.Ttl;
+        }
+        else
+        {
+            var firstUnreachable = _firstUnreachable.GetOrAdd(normalized, now);
+            RobotsDocument? lastGood = null;
+            DateTimeOffset? lastGoodAt = null;
+            if (_lastGoodStore is not null && currentAuditId is { } auditId)
+            {
+                var copy = await _lastGoodStore.FindAsync(auditId, normalized, cancellationToken).ConfigureAwait(false);
+                if (copy is not null && RobotsLastGoodPolicy.IsFresh(copy.FetchedAt, now))
+                {
+                    lastGood = _parser.Parse(copy.Body);
+                    lastGoodAt = copy.FetchedAt;
+                }
+            }
+
+            outcome = new RobotsFetchOutcome(
+                normalized,
+                RobotsFetchStatus.Unreachable,
+                EmptyDocument(),
+                now,
+                statusCode,
+                error,
+                firstUnreachable,
+                lastGood,
+                lastGoodAt,
+                attempts,
+                observedRetryAfter);
+            ttl = _options.UnreachableTtl;
+        }
+
+        _outcomeCache[normalized] = new OutcomeEntry(outcome, now + ttl);
+        return outcome;
+    }
+
+    /// <summary>
     /// Reads the effective document without fetching: virtual override first,
     /// then a non-expired cache entry.
     /// </summary>
@@ -159,16 +327,63 @@ public sealed class RobotsCache : ICrawlDelaySource
             : null;
     }
 
-    /// <summary>Drops the cached document for one host.</summary>
+    /// <summary>Drops the cached document and outcome for one host.</summary>
     /// <param name="host">Target host.</param>
     public void Invalidate(string host)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(host);
-        _cache.TryRemove(Normalize(host), out _);
+        var normalized = Normalize(host);
+        _cache.TryRemove(normalized, out _);
+        _outcomeCache.TryRemove(normalized, out _);
     }
 
-    /// <summary>Drops every cached document.</summary>
-    public void Clear() => _cache.Clear();
+    /// <summary>Drops every cached document and outcome.</summary>
+    public void Clear()
+    {
+        _cache.Clear();
+        _outcomeCache.Clear();
+        _firstUnreachable.Clear();
+    }
+
+    private static bool TryGetRetryAfter(
+        IReadOnlyDictionary<string, string> headers,
+        DateTimeOffset now,
+        out TimeSpan retryAfter)
+    {
+        retryAfter = default;
+        string? raw = null;
+        foreach (var header in headers)
+        {
+            if (string.Equals(header.Key, "retry-after", StringComparison.OrdinalIgnoreCase))
+            {
+                raw = header.Value;
+                break;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return false;
+        }
+
+        if (double.TryParse(raw, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var seconds))
+        {
+            retryAfter = TimeSpan.FromSeconds(Math.Max(0, seconds));
+            return true;
+        }
+
+        if (DateTimeOffset.TryParse(
+                raw,
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AssumeUniversal,
+                out var at))
+        {
+            retryAfter = at - now > TimeSpan.Zero ? at - now : TimeSpan.Zero;
+            return true;
+        }
+
+        return false;
+    }
 
     private static RobotsDocument EmptyDocument() => new([], []);
 
@@ -184,4 +399,6 @@ public sealed class RobotsCache : ICrawlDelaySource
     }
 
     private sealed record CacheEntry(RobotsDocument Document, DateTimeOffset ExpiresAt);
+
+    private sealed record OutcomeEntry(RobotsFetchOutcome Outcome, DateTimeOffset ExpiresAt);
 }

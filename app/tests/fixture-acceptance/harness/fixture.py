@@ -42,6 +42,9 @@ class FixtureServer:
         self.started_by_us = False
         self.reused = False
         self.log_path: Path | None = None
+        # CR-032 unreachable control: /__fixture/reset restores robots.txt to 200
+        # server-side, so the configured status is re-applied after every reset.
+        self.robots_status = 200
 
     # -- lifecycle ----------------------------------------------------------
 
@@ -96,10 +99,21 @@ class FixtureServer:
 
     # -- recorder -----------------------------------------------------------
 
+    def set_robots_status(self, code: int) -> None:
+        """Set the fixture's robots.txt status (200 | 503; CR-032 unreachable control)."""
+        if code not in (200, 503):
+            raise ValueError(f"robots status must be 200 or 503, got {code!r}")
+        status, body = http_get(f"http://127.0.0.1:{self.port}/__fixture/robots-status?code={code}")
+        if status != 200:
+            raise RuntimeError(f"fixture robots-status control failed: HTTP {status}")
+        self.robots_status = int((json.loads(body) or {}).get("robotsStatus", code))
+
     def reset(self) -> dict:
         status, body = http_get(f"http://127.0.0.1:{self.port}/__fixture/reset")
         if status != 200:
             raise RuntimeError(f"fixture reset failed: HTTP {status}")
+        if self.robots_status != 200:
+            self.set_robots_status(self.robots_status)
         return json.loads(body)
 
     def requests(self) -> dict:

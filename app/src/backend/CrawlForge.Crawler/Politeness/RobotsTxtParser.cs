@@ -141,29 +141,60 @@ public sealed class RobotsTxtParser : IRobotsTxtParser
     /// <summary>
     /// Selects the most specific user-agent group for the crawler identity:
     /// the longest case-insensitive token match wins; <c>*</c> is the wildcard
-    /// fallback; ties resolve to the first group in document order.
+    /// fallback. Per RFC 9309 §2.2.1 every group matching the same token is
+    /// merged into one group before selection, so duplicate user-agent groups
+    /// never shadow each other's rules (FS-CRAWL-001 §4.4, CR-032/D-041). The
+    /// merged group keeps the union of the matching user-agent lines, all
+    /// rules in document order, and the first crawl-delay declared by any of
+    /// the merged groups.
     /// </summary>
     /// <param name="document">Parsed robots document.</param>
     /// <param name="userAgent">Crawler user-agent token or full product string.</param>
-    /// <returns>The winning group, or null when no group applies.</returns>
+    /// <returns>The winning (merged) group, or null when no group applies.</returns>
     public static RobotsGroup? SelectGroup(RobotsDocument document, string userAgent)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(userAgent);
 
-        RobotsGroup? best = null;
+        var matched = new List<RobotsGroup>();
         var bestSpecificity = -1;
         foreach (var group in document.Groups)
         {
             var specificity = GroupSpecificity(group, userAgent);
+            if (specificity < 0)
+            {
+                continue;
+            }
+
             if (specificity > bestSpecificity)
             {
-                best = group;
                 bestSpecificity = specificity;
+                matched.Clear();
+                matched.Add(group);
+            }
+            else if (specificity == bestSpecificity)
+            {
+                matched.Add(group);
             }
         }
 
-        return best;
+        if (matched.Count == 0)
+        {
+            return null;
+        }
+
+        if (matched.Count == 1)
+        {
+            return matched[0];
+        }
+
+        var userAgents = matched
+            .SelectMany(group => group.UserAgents)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var rules = matched.SelectMany(group => group.Rules).ToList();
+        var crawlDelay = matched.Select(group => group.CrawlDelaySeconds).FirstOrDefault(delay => delay is not null);
+        return new RobotsGroup(userAgents, rules, crawlDelay);
     }
 
     private static int GroupSpecificity(RobotsGroup group, string userAgent)

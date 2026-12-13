@@ -7,16 +7,20 @@ namespace CrawlForge.Crawler.Tests.Sitemaps;
 
 /// <summary>
 /// Sitemap discovery (CAP-A-008): robots.txt Sitemap directives + /sitemap.xml
-/// default probe + configured seeds, deduplication, tolerant failure handling.
+/// and /sitemap_index.xml default probes + configured seeds, deduplication,
+/// tolerant failure handling, and last-good robots fallback (§4.4.1 item 5).
 /// </summary>
 public sealed class SitemapDiscovererTests
 {
+    private const string IndexProbe = SitemapTestSupport.Base + "/sitemap_index.xml";
+
     [Fact]
     public async Task Discover_RobotsDirectiveAndProbe_BothDiscoveredInOrder()
     {
         var handler = new RoutingHttpMessageHandler()
             .Route(SitemapTestSupport.Base + "/robots.txt", 200, SitemapTestSupport.Robots(SitemapTestSupport.Base + "/sitemap-main.xml"), "text/plain")
-            .Route(SitemapTestSupport.Base + "/sitemap.xml", 200, SitemapTestSupport.UrlSet(), "application/xml");
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 200, SitemapTestSupport.UrlSet(), "application/xml")
+            .Route(IndexProbe, 404, "not found");
         var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
 
         SitemapDiscoveryResult result = await discoverer.DiscoverAsync(SitemapTestSupport.Base + "/");
@@ -30,11 +34,28 @@ public sealed class SitemapDiscovererTests
     }
 
     [Fact]
+    public async Task Discover_SitemapIndexProbe_FoundAtDefaultLocation()
+    {
+        var handler = new RoutingHttpMessageHandler()
+            .Route(SitemapTestSupport.Base + "/robots.txt", 200, SitemapTestSupport.Robots(), "text/plain")
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 404, "not found")
+            .Route(IndexProbe, 200, SitemapTestSupport.Index(), "application/xml");
+        var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
+
+        SitemapDiscoveryResult result = await discoverer.DiscoverAsync(SitemapTestSupport.Base + "/");
+
+        Assert.Single(result.Sitemaps);
+        Assert.Equal(IndexProbe, result.Sitemaps[0].Url);
+        Assert.Equal(SitemapSourceKind.DefaultProbe, result.Sitemaps[0].Source);
+    }
+
+    [Fact]
     public async Task Discover_ProbeMatchesDirective_DeduplicatedKeepingDirectiveSource()
     {
         var handler = new RoutingHttpMessageHandler()
             .Route(SitemapTestSupport.Base + "/robots.txt", 200, SitemapTestSupport.Robots(SitemapTestSupport.Base + "/sitemap.xml"), "text/plain")
-            .Route(SitemapTestSupport.Base + "/sitemap.xml", 200, SitemapTestSupport.UrlSet(), "application/xml");
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 200, SitemapTestSupport.UrlSet(), "application/xml")
+            .Route(IndexProbe, 404, "not found");
         var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
 
         SitemapDiscoveryResult result = await discoverer.DiscoverAsync(SitemapTestSupport.Base + "/");
@@ -48,7 +69,8 @@ public sealed class SitemapDiscovererTests
     {
         var handler = new RoutingHttpMessageHandler()
             .RouteException(SitemapTestSupport.Base + "/robots.txt", new HttpRequestException(HttpRequestError.NameResolutionError))
-            .Route(SitemapTestSupport.Base + "/sitemap.xml", 200, SitemapTestSupport.UrlSet(), "application/xml");
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 200, SitemapTestSupport.UrlSet(), "application/xml")
+            .Route(IndexProbe, 404, "not found");
         var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
 
         SitemapDiscoveryResult result = await discoverer.DiscoverAsync(SitemapTestSupport.Base + "/");
@@ -60,11 +82,31 @@ public sealed class SitemapDiscovererTests
     }
 
     [Fact]
+    public async Task Discover_LastGoodRobots_SitemapLinesStillDriveDiscovery()
+    {
+        var handler = new RoutingHttpMessageHandler()
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 404, "not found")
+            .Route(IndexProbe, 404, "not found");
+        var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
+        var lastGood = new RobotsDocument(
+            Array.Empty<RobotsGroup>(),
+            new[] { SitemapTestSupport.Base + "/from-last-good.xml" });
+
+        SitemapDiscoveryResult result = await discoverer.DiscoverAsync(SitemapTestSupport.Base + "/", lastGood);
+
+        Assert.Single(result.Sitemaps);
+        Assert.Equal(SitemapTestSupport.Base + "/from-last-good.xml", result.Sitemaps[0].Url);
+        Assert.Equal(SitemapSourceKind.RobotsDirective, result.Sitemaps[0].Source);
+        Assert.Same(lastGood, result.Robots);
+    }
+
+    [Fact]
     public async Task Discover_Probe404_DiagnosticAndDirectiveKept()
     {
         var handler = new RoutingHttpMessageHandler()
             .Route(SitemapTestSupport.Base + "/robots.txt", 200, SitemapTestSupport.Robots(SitemapTestSupport.Base + "/maps.xml"), "text/plain")
-            .Route(SitemapTestSupport.Base + "/sitemap.xml", 404, "not found");
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 404, "not found")
+            .Route(IndexProbe, 404, "not found");
         var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
 
         SitemapDiscoveryResult result = await discoverer.DiscoverAsync(SitemapTestSupport.Base + "/");
@@ -79,7 +121,8 @@ public sealed class SitemapDiscovererTests
     {
         var handler = new RoutingHttpMessageHandler()
             .Route(SitemapTestSupport.Base + "/robots.txt", 200, SitemapTestSupport.Robots(), "text/plain")
-            .Route(SitemapTestSupport.Base + "/sitemap.xml", 404, "not found");
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 404, "not found")
+            .Route(IndexProbe, 404, "not found");
         var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
 
         SitemapDiscoveryResult result = await discoverer.DiscoverAsync(
@@ -97,7 +140,8 @@ public sealed class SitemapDiscovererTests
     {
         var handler = new RoutingHttpMessageHandler()
             .Route(SitemapTestSupport.Base + "/robots.txt", 200, "User-agent: *\nSitemap: /maps/main.xml\n", "text/plain")
-            .Route(SitemapTestSupport.Base + "/sitemap.xml", 404, "not found");
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 404, "not found")
+            .Route(IndexProbe, 404, "not found");
         var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
 
         SitemapDiscoveryResult result = await discoverer.DiscoverAsync(SitemapTestSupport.Base + "/");
@@ -110,7 +154,8 @@ public sealed class SitemapDiscovererTests
     public async Task Discover_SuppliedRobots_DoesNotRefetchRobots()
     {
         var handler = new RoutingHttpMessageHandler()
-            .Route(SitemapTestSupport.Base + "/sitemap.xml", 200, SitemapTestSupport.UrlSet(), "application/xml");
+            .Route(SitemapTestSupport.Base + "/sitemap.xml", 200, SitemapTestSupport.UrlSet(), "application/xml")
+            .Route(IndexProbe, 404, "not found");
         var discoverer = SitemapTestSupport.CreateDiscoverer(handler);
         var robots = new RobotsDocument(Array.Empty<RobotsGroup>(), new[] { SitemapTestSupport.Base + "/supplied.xml" });
 
@@ -118,7 +163,7 @@ public sealed class SitemapDiscovererTests
 
         Assert.Equal(2, result.Sitemaps.Count);
         Assert.Equal(SitemapTestSupport.Base + "/supplied.xml", result.Sitemaps[0].Url);
-        Assert.Single(handler.Requests); // probe only
+        Assert.Equal(2, handler.Requests.Count); // both default probes, no robots fetch
         Assert.Same(robots, result.Robots);
     }
 

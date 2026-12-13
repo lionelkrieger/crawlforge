@@ -62,9 +62,12 @@ public sealed class SitemapLiveFixtureTests : IClassFixture<SitemapLiveFixtureTe
         SitemapIngestionResult result = await ingestor.IngestAsync(
             new SitemapIngestionRequest(AuditId, new[] { _server.Server.BaseUrl + "/" }));
 
-        Assert.Equal(8, result.Urls.Count);
+        // The fixture sitemap carries 9 URLs (CR-032/D-041 added /pages/dup-group.html,
+        // the link page for the second robots group, to the fixture SITEMAP).
+        Assert.Equal(9, result.Urls.Count);
         var canonicalKeys = result.Urls.Select(u => u.CanonicalUrl).ToList();
         Assert.Contains(_canonicalizer.Canonicalize(_server.Server.BaseUrl + "/pages/orphan.html"), canonicalKeys);
+        Assert.Contains(_canonicalizer.Canonicalize(_server.Server.BaseUrl + "/pages/dup-group.html"), canonicalKeys);
         Assert.Contains(_canonicalizer.Canonicalize(_server.Server.BaseUrl + "/redirect/chain-1"), canonicalKeys);
         SitemapSeededUrl orphan = result.Urls.First(u => u.CanonicalUrl.EndsWith("/pages/orphan.html"));
         Assert.Equal(_server.Server.BaseUrl + "/sitemap.xml", orphan.SourceSitemapUrl);

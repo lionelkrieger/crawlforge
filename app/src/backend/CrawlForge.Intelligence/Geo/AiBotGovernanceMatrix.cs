@@ -104,9 +104,25 @@ public sealed class AiBotGovernanceMatrix : IAiBotGovernanceMatrix
             // Prefix scope: robots rules only (headers/meta are per-URL).
             foreach (var host in robotsByHost.Keys.OrderBy(h => h, StringComparer.Ordinal))
             {
-                var document = robotsByHost[host];
+                var resolution = robotsByHost[host];
                 foreach (var prefix in prefixes)
                 {
+                    if (resolution.Unreachable)
+                    {
+                        // §4.4.1/§13.2: unreachable robots.txt reports `unreachable` for the
+                        // host's scopes, stating the status/error and time; never a per-bot
+                        // allow/deny prediction from an empty document.
+                        foreach (var purpose in new[] { AiAgentPurpose.Search, AiAgentPurpose.Rag, AiAgentPurpose.Training })
+                        {
+                            rows.Add(new GovernanceMatrixRowDto(
+                                0, auditId, profile.AgentToken, $"{host}{prefix}", purpose, GovernanceVerdict.Unreachable,
+                                UnreachableEvidence("prefix", host, prefix, null, resolution)));
+                        }
+
+                        continue;
+                    }
+
+                    var document = resolution.Document;
                     var verdict = _robotsParser.Evaluate(document, $"https://{host}{prefix}", profile.AgentToken);
                     var baseVerdict = verdict.MatchedRule is null
                         ? GovernanceVerdict.Unspecified
@@ -132,7 +148,21 @@ public sealed class AiBotGovernanceMatrix : IAiBotGovernanceMatrix
             foreach (var url in urls.Where(u => u.IsSample).OrderBy(u => u.Id))
             {
                 var signals = await LoadUrlSignalsAsync(auditId, url, cancellationToken);
-                var document = robotsByHost.GetValueOrDefault(url.Host) ?? new RobotsDocument([], []);
+                var resolution = robotsByHost.GetValueOrDefault(url.Host)
+                    ?? new RobotsResolution(new RobotsDocument([], []), false, null, null, null);
+                if (resolution.Unreachable)
+                {
+                    foreach (var purpose in new[] { AiAgentPurpose.Search, AiAgentPurpose.Rag, AiAgentPurpose.Training })
+                    {
+                        rows.Add(new GovernanceMatrixRowDto(
+                            0, auditId, profile.AgentToken, url.CanonicalUrl, purpose, GovernanceVerdict.Unreachable,
+                            UnreachableEvidence("url", url.Host, null, url.Id, resolution)));
+                    }
+
+                    continue;
+                }
+
+                var document = resolution.Document;
                 var verdict = _robotsParser.Evaluate(document, url.CanonicalUrl, profile.AgentToken);
                 var baseVerdict = verdict.MatchedRule is null
                     ? GovernanceVerdict.Unspecified
@@ -244,9 +274,27 @@ public sealed class AiBotGovernanceMatrix : IAiBotGovernanceMatrix
         };
     }
 
+    private static string UnreachableEvidence(
+        string scopeKind,
+        string host,
+        string? prefix,
+        long? urlId,
+        RobotsResolution resolution) =>
+        JsonSerializer.Serialize(new
+        {
+            scopeKind,
+            host,
+            prefix,
+            urlId,
+            unreachable = true,
+            statusCode = resolution.StatusCode,
+            error = resolution.Error,
+            observedAt = resolution.ObservedAt,
+        }, EvidenceOptions);
+
     private static IReadOnlyList<string> DerivePrefixes(
         IReadOnlyList<UrlFact> urls,
-        IReadOnlyDictionary<string, RobotsDocument> robotsByHost)
+        IReadOnlyDictionary<string, RobotsResolution> robotsByHost)
     {
         var prefixes = new OrderedSet();
         prefixes.Add("/");
@@ -262,8 +310,8 @@ public sealed class AiBotGovernanceMatrix : IAiBotGovernanceMatrix
         }
 
         // Prefixes declared by robots rules.
-        foreach (var document in robotsByHost.Values)
-        foreach (var group in document.Groups)
+        foreach (var resolution in robotsByHost.Values)
+        foreach (var group in resolution.Document.Groups)
         foreach (var rule in group.Rules)
         {
             var pattern = rule.PathPattern.Trim('*', '$');
@@ -284,7 +332,7 @@ public sealed class AiBotGovernanceMatrix : IAiBotGovernanceMatrix
         await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText =
-            "SELECT id, host, path, canonical_url, is_indexable, content_type FROM url_records " +
+            "SELECT id, host, path, canonical_url, is_indexable, content_type, status_class, final_status_code, block_reason FROM url_records " +
             "WHERE audit_id = @auditId ORDER BY id";
         AddParameter(command, "@auditId", auditId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -300,33 +348,89 @@ public sealed class AiBotGovernanceMatrix : IAiBotGovernanceMatrix
             }
 
             urls.Add(new UrlFact(
-                reader.GetInt64(0), reader.GetString(1), reader.GetString(2), reader.GetString(3), isSample));
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                isSample,
+                (CrawlStatusClass)Convert.ToInt32(reader.GetValue(6), CultureInfo.InvariantCulture),
+                reader.IsDBNull(7) ? null : Convert.ToInt32(reader.GetValue(7), CultureInfo.InvariantCulture),
+                reader.IsDBNull(8) ? null : reader.GetString(8)));
         }
 
         return urls;
     }
 
-    private async Task<IReadOnlyDictionary<string, RobotsDocument>> LoadRobotsDocumentsAsync(
+    private async Task<IReadOnlyDictionary<string, RobotsResolution>> LoadRobotsDocumentsAsync(
         long auditId,
         IReadOnlyList<UrlFact> urls,
         CancellationToken cancellationToken)
     {
-        var documents = new Dictionary<string, RobotsDocument>(StringComparer.Ordinal);
+        var observedAt = await LoadAuditObservedAtAsync(auditId, cancellationToken);
+        var resolutions = new Dictionary<string, RobotsResolution>(StringComparer.Ordinal);
         foreach (var host in urls.Select(u => u.Host).Distinct(StringComparer.Ordinal))
         {
             var robotsUrl = urls.FirstOrDefault(u =>
                 u.Host == host && string.Equals(u.Path, "/robots.txt", StringComparison.OrdinalIgnoreCase));
             if (robotsUrl is null)
             {
-                documents[host] = new RobotsDocument([], []);
+                resolutions[host] = new RobotsResolution(new RobotsDocument([], []), false, null, null, null);
                 continue;
             }
 
-            var body = await ReadStoredBodyAsync(auditId, robotsUrl.Id, cancellationToken);
-            documents[host] = body is null ? new RobotsDocument([], []) : _robotsParser.Parse(body);
+            if (IsUnreachable(robotsUrl))
+            {
+                // Never represent an unreachable host as a permissive empty document (§4.4.1).
+                resolutions[host] = new RobotsResolution(
+                    new RobotsDocument([], []),
+                    true,
+                    robotsUrl.FinalStatusCode,
+                    UnreachableError(robotsUrl),
+                    observedAt);
+                continue;
+            }
+
+            var body = await ReadStoredBodyAsync(auditId, robotsUrl.Id, cancellationToken, ContentArtifactKind.RobotsTxt)
+                ?? await ReadStoredBodyAsync(auditId, robotsUrl.Id, cancellationToken);
+            resolutions[host] = new RobotsResolution(
+                body is null ? new RobotsDocument([], []) : _robotsParser.Parse(body),
+                false,
+                robotsUrl.FinalStatusCode,
+                null,
+                observedAt);
         }
 
-        return documents;
+        return resolutions;
+    }
+
+    private static bool IsUnreachable(UrlFact robotsUrl) =>
+        robotsUrl.FinalStatusCode is 429 or >= 500
+        || robotsUrl.StatusClass == CrawlStatusClass.FetchError
+        || (robotsUrl.FinalStatusCode is null && robotsUrl.StatusClass is CrawlStatusClass.Blocked or CrawlStatusClass.ServerError);
+
+    private static string? UnreachableError(UrlFact robotsUrl) =>
+        robotsUrl.BlockReason
+        ?? (robotsUrl.FinalStatusCode is null ? robotsUrl.StatusClass.ToString() : null);
+
+    private async Task<DateTimeOffset?> LoadAuditObservedAtAsync(long auditId, CancellationToken cancellationToken)
+    {
+        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COALESCE(finished_at, started_at) FROM audits WHERE id = @auditId";
+        AddParameter(command, "@auditId", auditId);
+        var value = await command.ExecuteScalarAsync(cancellationToken);
+        if (value is null or DBNull)
+        {
+            return null;
+        }
+
+        return value switch
+        {
+            DateTimeOffset offset => offset,
+            DateTime dateTime => new DateTimeOffset(DateTime.SpecifyKind(dateTime, DateTimeKind.Utc)),
+            string text when DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed) => parsed,
+            _ => null,
+        };
     }
 
     private async Task<UrlSignals> LoadUrlSignalsAsync(long auditId, UrlFact url, CancellationToken cancellationToken)
@@ -404,16 +508,21 @@ public sealed class AiBotGovernanceMatrix : IAiBotGovernanceMatrix
         }
     }
 
-    private async Task<string?> ReadStoredBodyAsync(long auditId, long urlId, CancellationToken cancellationToken)
+    private async Task<string?> ReadStoredBodyAsync(
+        long auditId,
+        long urlId,
+        CancellationToken cancellationToken,
+        ContentArtifactKind kind = ContentArtifactKind.Body)
     {
         string? storageKey;
         await using (var connection = await _provider.OpenConnectionAsync(cancellationToken))
         await using (var command = connection.CreateCommand())
         {
             command.CommandText =
-                "SELECT storage_key FROM content_artifacts WHERE audit_id = @auditId AND url_id = @urlId AND kind = 0";
+                "SELECT storage_key FROM content_artifacts WHERE audit_id = @auditId AND url_id = @urlId AND kind = @kind";
             AddParameter(command, "@auditId", auditId);
             AddParameter(command, "@urlId", urlId);
+            AddParameter(command, "@kind", (int)kind);
             var result = await command.ExecuteScalarAsync(cancellationToken);
             storageKey = result as string;
         }
@@ -456,7 +565,15 @@ public sealed class AiBotGovernanceMatrix : IAiBotGovernanceMatrix
         command.Parameters.Add(parameter);
     }
 
-    private sealed record UrlFact(long Id, string Host, string Path, string CanonicalUrl, bool IsSample);
+    private sealed record UrlFact(
+        long Id,
+        string Host,
+        string Path,
+        string CanonicalUrl,
+        bool IsSample,
+        CrawlStatusClass StatusClass,
+        int? FinalStatusCode,
+        string? BlockReason);
 
     private sealed record UrlSignals(
         string? XRobotsTag,

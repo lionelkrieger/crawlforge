@@ -85,10 +85,17 @@ def build_findings():
     ]
 
 
-def build_data(extra_urls=(), extra_findings=(), words_override=None, redirect_chains=None, artifacts=None):
+def build_data(extra_urls=(), extra_findings=(), words_override=None, redirect_chains=None, artifacts=None,
+               url_overrides=None):
     urls = [{"id": str(i), "canonicalUrl": BASE + p, "statusCode": sc, "statusClass": f"{sc // 100}xx" if sc else "5xx",
              "title": t, "blockReason": br, "depth": 0 if p == "/" else 1, "indexable": sc == 200}
             for (i, p, sc, t, br) in list(URLS) + list(extra_urls)]
+    # Field overrides for an already-listed trap URL (e.g. flip a blocked URL to
+    # fetched) applied BEFORE trap details are built, so details stay consistent.
+    for row in urls:
+        for path, fields in (url_overrides or {}).items():
+            if row["canonicalUrl"] == BASE + path:
+                row.update(fields)
     findings = build_findings() + list(extra_findings)
     words = dict(WORDS, **(words_override or {}))
     chains = redirect_chains or {}
@@ -123,9 +130,10 @@ def build_data(extra_urls=(), extra_findings=(), words_override=None, redirect_c
     return {"id": "900", "urls": urls, "links": [], "findings": findings, "trapUrlDetails": details}
 
 
-def build_ctx(mode: str, inert: bool = False, tls: bool = False, non_get=None, tag_hits=None):
+def build_ctx(mode: str, inert: bool = False, tls: bool = False, non_get=None, tag_hits=None, robots_503: bool = False):
     return {
         "base_url": BASE, "tls_active": tls,
+        "robots_503_active": robots_503,
         "rendering_enabled": mode == "js",
         "rendering_inert": {"inert": inert, "evidence": "synthetic: no rendered tree is available; js-only-target absent"},
         "click_activity": {"active": False, "evidence": "synthetic: click discovery inert"},
