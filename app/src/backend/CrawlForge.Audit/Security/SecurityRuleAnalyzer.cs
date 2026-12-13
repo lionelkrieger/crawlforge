@@ -33,20 +33,19 @@ namespace CrawlForge.Audit.Security;
 /// observations and the fetch-layer TLS facts respectively.
 /// </para>
 /// <para>
-/// <b>D-046 (2026-12-13, owner ruling).</b> CAP-D2-112 (certificate validity)
-/// and CAP-D2-118 (basic TLS configuration) are BLOCKED-ON-CONTRACT: the TLS
-/// outcome facts FS-CRAWL-001 §5.4 requires have no contract member or schema
-/// carrier yet. This family therefore ships the six implementable
-/// capabilities; <see cref="AnalyzeTransport"/>,
-/// <see cref="EvaluateCertificate"/> and <see cref="EvaluateTls"/> are retained
-/// but dormant behind <see cref="SecurityRuleOptions.CertificateValidity"/>
-/// / <see cref="SecurityRuleOptions.TlsConfiguration"/>, which default to
-/// <c>false</c>. The per-URL pass never emits a certificate/TLS key — the
-/// inherited "certificate not measurable" notice was removed with the ruling
-/// because it invented a certificate verdict from the page context. WP-12-A2
-/// lands <c>HttpFetchResult.TlsOutcomeJson</c> +
-/// <c>url_records.tls_outcome_json</c> (migration v8) and this workpiece is
-/// reopened for the two fact-driven checks.
+/// <b>WP-12-03 reopen (2026-12-13, D-046/D-048).</b> CAP-D2-112 (certificate
+/// validity) and CAP-D2-118 (basic TLS configuration) are now ARMED. The
+/// serialized WP-12-A2 amendment (commit cb35775) landed the TLS fact carrier
+/// (<c>HttpFetchResult.TlsOutcomeJson</c> → <c>url_records.tls_outcome_json</c>,
+/// migration v8 → <c>UrlRecordDto.TlsOutcomeJson</c>);
+/// <see cref="SecurityRuleOptions.CertificateValidity"/> /
+/// <see cref="SecurityRuleOptions.TlsConfiguration"/> default to <c>true</c>.
+/// The engine adapts the stored outcome via <c>TlsOutcomeFactAdapter</c> and
+/// calls <see cref="AnalyzeTransportAsync"/> per analyzed URL. The per-URL pass
+/// still never emits a certificate/TLS key from page context — those keys come
+/// only from real transport facts, and absent facts stay silent
+/// (<see cref="CertificateStatus.NotMeasured"/>). The former D-046 dormancy is
+/// removed.
 /// </para>
 /// </remarks>
 public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
@@ -291,11 +290,12 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
     /// the page the checks are silent — they never invent a verdict.
     /// </summary>
     /// <remarks>
-    /// <b>D-046 dormancy.</b> Both options default to <c>false</c> and there is
-    /// no fact source in a real audit yet (see
-    /// <see cref="SecurityRuleOptions.CertificateValidity"/>). WP-12-17 must not
-    /// call this method until the WP-12-A2 reopen lands the TLS fact carrier; the
-    /// call site is the reopen's, not the V1 wiring's.
+    /// <b>WP-12-03 reopen (D-046/D-048) — live call site.</b> Both options now
+    /// default to <c>true</c> and the engine supplies real facts: it adapts the
+    /// stored <c>UrlRecordDto.TlsOutcomeJson</c> via <c>TlsOutcomeFactAdapter</c>
+    /// and calls this method per analyzed URL (the call site the former D-046
+    /// dormancy reserved for the reopen). With no observation the checks are
+    /// silent — they never invent a verdict.
     /// </remarks>
     /// <param name="urlId">URL record the observations belong to.</param>
     /// <param name="facts">Transport/TLS observations from the fetch layer.</param>
@@ -353,8 +353,23 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
 
     private (FindingSeverity Severity, object Evidence)? EvaluateCertificate(SecurityTransportFact fact, DateTimeOffset now)
     {
-        // D-046: armed, not deleted. Reached only when the reopen supplies real
-        // TLS facts and turns SecurityRuleOptions.CertificateValidity on.
+        // WP-12-03 reopen (D-046/D-048): armed. A failed handshake means the
+        // certificate could not be validated at all — report it as an Error from
+        // the real transport fact (WP-12-A2 handoff §4.2), never from page context.
+        if (fact.HandshakeSucceeded == false)
+        {
+            return (FindingSeverity.Error, new
+            {
+                check = "certificate-validity",
+                measurement = "observed",
+                url = fact.Url,
+                certificateStatus = fact.CertificateStatus.ToString(),
+                handshakeSucceeded = false,
+                failure = fact.Failure,
+                recommendation = "The TLS handshake failed; serve a valid, trusted certificate so a secure connection can be established.",
+            });
+        }
+
         if (fact.CertificateStatus is CertificateStatus.Invalid or CertificateStatus.SelfSigned)
         {
             return (FindingSeverity.Error, new
@@ -430,20 +445,41 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
 
     private IEnumerable<FindingDraft> EvaluateTls(SecurityTransportFact fact, long urlId)
     {
-        // D-046: armed, not deleted. Requires SecurityRuleOptions.TlsConfiguration
-        // (default false) and a real TLS version fact from WP-12-A2.
-        if (string.IsNullOrWhiteSpace(fact.TlsVersion))
-        {
-            yield break;
-        }
-
-        if (!Version.TryParse(fact.TlsVersion, out var version))
+        // WP-12-03 reopen (D-046/D-048): armed. A failed handshake is the
+        // certificate check's fact (the version is null on failure), not a
+        // weak-version finding.
+        if (fact.HandshakeSucceeded == false)
         {
             yield break;
         }
 
         if (!Version.TryParse(_options.MinimumTlsVersion, out var minimum))
         {
+            yield break;
+        }
+
+        if (string.IsNullOrWhiteSpace(fact.TlsVersion) || !Version.TryParse(fact.TlsVersion, out var version))
+        {
+            // A confirmed-successful handshake whose negotiated version could not
+            // be read is reported honestly as "unknown" (WP-12-A2 handoff §4.2
+            // null-with-success). No observation at all stays silent.
+            if (fact.HandshakeSucceeded == true)
+            {
+                yield return Finding(
+                    SecurityRuleKeys.TlsConfiguration,
+                    FindingSeverity.Warning,
+                    urlId,
+                    new
+                    {
+                        check = "tls-configuration",
+                        measurement = "unknown",
+                        url = fact.Url,
+                        tlsVersion = fact.TlsVersion,
+                        minimumTlsVersion = _options.MinimumTlsVersion,
+                        recommendation = "The negotiated TLS version could not be confirmed; require TLS 1.2 or newer.",
+                    });
+            }
+
             yield break;
         }
 

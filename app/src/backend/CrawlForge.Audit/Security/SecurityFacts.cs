@@ -56,24 +56,28 @@ public enum CertificateStatus
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>D-046 (2026-12-13) — BLOCKED-ON-CONTRACT.</b> The locked
-/// <c>HttpFetchResult</c>/<c>UrlRecordDto</c> carry no TLS outcome member
-/// (FS-CRAWL-001 §5.4 requires one: "Recorded per response: … and TLS
-/// outcome"). This fact is the family's consumption surface; until an additive
-/// contract member lands (WP-12-A2) the engine supplies no facts, the two
-/// options stay <c>false</c>, and the evaluators are dormant — no certificate or
-/// TLS finding can be produced from the page context.
+/// <b>WP-12-03 reopen (2026-12-13, D-046/D-048) — fact carrier landed.</b> The
+/// serialized WP-12-A2 amendment (commit cb35775) added the additive
+/// <c>HttpFetchResult.TlsOutcomeJson</c> / <c>UrlRecordDto.TlsOutcomeJson</c>
+/// members and <c>url_records.tls_outcome_json</c> (migration v8), satisfying
+/// FS-CRAWL-001 §5.4 ("Recorded per response: … and TLS outcome"). This record
+/// is the family's dependency-free consumption surface;
+/// <c>TlsOutcomeFactAdapter</c> parses the frozen camelCase outcome document onto
+/// it and the engine calls <c>SecurityRuleAnalyzer.AnalyzeTransportAsync</c> per
+/// analyzed URL. Absent/malformed outcome → no fact → the checks stay silent
+/// (<see cref="CertificateStatus.NotMeasured"/>); a verdict is never invented
+/// from the page context.
 /// </para>
 /// <para>
-/// Blocker evidence for the handoff: architecture
-/// <c>03-crawl-engine\02-frontier-fetching-and-waf.md</c> §5.4 mandates
-/// TLS-outcome recording; <c>HttpFetchResult</c> (Contracts\Crawl\
-/// FetchingContracts.cs) has no TLS member and <c>url_records</c> has no JSON
-/// carrier. Proposed minimal additive shape:
-/// <c>HttpFetchResult.TlsOutcomeJson</c> (string?) and
-/// <c>url_records.tls_outcome_json</c> (migration v8, nullable), carried to the
-/// URL-detail wire as <c>UrlRecordDto.TlsOutcomeJson</c>; producer note —
-/// <c>HttpClientHandler</c> → <c>SocketsHttpHandler</c> TLS capture.
+/// The outcome document (frozen by WP-12-A2 §2): <c>scheme</c>,
+/// <c>tlsVersion</c> (<c>SslProtocol.ToString()</c> on success — <c>Tls12</c>/
+/// <c>Tls13</c>; null on handshake failure), <c>certificateStatus</c>
+/// (<c>valid</c>/<c>invalid</c>/<c>expired</c>/<c>self-signed</c>/<c>unknown</c>),
+/// <c>certificateSubject</c>, <c>certificateIssuer</c>, <c>certificateNotAfter</c>
+/// (UTC round-trip "O"), <c>handshakeSucceeded</c>, <c>failure</c>. The adapter
+/// maps the <c>SslProtocol</c> tokens onto numeric version strings
+/// (<c>Tls13</c> → "1.3") so <c>EvaluateTls</c> can compare against
+/// <c>SecurityRuleOptions.MinimumTlsVersion</c>.
 /// </para>
 /// </remarks>
 public sealed record SecurityTransportFact(

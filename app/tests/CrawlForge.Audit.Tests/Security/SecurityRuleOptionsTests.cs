@@ -6,7 +6,7 @@ namespace CrawlForge.Audit.Tests.Security;
 /// <summary>
 /// Unit tests for the security rule configuration surface (FS-CRAWL-001 §7.1/§7.5:
 /// thresholds configurable locally, application defaults from the rule
-/// definitions) including the D-046 dormancy defaults.
+/// definitions) including the WP-12-03 reopen armed certificate/TLS defaults.
 /// </summary>
 public sealed class SecurityRuleOptionsTests
 {
@@ -24,11 +24,13 @@ public sealed class SecurityRuleOptionsTests
     }
 
     [Fact]
-    public void Defaults_KeepCertificateAndTlsDormantPerD046()
+    public void Defaults_ArmCertificateAndTlsAfterTheA2Reopen()
     {
-        // D-046: blocked-on-contract until WP-12-A2 lands the TLS fact carrier.
-        Assert.False(SecurityRuleOptions.Default.CertificateValidity);
-        Assert.False(SecurityRuleOptions.Default.TlsConfiguration);
+        // WP-12-03 reopen (D-046/D-048): WP-12-A2 (cb35775) landed the TLS fact
+        // carrier, so the two fact-driven checks are armed by default. They still
+        // stay silent without a real transport observation (NotMeasured).
+        Assert.True(SecurityRuleOptions.Default.CertificateValidity);
+        Assert.True(SecurityRuleOptions.Default.TlsConfiguration);
     }
 
     [Fact]

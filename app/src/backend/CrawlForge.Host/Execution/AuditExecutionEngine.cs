@@ -136,6 +136,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
     private readonly LinkGraphEnrichmentPass _linkGraphEnrichment;
     private readonly AuditCrawlComponents _crawl;
     private readonly SecuritySiteAnalyzer _securitySite;
+    private readonly SecurityRuleAnalyzer _security;
     private readonly IPerformanceAnalysisPipeline _performance;
     private readonly Crawler.Capture.ICaptureModeCoordinatorFactory _captureFactory;
     private readonly IRenderingPool _renderingPool;
@@ -194,6 +195,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         LinkGraphEnrichmentPass linkGraphEnrichment,
         AuditCrawlComponents crawlComponents,
         SecuritySiteAnalyzer securitySite,
+        SecurityRuleAnalyzer security,
         IPerformanceAnalysisPipeline performance,
         Crawler.Capture.ICaptureModeCoordinatorFactory captureFactory,
         IRenderingPool renderingPool,
@@ -248,6 +250,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         _linkGraphEnrichment = linkGraphEnrichment;
         _crawl = crawlComponents;
         _securitySite = securitySite;
+        _security = security;
         _performance = performance;
         _captureFactory = captureFactory;
         _renderingPool = renderingPool;
@@ -2736,6 +2739,30 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
     {
         var result = await _pipeline.RunAsync(context, ct);
         await _findings.EmitAsync(auditId, projectId, result.Findings, ct);
+
+        // WP-12-03 reopen (D-046/D-048, CAP-D2-112/118): the certificate/TLS
+        // checks fire only from the real stored TLS outcome (the WP-12-A2 carrier
+        // url_records.tls_outcome_json). Adapt it onto the dependency-free
+        // SecurityTransportFact and emit through the shared FindingEmitter.
+        // Failure-isolated like the other additive surfaces; an absent/malformed
+        // outcome yields no fact and the checks stay silent (never invent).
+        try
+        {
+            var transportFact = TlsOutcomeFactAdapter.FromOutcomeJson(
+                context.Url.CanonicalUrl, context.Url.TlsOutcomeJson);
+            if (transportFact is not null)
+            {
+                var transportFindings = await _security.AnalyzeTransportAsync(urlId, [transportFact], ct);
+                if (transportFindings.Count > 0)
+                {
+                    await _findings.EmitAsync(auditId, projectId, transportFindings, ct);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "TLS/certificate analysis failed for URL {UrlId}; the page analysis continues.", urlId);
+        }
 
         foreach (var item in result.Inventory)
         {

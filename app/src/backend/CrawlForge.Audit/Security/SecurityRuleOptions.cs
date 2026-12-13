@@ -33,25 +33,18 @@ public sealed record SecurityRuleOptions
     /// CAP-D2-112: report certificate validity problems.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// <b>D-046 (2026-12-13) — BLOCKED-ON-CONTRACT, dormant by default.</b>
-    /// FS-CRAWL-001 §5.4 requires the fetch layer to record the TLS outcome, but
-    /// no contract member or schema carrier exists yet: the locked
-    /// <c>HttpFetchResult</c> and <c>UrlRecordDto</c> carry no TLS member and
-    /// <c>url_records</c> has no JSON carrier. The serialized WP-12-A2 amendment
-    /// (wave-12-V1A) adds <c>HttpFetchResult.TlsOutcomeJson</c> +
-    /// <c>url_records.tls_outcome_json</c> (migration v8); WP-12-03 is then
-    /// reopened for the two fact-driven rule checks.
-    /// </para>
-    /// <para>
-    /// Until then this option is <c>false</c> so the check can never fire in a
-    /// real audit: <see cref="SecurityRuleAnalyzer"/> has no fact source and a
-    /// certificate verdict invented from the page context would violate D-046.
-    /// The evaluator itself is retained (armed, not deleted) so the reopen only
-    /// has to supply facts and turn the option on.
-    /// </para>
+    /// <b>WP-12-03 reopen (2026-12-13, D-046/D-048) — ARMED.</b> The serialized
+    /// WP-12-A2 amendment (commit cb35775) landed the TLS fact carrier
+    /// (<c>HttpFetchResult.TlsOutcomeJson</c> → <c>url_records.tls_outcome_json</c>,
+    /// migration v8 → <c>UrlRecordDto.TlsOutcomeJson</c>). The engine adapts the
+    /// stored outcome onto <see cref="SecurityTransportFact"/>
+    /// (<c>TlsOutcomeFactAdapter</c>) and calls
+    /// <see cref="SecurityRuleAnalyzer.AnalyzeTransportAsync"/>; the check fires
+    /// only from real transport facts and stays silent when no observation exists
+    /// (<see cref="CertificateStatus.NotMeasured"/>). It never invents a verdict
+    /// from the page context.
     /// </remarks>
-    public bool CertificateValidity { get; init; } = false;
+    public bool CertificateValidity { get; init; } = true;
 
     /// <summary>CAP-D2-113: report missing or weak security headers.</summary>
     public bool SecurityHeaders { get; init; } = true;
@@ -72,13 +65,15 @@ public sealed record SecurityRuleOptions
     /// CAP-D2-118: report weak TLS configuration.
     /// </summary>
     /// <remarks>
-    /// <b>D-046 (2026-12-13) — BLOCKED-ON-CONTRACT, dormant by default.</b> Same
-    /// blocker and same reopen path as <see cref="CertificateValidity"/>: the
-    /// check is a function of the TLS outcome facts WP-12-A2 carries
-    /// (<c>SecurityTransportFact.TlsVersion</c>), so it is off until those facts
-    /// exist. See the WP-12-03 handoff for the minimal additive shape.
+    /// <b>WP-12-03 reopen (2026-12-13, D-046/D-048) — ARMED.</b> Same fact source
+    /// as <see cref="CertificateValidity"/>: the negotiated
+    /// <c>SecurityTransportFact.TlsVersion</c> from the stored TLS outcome. A
+    /// version below <see cref="MinimumTlsVersion"/> is a weak-configuration
+    /// finding; a successful handshake whose version could not be read is
+    /// reported honestly as <c>measurement = unknown</c>. A failed handshake is
+    /// the certificate check's fact, not a weak-version finding.
     /// </remarks>
-    public bool TlsConfiguration { get; init; } = false;
+    public bool TlsConfiguration { get; init; } = true;
 
     /// <summary>
     /// Security headers that must be present (CAP-D2-113). Defaults follow the

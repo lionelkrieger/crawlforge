@@ -28,16 +28,16 @@ namespace CrawlForge.Audit.Tests.Security;
 /// that is not the product's own code is the SQLite engine itself.
 /// </para>
 /// <para>
-/// <b>D-046 deferral (2026-12-13):</b> CAP-D2-112 (certificate validity) and
-/// CAP-D2-118 (basic TLS configuration) are BLOCKED-ON-CONTRACT — the TLS
-/// outcome facts FS-CRAWL-001 §5.4 requires have no contract member or schema
-/// carrier, so they are out of scope for this suite by the owner ruling. The
-/// two options default to <c>false</c>, their evaluators are dormant, and
-/// <see cref="CertificateAndTlsChecks_StayDormantWithoutFacts"/> proves no
-/// certificate/TLS key can be produced from page context. The serialized
-/// WP-12-A2 amendment (HttpFetchResult.TlsOutcomeJson + url_records
-/// .tls_outcome_json, migration v8) reopens this workpiece for those two rules;
-/// <c>TlsOutcomeConformanceTests</c> is the amendment's own suite.
+/// <b>WP-12-03 reopen (2026-12-13, D-046/D-048):</b> CAP-D2-112 (certificate
+/// validity) and CAP-D2-118 (basic TLS configuration) are ARMED. The serialized
+/// WP-12-A2 amendment (cb35775: HttpFetchResult.TlsOutcomeJson + url_records
+/// .tls_outcome_json, migration v8) landed the fact carrier; the two options now
+/// default to <c>true</c>.
+/// <see cref="CertificateAndTlsChecks_ArmedButSilentWithoutFacts"/> proves the
+/// per-URL pass still never emits a certificate/TLS key from page context, that
+/// real transport facts fire the checks, and that absent facts stay silent.
+/// <c>TlsOutcomeConformanceTests</c> is the amendment's own producer→wire suite;
+/// <c>TlsOutcomeFactAdapterTests</c> covers the JSON→fact mapping.
 /// </para>
 /// </remarks>
 public sealed class SecurityFindingConformanceTests
@@ -400,25 +400,38 @@ public sealed class SecurityFindingConformanceTests
     }
 
     /// <summary>
-    /// D-046: with the bundled defaults the family cannot produce a certificate
-    /// or TLS finding — the per-URL pass never emits those keys and the dormant
-    /// transport evaluator stays silent even when handed an observation that
-    /// would otherwise fire.
+    /// WP-12-03 reopen (D-046/D-048): the certificate/TLS checks are armed by
+    /// default, but they fire ONLY from real transport facts. The per-URL pass
+    /// never emits those keys from page context; an empty or NotMeasured fact
+    /// list stays silent; a genuine observation produces the certificate and
+    /// weak-TLS findings.
     /// </summary>
     [Fact]
-    public async Task CertificateAndTlsChecks_StayDormantWithoutFacts()
+    public async Task CertificateAndTlsChecks_ArmedButSilentWithoutFacts()
     {
-        Assert.False(SecurityRuleOptions.Default.CertificateValidity);
-        Assert.False(SecurityRuleOptions.Default.TlsConfiguration);
+        Assert.True(SecurityRuleOptions.Default.CertificateValidity);
+        Assert.True(SecurityRuleOptions.Default.TlsConfiguration);
 
+        // The per-URL pass judges the page, not the transport: it never emits a
+        // certificate/TLS key even with the checks armed.
         var context = SecurityContexts.Create(html: PageHtml, fetch: SecurityContexts.Fetch());
         var perUrl = await new SecurityRuleAnalyzer().AnalyzeAsync(context);
         Assert.DoesNotContain(perUrl, draft => draft.RuleKey == SecurityRuleKeys.CertificateValidity);
         Assert.DoesNotContain(perUrl, draft => draft.RuleKey == SecurityRuleKeys.TlsConfiguration);
 
-        // Even an observation that WOULD fire stays silent under the default
-        // options: the checks are armed but gated off until WP-12-A2 lands the
-        // fact carrier and the reopen turns them on.
+        var analyzer = new SecurityRuleAnalyzer();
+
+        // No observation -> silent (never invent a verdict).
+        Assert.Empty(await analyzer.AnalyzeTransportAsync(1, []));
+        var notMeasured = new SecurityTransportFact(
+            Url: "https://target.test/", Scheme: "https", TlsVersion: null,
+            CertificateStatus: CertificateStatus.NotMeasured, CertificateSubject: null,
+            CertificateIssuer: null, CertificateNotAfter: null,
+            HandshakeSucceeded: null, Failure: null);
+        Assert.Empty(await analyzer.AnalyzeTransportAsync(1, [notMeasured]));
+
+        // A real observation fires both checks: an expired certificate (Error)
+        // and a below-floor TLS version (Warning).
         var facts = new[]
         {
             new SecurityTransportFact(
@@ -432,8 +445,9 @@ public sealed class SecurityFindingConformanceTests
                 HandshakeSucceeded: true,
                 Failure: null),
         };
-        var transport = await new SecurityRuleAnalyzer().AnalyzeTransportAsync(1, facts);
-        Assert.Empty(transport);
+        var transport = await analyzer.AnalyzeTransportAsync(1, facts);
+        Assert.Contains(transport, draft => draft.RuleKey == SecurityRuleKeys.CertificateValidity && draft.Severity == FindingSeverity.Error);
+        Assert.Contains(transport, draft => draft.RuleKey == SecurityRuleKeys.TlsConfiguration && draft.Severity == FindingSeverity.Warning);
     }
 
     /// <summary>
