@@ -30,6 +30,7 @@ import { IconFolder, IconSpider, IconPlus, IconShield, IconChevronRight } from '
 import { formatCount, formatDateTime } from './format';
 import type { AuditSummary } from '../contracts/api/audits';
 import { ConfigurationEditor } from '../surfaces/project/ConfigurationEditor';
+import { buildAuditStartRequest, DEFAULT_LIST_MODE } from '../surfaces/project/listMode';
 import {
   configurationToCreateRequest,
   defaultConfigurationForm,
@@ -245,7 +246,9 @@ export function HubDashboard() {
         setStartError('This project has no configuration to audit.');
         return;
       }
-      const started = await services.api.request('audits.start', { body: { configurationId: config.id } });
+      const started = await services.api.request('audits.start', {
+        body: buildAuditStartRequest(config.id, DEFAULT_LIST_MODE)
+      });
       if (started.error || !started.data) {
         const fieldReasons = started.error?.fieldErrors
           ? Object.entries(started.error.fieldErrors).map(([field, reasons]) => `${field}: ${reasons.join('; ')}`).join(' · ')

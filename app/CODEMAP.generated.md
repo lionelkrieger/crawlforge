@@ -1,10 +1,10 @@
 # CrawlForge generated wiring inventory
 
-Source HEAD commit: `d42d64920842d5ef0d22753a1c7279c50a3cce18` (git rev-parse HEAD of the repository containing the scan root; the working tree may carry uncommitted changes on top).
+Source HEAD commit: `3ab179c7bf162466310ed1dbed787d00128da3a3` (git rev-parse HEAD of the repository containing the scan root; the working tree may carry uncommitted changes on top).
 
 Generated from source by `tools/governance-analyzer --inventory` (syntax-only C#, comment-aware TS). No timestamps. Paths are relative to the scan root `src`.
 
-Scan root label: `src`; source files scanned: 783.
+Scan root label: `src`; source files scanned: 819.
 
 ## Host modules
 
@@ -13,7 +13,7 @@ Discovered like `HostModuleDiscovery.Discover()`: concrete classes whose base li
 | Module | Order | Name | Source |
 |---|---:|---|---|
 | CoreServicesModule | 0 | core-services | `backend/CrawlForge.Host/Composition/CoreServicesModule.cs:24` |
-| EngineServicesModule | 10 | engine-services | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:57` |
+| EngineServicesModule | 10 | engine-services | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:59` |
 | ExecutionModule | 20 | execution | `backend/CrawlForge.Host/Composition/ExecutionModule.cs:18` |
 | ApiSurfaceModule | 30 | api-surface | `backend/CrawlForge.Host/Composition/ApiSurfaceModule.cs:19` |
 | McpModule | 40 | mcp | `backend/CrawlForge.Host/Composition/McpModule.cs:23` |
@@ -78,123 +78,130 @@ Includes type-arg and factory `AddSingleton`/`AddScoped`/`AddTransient`, `AddRep
 | CoreServicesModule | `IReadRepository<AutomationActionLogDto>` | `SqlRepository<AutomationActionLogDto> (+ IWriteRepository)` | singleton | `backend/CrawlForge.Host/Composition/CoreServicesModule.cs:132` |
 | CoreServicesModule | `IReadRepository<TDto>` | `factory` | singleton | `backend/CrawlForge.Host/Composition/CoreServicesModule.cs:138` |
 | CoreServicesModule | `IWriteRepository<TDto>` | `factory` | singleton | `backend/CrawlForge.Host/Composition/CoreServicesModule.cs:140` |
-| EngineServicesModule | `UrlRewriteEngine` | `UrlRewriteEngine` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:78` |
-| EngineServicesModule | `IUrlRewriteEngine` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:79` |
-| EngineServicesModule | `IUrlCanonicalizer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:80` |
-| EngineServicesModule | `IRedirectChainRecorder` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:81` |
-| EngineServicesModule | `ISignedRequestHandler` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:82` |
-| EngineServicesModule | `HttpFetcherOptions (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:83` |
-| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:84` |
-| EngineServicesModule | `IHttpFetcher` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:86` |
-| EngineServicesModule | `IWafSignatureCatalogue` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:90` |
-| EngineServicesModule | `WafChallengeEvaluator (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:93` |
-| EngineServicesModule | `IWafChallengeEvaluator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:95` |
-| EngineServicesModule | `WafDetectionRecorder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:99` |
-| EngineServicesModule | `WafBlockRateDiagnostic (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:100` |
-| EngineServicesModule | `IBackendLifecycle` | `WafCatalogueInitializationParticipant` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:101` |
-| EngineServicesModule | `IRenderingPool` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:102` |
-| EngineServicesModule | `Crawler.Capture.ICaptureSnippetExecutor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:108` |
-| EngineServicesModule | `Crawler.Capture.ICaptureModeCoordinatorFactory` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:110` |
-| EngineServicesModule | `IPreCrawlValidator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:127` |
-| EngineServicesModule | `ICrawlCheckpointService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:130` |
-| EngineServicesModule | `IRobotsTxtParser` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:132` |
-| EngineServicesModule | `IListModeIngestor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:133` |
-| EngineServicesModule | `IHostThrottleEventStore` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:142` |
-| EngineServicesModule | `AimdMetricSummarizer` | `AimdMetricSummarizer` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:145` |
-| EngineServicesModule | `IAimdPolitenessController` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:148` |
-| EngineServicesModule | `IRedirectMatrixValidator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:149` |
-| EngineServicesModule | `ITolerantDomParser` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:158` |
-| EngineServicesModule | `IElementInventoryExtractor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:159` |
-| EngineServicesModule | `ContentScopeResolver (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:160` |
-| EngineServicesModule | `IContentScopeResolver` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:161` |
-| EngineServicesModule | `ScopePreviewService (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:164` |
-| EngineServicesModule | `ContentScopeProfileStore (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:165` |
-| EngineServicesModule | `ISoft404Detector` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:168` |
-| EngineServicesModule | `IIndexabilityAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:169` |
-| EngineServicesModule | `IHeaderHtmlEquivalencyAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:171` |
-| EngineServicesModule | `IResponseRenderedComparer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:172` |
-| EngineServicesModule | `ContentQualityAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:178` |
-| EngineServicesModule | `NGramRuleAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:182` |
-| EngineServicesModule | `HreflangReciprocityRuleAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:192` |
-| EngineServicesModule | `UrlStructureAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:195` |
-| EngineServicesModule | `SiteTypeRuleAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:201` |
-| EngineServicesModule | `IAuditRuleAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:202` |
-| EngineServicesModule | `UserDictionaryLiveSync (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:250` |
-| EngineServicesModule | `IWriteRepository<UserDictionaryEntryDto>` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:253` |
-| EngineServicesModule | `IBackendLifecycle` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:257` |
-| EngineServicesModule | `IAuditPipeline` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:260` |
-| EngineServicesModule | `ISinglePageAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:271` |
-| EngineServicesModule | `AuditScoringService (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:279` |
-| EngineServicesModule | `IAuditScoringService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:280` |
-| EngineServicesModule | `AuditScoreRecorder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:281` |
-| EngineServicesModule | `ScoringRecomputeCoordinator (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:282` |
-| EngineServicesModule | `IFindingSuppressionService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:286` |
-| EngineServicesModule | `FindingEmitter (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:292` |
-| EngineServicesModule | `AuditRuleCatalog (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:296` |
-| EngineServicesModule | `AuditCrawlComponents (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:377` |
-| EngineServicesModule | `OfflinePageContextBuilder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:403` |
-| EngineServicesModule | `ILinkGraphAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:407` |
-| EngineServicesModule | `ILinkGraphReadModel` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:409` |
-| EngineServicesModule | `ILinkZoneClassifier` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:416` |
-| EngineServicesModule | `LinkZoneInventoryService (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:417` |
-| EngineServicesModule | `WeightedLinkEquityCalculator (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:420` |
-| EngineServicesModule | `IWeightedLinkEquityCalculator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:422` |
-| EngineServicesModule | `LinkGraphEnrichmentPass (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:424` |
-| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:427` |
-| EngineServicesModule | `ITechnologyDetector` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:429` |
-| EngineServicesModule | `StructuredDataValidator (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:432` |
-| EngineServicesModule | `IStructuredDataValidator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:434` |
-| EngineServicesModule | `ICustomContentExtractor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:439` |
-| EngineServicesModule | `ICustomContentSearch` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:440` |
-| EngineServicesModule | `IJsSnippetRunner` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:441` |
-| EngineServicesModule | `NGramReadModel (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:446` |
-| EngineServicesModule | `AuditComparisonReader (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:447` |
-| EngineServicesModule | `IStopWordFilter` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:448` |
-| EngineServicesModule | `NGramAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:451` |
-| EngineServicesModule | `ILocalEmbeddingProvider` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:456` |
-| EngineServicesModule | `SemanticPersistence (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:458` |
-| EngineServicesModule | `ISemanticLinkAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:474` |
-| EngineServicesModule | `GeoReadinessAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:480` |
-| EngineServicesModule | `IGeoReadinessAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:484` |
-| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:485` |
-| EngineServicesModule | `AiBotGovernanceMatrix (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:487` |
-| EngineServicesModule | `IAiBotGovernanceMatrix` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:493` |
-| EngineServicesModule | `GovernanceMatrixRecorder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:497` |
-| EngineServicesModule | `GeoAggregateRecorder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:498` |
-| EngineServicesModule | `ILlmsTxtGenerator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:499` |
-| EngineServicesModule | `IStreamingLogFileParser` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:505` |
-| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:506` |
-| EngineServicesModule | `IBotVerifier` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:508` |
-| EngineServicesModule | `ILogImportService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:510` |
-| EngineServicesModule | `LogCorrelationEngine (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:520` |
-| EngineServicesModule | `ILogCorrelationEngine` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:521` |
-| EngineServicesModule | `ILogCorrelationReadModel` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:522` |
-| EngineServicesModule | `ILogDnsVerificationTool` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:523` |
-| EngineServicesModule | `IMarTechAuditor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:526` |
-| EngineServicesModule | `IConsentModeAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:532` |
-| EngineServicesModule | `ExportJobRegistry` | `ExportJobRegistry` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:539` |
-| EngineServicesModule | `ExportEventPublisher (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:540` |
-| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:541` |
-| EngineServicesModule | `IExportEngine` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:549` |
-| EngineServicesModule | `IExportDestinationDelivery` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:555` |
-| EngineServicesModule | `ExportDatasetReader (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:561` |
-| EngineServicesModule | `ISchedulerClock` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:566` |
-| EngineServicesModule | `SchedulingOptions (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:567` |
-| EngineServicesModule | `ScheduleEventPublisher (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:568` |
-| EngineServicesModule | `ILocalNotificationSink` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:569` |
-| EngineServicesModule | `INotificationEndpointClient` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:571` |
-| EngineServicesModule | `ICompletionActionExecutor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:573` |
-| EngineServicesModule | `IRetentionPruner` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:580` |
-| EngineServicesModule | `IScheduledAuditService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:583` |
-| EngineServicesModule | `SystemHealthSampler (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:604` |
-| EngineServicesModule | `ISystemHealthSampler` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:607` |
-| EngineServicesModule | `ISystemHealthService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:608` |
-| EngineServicesModule | `IWalCheckpointer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:609` |
-| EngineServicesModule | `ICompactService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:611` |
-| EngineServicesModule | `IMetricsExposition` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:615` |
-| EngineServicesModule | `IHubClientChannel` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:617` |
-| EngineServicesModule | `RealtimeHubService (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:619` |
-| EngineServicesModule | `IRealtimeHub` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:623` |
+| EngineServicesModule | `UrlRewriteEngine` | `UrlRewriteEngine` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:80` |
+| EngineServicesModule | `IUrlRewriteEngine` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:81` |
+| EngineServicesModule | `IUrlCanonicalizer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:82` |
+| EngineServicesModule | `IRedirectChainRecorder` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:83` |
+| EngineServicesModule | `ISignedRequestHandler` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:84` |
+| EngineServicesModule | `HttpFetcherOptions (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:85` |
+| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:86` |
+| EngineServicesModule | `IHttpFetcher` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:88` |
+| EngineServicesModule | `IWafSignatureCatalogue` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:92` |
+| EngineServicesModule | `WafChallengeEvaluator (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:95` |
+| EngineServicesModule | `IWafChallengeEvaluator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:97` |
+| EngineServicesModule | `WafDetectionRecorder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:101` |
+| EngineServicesModule | `WafBlockRateDiagnostic (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:102` |
+| EngineServicesModule | `IBackendLifecycle` | `WafCatalogueInitializationParticipant` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:103` |
+| EngineServicesModule | `IRenderingPool` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:104` |
+| EngineServicesModule | `Crawler.Capture.ICaptureSnippetExecutor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:110` |
+| EngineServicesModule | `Crawler.Capture.ICaptureModeCoordinatorFactory` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:112` |
+| EngineServicesModule | `IPreCrawlValidator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:129` |
+| EngineServicesModule | `ICrawlCheckpointService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:132` |
+| EngineServicesModule | `IRobotsTxtParser` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:134` |
+| EngineServicesModule | `IListModeIngestor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:135` |
+| EngineServicesModule | `IHostThrottleEventStore` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:144` |
+| EngineServicesModule | `AimdMetricSummarizer` | `AimdMetricSummarizer` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:147` |
+| EngineServicesModule | `IAimdPolitenessController` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:150` |
+| EngineServicesModule | `IRedirectMatrixValidator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:151` |
+| EngineServicesModule | `ITolerantDomParser` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:160` |
+| EngineServicesModule | `IElementInventoryExtractor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:161` |
+| EngineServicesModule | `ContentScopeResolver (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:162` |
+| EngineServicesModule | `IContentScopeResolver` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:163` |
+| EngineServicesModule | `ScopePreviewService (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:166` |
+| EngineServicesModule | `ContentScopeProfileStore (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:167` |
+| EngineServicesModule | `ISoft404Detector` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:170` |
+| EngineServicesModule | `IIndexabilityAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:171` |
+| EngineServicesModule | `IHeaderHtmlEquivalencyAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:173` |
+| EngineServicesModule | `IResponseRenderedComparer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:174` |
+| EngineServicesModule | `ContentQualityAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:180` |
+| EngineServicesModule | `NGramRuleAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:184` |
+| EngineServicesModule | `HreflangReciprocityRuleAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:194` |
+| EngineServicesModule | `UrlStructureAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:197` |
+| EngineServicesModule | `SiteTypeRuleAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:203` |
+| EngineServicesModule | `SecurityRuleAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:209` |
+| EngineServicesModule | `SecuritySiteAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:210` |
+| EngineServicesModule | `LabRenderingProbe (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:212` |
+| EngineServicesModule | `LabVitalsSampleCache (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:213` |
+| EngineServicesModule | `PerformanceAnalysisPipeline (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:214` |
+| EngineServicesModule | `IPerformanceAnalysisPipeline` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:220` |
+| EngineServicesModule | `PerformanceRuleAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:222` |
+| EngineServicesModule | `IAuditRuleAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:224` |
+| EngineServicesModule | `UserDictionaryLiveSync (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:276` |
+| EngineServicesModule | `IWriteRepository<UserDictionaryEntryDto>` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:279` |
+| EngineServicesModule | `IBackendLifecycle` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:283` |
+| EngineServicesModule | `IAuditPipeline` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:286` |
+| EngineServicesModule | `ISinglePageAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:297` |
+| EngineServicesModule | `AuditScoringService (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:305` |
+| EngineServicesModule | `IAuditScoringService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:306` |
+| EngineServicesModule | `AuditScoreRecorder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:307` |
+| EngineServicesModule | `ScoringRecomputeCoordinator (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:308` |
+| EngineServicesModule | `IFindingSuppressionService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:312` |
+| EngineServicesModule | `FindingEmitter (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:318` |
+| EngineServicesModule | `AuditRuleCatalog (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:322` |
+| EngineServicesModule | `AuditCrawlComponents (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:403` |
+| EngineServicesModule | `OfflinePageContextBuilder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:429` |
+| EngineServicesModule | `ILinkGraphAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:433` |
+| EngineServicesModule | `ILinkGraphReadModel` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:435` |
+| EngineServicesModule | `ILinkZoneClassifier` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:442` |
+| EngineServicesModule | `LinkZoneInventoryService (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:443` |
+| EngineServicesModule | `WeightedLinkEquityCalculator (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:446` |
+| EngineServicesModule | `IWeightedLinkEquityCalculator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:448` |
+| EngineServicesModule | `LinkGraphEnrichmentPass (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:450` |
+| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:453` |
+| EngineServicesModule | `ITechnologyDetector` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:455` |
+| EngineServicesModule | `StructuredDataValidator (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:458` |
+| EngineServicesModule | `IStructuredDataValidator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:460` |
+| EngineServicesModule | `ICustomContentExtractor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:465` |
+| EngineServicesModule | `ICustomContentSearch` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:466` |
+| EngineServicesModule | `IJsSnippetRunner` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:467` |
+| EngineServicesModule | `NGramReadModel (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:472` |
+| EngineServicesModule | `AuditComparisonReader (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:473` |
+| EngineServicesModule | `IStopWordFilter` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:474` |
+| EngineServicesModule | `NGramAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:477` |
+| EngineServicesModule | `ILocalEmbeddingProvider` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:482` |
+| EngineServicesModule | `SemanticPersistence (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:484` |
+| EngineServicesModule | `ISemanticLinkAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:500` |
+| EngineServicesModule | `GeoReadinessAnalyzer (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:506` |
+| EngineServicesModule | `IGeoReadinessAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:510` |
+| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:511` |
+| EngineServicesModule | `AiBotGovernanceMatrix (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:513` |
+| EngineServicesModule | `IAiBotGovernanceMatrix` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:519` |
+| EngineServicesModule | `GovernanceMatrixRecorder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:523` |
+| EngineServicesModule | `GeoAggregateRecorder (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:524` |
+| EngineServicesModule | `ILlmsTxtGenerator` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:525` |
+| EngineServicesModule | `IStreamingLogFileParser` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:531` |
+| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:532` |
+| EngineServicesModule | `IBotVerifier` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:534` |
+| EngineServicesModule | `ILogImportService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:536` |
+| EngineServicesModule | `LogCorrelationEngine (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:546` |
+| EngineServicesModule | `ILogCorrelationEngine` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:547` |
+| EngineServicesModule | `ILogCorrelationReadModel` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:548` |
+| EngineServicesModule | `ILogDnsVerificationTool` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:549` |
+| EngineServicesModule | `IMarTechAuditor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:552` |
+| EngineServicesModule | `IConsentModeAnalyzer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:558` |
+| EngineServicesModule | `ExportJobRegistry` | `ExportJobRegistry` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:565` |
+| EngineServicesModule | `ExportEventPublisher (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:566` |
+| EngineServicesModule | `?` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:567` |
+| EngineServicesModule | `IExportEngine` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:575` |
+| EngineServicesModule | `IExportDestinationDelivery` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:581` |
+| EngineServicesModule | `ExportDatasetReader (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:587` |
+| EngineServicesModule | `ISchedulerClock` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:592` |
+| EngineServicesModule | `SchedulingOptions (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:593` |
+| EngineServicesModule | `ScheduleEventPublisher (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:594` |
+| EngineServicesModule | `ILocalNotificationSink` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:595` |
+| EngineServicesModule | `INotificationEndpointClient` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:597` |
+| EngineServicesModule | `ICompletionActionExecutor` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:599` |
+| EngineServicesModule | `IRetentionPruner` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:606` |
+| EngineServicesModule | `IScheduledAuditService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:609` |
+| EngineServicesModule | `SystemHealthSampler (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:630` |
+| EngineServicesModule | `ISystemHealthSampler` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:633` |
+| EngineServicesModule | `ISystemHealthService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:634` |
+| EngineServicesModule | `IWalCheckpointer` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:635` |
+| EngineServicesModule | `ICompactService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:637` |
+| EngineServicesModule | `IMetricsExposition` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:641` |
+| EngineServicesModule | `IHubClientChannel` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:643` |
+| EngineServicesModule | `RealtimeHubService (inferred from factory)` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:645` |
+| EngineServicesModule | `IRealtimeHub` | `factory` | singleton | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:649` |
 | ExecutionModule | `AuditExecutionEngine` | `AuditExecutionEngine` | singleton | `backend/CrawlForge.Host/Composition/ExecutionModule.cs:29` |
 | ExecutionModule | `IAuditExecutionService` | `factory` | singleton | `backend/CrawlForge.Host/Composition/ExecutionModule.cs:30` |
 | ExecutionModule | `IAuditLifecyclePort` | `factory` | singleton | `backend/CrawlForge.Host/Composition/ExecutionModule.cs:31` |
@@ -220,8 +227,8 @@ Includes type-arg and factory `AddSingleton`/`AddScoped`/`AddTransient`, `AddRep
 |---:|---|---|
 | -100 | MigrationLifecycleParticipant | `backend/CrawlForge.Host/Composition/ExecutionModule.cs:48` |
 | -50 | UserDictionaryLifecycleParticipant | `backend/CrawlForge.Host/Execution/UserDictionaryLiveSync.cs:96` |
-| 5 | WafCatalogueInitializationParticipant | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:632` |
-| 20 | AuditExecutionEngine | `backend/CrawlForge.Host/Execution/AuditExecutionEngine.cs:53` |
+| 5 | WafCatalogueInitializationParticipant | `backend/CrawlForge.Host/Composition/EngineServicesModule.cs:658` |
+| 20 | AuditExecutionEngine | `backend/CrawlForge.Host/Execution/AuditExecutionEngine.cs:55` |
 | 30 | SchedulerLifecycleParticipant | `backend/CrawlForge.Host/Composition/ExecutionModule.cs:82` |
 | 40 | McpLifecycleParticipant | `backend/CrawlForge.Host/Composition/McpModule.cs:99` |
 
@@ -236,25 +243,25 @@ Class `[Route]` combined with action `[HttpGet]`/`[HttpPost]`/`[HttpPut]`/`[Http
 | AnalyticsController | GET | `/api/audits/{id:long}/analytics/coverage` | `backend/CrawlForge.Api/Controllers/AnalyticsController.cs:96` |
 | AuditArtifactsController | GET | `/api/audits/{id:long}/navigation-inventory` | `backend/CrawlForge.Api/Controllers/AuditArtifactsController.cs:133` |
 | AuditArtifactsController | GET | `/api/audits/{id:long}/urls/{urlId:long}/artifacts` | `backend/CrawlForge.Api/Controllers/AuditArtifactsController.cs:57` |
-| AuditExplorerController | GET | `/api/audits/{id:long}/charts/{metric}` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:493` |
-| AuditExplorerController | GET | `/api/audits/{id:long}/findings` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:362` |
-| AuditExplorerController | GET | `/api/audits/{id:long}/graph` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:523` |
-| AuditExplorerController | GET | `/api/audits/{id:long}/links` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:285` |
-| AuditExplorerController | GET | `/api/audits/{id:long}/scores` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:597` |
-| AuditExplorerController | GET | `/api/audits/{id:long}/summary` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:424` |
+| AuditExplorerController | GET | `/api/audits/{id:long}/charts/{metric}` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:495` |
+| AuditExplorerController | GET | `/api/audits/{id:long}/findings` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:364` |
+| AuditExplorerController | GET | `/api/audits/{id:long}/graph` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:525` |
+| AuditExplorerController | GET | `/api/audits/{id:long}/links` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:287` |
+| AuditExplorerController | GET | `/api/audits/{id:long}/scores` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:599` |
+| AuditExplorerController | GET | `/api/audits/{id:long}/summary` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:426` |
 | AuditExplorerController | GET | `/api/audits/{id:long}/urls` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:90` |
 | AuditExplorerController | GET | `/api/audits/{id:long}/urls/{urlId:long}` | `backend/CrawlForge.Api/Controllers/AuditExplorerController.cs:191` |
-| AuditsController | GET | `/api/audits/` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:334` |
-| AuditsController | POST | `/api/audits/` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:209` |
-| AuditsController | GET | `/api/audits/compare` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:494` |
-| AuditsController | GET | `/api/audits/{id:long}` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:385` |
-| AuditsController | POST | `/api/audits/{id:long}/cancel` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:417` |
-| AuditsController | POST | `/api/audits/{id:long}/pause` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:401` |
-| AuditsController | POST | `/api/audits/{id:long}/reaudit` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:457` |
-| AuditsController | POST | `/api/audits/{id:long}/resume` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:409` |
-| ConfigurationsController | DELETE | `/api/configurations/{id:long}` | `backend/CrawlForge.Api/Controllers/ConfigurationsController.cs:329` |
-| ConfigurationsController | GET | `/api/configurations/{id:long}` | `backend/CrawlForge.Api/Controllers/ConfigurationsController.cs:156` |
-| ConfigurationsController | PUT | `/api/configurations/{id:long}` | `backend/CrawlForge.Api/Controllers/ConfigurationsController.cs:173` |
+| AuditsController | GET | `/api/audits/` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:350` |
+| AuditsController | POST | `/api/audits/` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:210` |
+| AuditsController | GET | `/api/audits/compare` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:510` |
+| AuditsController | GET | `/api/audits/{id:long}` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:401` |
+| AuditsController | POST | `/api/audits/{id:long}/cancel` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:433` |
+| AuditsController | POST | `/api/audits/{id:long}/pause` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:417` |
+| AuditsController | POST | `/api/audits/{id:long}/reaudit` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:473` |
+| AuditsController | POST | `/api/audits/{id:long}/resume` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:425` |
+| ConfigurationsController | DELETE | `/api/configurations/{id:long}` | `backend/CrawlForge.Api/Controllers/ConfigurationsController.cs:345` |
+| ConfigurationsController | GET | `/api/configurations/{id:long}` | `backend/CrawlForge.Api/Controllers/ConfigurationsController.cs:164` |
+| ConfigurationsController | PUT | `/api/configurations/{id:long}` | `backend/CrawlForge.Api/Controllers/ConfigurationsController.cs:181` |
 | ConfigurationsController | GET | `/api/projects/{id:long}/configurations` | `backend/CrawlForge.Api/Controllers/ConfigurationsController.cs:55` |
 | ConfigurationsController | POST | `/api/projects/{id:long}/configurations` | `backend/CrawlForge.Api/Controllers/ConfigurationsController.cs:86` |
 | ContentExplorerController | GET | `/api/audits/compare/content` | `backend/CrawlForge.Api/Controllers/ContentExplorerController.cs:60` |
@@ -508,10 +515,10 @@ Class `[Route]` combined with action `[HttpGet]`/`[HttpPost]`/`[HttpPut]`/`[Http
 
 | Event | Producer call site | Backend declaration | Frontend contract | Demux handler |
 |---|---|---|---|---|
-| `audit-completed` | `backend/CrawlForge.Host/Execution/AuditExecutionEngine.cs:2987` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:28` | `frontend/src/contracts/hub/events.ts:375` | `frontend/src/store/hubDemux.ts:166` |
-| `audit-failed` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:598` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:31` | `frontend/src/contracts/hub/events.ts:376` | `frontend/src/store/hubDemux.ts:198` |
+| `audit-completed` | `backend/CrawlForge.Host/Execution/AuditExecutionEngine.cs:3117` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:28` | `frontend/src/contracts/hub/events.ts:375` | `frontend/src/store/hubDemux.ts:166` |
+| `audit-failed` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:614` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:31` | `frontend/src/contracts/hub/events.ts:376` | `frontend/src/store/hubDemux.ts:198` |
 | `backend-lifecycle` | `backend/CrawlForge.Host/CrawlForgeBackend.cs:225` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:34` | `frontend/src/contracts/hub/events.ts:377` | `frontend/src/store/hubDemux.ts:227` |
-| `crawl-progress` | `backend/CrawlForge.Host/Execution/AuditExecutionEngine.cs:3672` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:16` | `frontend/src/contracts/hub/events.ts:370` | `frontend/src/store/hubDemux.ts:115` |
+| `crawl-progress` | `backend/CrawlForge.Host/Execution/AuditExecutionEngine.cs:3802` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:16` | `frontend/src/contracts/hub/events.ts:370` | `frontend/src/store/hubDemux.ts:115` |
 | `embedding-completed` | — | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:69` | `frontend/src/contracts/hub/events.ts:388` | `frontend/src/store/hubDemux.ts:314` |
 | `embedding-progress` | — | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:66` | `frontend/src/contracts/hub/events.ts:387` | `frontend/src/store/hubDemux.ts:308` |
 | `export-delivery` | `backend/CrawlForge.Export/ExportModels.cs:232` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:43` | `frontend/src/contracts/hub/events.ts:380` | `frontend/src/store/hubDemux.ts:243` |
@@ -524,10 +531,10 @@ Class `[Route]` combined with action `[HttpGet]`/`[HttpPost]`/`[HttpPut]`/`[Http
 | `matrix-row-validated` | `backend/CrawlForge.Crawler/ListMode/RedirectMatrixValidator.cs:292` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:57` | `frontend/src/contracts/hub/events.ts:384` | `frontend/src/store/hubDemux.ts:290` |
 | `schedule-fired` | `backend/CrawlForge.Crawler/Scheduling/ScheduleHubEvents.cs:90` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:37` | `frontend/src/contracts/hub/events.ts:378` | `frontend/src/store/hubDemux.ts:233` |
 | `schedule-run-completed` | `backend/CrawlForge.Crawler/Scheduling/ScheduleHubEvents.cs:100` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:40` | `frontend/src/contracts/hub/events.ts:379` | `frontend/src/store/hubDemux.ts:238` |
-| `stage-changed` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:582` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:22` | `frontend/src/contracts/hub/events.ts:373` | `frontend/src/store/hubDemux.ts:145` |
+| `stage-changed` | `backend/CrawlForge.Api/Controllers/AuditsController.cs:598` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:22` | `frontend/src/contracts/hub/events.ts:373` | `frontend/src/store/hubDemux.ts:145` |
 | `system-health` | `backend/CrawlForge.Api/Hubs/RealtimeHubService.cs:277` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:54` | `frontend/src/contracts/hub/events.ts:383` | `frontend/src/store/hubDemux.ts:278` |
 | `url-batch` | `backend/CrawlForge.Api/Hubs/AuditRunEventPublisher.cs:93` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:19` | `frontend/src/contracts/hub/events.ts:372` | `frontend/src/store/hubDemux.ts:138` |
-| `waf-blocks` | `backend/CrawlForge.Host/Execution/AuditExecutionEngine.cs:3724` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:48` | `frontend/src/contracts/hub/events.ts:381` | `frontend/src/store/hubDemux.ts:248` |
+| `waf-blocks` | `backend/CrawlForge.Host/Execution/AuditExecutionEngine.cs:3854` | `backend/CrawlForge.Api/Hubs/HubEventCatalog.cs:48` | `frontend/src/contracts/hub/events.ts:381` | `frontend/src/store/hubDemux.ts:248` |
 
 ## Frontend views
 
@@ -569,12 +576,14 @@ Class `[Route]` combined with action `[HttpGet]`/`[HttpPost]`/`[HttpPut]`/`[Http
 
 | Pane | Component | Source |
 |---|---|---|
-| `dashboard` | `ReportDashboard` | `frontend/src/shell/AuditViews.tsx:458` |
-| `issues` | `IssueExplorer` | `frontend/src/shell/AuditViews.tsx:468` |
-| `urls` | `UrlExplorer` | `frontend/src/shell/AuditViews.tsx:477` |
-| `rendered` | `RenderedComparisonSurface` | `frontend/src/shell/AuditViews.tsx:480` |
-| `navigation` | `NavigationInventoryPane` | `frontend/src/shell/AuditViews.tsx:483` |
-| `analytics` | `SiteTypeAnalyticsPane` | `frontend/src/shell/AuditViews.tsx:486` |
+| `dashboard` | `ReportDashboard` | `frontend/src/shell/AuditViews.tsx:477` |
+| `issues` | `IssueExplorer` | `frontend/src/shell/AuditViews.tsx:487` |
+| `urls` | `UrlExplorer` | `frontend/src/shell/AuditViews.tsx:496` |
+| `rendered` | `RenderedComparisonSurface` | `frontend/src/shell/AuditViews.tsx:499` |
+| `accessibility` | `AccessibilitySurface` | `frontend/src/shell/AuditViews.tsx:502` |
+| `performance` | `PerformanceSurface` | `frontend/src/shell/AuditViews.tsx:505` |
+| `navigation` | `NavigationInventoryPane` | `frontend/src/shell/AuditViews.tsx:508` |
+| `analytics` | `SiteTypeAnalyticsPane` | `frontend/src/shell/AuditViews.tsx:511` |
 
 ## CODEMAP.md hand-written counts (sanity check)
 

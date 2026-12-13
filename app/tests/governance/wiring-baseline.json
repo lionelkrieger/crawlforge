@@ -93,48 +93,6 @@
                      },
                      {
                          "ruleId":  "WIRE-02",
-                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.CodeCoverageAnalyzer",
-                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
-                         "codemapSection13Row":  4,
-                         "gapId":  "G04"
-                     },
-                     {
-                         "ruleId":  "WIRE-02",
-                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.CoreWebVitalsAnalyzer",
-                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
-                         "codemapSection13Row":  4,
-                         "gapId":  "G04"
-                     },
-                     {
-                         "ruleId":  "WIRE-02",
-                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.LabRenderingProbe",
-                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
-                         "codemapSection13Row":  4,
-                         "gapId":  "G04"
-                     },
-                     {
-                         "ruleId":  "WIRE-02",
-                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.PageCompositionAnalyzer",
-                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
-                         "codemapSection13Row":  4,
-                         "gapId":  "G04"
-                     },
-                     {
-                         "ruleId":  "WIRE-02",
-                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.PerformanceBudgetEvaluator",
-                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
-                         "codemapSection13Row":  4,
-                         "gapId":  "G04"
-                     },
-                     {
-                         "ruleId":  "WIRE-02",
-                         "key":  "WIRE-02|class:CrawlForge.Audit.Performance.PerformanceMetricContributions",
-                         "reason":  "CODEMAP section 13 row 4: performance/CWV class never registered or invoked (G04).",
-                         "codemapSection13Row":  4,
-                         "gapId":  "G04"
-                     },
-                     {
-                         "ruleId":  "WIRE-02",
                          "key":  "WIRE-02|class:CrawlForge.Audit.StructuredData.TechnologyDetectionRecorder",
                          "reason":  "Concrete class referenced nowhere outside its own file; pre-existing lead under CODEMAP section 13."
                      },
@@ -652,6 +610,21 @@
                          "reason":  "CODEMAP section 13 row 1: dashboard/explorer/graph/grid surface not mounted in ReportView (G01).",
                          "codemapSection13Row":  1,
                          "gapId":  "G01"
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Security.SecurityFindingPersistence",
+                         "reason":  "Lead ruling 2026-12-13: security drafts emit through the shared FindingEmitter; this family seam is pending deletion (Audit/Security is outside WP-12-17's owned paths)."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Audit.Security.WafSpecialistSurface",
+                         "reason":  "WP-12-08 builds the UI-16 WAF specialist entry; WP-12-18 mounts it at wave-12-V2W (slice V2 wiring). Data binding is proven in WP-12-03 tests."
+                     },
+                     {
+                         "ruleId":  "WIRE-02",
+                         "key":  "WIRE-02|class:CrawlForge.Crawler.Politeness.RobotsArtifactWriter",
+                         "reason":  "Robots last-good artifact persistence needs the raw fetched body, which RobotsFetchOutcome does not carry; RobotsCache is WP-12-19-owned and outside WP-12-17's paths."
                      }
                  ]
 }

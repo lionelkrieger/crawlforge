@@ -1,4 +1,6 @@
 using CrawlForge.Audit.StructuredData;
+using CrawlForge.Audit.Performance;
+using CrawlForge.Audit.Security;
 using CrawlForge.Contracts.Constants;
 using CrawlForge.Contracts.Enums;
 
@@ -123,6 +125,31 @@ public sealed class AuditRuleCatalog
         Seed(FindingRuleKeys.RedirectClientSide, AuditCategory.Indexability, FindingSeverity.Warning, priority: 65, "medium");
         Seed(FindingRuleKeys.NavigationPostback, AuditCategory.Linking, FindingSeverity.Warning, priority: 55, "low");
         Seed(FindingRuleKeys.PerformanceViewstateWeight, AuditCategory.Performance, FindingSeverity.Warning, priority: 45, "low");
+
+        // WP-12-17 (slice V1 wiring): phase-12 V1 rule families. Security keys
+        // are the 8 promoted security.* constants (WP-12-A2 verbatim from
+        // SecurityRuleKeys); the two D-046-dormant keys are registered too so the
+        // WP-12-A2 reopen needs no wiring change. Priorities follow the WP-12-03
+        // handoff §4.2; severities mirror the producers' defaults.
+        Seed(SecurityRuleKeys.MixedContent, AuditCategory.SecurityAndProtocol, FindingSeverity.Error, priority: 85, "low");
+        Seed(SecurityRuleKeys.SecurityHeaders, AuditCategory.SecurityAndProtocol, FindingSeverity.Warning, priority: 60, "low");
+        Seed(SecurityRuleKeys.HttpsUsage, AuditCategory.SecurityAndProtocol, FindingSeverity.Warning, priority: 55, "low");
+        Seed(SecurityRuleKeys.InformationDisclosure, AuditCategory.SecurityAndProtocol, FindingSeverity.Warning, priority: 50, "low");
+        Seed(SecurityRuleKeys.InsecureResource, AuditCategory.SecurityAndProtocol, FindingSeverity.Warning, priority: 45, "low");
+        Seed(SecurityRuleKeys.CookieAttributes, AuditCategory.SecurityAndProtocol, FindingSeverity.Warning, priority: 40, "low");
+        Seed(SecurityRuleKeys.CertificateValidity, AuditCategory.SecurityAndProtocol, FindingSeverity.Warning, priority: 60, "medium");
+        Seed(SecurityRuleKeys.TlsConfiguration, AuditCategory.SecurityAndProtocol, FindingSeverity.Warning, priority: 50, "medium");
+
+        // The rendered-performance family (WP-12-01): every producer key gets
+        // catalog metadata so emitted findings resolve a definition.
+        foreach (var performanceKey in PerformanceRuleKeys.All)
+        {
+            Seed(performanceKey, AuditCategory.Performance, FindingSeverity.Warning, priority: 50, "low");
+        }
+
+        // Robots resilience (WP-12-19 / lead finding F5): the Critical
+        // unreachable verdict is emitted as Error + critical evidence.
+        Seed(FindingRuleKeys.IndexabilityRobotsUnreachable, AuditCategory.Indexability, FindingSeverity.Error, priority: 95, "medium");
     }
 
     /// <summary>Registers (or replaces) a rule definition additively.</summary>

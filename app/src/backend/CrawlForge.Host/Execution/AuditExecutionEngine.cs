@@ -8,8 +8,10 @@ using CrawlForge.Audit.ContentQuality;
 using CrawlForge.Audit.Indexability;
 using CrawlForge.Audit.Indexability.SiteTypes;
 using CrawlForge.Audit.LinkGraph;
+using CrawlForge.Audit.Performance;
 using CrawlForge.Audit.Pipeline;
 using CrawlForge.Audit.Scoring;
+using CrawlForge.Audit.Security;
 using CrawlForge.Audit.StructuredData;
 using CrawlForge.Contracts.Api;
 using CrawlForge.Contracts.Audit;
@@ -133,6 +135,8 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
     private readonly LinkZoneInventoryService _linkInventory;
     private readonly LinkGraphEnrichmentPass _linkGraphEnrichment;
     private readonly AuditCrawlComponents _crawl;
+    private readonly SecuritySiteAnalyzer _securitySite;
+    private readonly IPerformanceAnalysisPipeline _performance;
     private readonly Crawler.Capture.ICaptureModeCoordinatorFactory _captureFactory;
     private readonly IRenderingPool _renderingPool;
     private readonly ILogger<AuditExecutionEngine> _logger;
@@ -189,6 +193,8 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         LinkZoneInventoryService linkInventory,
         LinkGraphEnrichmentPass linkGraphEnrichment,
         AuditCrawlComponents crawlComponents,
+        SecuritySiteAnalyzer securitySite,
+        IPerformanceAnalysisPipeline performance,
         Crawler.Capture.ICaptureModeCoordinatorFactory captureFactory,
         IRenderingPool renderingPool,
         ILogger<AuditExecutionEngine> logger)
@@ -241,6 +247,8 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         _linkInventory = linkInventory;
         _linkGraphEnrichment = linkGraphEnrichment;
         _crawl = crawlComponents;
+        _securitySite = securitySite;
+        _performance = performance;
         _captureFactory = captureFactory;
         _renderingPool = renderingPool;
         _logger = logger;
@@ -797,6 +805,17 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         var respectRobots = behavior?["respectRobotsTxt"]?.GetValue<bool>() ?? true;
         var maxResponseBytes = behavior?["maxResponseBytes"]?.GetValue<long>() ?? 10L * 1024 * 1024;
         var virtualRobotsBody = behavior?["virtualRobotsTxt"]?.GetValue<string>();
+        // WP-12-17 (slice V1 crawl-input wiring, §4.4.1/§5.1): the UI-04
+        // robots-policy selector and sitemap-seeds field persist into the
+        // behaviour document; read them through the shared contract names.
+        var robotsPolicy = RobotsPolicyReader.Read(configuration.ScopeRulesJson);
+        var configuredSitemapSeeds = behavior?[CrawlBehaviourDocument.SitemapSeeds] is JsonArray sitemapSeedArray
+            ? sitemapSeedArray
+                .Select(node => node?.GetValue<string>())
+                .Where(seed => !string.IsNullOrWhiteSpace(seed))
+                .Cast<string>()
+                .ToArray()
+            : null;
 
         // WP-11-05 B (WP-11-02 dispatch contract): project the additive
         // behavior["clickDiscovery"] carrier onto the engine settings (absent/null
@@ -916,7 +935,12 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         // replace semantics would drop profile cookies merged by the hook).
         // Construction lives in the approved crawl-target boundary scope
         // (NET-02): CrawlTargetTransportFactory, Crawler/Fetching.
-        using var httpClient = CrawlTargetTransportFactory.Create(limits?.FetchTimeoutSeconds ?? 60);
+        // WP-12-17 (slice V1 wiring, WP-12-A2 §3): the crawl transport records
+        // the TLS outcome of every new HTTPS connection; the robots-cache
+        // transport stays on the baseline client (robots facts need no TLS).
+        var tlsRecorder = new TlsOutcomeRecorder();
+        using var httpClient = CrawlTargetTransportFactory.CreateWithTlsCapture(
+            limits?.FetchTimeoutSeconds ?? 60, tlsRecorder);
         var fetcherOptions = new HttpFetcherOptions(
             defaultTimeoutSeconds: limits?.FetchTimeoutSeconds ?? 60,
             maxResponseBytes: maxResponseBytes,
@@ -938,7 +962,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         {
             Scheme = robotsScheme,
             CrawlerUserAgent = profile.UserAgent
-        });
+        }, timeProvider: null, lastGoodStore: new ContentStoreRobotsLastGoodStore(_provider, _contentStore));
 
         var aimd = new AimdPolitenessController(
             aimdOptions,
@@ -956,7 +980,8 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         var fetcher = new HttpFetcher(
             fetcherOptions, httpClient, chainRecorder, aimd,
             fetchHook: new CookieJarFetchHook(jar),
-            wafChallengeEvaluator: _wafEvaluator);
+            wafChallengeEvaluator: _wafEvaluator,
+            tlsOutcomeRecorder: tlsRecorder);
 
         // List Mode (§10.2): the persisted list flag/URLs resolve through the
         // accepted resolver (G10 persist-before-start guarantees the row is
@@ -1117,8 +1142,34 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                 try
                 {
                     var sitemapIngestor = new SitemapIngestor(fetcher, _robotsParser, canonicalizer);
+                    // WP-12-17 (§5.1/§5.5, WP-12-19 handoff §2.4): the sitemap
+                    // discoverer gets the resolved robots documents per host
+                    // (last-good included) and the UI-04 configured seeds, so
+                    // sitemap discovery still works when robots.txt is
+                    // unreachable.
+                    var robotsByHost = new Dictionary<string, RobotsDocument>(StringComparer.OrdinalIgnoreCase);
+                    if (respectRobots)
+                    {
+                        foreach (var host in seedHosts)
+                        {
+                            // The cache fetches per authority so non-default ports
+                            // survive; the sitemap discoverer keys by host.
+                            var authority = hostAuthorities.TryGetValue(host, out var mapped) ? mapped : host;
+                            try
+                            {
+                                var hostOutcome = await robotsCache.GetOutcomeAsync(authority, auditId, ct);
+                                robotsByHost[host] = RobotsUnreachableDecision.Decide(hostOutcome, robotsPolicy).Rules;
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException)
+                            {
+                                // Leave the host unresolved: the discoverer fetches robots itself.
+                                _logger.LogDebug(ex, "robots.txt unavailable for {Authority} during sitemap discovery.", authority);
+                            }
+                        }
+                    }
+
                     var sitemaps = await sitemapIngestor.IngestAsync(
-                        new SitemapIngestionRequest(auditId, seedUrls), ct);
+                        new SitemapIngestionRequest(auditId, seedUrls, configuredSitemapSeeds, robotsByHost), ct);
                     foreach (var diagnostic in sitemaps.Diagnostics)
                     {
                         _logger.LogDebug("Audit {AuditId}: sitemap ingestion - {Diagnostic}", auditId, diagnostic);
@@ -1150,6 +1201,8 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         }
 
         var fetchesSinceCheckpoint = 0;
+        // §4.4.1 item 2: one Critical robots-unreachable finding per host per run.
+        var robotsUnreachableReported = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         while (frontier.Count > 0)
         {
             ct.ThrowIfCancellationRequested();
@@ -1192,20 +1245,34 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             var robotsState = RobotsState.Allowed;
             RobotsDocument? robotsDocument = null;
             RobotsVerdict? robotsVerdict = null;
+            RobotsFetchOutcome? robotsOutcome = null;
+            RobotsCrawlDecision? robotsDecision = null;
             if (ctx.RespectRobots)
             {
-                // Fetch per authority (port preserved). An unreachable robots
-                // endpoint is permissive (RFC 9309 §2.3.1.3: unavailable →
-                // allow); the failure never aborts the audit.
+                // Fetch per authority (port preserved). §4.4.1: an unreachable
+                // robots endpoint is classified (status/error + first-unreachable
+                // time) and the configured policy decides crawl-and-flag vs
+                // skip-host; the failure never aborts the audit.
                 var entryUri = new Uri(entry.Url);
                 ctx.HostAuthorities[entryUri.Host] = entryUri.Authority;
                 try
                 {
-                    robotsDocument = await robotsCache.GetDocumentAsync(entryUri.Authority, ct);
-                    robotsVerdict = _robotsParser.Evaluate(robotsDocument, entry.Url, ctx.RobotsUserAgent);
-                    if (!robotsVerdict.Allowed)
+                    robotsOutcome = await robotsCache.GetOutcomeAsync(entryUri.Authority, auditId, ct);
+                    robotsDecision = RobotsUnreachableDecision.Decide(robotsOutcome, robotsPolicy);
+                    robotsDocument = robotsDecision.Rules;
+                    if (!robotsDecision.MayCrawl)
                     {
+                        // skip-host policy: this URL is not fetched and no links
+                        // of the host are discovered while it is unreachable.
                         robotsState = RobotsState.Disallowed;
+                    }
+                    else
+                    {
+                        robotsVerdict = _robotsParser.Evaluate(robotsDocument, entry.Url, ctx.RobotsUserAgent);
+                        if (!robotsVerdict.Allowed)
+                        {
+                            robotsState = RobotsState.Disallowed;
+                        }
                     }
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
@@ -1218,6 +1285,25 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             // against a durable urlId during the fetch (WP-09-01 recipe).
             // Pre-seeded rows (matrix/list) are reused — never duplicated.
             var urlId = await GetOrCreateUrlRowAsync(auditId, entry, ct);
+
+            // §4.4.1 item 2: an unreachable robots document yields one Critical
+            // finding per host (with the applied policy, status/error, window,
+            // last-good date or run-without-rules state), attached to the
+            // materialized /robots.txt url_record. Reported even when the URL
+            // itself is allowed (crawl-and-flag with last-good rules).
+            if (robotsOutcome is { IsUnreachable: true } && robotsDecision is not null)
+            {
+                var robotsEntryUri = new Uri(entry.Url);
+                if (robotsUnreachableReported.Add(robotsEntryUri.Authority))
+                {
+                    var robotsUrl = $"{robotsEntryUri.GetLeftPart(UriPartial.Authority)}/robots.txt";
+                    var robotsUrlId = await GetOrCreateUrlRowAsync(
+                        auditId, new FrontierEntry(robotsUrl, robotsEntryUri.Host, 0, 1.0, DiscoverySource.Seed), ct);
+                    var unreachableFinding = RobotsUnreachableFindingFactory.Create(
+                        robotsOutcome, robotsDecision, robotsUrl, robotsUrlId);
+                    await RecordCrawlDraftsAsync(auditId, projectId, [unreachableFinding], ct);
+                }
+            }
 
             // CR-009: report removed cookieless session segments against the
             // canonical target row (deferred from discovery to first fetch so
@@ -1309,6 +1395,12 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                 {
                     Id = urlId,
                     FinalStatusCode = failureOutcome.SourceStatusCode,
+                    // WP-12-A2 §3.3: a TLS handshake failure is non-transient, so
+                    // the recorded outcome is the final fact even though the fetch
+                    // failed. Other failure kinds keep the member null.
+                    TlsOutcomeJson = fetchFailure is { Kind: FetchFailureKind.Tls }
+                        ? tlsRecorder.GetOutcomeJson(entry.Url)
+                        : null,
                     // G27 storage lock: redirect_target_url is the FINAL target
                     // of the observed chain, never the first hop (hop-by-hop
                     // facts live in the durable chain payload).
@@ -1387,6 +1479,9 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             {
                 Id = urlId,
                 FinalStatusCode = sourceStatusCode,
+                // WP-12-A2 §3.2: persist the final hop's TLS outcome; the DTO
+                // member is already column-mapped (tls_outcome_json, migration v8).
+                TlsOutcomeJson = fetch.TlsOutcomeJson,
                 // G27 storage lock: the source row keeps its OWN status (first
                 // hop) but redirect_target_url is the FINAL chain target; the
                 // intermediate hops live in the durable chain payload only.
@@ -2226,6 +2321,22 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         long auditId, long projectId, CrawlConfigurationDto configuration, AuditRunState state, CancellationToken ct,
         bool offline = false)
     {
+        // Security site pass (§7.4/§7.6, WP-12-03/WP-12-17): absent HTTP→HTTPS
+        // redirection is a host property, aggregated once per audit over stored
+        // facts only (no re-fetch; offline re-audits recompute identically).
+        try
+        {
+            var drafts = await _securitySite.AnalyzeSiteAsync(auditId, ct);
+            if (drafts.Count > 0)
+            {
+                await _findings.EmitAsync(auditId, projectId, drafts, ct);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Security site pass failed for audit {AuditId}; the audit continues.", auditId);
+        }
+
         // Duplicate title/description groups (§7.6).
         try
         {
@@ -2636,6 +2747,25 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         {
             await _metricWrites.CreateAsync(
                 new MetricSummaryDto(0, auditId, metric.MetricKey, metric.DimensionsJson, metric.Value), ct);
+        }
+
+        // WP-12-17 (slice V1 wiring, CAP-C-082): the performance family's
+        // metric_summaries contributions (lab vitals, coverage, composition,
+        // waterfall) are persisted here; the rule host returns findings only.
+        // The pipeline is the SAME singleton the host uses, so its shared
+        // LabVitalsSampleCache makes this second pass reuse the measured sample.
+        try
+        {
+            var performance = await _performance.AnalyzeAsync(context, budget: null, ct);
+            foreach (var metric in performance.Metrics)
+            {
+                await _metricWrites.CreateAsync(
+                    new MetricSummaryDto(0, auditId, metric.MetricKey, metric.DimensionsJson, metric.Value), ct);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Performance metric persistence failed for URL {UrlId}; the page analysis continues.", urlId);
         }
 
         // MarTech + technology detections persist alongside the pipeline output.

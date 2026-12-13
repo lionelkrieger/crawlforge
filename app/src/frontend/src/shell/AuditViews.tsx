@@ -44,6 +44,7 @@ import { IssueExplorer } from '../surfaces/explorers/issues/IssueExplorer';
 import { UrlExplorer } from '../surfaces/explorers/urls/UrlExplorer';
 import { CaptureModeIndicator, RenderedComparisonSurface } from '../surfaces/explorers/rendered';
 import { NavigationInventoryPanel, SiteTypeFindingsPanel, loadNavigationInventory } from '../surfaces/sitetypes';
+import { AccessibilitySurface, PerformanceSurface } from '../surfaces/specialist';
 import type { Finding, NavigationInventoryRow } from '../contracts/api/audits';
 import { ExportDialog } from '../surfaces/export/ExportDialog';
 import { applyChartCrossFilter, selectionToFindingQuery, type ChartSelection } from '../charts/crossFilter';
@@ -51,7 +52,7 @@ import { applyChartCrossFilter, selectionToFindingQuery, type ChartSelection } f
 /** Report workspace panes (WP-09-11 mounting; exact nav labels per UI map).
  * WP-11-05 G adds the standalone UI-12 navigation-inventory and UI-16
  * analytics-and-tagging specialist panes (D-028 R11: no ExplorerId change). */
-type ReportPane = 'dashboard' | 'issues' | 'urls' | 'rendered' | 'navigation' | 'analytics';
+type ReportPane = 'dashboard' | 'issues' | 'urls' | 'rendered' | 'accessibility' | 'performance' | 'navigation' | 'analytics';
 
 /** Lifecycle control for the active audit (real API calls). */
 function LifecycleControls({ auditId, state }: { auditId: string; state: string }) {
@@ -429,6 +430,24 @@ export function ReportView() {
           </Button>
           <Button
             size="compact-xs"
+            variant={pane === 'accessibility' ? 'light' : 'subtle'}
+            color="signal"
+            onClick={() => setPane('accessibility')}
+            data-testid="report-nav-accessibility"
+          >
+            Accessibility
+          </Button>
+          <Button
+            size="compact-xs"
+            variant={pane === 'performance' ? 'light' : 'subtle'}
+            color="signal"
+            onClick={() => setPane('performance')}
+            data-testid="report-nav-performance"
+          >
+            Performance
+          </Button>
+          <Button
+            size="compact-xs"
             variant={pane === 'navigation' ? 'light' : 'subtle'}
             color="signal"
             onClick={() => setPane('navigation')}
@@ -479,6 +498,12 @@ export function ReportView() {
         ) : null}
         {pane === 'rendered' ? (
           <RenderedComparisonSurface api={services.api} auditId={audit.id} onOpenUrl={openUrl} />
+        ) : null}
+        {pane === 'accessibility' ? (
+          <AccessibilitySurface api={services.api} auditId={audit.id} onOpenUrl={openUrl} />
+        ) : null}
+        {pane === 'performance' ? (
+          <PerformanceSurface api={services.api} auditId={audit.id} onOpenUrl={openUrl} />
         ) : null}
         {pane === 'navigation' ? (
           <NavigationInventoryPane auditId={audit.id} />

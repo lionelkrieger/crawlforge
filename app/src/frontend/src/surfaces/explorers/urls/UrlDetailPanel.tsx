@@ -351,6 +351,48 @@ export function UrlDetailPanel({ detail, auditId, api, onOpenUrl, onClose }: Url
         </section>
       ) : null}
 
+      {/* ── TLS outcome (UI-13 additive mount, WP-12-A2/D-046 §5.4) ───── */}
+      {detail.tlsOutcome ? (
+        <section className="cf-url-detail-section" data-testid="url-detail-tls" aria-label="TLS outcome">
+          <h4>TLS outcome</h4>
+          <div className="cf-url-facts">
+            <div className="cf-url-fact">
+              <span className="cf-url-fact-label">Handshake</span>
+              <span className="cf-url-fact-value" data-testid="url-detail-tls-handshake">
+                <Badge tone={detail.tlsOutcome.handshakeSucceeded ? 'success' : 'danger'}>
+                  {detail.tlsOutcome.handshakeSucceeded ? 'succeeded' : 'failed'}
+                </Badge>{' '}
+                {detail.tlsOutcome.tlsVersion ? <code data-testid="url-detail-tls-version">{detail.tlsOutcome.tlsVersion}</code> : null}
+                {detail.tlsOutcome.failure ? (
+                  <span className="cf-url-fact-source" data-testid="url-detail-tls-failure">{detail.tlsOutcome.failure}</span>
+                ) : null}
+              </span>
+            </div>
+            <div className="cf-url-fact">
+              <span className="cf-url-fact-label">Certificate</span>
+              <span className="cf-url-fact-value" data-testid="url-detail-tls-certificate">
+                <Badge tone={detail.tlsOutcome.certificateStatus === 'valid' ? 'success' : 'warning'}>
+                  {detail.tlsOutcome.certificateStatus}
+                </Badge>{' '}
+                {detail.tlsOutcome.certificateSubject ? <span>{detail.tlsOutcome.certificateSubject}</span> : null}
+              </span>
+            </div>
+            {detail.tlsOutcome.certificateIssuer ? (
+              <div className="cf-url-fact">
+                <span className="cf-url-fact-label">Issuer</span>
+                <span className="cf-url-fact-value">{detail.tlsOutcome.certificateIssuer}</span>
+              </div>
+            ) : null}
+            {detail.tlsOutcome.certificateNotAfter ? (
+              <div className="cf-url-fact">
+                <span className="cf-url-fact-label">Expires</span>
+                <span className="cf-url-fact-value" data-testid="url-detail-tls-expires">{detail.tlsOutcome.certificateNotAfter}</span>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       {/* ── Inlinks / outlinks (anchor + domZone) ─────────────────────── */}
       <section className="cf-url-detail-section cf-url-links" aria-label="Links">
         <div className="cf-url-link-column">

@@ -13,6 +13,7 @@ import { useShell, useStoreSelector } from './ShellContext';
 import { selectAudits, selectProjects } from '../store/selectors';
 import { ProjectOverview, type OverviewSection } from '../surfaces/project/ProjectOverview';
 import { ConfigurationsList } from '../surfaces/project/ConfigurationsList';
+import { buildAuditStartRequest, DEFAULT_LIST_MODE } from '../surfaces/project/listMode';
 import type { ConfigurationSummary } from '../contracts/api/projects';
 
 /** Loads the selected project's configuration summaries (local REST read). */
@@ -68,7 +69,9 @@ export function ProjectView() {
       setStarting(true);
       setStartError(null);
       try {
-        const started = await services.api.request('audits.start', { body: { configurationId } });
+        const started = await services.api.request('audits.start', {
+          body: buildAuditStartRequest(configurationId, DEFAULT_LIST_MODE)
+        });
         if (started.error || !started.data) {
           setStartError(started.error?.message ?? 'Audit start failed.');
           return;

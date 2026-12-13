@@ -6,9 +6,11 @@ using CrawlForge.Audit.Custom;
 using CrawlForge.Audit.Indexability;
 using CrawlForge.Audit.Indexability.SiteTypes;
 using CrawlForge.Audit.LinkGraph;
+using CrawlForge.Audit.Performance;
 using CrawlForge.Audit.Pipeline;
 using CrawlForge.Audit.Scoring;
 using CrawlForge.Audit.Scoping;
+using CrawlForge.Audit.Security;
 using CrawlForge.Audit.StructuredData;
 using CrawlForge.Contracts.Api;
 using CrawlForge.Contracts.Audit;
@@ -199,6 +201,26 @@ public sealed class EngineServicesModule : IHostModule
         // DetectPostbacks/DetectHashRoutes/DetectClientSideRedirects wiring accessors
         // (inventory merge + hash-route capture + client-redirect chain).
         services.AddSingleton(p => new SiteTypeRuleAnalyzer());
+        // WP-12-17 (slice V1 wiring): the security and performance families join
+        // the per-URL rule host. Security is adapted onto the generic host; the
+        // performance adapter already implements IAuditRuleAnalyzer. Both are
+        // resolvable singletons so the engine's analyze phase can invoke the
+        // security site pass and the performance metric persistence.
+        services.AddSingleton(p => new SecurityRuleAnalyzer());
+        services.AddSingleton(p => new SecuritySiteAnalyzer(
+            p.GetRequiredService<IReadRepository<UrlRecordDto>>()));
+        services.AddSingleton(p => new LabRenderingProbe());
+        services.AddSingleton(p => new LabVitalsSampleCache());
+        services.AddSingleton(p => new PerformanceAnalysisPipeline(
+            options: null,
+            probe: p.GetRequiredService<LabRenderingProbe>(),
+            artifacts: p.GetRequiredService<IReadRepository<ContentArtifactDto>>(),
+            contentStore: p.GetRequiredService<IContentStore>(),
+            cache: p.GetRequiredService<LabVitalsSampleCache>()));
+        services.AddSingleton<IPerformanceAnalysisPipeline>(p =>
+            p.GetRequiredService<PerformanceAnalysisPipeline>());
+        services.AddSingleton(p => new PerformanceRuleAnalyzer(
+            p.GetRequiredService<IPerformanceAnalysisPipeline>()));
         services.AddSingleton<IAuditRuleAnalyzer>(p =>
         {
             var scopeResolver = p.GetRequiredService<IContentScopeResolver>();
@@ -228,6 +250,8 @@ public sealed class EngineServicesModule : IHostModule
             var urlStructure = p.GetRequiredService<UrlStructureAnalyzer>();
             var hreflangReciprocity = p.GetRequiredService<HreflangReciprocityRuleAnalyzer>();
             var siteTypes = p.GetRequiredService<SiteTypeRuleAnalyzer>();
+            var security = p.GetRequiredService<SecurityRuleAnalyzer>();
+            var performance = p.GetRequiredService<PerformanceRuleAnalyzer>();
             return new AuditRuleHost(
             [
                 new AnalyzerRuleAdapter([], accessibility.AnalyzeAsync),
@@ -240,6 +264,8 @@ public sealed class EngineServicesModule : IHostModule
                 urlStructure,
                 hreflangReciprocity,
                 siteTypes,
+                new AnalyzerRuleAdapter([], security.AnalyzeAsync),
+                performance,
             ]);
         });
 
