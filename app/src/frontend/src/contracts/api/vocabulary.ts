@@ -365,7 +365,17 @@ export const FINDING_RULE_KEYS = {
   NavigationPostback: 'navigation.postback',
   PerformanceViewstateWeight: 'performance.viewstate-weight',
   // WP-12-A1 (D-041/CR-032): robots resilience (§4.4.1).
-  IndexabilityRobotsUnreachable: 'indexability.robots-unreachable'
+  IndexabilityRobotsUnreachable: 'indexability.robots-unreachable',
+  // WP-12-A2 (D-046): security & protocol family (§7.4), promoted verbatim
+  // from the WP-12-03 builder-local SecurityRuleKeys.
+  SecurityHttpsUsage: 'security.https',
+  SecurityCertificateValidity: 'security.certificate',
+  SecurityHeaders: 'security.headers',
+  SecurityMixedContent: 'security.mixed-content',
+  SecurityCookieAttributes: 'security.cookie-attributes',
+  SecurityInsecureResource: 'security.insecure-resource',
+  SecurityInformationDisclosure: 'security.disclosure',
+  SecurityTlsConfiguration: 'security.tls'
 } as const;
 
 /** FindingRuleKeys member name (mirror of the C# constant identifier). */

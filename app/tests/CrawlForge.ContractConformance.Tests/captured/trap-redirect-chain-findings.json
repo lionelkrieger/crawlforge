@@ -95,7 +95,7 @@
     }
   },
   {
-    "id": "9",
+    "id": "10",
     "ruleKey": "sitemap.redirecting",
     "severity": "warning",
     "category": "indexability",

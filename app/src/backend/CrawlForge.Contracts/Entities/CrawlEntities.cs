@@ -72,6 +72,13 @@ public sealed record UrlRecordDto(
     /// record field: renderBrowser.version.</summary>
     [AdditiveMember]
     public string? RenderBrowserVersion { get; init; }
+
+    /// <summary>Additive (WP-12-A2, D-046): TLS outcome recorded at fetch
+    /// (FS-CRAWL-001 §5.4), stored in url_records.tls_outcome_json (schema v8).
+    /// Null = no TLS facts (plain HTTP / baseline rows). URL-detail wire field:
+    /// tlsOutcome.</summary>
+    [AdditiveMember]
+    public string? TlsOutcomeJson { get; init; }
 }
 
 /// <summary>

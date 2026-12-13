@@ -94,6 +94,16 @@ public static partial class SchemaCatalog
         ConsentStateColumnsLazy.Value;
 
     /// <summary>
+    /// WP-12-A2 (D-046) TLS-outcome column (FS-CRAWL-001 §5.4), applied by
+    /// migration version 8 and merged into the final catalog shape. Separate
+    /// from the version-3/5/6/7 sets so existing databases receive the column
+    /// through the new ledger version; the version-3 FK-rebuild shape
+    /// deliberately excludes it.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>> TlsOutcomeColumnsByTable =>
+        TlsOutcomeColumnsLazy.Value;
+
+    /// <summary>
     /// All 40 logical schema objects in their final shape: baseline tables with
     /// additive columns merged, followed by the additive tables and the
     /// materialized read model.
@@ -133,6 +143,7 @@ public static partial class SchemaCatalog
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> CaptureModeColumnsLazy = new(BuildCaptureModeColumns);
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> RenderBrowserColumnsLazy = new(BuildRenderBrowserColumns);
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> ConsentStateColumnsLazy = new(BuildConsentStateColumns);
+    private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> TlsOutcomeColumnsLazy = new(BuildTlsOutcomeColumns);
     private static readonly Lazy<IReadOnlyList<TableDefinition>> AllTablesLazy = new(BuildAllTables);
     private static readonly Lazy<IReadOnlyList<TableDefinition>> AdditiveVersionTablesLazy = new(BuildAdditiveVersionTables);
     private static readonly Lazy<IReadOnlyList<MigrationDefinition>> MigrationsLazy = new(BuildMigrations);
@@ -212,6 +223,11 @@ public static partial class SchemaCatalog
             if (ConsentStateColumnsByTable.TryGetValue(baseline.Name, out var consentColumns))
             {
                 merged = merged with { Columns = [.. merged.Columns, .. consentColumns] };
+            }
+
+            if (TlsOutcomeColumnsByTable.TryGetValue(baseline.Name, out var tlsColumns))
+            {
+                merged = merged with { Columns = [.. merged.Columns, .. tlsColumns] };
             }
 
             if (AdditiveForeignKeysByTable.TryGetValue(baseline.Name, out var additiveKeys))

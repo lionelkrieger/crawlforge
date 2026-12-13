@@ -120,6 +120,22 @@ public static partial class SchemaCatalog
             }
         }
 
+        // Version 8 — WP-12-A2 (D-046) TLS-outcome column:
+        // url_records.tls_outcome_json (FS-CRAWL-001 §5.4 "Recorded per
+        // response: … and TLS outcome"). A NEW version because versions 1-7
+        // are already recorded in existing ledgers; fresh databases apply it
+        // after version 7. Nullable — null = no TLS facts (plain HTTP /
+        // baseline rows). The version-3 foreign-key rebuild continues to use
+        // AdditiveVersionTables, which excludes this column (WP-10-A1 lesson).
+        var tlsOutcomeOperations = new List<MigrationOperation>();
+        foreach (var (tableName, columns) in TlsOutcomeColumnsByTable)
+        {
+            foreach (var column in columns)
+            {
+                tlsOutcomeOperations.Add(new AddColumnOperation(tableName, column));
+            }
+        }
+
         return
         [
             new MigrationDefinition(1, "baseline-schema", baselineOperations),
@@ -129,6 +145,7 @@ public static partial class SchemaCatalog
             new MigrationDefinition(5, "capture-mode-columns", captureModeOperations),
             new MigrationDefinition(6, "render-browser-columns", renderBrowserOperations),
             new MigrationDefinition(7, "consent-state-columns", consentStateOperations),
+            new MigrationDefinition(8, "tls-outcome-columns", tlsOutcomeOperations),
         ];
     }
 }

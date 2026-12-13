@@ -70,6 +70,7 @@ public sealed class HttpFetcher : IHttpFetcher, IDisposable
     private readonly IFetchHook? _fetchHook;
     private readonly Func<CancellationToken, Task<HttpClient>>? _httpClientFactory;
     private readonly IWafChallengeEvaluator? _wafChallengeEvaluator;
+    private readonly TlsOutcomeRecorder? _tlsOutcomeRecorder;
     private readonly SemaphoreSlim _proxyGate = new(1, 1);
     private HttpClient? _proxiedClient;
     private HttpClient? _factoryClient;
@@ -110,6 +111,12 @@ public sealed class HttpFetcher : IHttpFetcher, IDisposable
     /// engine must then stop recording its own sample. Null keeps the baseline
     /// IsChallenge:false sample.
     /// </param>
+    /// <param name="tlsOutcomeRecorder">
+    /// Optional TLS outcome store (WP-12-A2/D-046) fed by a capture transport
+    /// (<see cref="CrawlTargetTransportFactory.CreateWithTlsCapture"/>). When
+    /// supplied, the result carries the final hop's TLS outcome JSON (§5.4);
+    /// null keeps <c>TlsOutcomeJson</c> null (baseline behaviour).
+    /// </param>
     /// <exception cref="ArgumentNullException">Options or client is null.</exception>
     /// <exception cref="ArgumentException">A signing secret is supplied without a handler.</exception>
     public HttpFetcher(
@@ -123,7 +130,8 @@ public sealed class HttpFetcher : IHttpFetcher, IDisposable
         ProxyOptions? proxyOptions = null,
         IFetchHook? fetchHook = null,
         Func<CancellationToken, Task<HttpClient>>? httpClientFactory = null,
-        IWafChallengeEvaluator? wafChallengeEvaluator = null)
+        IWafChallengeEvaluator? wafChallengeEvaluator = null,
+        TlsOutcomeRecorder? tlsOutcomeRecorder = null)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
@@ -141,6 +149,7 @@ public sealed class HttpFetcher : IHttpFetcher, IDisposable
         _fetchHook = fetchHook;
         _httpClientFactory = httpClientFactory;
         _wafChallengeEvaluator = wafChallengeEvaluator;
+        _tlsOutcomeRecorder = tlsOutcomeRecorder;
 
         // Per-hop linked cancellation controls timeouts, not the client clock.
         _httpClient.Timeout = Timeout.InfiniteTimeSpan;
@@ -334,7 +343,10 @@ public sealed class HttpFetcher : IHttpFetcher, IDisposable
 
             byte[] body = await ReadBodyGuardedAsync(response, method, cancellationToken).ConfigureAwait(false);
             IReadOnlyDictionary<string, string> headers = FlattenHeaders(response);
-            return new HttpFetchResult(currentUrl, statusCode, headers, body, ttfb, totalStopwatch.Elapsed);
+            return new HttpFetchResult(currentUrl, statusCode, headers, body, ttfb, totalStopwatch.Elapsed)
+            {
+                TlsOutcomeJson = _tlsOutcomeRecorder?.GetOutcomeJson(currentUrl)
+            };
         }
     }
 

@@ -268,6 +268,27 @@ export interface LinkListQuery extends ListQuery {
 }
 
 /**
+ * TLS outcome recorded at fetch (additive WP-12-A2, D-046; FS-CRAWL-001 §5.4
+ * "Recorded per response: … and TLS outcome"). Mirrors the backend
+ * TlsOutcomeWire projected from url_records.tls_outcome_json. Null/absent for
+ * plain-HTTP or baseline rows. Certificate-status tokens match the security
+ * family vocabulary: valid / invalid / expired / self-signed / unknown.
+ */
+export interface TlsOutcome {
+  readonly scheme: string;
+  /** Negotiated protocol (e.g. 'Tls12', 'Tls13'); null on handshake failure. */
+  readonly tlsVersion?: string | null;
+  readonly certificateStatus: string;
+  readonly certificateSubject?: string | null;
+  readonly certificateIssuer?: string | null;
+  /** Leaf certificate expiry, UTC round-trip timestamp. */
+  readonly certificateNotAfter?: IsoTimestamp | null;
+  readonly handshakeSucceeded: boolean;
+  /** Handshake error message; null on success. */
+  readonly failure?: string | null;
+}
+
+/**
  * GET /api/audits/{id}/urls/{urlId} — full record, element inventory,
  * findings, inbound/outbound links, redirect chain, plus additive detail:
  * WAF detection, scope diagnostics, top n-grams, serp_metrics,
@@ -292,6 +313,9 @@ export interface UrlDetail extends UrlRecordSummary {
   readonly headerConflicts?: readonly HeaderConflictDetail[];
   /** Additive: semantic relations from local embeddings. */
   readonly semanticRelations?: readonly SemanticRelation[];
+  /** Additive (WP-12-A2, D-046): TLS outcome recorded at fetch (§5.4);
+   * null/absent = no TLS facts (plain HTTP / baseline rows). */
+  readonly tlsOutcome?: TlsOutcome | null;
 }
 
 /**

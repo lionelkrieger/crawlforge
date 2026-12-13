@@ -433,4 +433,25 @@ public static partial class SchemaCatalog
                 Col("consent_states_json", LogicalType.Json, nullable: true),
             ],
         };
+
+    /// <summary>
+    /// WP-12-A2 (D-046) TLS-outcome column, applied by migration version 8.
+    /// FS-CRAWL-001 §5.4: the TLS outcome is recorded per response and permanent
+    /// TLS failures are stored with the URL record. The facts ride a NEW nullable
+    /// JSON column on url_records (timing_json is timing-specific and must not be
+    /// repurposed). Kept SEPARATE from the version-3/5/6/7 sets: existing databases
+    /// already have those ledger versions recorded, so the new column must ride a
+    /// NEW version; a fresh database applies version 8 after version 7.
+    /// <see cref="BuildAdditiveVersionTables"/> still describes only the version-3
+    /// shape used by the embedded foreign-key table rebuild. Nullable — null = no
+    /// TLS facts (plain HTTP / baseline rows).
+    /// </summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>> BuildTlsOutcomeColumns() =>
+        new Dictionary<string, IReadOnlyList<ColumnDefinition>>(StringComparer.Ordinal)
+        {
+            ["url_records"] =
+            [
+                Col("tls_outcome_json", LogicalType.Json, nullable: true),
+            ],
+        };
 }

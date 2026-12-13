@@ -1,9 +1,9 @@
 {
   "scheduleDefinitionId": "1",
-  "auditId": "16",
+  "auditId": "19",
   "triggerType": "manual",
   "outcome": "success",
-  "startedAt": "2026-12-12T18:44:33.8057562\u002B00:00",
-  "finishedAt": "2026-12-12T18:44:35.0084273\u002B00:00",
+  "startedAt": "2026-12-13T16:21:35.9582849\u002B00:00",
+  "finishedAt": "2026-12-13T16:21:37.2581464\u002B00:00",
   "completionActions": []
 }

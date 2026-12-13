@@ -289,4 +289,36 @@ public static class FindingRuleKeys
     /// (FS-CRAWL-001 §4.4.1). Registration in the in-memory rule catalogue is a
     /// wiring step, not a schema change.</summary>
     public const string IndexabilityRobotsUnreachable = "indexability.robots-unreachable";
+
+    // ── WP-12-A2 (D-046): security & protocol family (FS-CRAWL-001 §7.4) ──────
+    // Promoted verbatim from the WP-12-03 builder-local SecurityRuleKeys
+    // (Audit/Security); the spellings are frozen by AuditScoreWireConformanceTests
+    // consumption. WP-12-03's reopen switches SecurityRuleKeys to delegate here.
+
+    /// <summary>A page is served over insecure HTTP (CAP-D2-111).</summary>
+    public const string SecurityHttpsUsage = "security.https";
+
+    /// <summary>Certificate validity could not be established or is invalid
+    /// (CAP-D2-112).</summary>
+    public const string SecurityCertificateValidity = "security.certificate";
+
+    /// <summary>Missing or weak HTTP security headers (CAP-D2-113).</summary>
+    public const string SecurityHeaders = "security.headers";
+
+    /// <summary>An HTTPS-served page references an insecure resource (CAP-D2-114).</summary>
+    public const string SecurityMixedContent = "security.mixed-content";
+
+    /// <summary>A cookie was set without the Secure, HttpOnly or SameSite
+    /// attribute (CAP-D2-115).</summary>
+    public const string SecurityCookieAttributes = "security.cookie-attributes";
+
+    /// <summary>An insecure external resource is referenced (CAP-D2-116).</summary>
+    public const string SecurityInsecureResource = "security.insecure-resource";
+
+    /// <summary>Server/framework version disclosure or a directory listing /
+    /// verbose error page (CAP-D2-117).</summary>
+    public const string SecurityInformationDisclosure = "security.disclosure";
+
+    /// <summary>Weak TLS configuration (CAP-D2-118).</summary>
+    public const string SecurityTlsConfiguration = "security.tls";
 }

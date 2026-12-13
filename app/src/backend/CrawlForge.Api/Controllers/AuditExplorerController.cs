@@ -264,7 +264,9 @@ public sealed class AuditExplorerController : ApiControllerBase
         {
             // WP-10-A2 (D-023): rendered-browser identity (§5.6.3). Kept as a
             // trailing init member so every positional argument keeps its ordinal.
-            RenderBrowser = AuditWireMapper.ToRenderBrowserWire(url.RenderBrowserProduct, url.RenderBrowserVersion)
+            RenderBrowser = AuditWireMapper.ToRenderBrowserWire(url.RenderBrowserProduct, url.RenderBrowserVersion),
+            // WP-12-A2 (D-046): TLS outcome recorded at fetch (§5.4).
+            TlsOutcome = AuditWireMapper.ToTlsOutcomeWire(url.TlsOutcomeJson)
         };
 
         return OkEnvelope(detail);

@@ -101,6 +101,9 @@ public class AdditivePolicyTests
         Assert.NotNull(typeof(AuditDto).GetProperty(nameof(AuditDto.RenderBrowserVersion)));
         Assert.NotNull(typeof(UrlRecordDto).GetProperty(nameof(UrlRecordDto.RenderBrowserProduct)));
         Assert.NotNull(typeof(UrlRecordDto).GetProperty(nameof(UrlRecordDto.RenderBrowserVersion)));
+        // WP-12-A2 (D-046): TLS outcome facts (§5.4) on the fetch result and URL record.
+        Assert.NotNull(typeof(Crawl.HttpFetchResult).GetProperty(nameof(Crawl.HttpFetchResult.TlsOutcomeJson)));
+        Assert.NotNull(typeof(UrlRecordDto).GetProperty(nameof(UrlRecordDto.TlsOutcomeJson)));
     }
 
     [Fact]
@@ -147,6 +150,7 @@ public class AdditivePolicyTests
         Assert.Null(baseline.CaptureSource);
         Assert.Null(baseline.RenderBrowserProduct);
         Assert.Null(baseline.RenderBrowserVersion);
+        Assert.Null(baseline.TlsOutcomeJson);
 
         LinkEdgeDto edge = new(1, 1, 1, "https://example.test/", null, null, Enums.LinkRelationFlags.None, true);
         Assert.Null(edge.DomZone);
@@ -314,6 +318,48 @@ public class AdditivePolicyTests
         Assert.Equal("141.0.7390.54", renderedUrl.RenderBrowserVersion);
         Assert.Equal(Enums.CaptureSource.Rendered, renderedUrl.CaptureSource);
         Assert.Equal(baselineUrl.CanonicalUrl, renderedUrl.CanonicalUrl);
+    }
+
+    [Fact]
+    public void TlsOutcomeExtendsFetchAndUrlRecordsWithoutMutatingParents()
+    {
+        // WP-12-A2 (D-046): FS-CRAWL-001 §5.4 TLS-outcome recording. The fetch
+        // result keeps its six positional members; the outcome rides a nullable
+        // init-only JSON member, and the URL record carries it to persistence.
+        Crawl.HttpFetchResult baselineFetch = new(
+            "https://example.test/", 200, new Dictionary<string, string>(),
+            ReadOnlyMemory<byte>.Empty, TimeSpan.Zero, TimeSpan.Zero);
+        Assert.Null(baselineFetch.TlsOutcomeJson);
+
+        const string outcomeJson = """{"scheme":"https","tlsVersion":"Tls13","certificateStatus":"valid","handshakeSucceeded":true}""";
+        Crawl.HttpFetchResult observedFetch = baselineFetch with { TlsOutcomeJson = outcomeJson };
+        Assert.Null(baselineFetch.TlsOutcomeJson);
+        Assert.Equal(outcomeJson, observedFetch.TlsOutcomeJson);
+        Assert.Equal(baselineFetch.FinalUrl, observedFetch.FinalUrl);
+        Assert.Equal(baselineFetch.StatusCode, observedFetch.StatusCode);
+
+        UrlRecordDto baselineUrl = NewBaselineUrlRecord();
+        Assert.Null(baselineUrl.TlsOutcomeJson);
+        UrlRecordDto observedUrl = baselineUrl with { TlsOutcomeJson = outcomeJson };
+        Assert.Null(baselineUrl.TlsOutcomeJson);
+        Assert.Equal(outcomeJson, observedUrl.TlsOutcomeJson);
+        Assert.Equal(baselineUrl.CanonicalUrl, observedUrl.CanonicalUrl);
+    }
+
+    [Fact]
+    public void SecurityRuleKeysArePromotedVerbatim()
+    {
+        // WP-12-A2 (D-046): the eight WP-12-03 builder-local security.* keys are
+        // promoted byte for byte (spelling frozen by AuditScoreWireConformanceTests
+        // consumption of security.cookie-attributes).
+        Assert.Equal("security.https", Constants.FindingRuleKeys.SecurityHttpsUsage);
+        Assert.Equal("security.certificate", Constants.FindingRuleKeys.SecurityCertificateValidity);
+        Assert.Equal("security.headers", Constants.FindingRuleKeys.SecurityHeaders);
+        Assert.Equal("security.mixed-content", Constants.FindingRuleKeys.SecurityMixedContent);
+        Assert.Equal("security.cookie-attributes", Constants.FindingRuleKeys.SecurityCookieAttributes);
+        Assert.Equal("security.insecure-resource", Constants.FindingRuleKeys.SecurityInsecureResource);
+        Assert.Equal("security.disclosure", Constants.FindingRuleKeys.SecurityInformationDisclosure);
+        Assert.Equal("security.tls", Constants.FindingRuleKeys.SecurityTlsConfiguration);
     }
 
     [Fact]

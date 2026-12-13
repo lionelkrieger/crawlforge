@@ -48,7 +48,17 @@ public sealed record HttpFetchResult(
     IReadOnlyDictionary<string, string> Headers,
     ReadOnlyMemory<byte> Body,
     TimeSpan Ttfb,
-    TimeSpan TotalDuration);
+    TimeSpan TotalDuration)
+{
+    /// <summary>Additive (WP-12-A2, D-046): TLS outcome of the final hop
+    /// (FS-CRAWL-001 §5.4 "Recorded per response: … and TLS outcome") as a
+    /// camelCase JSON document — scheme, tlsVersion, certificateStatus,
+    /// certificateSubject, certificateIssuer, certificateNotAfter,
+    /// handshakeSucceeded, failure. Null = no TLS facts (plain HTTP or a
+    /// transport without TLS capture). Wire field: tlsOutcome.</summary>
+    [AdditiveMember]
+    public string? TlsOutcomeJson { get; init; }
+}
 
 /// <summary>
 /// Records redirect hop chains per URL (FS-CRAWL-001 §5.4) for the URL detail

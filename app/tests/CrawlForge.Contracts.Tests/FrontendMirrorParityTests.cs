@@ -350,6 +350,31 @@ public class FrontendMirrorParityTests
         }
     }
 
+    [Fact]
+    public void UrlDetailWireShapeCarriesTheTlsOutcome()
+    {
+        // WP-12-A2 (D-046): the URL-detail mirror gains the additive tlsOutcome
+        // object (§5.4 TLS outcome recorded at fetch); every stored fact is
+        // mirrored and the member is optional (null/absent = no TLS facts).
+        string audits = File.ReadAllText(AuditsTs);
+        Assert.Contains("export interface TlsOutcome {", audits, StringComparison.Ordinal);
+        Assert.Contains("readonly tlsOutcome?: TlsOutcome | null;", audits, StringComparison.Ordinal);
+        foreach (string field in new[]
+        {
+            "readonly scheme: string;",
+            "readonly tlsVersion?: string | null;",
+            "readonly certificateStatus: string;",
+            "readonly certificateSubject?: string | null;",
+            "readonly certificateIssuer?: string | null;",
+            "readonly certificateNotAfter?: IsoTimestamp | null;",
+            "readonly handshakeSucceeded: boolean;",
+            "readonly failure?: string | null;",
+        })
+        {
+            Assert.Contains(field, audits, StringComparison.Ordinal);
+        }
+    }
+
     /// <summary>Extracts the quoted strings of a frozen `export const NAME = [...] as const` array.</summary>
     private static string[] ExtractConstArray(string source, string constName)
     {

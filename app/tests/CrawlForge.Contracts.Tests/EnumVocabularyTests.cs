@@ -458,7 +458,7 @@ public class EnumVocabularyTests
     public void FindingRuleKeysStayUniqueAndKeepTheBaselineVocabulary()
     {
         // Additive-only evolution: baseline keys are frozen, the catalog grows
-        // to 70 keys (30 baseline + 40 amendment) and no value repeats.
+        // to 78 keys (30 baseline + 48 amendment) and no value repeats.
         Assert.Equal("waf-challenge-detected", Constants.FindingRuleKeys.WafChallengeDetected);
         Assert.Equal("waf-block-rate", Constants.FindingRuleKeys.WafBlockRate);
         Assert.Equal("redirect-matrix.pass", Constants.FindingRuleKeys.RedirectMatrixPass);
@@ -469,7 +469,7 @@ public class EnumVocabularyTests
             .Where(f => f.IsLiteral && f.FieldType == typeof(string))
             .Select(f => (string)f.GetRawConstantValue()!)
             .ToArray();
-        Assert.Equal(70, values.Length);
+        Assert.Equal(78, values.Length);
         Assert.Equal(values.Length, values.Distinct(StringComparer.Ordinal).Count());
     }
 
@@ -483,6 +483,22 @@ public class EnumVocabularyTests
         Assert.Equal("redirect.client-side", Constants.FindingRuleKeys.RedirectClientSide);
         Assert.Equal("navigation.postback", Constants.FindingRuleKeys.NavigationPostback);
         Assert.Equal("performance.viewstate-weight", Constants.FindingRuleKeys.PerformanceViewstateWeight);
+    }
+
+    [Fact]
+    public void FindingRuleKeysLockThePhase12SecurityFamilyKeys()
+    {
+        // Amendment WP-12-A2 (D-046): FS-CRAWL-001 §7.4 security & protocol
+        // family, promoted verbatim from the WP-12-03 builder-local
+        // SecurityRuleKeys. Wire strings are locked; existing keys stay frozen.
+        Assert.Equal("security.https", Constants.FindingRuleKeys.SecurityHttpsUsage);
+        Assert.Equal("security.certificate", Constants.FindingRuleKeys.SecurityCertificateValidity);
+        Assert.Equal("security.headers", Constants.FindingRuleKeys.SecurityHeaders);
+        Assert.Equal("security.mixed-content", Constants.FindingRuleKeys.SecurityMixedContent);
+        Assert.Equal("security.cookie-attributes", Constants.FindingRuleKeys.SecurityCookieAttributes);
+        Assert.Equal("security.insecure-resource", Constants.FindingRuleKeys.SecurityInsecureResource);
+        Assert.Equal("security.disclosure", Constants.FindingRuleKeys.SecurityInformationDisclosure);
+        Assert.Equal("security.tls", Constants.FindingRuleKeys.SecurityTlsConfiguration);
     }
 
     [Fact]

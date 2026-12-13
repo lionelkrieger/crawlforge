@@ -171,7 +171,40 @@ public sealed record UrlDetailWire(
     /// existing positional argument keeps its ordinal.
     /// </summary>
     public RenderBrowserWire? RenderBrowser { get; init; }
+
+    /// <summary>
+    /// Additive (WP-12-A2, D-046): TLS outcome recorded at fetch (§5.4);
+    /// null = no TLS facts (plain HTTP / baseline rows). Trailing init member —
+    /// every positional argument keeps its ordinal.
+    /// </summary>
+    public TlsOutcomeWire? TlsOutcome { get; init; }
 }
+
+/// <summary>
+/// Additive (WP-12-A2, D-046): TLS outcome of the URL's fetch (FS-CRAWL-001
+/// §5.4). Mirrors the stored <c>url_records.tls_outcome_json</c> document
+/// produced by the crawler's TLS capture transport; the certificate-status
+/// tokens match the Audit security family vocabulary (valid / invalid /
+/// expired / self-signed / unknown). Consumed by UI-13 (UrlDetailPanel seam,
+/// mounting owned by WP-12-17).
+/// </summary>
+/// <param name="Scheme">URL scheme of the observed endpoint (https).</param>
+/// <param name="TlsVersion">Negotiated protocol (e.g. Tls12, Tls13); null on handshake failure.</param>
+/// <param name="CertificateStatus">Certificate classification token.</param>
+/// <param name="CertificateSubject">Leaf certificate subject, when observed.</param>
+/// <param name="CertificateIssuer">Leaf certificate issuer, when observed.</param>
+/// <param name="CertificateNotAfter">Leaf certificate expiry (UTC round-trip), when observed.</param>
+/// <param name="HandshakeSucceeded">Whether the TLS handshake completed.</param>
+/// <param name="Failure">Handshake error message; null on success.</param>
+public sealed record TlsOutcomeWire(
+    string Scheme,
+    string? TlsVersion,
+    string CertificateStatus,
+    string? CertificateSubject,
+    string? CertificateIssuer,
+    string? CertificateNotAfter,
+    bool HandshakeSucceeded,
+    string? Failure);
 
 /// <summary>
 /// Additive (WP-10-A2, D-023): per-URL stored render artifacts returned by

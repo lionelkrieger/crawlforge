@@ -1,34 +1,34 @@
 {
   "countsByStatus": {
-    "2xx": 132,
+    "2xx": 131,
     "3xx": 2,
-    "1xx": 1,
+    "1xx": 2,
     "4xx": 1
   },
   "countsBySeverity": {
-    "warning": 381,
+    "warning": 379,
     "error": 6,
-    "notice": 886,
-    "pass": 133
+    "notice": 1273,
+    "pass": 132
   },
   "countsByCategory": {
-    "indexability": 277,
+    "indexability": 276,
     "crawl": 1,
     "linking": 2,
-    "accessibility": 262,
-    "content": 457,
-    "structureddata": 267,
-    "analyticstagging": 132,
+    "accessibility": 653,
+    "content": 454,
+    "structureddata": 265,
+    "analyticstagging": 131,
     "performance": 1,
     "images": 5,
     "internationalization": 2
   },
   "crawlHealth": {
     "totalUrls": 136,
-    "fetched": 134,
+    "fetched": 133,
     "errorCount": 1,
     "blockedCount": 0,
-    "averageTtfbMs": 0.535
+    "averageTtfbMs": 0.532
   },
   "waf": null,
   "throttle": {

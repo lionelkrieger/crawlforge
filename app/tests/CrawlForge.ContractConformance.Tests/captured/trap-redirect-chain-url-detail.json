@@ -113,7 +113,7 @@
       }
     },
     {
-      "id": "9",
+      "id": "10",
       "ruleKey": "sitemap.redirecting",
       "severity": "warning",
       "category": "indexability",
@@ -189,5 +189,6 @@
   "serpMetrics": null,
   "headerConflicts": null,
   "semanticRelations": null,
-  "renderBrowser": null
+  "renderBrowser": null,
+  "tlsOutcome": null
 }

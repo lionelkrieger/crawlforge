@@ -2,7 +2,7 @@
   "content": [
     {
       "type": "text",
-      "text": "{\u0022auditId\u0022:1,\u0022status\u0022:\u0022Completed\u0022,\u0022phase\u0022:\u0022Finalizing\u0022,\u0022discovered\u0022:136,\u0022fetched\u0022:134,\u0022analyzed\u0022:132,\u0022queued\u0022:0,\u0022percentComplete\u0022:97.05882352941177}"
+      "text": "{\u0022auditId\u0022:1,\u0022status\u0022:\u0022Completed\u0022,\u0022phase\u0022:\u0022Finalizing\u0022,\u0022discovered\u0022:136,\u0022fetched\u0022:133,\u0022analyzed\u0022:131,\u0022queued\u0022:0,\u0022percentComplete\u0022:96.32352941176471}"
     }
   ],
   "isError": false

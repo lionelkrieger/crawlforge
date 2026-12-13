@@ -80,6 +80,34 @@ internal static class AuditWireMapper
     public static RenderBrowserWire? ToRenderBrowserWire(string? product, string? version) =>
         product is not null && version is not null ? new RenderBrowserWire(product, version) : null;
 
+    /// <summary>
+    /// WP-12-A2 (D-046): projects the stored TLS-outcome JSON document onto the
+    /// additive URL-detail wire member. Null/empty (baseline rows, plain HTTP)
+    /// stays null; a malformed document degrades to null rather than failing
+    /// the whole detail read.
+    /// </summary>
+    public static TlsOutcomeWire? ToTlsOutcomeWire(string? tlsOutcomeJson)
+    {
+        if (string.IsNullOrWhiteSpace(tlsOutcomeJson))
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<TlsOutcomeWire>(tlsOutcomeJson, TlsOutcomeJsonOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static readonly JsonSerializerOptions TlsOutcomeJsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
     public static AuditSummaryWire ToSummary(AuditDto audit) =>
         new(
             audit.Id.ToString(),
