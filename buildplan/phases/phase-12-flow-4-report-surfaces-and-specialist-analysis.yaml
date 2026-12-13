@@ -289,7 +289,15 @@ workpieces:
     # Reset per §10.4; partial files inherited (PerformanceAnalyzerOptions.cs,
     # PerformanceKeys.cs, PerformanceMetricContributions.cs, ResourceWaterfallAnalyzer.cs).
     # Re-dispatched staggered: one LongCat stream at a time (owner instruction).
-    # Successor dispatched 2026-12-13 ~09:50Z; WP-12-03 re-dispatches after 01 closes.
+    # Successor #2 (9dab9b63, ~09:50Z) completed the implementation and all four test
+    # files (incl. both named conformance suites) but was orphaned ~10:21Z by a harness
+    # restart (GUI port changed; no closing message). Lead verification ~11:30Z:
+    # governance analyzer PASS (802 files); Performance filter 29/35 — 6 failures
+    # (waterfall no-artifact fallback, bytes math, isolation diagnostic, unused-code
+    # via rule host, and both conformance suites showing cross-test DB contamination).
+    # Successor #3 (47c9fe29) dispatched ~11:40Z to diagnose/fix (test-vs-implementation
+    # per spec; SQLite stack isolation hypothesis first). WP-12-03 re-dispatches after
+    # 01 closes; WP-12-02 after 03 (one LongCat stream).
     status: "in_progress"
     started_at: "2026-12-13T09:50:00Z"
     parallel_group: "wave-12-V1"
@@ -409,6 +417,14 @@ workpieces:
     # SecurityRuleKeys, SecurityRuleOptions, WafSpecialistSurface; no tests yet).
     # Re-dispatch staggered after WP-12-01 (one LongCat stream at a time, owner instruction).
     # D-046: CAP-D2-112/118 blocked-on-contract; six implementable capabilities in scope.
+    # Lead compile unblock 2026-12-13 ~11:40Z (commits 980f726 + 5bf3d0c): three
+    # mid-edit syntax breaks repaired (surplus brace in EvaluateDocumentDisclosure,
+    # tuple member casing at the certificate finding call, missing Contracts.Common
+    # using for ListQuery) and all inherited sources checkpointed so the tree builds.
+    # NOTE for successor: inherited code contains certificate/TLS evaluators written
+    # BEFORE D-046 — reconcile with the ruling (blocked-on-contract; no invented
+    # findings; dormant or removed with a record). Successor #1 (2bf16b8b, ~11:05Z)
+    # died ~11:23Z with zero output; re-dispatch after WP-12-01 closes (stagger).
     status: "pending"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-03"   # D-045: longcat / LongCat-2.5-Preview
@@ -1267,6 +1283,22 @@ workpieces:
   - workpiece_id: "WP-12-19"
     title: "Robots Resilience — Status Mapping, Unreachable Policy, Duplicate Groups, Last-Good & Sitemap Fallback; Governance Unreachable Verdict"
     phase_id: "phase-12"
+    # 2026-12-13 ~10:00Z: first Savant builder (4bf83346) ended its turn without a
+    # closing report, work incomplete (crawler side + Geo producer + 3/5 conformance
+    # suites landed; harness evaluators, 2 suites, Geo tests, handoff outstanding).
+    # Successor #1 (b797b060) fixed both compile breaks (RobotsResolution.cs, UrlFact
+    # arity — lead-verified) then failed ~10:12Z without a closing message.
+    # Successor #2 dispatched ~10:25Z on subq-savant-1.4 (lean packet, priority-ordered
+    # scope; §10.4 inheritance). Lead pre-review: crawler side + Geo spec-faithful;
+    # minor findings carried in the packet (unused MaxRetryDelay, legacy-path wiring
+    # note, AIMD-on-retries confirmation).
+    # Successor #2 (2144d6f1) was orphaned by the harness restart (~10:25-11:00Z)
+    # with zero output. Successor #3 (95a53aef) dispatched ~11:05Z; session moved to
+    # full file access ~11:25Z (owner). Progress: both missing conformance suites
+    # landed 11:09Z (GovernanceUnreachableVerdict, SitemapFallback), RobotsCache
+    # MaxRetryDelay fix 11:21Z, harness evaluators + self-tests in progress
+    # 11:25-11:27Z (verdicts.py, fixture.py, run_fixture_acceptance.py, synthetic.py,
+    # test_verdict_logic.py, new test_robots_resilience_verdicts.py).
     status: "in_progress"
     started_at: "2026-12-13T09:09:00Z"
     parallel_group: "wave-12-V1"
