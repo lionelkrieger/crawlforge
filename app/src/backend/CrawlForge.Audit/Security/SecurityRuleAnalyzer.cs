@@ -32,6 +32,22 @@ namespace CrawlForge.Audit.Security;
 /// are invoked by the engine's analyze phase with the per-audit jar
 /// observations and the fetch-layer TLS facts respectively.
 /// </para>
+/// <para>
+/// <b>D-046 (2026-12-13, owner ruling).</b> CAP-D2-112 (certificate validity)
+/// and CAP-D2-118 (basic TLS configuration) are BLOCKED-ON-CONTRACT: the TLS
+/// outcome facts FS-CRAWL-001 §5.4 requires have no contract member or schema
+/// carrier yet. This family therefore ships the six implementable
+/// capabilities; <see cref="AnalyzeTransport"/>,
+/// <see cref="EvaluateCertificate"/> and <see cref="EvaluateTls"/> are retained
+/// but dormant behind <see cref="SecurityRuleOptions.CertificateValidity"/>
+/// / <see cref="SecurityRuleOptions.TlsConfiguration"/>, which default to
+/// <c>false</c>. The per-URL pass never emits a certificate/TLS key — the
+/// inherited "certificate not measurable" notice was removed with the ruling
+/// because it invented a certificate verdict from the page context. WP-12-A2
+/// lands <c>HttpFetchResult.TlsOutcomeJson</c> +
+/// <c>url_records.tls_outcome_json</c> (migration v8) and this workpiece is
+/// reopened for the two fact-driven checks.
+/// </para>
 /// </remarks>
 public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
 {
@@ -83,10 +99,20 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
             return Task.FromResult<IReadOnlyList<FindingDraft>>([]);
         }
 
-        var pageUrl = ResolvePageUrl(context);
+        var pageUrl = ResolveServedUrl(context);
         var scheme = SchemeOf(pageUrl);
         var findings = new List<FindingDraft>();
 
+        // CAP-D2-111 — HTTPS usage (FS-CRAWL-001 §7.4 Security & protocol row:
+        // "non-HTTPS pages; insecure form actions; absent HTTP-to-HTTPS
+        // redirection"). The served scheme comes from the stored fetch outcome
+        // (url_records.timing_json.finalUrl) rather than the source URL, so a
+        // page whose HTTP source was 30x-redirected to HTTPS is judged on how it
+        // was actually served. The absent-redirect half is a site-wide
+        // aggregation pass (§7.6) owned by <see cref="SecuritySiteAnalyzer"/>:
+        // a redirect is a property of the host, not of one page, and a per-URL
+        // "no redirect" finding would be indistinguishable from the
+        // non-HTTPS-page finding below.
         if (_options.HttpsUsage && scheme is not null && !string.Equals(scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
         {
             findings.Add(Finding(
@@ -131,29 +157,27 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
                 findings.AddRange(EvaluateInsecureExternalResources(context.Url.Id, pageUrl, resolved));
             }
 
+            // "Insecure form actions" is a row item of its own (§7.4), distinct
+            // from mixed content: a form on an HTTPS page that submits to
+            // http:// is an active downgrade of the submission itself. Form
+            // actions are therefore excluded from the mixed-content sweep and
+            // reported here, once per resolved action.
+            if (_options.HttpsUsage && string.Equals(scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            {
+                findings.AddRange(EvaluateInsecureFormActions(context.Url.Id, pageUrl, resolved));
+            }
+
             if (_options.InformationDisclosure)
             {
                 findings.AddRange(EvaluateDocumentDisclosure(context.Url.Id, document, context.Url.FinalStatusCode));
             }
         }
 
-        if (_options.CertificateValidity
-            && string.Equals(scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
-            && context.Url.StatusClass == CrawlStatusClass.FetchError)
-        {
-            findings.Add(Finding(
-                SecurityRuleKeys.CertificateValidity,
-                FindingSeverity.Notice,
-                context.Url.Id,
-                new
-                {
-                    check = "certificate-validity",
-                    measurement = "not-recorded",
-                    url = pageUrl,
-                    statusClass = context.Url.StatusClass.ToString(),
-                    reason = "The HTTPS fetch failed and no TLS outcome was recorded with the URL record (FS-CRAWL-001 §5.4); the certificate status is not measurable from the captured surface.",
-                }));
-        }
+        // D-046: the inherited per-URL certificate-validity notice (emitted when
+        // an HTTPS fetch failed) was REMOVED with the ruling — it reported a
+        // certificate verdict ("not-recorded") that no contract member or schema
+        // carrier can support. Certificate/TLS findings exist only behind
+        // AnalyzeTransport and only from real TLS facts.
 
         return Task.FromResult<IReadOnlyList<FindingDraft>>(findings);
     }
@@ -266,6 +290,13 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
     /// (CAP-D2-118) from transport observations. When no observation exists for
     /// the page the checks are silent — they never invent a verdict.
     /// </summary>
+    /// <remarks>
+    /// <b>D-046 dormancy.</b> Both options default to <c>false</c> and there is
+    /// no fact source in a real audit yet (see
+    /// <see cref="SecurityRuleOptions.CertificateValidity"/>). WP-12-17 must not
+    /// call this method until the WP-12-A2 reopen lands the TLS fact carrier; the
+    /// call site is the reopen's, not the V1 wiring's.
+    /// </remarks>
     /// <param name="urlId">URL record the observations belong to.</param>
     /// <param name="facts">Transport/TLS observations from the fetch layer.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -322,6 +353,8 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
 
     private (FindingSeverity Severity, object Evidence)? EvaluateCertificate(SecurityTransportFact fact, DateTimeOffset now)
     {
+        // D-046: armed, not deleted. Reached only when the reopen supplies real
+        // TLS facts and turns SecurityRuleOptions.CertificateValidity on.
         if (fact.CertificateStatus is CertificateStatus.Invalid or CertificateStatus.SelfSigned)
         {
             return (FindingSeverity.Error, new
@@ -397,6 +430,8 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
 
     private IEnumerable<FindingDraft> EvaluateTls(SecurityTransportFact fact, long urlId)
     {
+        // D-046: armed, not deleted. Requires SecurityRuleOptions.TlsConfiguration
+        // (default false) and a real TLS version fact from WP-12-A2.
         if (string.IsNullOrWhiteSpace(fact.TlsVersion))
         {
             yield break;
@@ -448,11 +483,20 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
                         missing.Add(requirement.Name);
                     }
                 }
+                else if (string.Equals(requirement.Name, "x-frame-options", StringComparison.OrdinalIgnoreCase))
+                {
+                    // The clickjacking requirement is also satisfied by a CSP
+                    // frame-ancestors directive (SecurityRuleOptions baseline).
+                    var csp = TryGetHeader(headers, "content-security-policy", out var policy) ? policy : null;
+                    if (csp is null || !csp.Contains("frame-ancestors", StringComparison.OrdinalIgnoreCase))
+                    {
+                        missing.Add(requirement.Name);
+                    }
+                }
                 else
                 {
                     missing.Add(requirement.Name);
                 }
-
                 continue;
             }
 
@@ -514,6 +558,13 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
 
         foreach (var resource in resources)
         {
+            // Form actions are reported by the dedicated insecure-form-action
+            // check (§7.4 row item), not as mixed content.
+            if (resource.Reference.Kind == SecurityResourceKind.FormAction)
+            {
+                continue;
+            }
+
             if (!string.Equals(resource.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
@@ -555,6 +606,11 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
 
         foreach (var resource in resources)
         {
+            if (resource.Reference.Kind == SecurityResourceKind.FormAction)
+            {
+                continue;
+            }
+
             if (!string.Equals(resource.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
@@ -586,6 +642,52 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
                     scheme = resource.Scheme,
                     kind = resource.Reference.Kind.ToString().ToLowerInvariant(),
                     recommendation = "Upgrade the external reference to HTTPS.",
+                });
+        }
+    }
+
+    /// <summary>
+    /// CAP-D2-111 "insecure form actions" (§7.4): an HTTPS-served page whose
+    /// <c>&lt;form action&gt;</c> resolves to <c>http://</c> downgrades the
+    /// submission itself. One finding per distinct resolved action.
+    /// </summary>
+    private IEnumerable<FindingDraft> EvaluateInsecureFormActions(
+        long urlId,
+        string pageUrl,
+        IReadOnlyList<ResolvedResource> resources)
+    {
+        var reported = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var resource in resources)
+        {
+            if (resource.Reference.Kind != SecurityResourceKind.FormAction)
+            {
+                continue;
+            }
+
+            if (!string.Equals(resource.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (!reported.Add(resource.ResolvedUrl))
+            {
+                continue;
+            }
+
+            yield return Finding(
+                SecurityRuleKeys.HttpsUsage,
+                FindingSeverity.Error,
+                urlId,
+                new
+                {
+                    check = "insecure-form-action",
+                    tag = resource.Reference.Tag,
+                    attribute = resource.Reference.Attribute,
+                    rawValue = resource.Reference.RawValue,
+                    resolvedUrl = resource.ResolvedUrl,
+                    pageScheme = SchemeOf(pageUrl),
+                    recommendation = "Submit the form to an HTTPS endpoint.",
                 });
         }
     }
@@ -700,8 +802,26 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
         return results;
     }
 
-    private static string ResolvePageUrl(PageAuditContext context)
+    /// <summary>
+    /// Resolves the URL the page was actually SERVED from, which is not
+    /// necessarily <see cref="Contracts.Entities.UrlRecordDto.CanonicalUrl"/> (the
+    /// frontier source URL): an <c>http://</c> source 30x-redirected to HTTPS is
+    /// served over HTTPS. The audit reconstructs
+    /// <see cref="Contracts.Crawl.HttpFetchResult.FinalUrl"/> from the canonical
+    /// URL, so the authoritative stored fact is the fetch outcome recorded in
+    /// <c>url_records.timing_json.finalUrl</c> (written by the execution engine,
+    /// §5.4). Falls back to the fetch result, then the canonical URL, then the
+    /// parsed document URL — every fallback is an absolute URL or the canonical
+    /// string, so scheme resolution stays total.
+    /// </summary>
+    private static string ResolveServedUrl(PageAuditContext context)
     {
+        var finalUrl = FinalUrlFromTiming(context.Url.TimingJson);
+        if (finalUrl is not null)
+        {
+            return finalUrl;
+        }
+
         if (context.Fetch is { } fetch && Uri.TryCreate(fetch.FinalUrl, UriKind.Absolute, out _))
         {
             return fetch.FinalUrl;
@@ -713,6 +833,38 @@ public sealed class SecurityRuleAnalyzer : IAuditRuleAnalyzer
         }
 
         return context.Document?.Url ?? context.Url.CanonicalUrl;
+    }
+
+    /// <summary>
+    /// Reads the final (post-redirect) URL recorded in the URL record's timing
+    /// payload. Tolerant: a missing, non-object or unparseable payload yields
+    /// null so the caller falls back.
+    /// </summary>
+    private static string? FinalUrlFromTiming(string? timingJson)
+    {
+        if (string.IsNullOrWhiteSpace(timingJson))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(timingJson);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("finalUrl", out var element)
+                || element.ValueKind != JsonValueKind.String)
+            {
+                return null;
+            }
+
+            var value = element.GetString();
+            return Uri.TryCreate(value, UriKind.Absolute, out _) ? value : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     private static string? SchemeOf(string url) =>

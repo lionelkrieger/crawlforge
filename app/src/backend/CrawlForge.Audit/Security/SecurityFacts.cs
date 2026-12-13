@@ -55,11 +55,26 @@ public enum CertificateStatus
 /// Transport-level TLS/certificate observation for CAP-D2-112 and CAP-D2-118.
 /// </summary>
 /// <remarks>
-/// The locked <c>HttpFetchResult</c>/<c>UrlRecordDto</c> carry no TLS outcome
-/// member (FS-CRAWL-001 §5.4 requires one: "Recorded per response: … and TLS
+/// <para>
+/// <b>D-046 (2026-12-13) — BLOCKED-ON-CONTRACT.</b> The locked
+/// <c>HttpFetchResult</c>/<c>UrlRecordDto</c> carry no TLS outcome member
+/// (FS-CRAWL-001 §5.4 requires one: "Recorded per response: … and TLS
 /// outcome"). This fact is the family's consumption surface; until an additive
-/// contract member lands (WP-12-A2) the engine supplies no facts and the checks
-/// report only what the page context proves. See the WP-12-03 handoff.
+/// contract member lands (WP-12-A2) the engine supplies no facts, the two
+/// options stay <c>false</c>, and the evaluators are dormant — no certificate or
+/// TLS finding can be produced from the page context.
+/// </para>
+/// <para>
+/// Blocker evidence for the handoff: architecture
+/// <c>03-crawl-engine\02-frontier-fetching-and-waf.md</c> §5.4 mandates
+/// TLS-outcome recording; <c>HttpFetchResult</c> (Contracts\Crawl\
+/// FetchingContracts.cs) has no TLS member and <c>url_records</c> has no JSON
+/// carrier. Proposed minimal additive shape:
+/// <c>HttpFetchResult.TlsOutcomeJson</c> (string?) and
+/// <c>url_records.tls_outcome_json</c> (migration v8, nullable), carried to the
+/// URL-detail wire as <c>UrlRecordDto.TlsOutcomeJson</c>; producer note —
+/// <c>HttpClientHandler</c> → <c>SocketsHttpHandler</c> TLS capture.
+/// </para>
 /// </remarks>
 public sealed record SecurityTransportFact(
     string Url,

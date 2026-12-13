@@ -15,6 +15,13 @@ namespace CrawlForge.Audit.Security;
 /// shape, but Audit is outside its owned_paths"). <c>security.cookie-attributes</c>
 /// is already consumed by the scoring wire-conformance test
 /// (<c>AuditScoreWireConformanceTests</c>), so its spelling is fixed.
+/// <para>
+/// <b>D-046 (2026-12-13):</b> <see cref="CertificateValidity"/> and
+/// <see cref="TlsConfiguration"/> are retained in the vocabulary (the workbook's
+/// contract_tests payload names them) but their evaluators are dormant behind
+/// options that default to <c>false</c>; they are armed by the WP-12-A2 reopen.
+/// No other key may be added or repurposed without an additive amendment.
+/// </para>
 /// </remarks>
 public static class SecurityRuleKeys
 {
