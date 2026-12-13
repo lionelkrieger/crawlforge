@@ -36,11 +36,18 @@ max_parallel_agents: 8
 # models are overflow and escalation only. Bake-off: Savant vs LongCat with the D-042
 # recording fields per workpiece. assigned_agent below records the cf-wp-12-xx builder
 # identity per workpiece (model routing in this comment and AGENT-INSTRUCTIONS §10.5).
+# D-046 (2026-12-13): WP-12-03's CAP-D2-112/118 are blocked-on-contract (no TLS
+# member/carrier for the FS-CRAWL-001 §5.4 TLS outcome). Serialized amendment
+# WP-12-A2 (wave-12-V1A, migration v8 — no fast track) runs after the V1 builds
+# close; WP-12-03 is then reopened for the two TLS rule checks; WP-12-17 waits
+# on both. No hold on the running V1 builders (owner ruling).
 parallel_waves:
   - wave_id: "wave-12-V0"
     workpiece_ids: ["WP-12-A1"]
   - wave_id: "wave-12-V1"
     workpiece_ids: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20"]
+  - wave_id: "wave-12-V1A"
+    workpiece_ids: ["WP-12-A2"]
   - wave_id: "wave-12-V1W"
     workpiece_ids: ["WP-12-17"]
   - wave_id: "wave-12-V2"
@@ -76,6 +83,17 @@ seam_owners:
     crawler_capture: "n/a"            # Crawler/Politeness and Crawler/Sitemaps are exclusive owned_paths of WP-12-19, not shared seams
     surfaces_project: "WP-12-20"
     surfaces_url_detail_panel: "n/a"
+  wave-12-V1A:
+    host_execution: "n/a"
+    host_composition: "n/a"
+    audit_pipeline: "n/a"
+    frontend_shell: "n/a"
+    contracts: "WP-12-A2"
+    data_migrations: "WP-12-A2"      # migration v8 (D-046): serialized amendment, no fast track
+    crawler_rendering: "n/a"
+    crawler_capture: "n/a"           # Crawler/Fetching is an exclusive owned_path of WP-12-A2, not a shared seam
+    surfaces_project: "n/a"
+    surfaces_url_detail_panel: "n/a" # UI-13 TLS display mounting runs in WP-12-17
   wave-12-V1W:
     host_execution: "WP-12-17"
     host_composition: "WP-12-17"
@@ -156,6 +174,9 @@ orchestrator_gates:
     # the V2 roster. The report is an owner report, not a command.
     wave-12-V0:
       # D-025(c) fast track: light gate + ContractConformance only (additive, no migration).
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
+    wave-12-V1A:
+      # D-046 serialized amendment (migration v8): light gate + ContractConformance.
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
     wave-12-V1W:
       - "dotnet run --project E:\\Crawlforge\\app\\tools\\governance-analyzer -- --root E:\\Crawlforge\\app\\src --inventory E:\\Crawlforge\\app\\CODEMAP.generated.md"
@@ -416,6 +437,66 @@ workpieces:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Audit.Tests --filter FullyQualifiedName~Security"
     done_when: "Phase-gate fixture run with --tls: mixed-content passes (insecure image on /pages/mixed-content.html reported); security header findings present for fixture pages; UI walk: security findings appear in the UI-12 issue explorer and UI-13 URL detail for fixture pages. The UI-16 WAF specialist surface walk is proven at the wave-12-V2W gate by WP-12-18 (component built by WP-12-08)."
     acceptance_criteria_refs: [35, 49]
+
+  # D-046 (2026-12-13, owner ruling): CAP-D2-112/118 blocked-on-contract — TLS
+  # outcome facts have no contract member or schema carrier (FS-CRAWL-001 §5.4).
+  # WP-12-03 delivers its six implementable capabilities now; the serialized
+  # WP-12-A2 amendment below (wave-12-V1A, after the V1 builds close) adds the
+  # TLS facts pipeline, then WP-12-03 is reopened for the two fact-driven rule
+  # checks before the V1W slice gate. Cookie-jar layering ruled: dependency-free
+  # CookieSecurityFact in Audit/Security; the engine-side adapter from
+  # AuditCookieJar.SecurityObservations is a WP-12-17 wiring handoff (no
+  # Audit→Crawler project reference).
+  - workpiece_id: "WP-12-A2"
+    title: "TLS Outcome Contract Amendment — Fetch Capture, url_records Migration v8, Wire Exposure"
+    phase_id: "phase-12"
+    status: "pending"
+    parallel_group: "wave-12-V1A"
+    assigned_agent: "lead"   # orchestrator-tier serialized amendment (§10.5); runs alone
+    depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20"]
+    additive_only: true
+    schema_migration: true   # migration v8 — full serialized block (§11); no fast track
+    context_files:
+      - "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
+      - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\01-pipeline-and-content-scoping.md"
+    architecture_sections:
+      - file: "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
+        sections: ["5.4"]
+      - file: "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\01-pipeline-and-content-scoping.md"
+        sections: ["7.4"]
+    capabilities:
+      - { id: "CAP-D2-112", baseline_state: "missing_engine" }
+      - { id: "CAP-D2-118", baseline_state: "missing_engine" }
+    ui_surfaces: ["UI-13"]
+    fixture_traps: ["mixed-content"]   # the --tls fixture run exercises TLS-outcome recording on HTTPS fetches
+    contract_tests:
+      - payload: "TLS outcome captured at fetch (scheme, TLS version, certificate status/subject/issuer/not-after, handshake error) -> HttpFetchResult.TlsOutcomeJson -> url_records.tls_outcome_json -> UrlRecordDto.TlsOutcomeJson -> URL-detail wire (real producer->consumer)"
+        test: "TlsOutcomeConformanceTests"
+    reopens: []
+    owned_paths:
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Contracts\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Data.Migrations\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Data.Repositories\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Fetching\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Fetching\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\"
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\api\\"
+    deliverables:
+      - "Additive HttpFetchResult.TlsOutcomeJson (string?) carrying scheme, TLS version, certificate status/subject/issuer/not-after and handshake error; null = no TLS facts (baseline/http); no parent-member change"
+      - "TLS capture in the fetch transport (SocketsHttpHandler connect/callback or equivalent) without changing redirect/retry/proxy behaviour; permanent TLS failures classified and stored with the URL record per §5.4"
+      - "url_records.tls_outcome_json nullable column via migration v8 (new ledger version; null = baseline); UrlRecordDto additive [AdditiveMember] TlsOutcomeJson; repository read/write mapping"
+      - "URL-detail wire additive tlsOutcome member + TypeScript mirror; the UI-13 display mounting is handed to WP-12-17 (UrlDetailPanel seam)"
+      - "TlsOutcomeConformanceTests: real fetch producer -> real persistence -> real wire consumer; absent/null preserves baseline; migration verified on a fresh and an upgraded database"
+    verification_commands:
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests --filter FullyQualifiedName~Fetching"
+      - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln -c Debug"
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
+    done_when: "Contracts, conformance and fetch tests green including migration v8 on a fresh and an upgraded database; the orchestrator re-locks the contracts; WP-12-03 is reopened for the CAP-D2-112/118 rule checks; wave-12-V1W may dispatch after the reopen completes."
+    acceptance_criteria_refs: []
 
   - workpiece_id: "WP-12-04"
     title: "Link Graph, DOM-Zone Classification & Weighted Equity — Engine Completion"
@@ -1079,7 +1160,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V1W"
-    depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20"]
+    depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20", "WP-12-A2"]   # D-046: V1W waits on the TLS amendment + the WP-12-03 reopen
     context_files:
       - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
