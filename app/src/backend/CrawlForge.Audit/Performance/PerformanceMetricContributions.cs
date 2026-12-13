@@ -138,6 +138,43 @@ public static class PerformanceMetricContributions
         return metrics;
     }
 
+    /// <summary>
+    /// Maps resource-waterfall measurements to metrics (page weight, resource
+    /// counts, render-blocking count, large-image bytes, slowest response and
+    /// uncompressed text bytes).
+    /// </summary>
+    /// <param name="metrics">Resource-waterfall measurements.</param>
+    /// <param name="urlId">Owning URL identifier.</param>
+    /// <returns>Resource metric contributions.</returns>
+    public static IReadOnlyList<MetricContribution> FromResourceWaterfall(
+        ResourceWaterfallMetrics metrics,
+        long urlId)
+    {
+        ArgumentNullException.ThrowIfNull(metrics);
+        var dimensions = Dimensions(urlId);
+        var contributions = new List<MetricContribution>
+        {
+            new(PerformanceMetricKeys.ResourceCount, dimensions, metrics.ResourceCount),
+            new(PerformanceMetricKeys.ResourceBytes, dimensions, metrics.ResourceBytes),
+            new(PerformanceMetricKeys.PageWeightBytes, dimensions, metrics.PageWeightBytes),
+            new(PerformanceMetricKeys.ScriptBytes, dimensions, metrics.ScriptBytes),
+            new(PerformanceMetricKeys.StylesheetBytes, dimensions, metrics.StylesheetBytes),
+            new(PerformanceMetricKeys.ImageBytes, dimensions, metrics.ImageBytes),
+            new(PerformanceMetricKeys.FontBytes, dimensions, metrics.FontBytes),
+            new(PerformanceMetricKeys.MediaBytes, dimensions, metrics.MediaBytes),
+            new(PerformanceMetricKeys.RenderBlockingCount, dimensions, metrics.RenderBlockingCount),
+            new(PerformanceMetricKeys.LargeImageBytes, dimensions, metrics.LargeImageBytes),
+            new(PerformanceMetricKeys.UncompressedTextBytes, dimensions, metrics.UncompressedTextBytes),
+        };
+
+        if (metrics.SlowestResponseMs is { } slowest)
+        {
+            contributions.Add(new MetricContribution(PerformanceMetricKeys.SlowestResponseMs, dimensions, slowest));
+        }
+
+        return contributions;
+    }
+
     /// <summary>Formats a double invariantly for evidence payloads.</summary>
     /// <param name="value">The value.</param>
     /// <returns>Invariant string representation.</returns>

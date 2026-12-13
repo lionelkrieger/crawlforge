@@ -33,6 +33,26 @@ public sealed class LabVitalsSampleCache
         return lazy.Value;
     }
 
+    /// <summary>
+    /// Returns the already-collected sample for a page without triggering a
+    /// measurement. Null when the page has not been measured yet (rendering
+    /// disabled, no probe, or the caller runs before the measuring analyzer).
+    /// A measurement already in flight is awaited, never re-run.
+    /// </summary>
+    /// <param name="auditId">Owning audit identifier.</param>
+    /// <param name="urlId">Owning URL identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The cached sample, or null.</returns>
+    public async Task<LabVitalsSample?> TryGetAsync(long auditId, long urlId, CancellationToken cancellationToken = default)
+    {
+        if (_samples.TryGetValue((auditId, urlId), out var lazy) && lazy.IsValueCreated)
+        {
+            return await lazy.Value.ConfigureAwait(false);
+        }
+
+        return null;
+    }
+
     /// <summary>Removes all cached samples (between audits).</summary>
     public void Clear() => _samples.Clear();
 }

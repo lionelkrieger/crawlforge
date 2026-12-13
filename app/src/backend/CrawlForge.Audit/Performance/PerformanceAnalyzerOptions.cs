@@ -46,6 +46,25 @@ public sealed class PerformanceAnalyzerOptions
     /// <summary>Default lab measurement timeout, seconds.</summary>
     public int LabTimeoutSeconds { get; init; } = 30;
 
+    /// <summary>
+    /// Large-image finding threshold, bytes (default 200 KB). Transferred image
+    /// payloads above this emit <see cref="PerformanceRuleKeys.LargeImage"/>.
+    /// </summary>
+    public long LargeImageThresholdBytes { get; init; } = 200_000;
+
+    /// <summary>
+    /// Slow-response finding threshold, milliseconds (default 1000). The
+    /// slowest observed response above this emits
+    /// <see cref="PerformanceRuleKeys.SlowResponse"/>.
+    /// </summary>
+    public double SlowResponseThresholdMs { get; init; } = 1000;
+
+    /// <summary>Whether the compression check runs (default on).</summary>
+    public bool CheckCompression { get; init; } = true;
+
+    /// <summary>Whether the caching check runs (default on).</summary>
+    public bool CheckCaching { get; init; } = true;
+
     /// <summary>Device profile for lab measurements (desktop default).</summary>
     public DeviceProfile Device { get; init; } = new(
         "desktop-lab",

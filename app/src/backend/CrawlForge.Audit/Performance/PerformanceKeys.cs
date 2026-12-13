@@ -58,6 +58,39 @@ public static class PerformanceMetricKeys
 
     /// <summary>Proxy-captured request count for the page.</summary>
     public const string RequestCount = "performance.request-count";
+
+    /// <summary>Waterfall entries observed for the page (subresources).</summary>
+    public const string ResourceCount = "performance.resource-count";
+
+    /// <summary>Total transferred subresource bytes (waterfall).</summary>
+    public const string ResourceBytes = "performance.resource-bytes";
+
+    /// <summary>Total page weight: document body plus transferred subresources.</summary>
+    public const string PageWeightBytes = "performance.page-weight-bytes";
+
+    /// <summary>Transferred script bytes (waterfall).</summary>
+    public const string ScriptBytes = "performance.script-bytes";
+
+    /// <summary>Transferred stylesheet bytes (waterfall).</summary>
+    public const string StylesheetBytes = "performance.stylesheet-bytes";
+
+    /// <summary>Transferred font bytes (waterfall).</summary>
+    public const string FontBytes = "performance.font-bytes";
+
+    /// <summary>Transferred media (audio/video) bytes (waterfall).</summary>
+    public const string MediaBytes = "performance.media-bytes";
+
+    /// <summary>Render-blocking scripts/stylesheets detected in the document.</summary>
+    public const string RenderBlockingCount = "performance.render-blocking-count";
+
+    /// <summary>Transferred bytes of images above the large-image threshold.</summary>
+    public const string LargeImageBytes = "performance.large-image-bytes";
+
+    /// <summary>Slowest observed response time, milliseconds.</summary>
+    public const string SlowestResponseMs = "performance.slowest-response-ms";
+
+    /// <summary>Text-like response bytes served without a compression encoding.</summary>
+    public const string UncompressedTextBytes = "performance.uncompressed-text-bytes";
 }
 
 /// <summary>
@@ -88,4 +121,37 @@ public static class PerformanceRuleKeys
 
     /// <summary>The lab probe could not measure the page (local failure).</summary>
     public const string ProbeUnavailable = "performance.probe-unavailable";
+
+    /// <summary>A render-blocking script or stylesheet was detected.</summary>
+    public const string RenderBlocking = "performance.render-blocking";
+
+    /// <summary>A text-like response was served without compression.</summary>
+    public const string CompressionMissing = "performance.compression-missing";
+
+    /// <summary>A response carried no caching policy (Cache-Control/Expires/ETag).</summary>
+    public const string CachingMissing = "performance.caching-missing";
+
+    /// <summary>A response exceeded the slow-response threshold.</summary>
+    public const string SlowResponse = "performance.slow-response";
+
+    /// <summary>An image exceeded the large-image byte threshold.</summary>
+    public const string LargeImage = "performance.large-image";
+
+    /// <summary>Every performance rule key (host/catalog registration surface).</summary>
+    public static readonly IReadOnlyList<string> All =
+    [
+        Lcp,
+        Cls,
+        Inp,
+        BudgetExceeded,
+        BudgetNotEvaluated,
+        UnusedCode,
+        RequiresRendering,
+        ProbeUnavailable,
+        RenderBlocking,
+        CompressionMissing,
+        CachingMissing,
+        SlowResponse,
+        LargeImage,
+    ];
 }
