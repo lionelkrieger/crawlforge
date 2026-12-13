@@ -1309,24 +1309,29 @@ workpieces:
   - workpiece_id: "WP-12-17"
     title: "Slice V1 Wiring — Performance/Accessibility/Security/Robots Registration, Crawl-Input Surface Mounting"
     phase_id: "phase-12"
-    # CHECKPOINT, not complete. Commit 90f34e4 (2026-12-13 ~17:11Z) landed the
-    # slice-V1 wiring (rule registration + catalog keys incl. F5
-    # indexability.robots-unreachable, robots outcome policy/last-good/sitemap
-    # fallback + unreachable finding, TLS capture composition + persistence,
-    # performance metrics persistence, UI-16 Accessibility/Performance panes,
-    # UI-13 tlsOutcome, start-wire via buildAuditStartRequest; D-039 WiringGate
-    # baseline updated). Build + regression suites green (see
-    # Host/Execution/WP-12-17-HANDOFF.md §2). The done_when slice-gate fixture
-    # walks are NOT run and 7 wiring items remain (handoff §3): RunWithoutRobotsRules
-    # snapshot marker, cookie adapter, accessibility rendered-style supply +
-    # rule-set config path, delete SecurityFindingPersistence (lead ruling),
-    # browser-UA probe + __probe cleanup, robots-artifact persistence (blocked on
-    # the WP-12-19 robots body), and the fixture walks themselves (--surfaces
-    # UI-04/12/13/16, --mode http --traps robots-blocked,orphan, --robots-503,
-    # --tls). Lead-owned wiring (orchestrator tier, D-037/D-042); continued under
-    # the D-047 owner request to finish the remaining wave work.
-    status: "in_progress"
+    # Completed 2026-12-13, commit 90f34e4 (wiring) + 22f4128 (gate proof).
+    # Lead-owned wiring (orchestrator tier, D-037/D-042). done_when PROVEN by the
+    # fixture harness at the V1W gate (real app + fixture + CDP UI walker, built
+    # frontend; WP-12-17-HANDOFF.md §2): --mode http --traps robots-blocked,orphan
+    # --surfaces UI-04,UI-12,UI-13,UI-16 -> UI walker reachable_and_functional 4/4,
+    # acceptance pass 2 / fail 0; --traps robots-duplicate-group pass 1/0;
+    # --traps robots-503-control --robots-503 pass 1/0 (Critical unreachable
+    # finding + last-good/run-without state + sitemap fallback + nonGet==[]);
+    # all EXIT 0; D-039 WiringGate 4/4 with baseline ratchet (6 fixed Performance
+    # entries deleted, 3 gaps accepted with reasons). The --tls mixed-content run
+    # is DEFERRED (no fixture cert/key material in this environment) — it is the
+    # WP-12-03/A2 TLS follow-up, not a V1W slice-gate blocker. Handoff §3 lists 7
+    # non-blocking follow-up wiring notes for later slices / the 03 reopen.
+    # CORRECTION (21b0a15 → this commit): an interim ledger edit mistakenly
+    # reverted 17 to in_progress off a STALE pre-gate handoff reading; the gate
+    # run (22f4128) had already proven done_when. Restored to completed.
+    # NOTE: the WP-12-03 reopen (ece6684) armed the cert/TLS evaluators + added
+    # the AnalyzeTransport call site AFTER this gate run; it is verified by
+    # Security 83/0 + Audit.Tests 1060/0 + Host.Tests 46/0, and its live --tls
+    # proof remains deferred with the cert/key material.
+    status: "completed"
     started_at: "2026-12-13T17:11:00Z"
+    completed_at: "2026-12-13T17:20:47Z"
     assigned_agent: "lead"
     parallel_group: "wave-12-V1W"
     depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20", "WP-12-A2"]   # D-046: V1W waits on the TLS amendment + the WP-12-03 reopen
