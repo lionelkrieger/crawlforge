@@ -52,7 +52,12 @@ internal static partial class ColorContrastRule
         RegexOptions.CultureInvariant)]
     private static partial Regex RgbColorRegex();
 
-    /// <summary>Evaluates contrast signals over the rendered tree.</summary>
+    /// <summary>
+    /// Evaluates contrast signals over the rendered tree. When the host wiring
+    /// supplied a rendered computed-style snapshot, the check uses those
+    /// computed values (CAP-D1-103); otherwise it resolves color/background
+    /// pairs from the rendered document's inline and embedded declarations.
+    /// </summary>
     public static void Evaluate(AccessibilityRuleContext context)
     {
         // Parent map for background inheritance.
@@ -67,6 +72,9 @@ internal static partial class ColorContrastRule
 
         // Stylesheet declarations per simple selector (tag / .class / #id).
         var stylesheet = ParseStyleBlocks(context);
+        var snapshot = context.Options.RenderedStyles is { } candidate && candidate.IsFor(context.Document.Url)
+            ? candidate
+            : null;
 
         foreach (var (node, locator) in context.Elements)
         {
@@ -77,16 +85,35 @@ internal static partial class ColorContrastRule
             }
 
             var declarations = ResolveDeclarations(node, stylesheet);
-            var color = ParseColor(GetDeclaration(declarations, "color"));
-            var background = ResolveBackground(node, parents, stylesheet);
+            (byte R, byte G, byte B)? color;
+            (byte R, byte G, byte B)? background;
+            double fontSizePx;
+            bool bold;
+            var styleSource = "stylesheet";
+
+            var computed = snapshot?.Find(locator.CssPath, locator.XPath);
+            if (computed is not null)
+            {
+                color = ParseColor(computed.Color);
+                background = ParseColor(computed.BackgroundColor) ?? (255, 255, 255);
+                fontSizePx = computed.FontSizePx ?? 16.0;
+                bold = computed.Bold;
+                styleSource = "computed";
+            }
+            else
+            {
+                color = ParseColor(GetDeclaration(declarations, "color"));
+                background = ResolveBackground(node, parents, stylesheet);
+                fontSizePx = ParseFontSizePx(GetDeclaration(declarations, "font-size"));
+                bold = IsBold(GetDeclaration(declarations, "font-weight"));
+            }
+
             if (color is null || background is null)
             {
                 continue;
             }
 
             var ratio = ContrastRatio(color.Value, background.Value);
-            var fontSizePx = ParseFontSizePx(GetDeclaration(declarations, "font-size"));
-            var bold = IsBold(GetDeclaration(declarations, "font-weight"));
             var largeText = fontSizePx >= LargeTextPx || (bold && fontSizePx >= LargeBoldTextPx);
             var threshold = largeText ? LargeTextThreshold : NormalTextThreshold;
             if (ratio >= threshold)
@@ -104,9 +131,10 @@ internal static partial class ColorContrastRule
                 {
                     ["ratio"] = ratio.ToString("0.###", CultureInfo.InvariantCulture),
                     ["threshold"] = threshold.ToString("0.#", CultureInfo.InvariantCulture),
-                    ["color"] = GetDeclaration(declarations, "color") ?? string.Empty,
-                    ["backgroundColor"] = GetDeclaration(declarations, "background-color") ?? string.Empty,
+                    ["color"] = computed?.Color ?? GetDeclaration(declarations, "color") ?? string.Empty,
+                    ["backgroundColor"] = computed?.BackgroundColor ?? GetDeclaration(declarations, "background-color") ?? string.Empty,
                     ["largeText"] = largeText ? "true" : "false",
+                    ["styleSource"] = styleSource,
                 });
         }
     }

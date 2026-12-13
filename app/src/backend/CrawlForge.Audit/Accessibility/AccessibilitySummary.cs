@@ -16,6 +16,8 @@ namespace CrawlForge.Audit.Accessibility;
 /// <param name="WarningCount">Warning-severity count.</param>
 /// <param name="NoticeCount">Notice-severity count (includes render-dependent skips).</param>
 /// <param name="PassCount">Pass-severity count.</param>
+/// <param name="MachineDetectableCount">Violations a machine can decide (CAP-D1-110).</param>
+/// <param name="HumanAssessmentCount">Heuristic signals needing human assessment (CAP-D1-110).</param>
 /// <param name="RenderDependentSkippedCount">Checks flagged as requiring rendering.</param>
 /// <param name="CountByFamily">Finding count per rule family.</param>
 /// <param name="CountByRule">Finding count per stable rule key.</param>
@@ -26,6 +28,8 @@ public sealed record AccessibilitySummary(
     int WarningCount,
     int NoticeCount,
     int PassCount,
+    int MachineDetectableCount,
+    int HumanAssessmentCount,
     int RenderDependentSkippedCount,
     IReadOnlyDictionary<string, int> CountByFamily,
     IReadOnlyDictionary<string, int> CountByRule);
@@ -53,6 +57,8 @@ public static class AccessibilitySummaryBuilder
         var warnings = 0;
         var notices = 0;
         var passes = 0;
+        var machineDetectable = 0;
+        var humanAssessment = 0;
         var renderSkipped = 0;
         var byFamily = new Dictionary<string, int>(StringComparer.Ordinal);
         var byRule = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -92,6 +98,15 @@ public static class AccessibilitySummaryBuilder
             {
                 renderSkipped++;
             }
+
+            if (IsHumanAssessment(finding))
+            {
+                humanAssessment++;
+            }
+            else
+            {
+                machineDetectable++;
+            }
         }
 
         return new AccessibilitySummary(
@@ -101,6 +116,8 @@ public static class AccessibilitySummaryBuilder
             warnings,
             notices,
             passes,
+            machineDetectable,
+            humanAssessment,
             renderSkipped,
             byFamily,
             byRule);
@@ -143,5 +160,28 @@ public static class AccessibilitySummaryBuilder
         {
             return false;
         }
+    }
+
+    /// <summary>
+    /// True when the violation is a heuristic signal that needs human assessment
+    /// (CAP-D1-110). Falls back to the bundled descriptor for forward-compatible
+    /// rule keys whose evidence predates the flag.
+    /// </summary>
+    private static bool IsHumanAssessment(FindingDraft finding)
+    {
+        try
+        {
+            var evidence = JsonSerializer.Deserialize<AccessibilityEvidence>(finding.EvidenceJson, EvidenceJsonOptions);
+            if (evidence is not null)
+            {
+                return !evidence.MachineDetectable || evidence.HumanAssessment is not null;
+            }
+        }
+        catch (JsonException)
+        {
+            // Malformed evidence: fall through to the descriptor.
+        }
+
+        return AccessibilityRuleSet.Find(finding.RuleKey) is { MachineDetectable: false };
     }
 }

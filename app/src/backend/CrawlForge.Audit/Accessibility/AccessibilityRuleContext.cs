@@ -30,6 +30,8 @@ internal sealed record AccessibilityViolation(
 /// <param name="Remediation">Remediation guidance.</param>
 /// <param name="RequiresRendering">True for render-dependent notices.</param>
 /// <param name="Details">Structured rule-specific details.</param>
+/// <param name="MachineDetectable">True when the violation is fully automatable (CAP-D1-110).</param>
+/// <param name="HumanAssessment">Human-assessment guidance for heuristic signals.</param>
 public sealed record AccessibilityEvidence(
     string RuleKey,
     string RuleSetVersion,
@@ -40,7 +42,9 @@ public sealed record AccessibilityEvidence(
     string Message,
     string Remediation,
     bool RequiresRendering,
-    IReadOnlyDictionary<string, string>? Details);
+    IReadOnlyDictionary<string, string>? Details,
+    bool MachineDetectable = true,
+    string? HumanAssessment = null);
 
 /// <summary>
 /// Shared evaluation state for one page: the effective document, render

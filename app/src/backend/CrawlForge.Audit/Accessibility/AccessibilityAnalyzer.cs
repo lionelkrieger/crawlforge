@@ -113,6 +113,16 @@ public sealed class AccessibilityAnalyzer : IAccessibilityAnalyzer
             DocumentLanguageRule.Evaluate(ruleContext);
         }
 
+        if (enabledKeys.Contains(AccessibilityRuleKeys.AccessibleName))
+        {
+            AccessibleNameRule.Evaluate(ruleContext);
+        }
+
+        if (enabledKeys.Overlaps(MobileKeys))
+        {
+            MobileFriendlinessRule.Evaluate(ruleContext);
+        }
+
         if (contrastRunnable)
         {
             ColorContrastRule.Evaluate(ruleContext);
@@ -166,6 +176,15 @@ public sealed class AccessibilityAnalyzer : IAccessibilityAnalyzer
         AccessibilityRuleKeys.DocumentLanguageValid,
     ];
 
+    private static readonly string[] MobileKeys =
+    [
+        AccessibilityRuleKeys.MobileViewport,
+        AccessibilityRuleKeys.MobileResponsive,
+        AccessibilityRuleKeys.MobileTapTarget,
+        AccessibilityRuleKeys.MobileFont,
+        AccessibilityRuleKeys.MobileContentFit,
+    ];
+
     private FindingDraft MaterializeFinding(AccessibilityViolation violation, long urlId)
     {
         var descriptor = AccessibilityRuleSet.Find(violation.RuleKey)
@@ -189,7 +208,9 @@ public sealed class AccessibilityAnalyzer : IAccessibilityAnalyzer
             violation.Message,
             descriptor.Remediation,
             isRequiresRenderingNotice,
-            violation.Details);
+            violation.Details,
+            descriptor.MachineDetectable,
+            descriptor.HumanAssessment);
 
         return new FindingDraft(
             violation.RuleKey,

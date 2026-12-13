@@ -139,9 +139,13 @@ public sealed class AccessibilityAnalyzerTests
         Assert.Equal(findings.Count(f => f.Severity == FindingSeverity.Error), summary.ErrorCount);
         Assert.Equal(findings.Count(f => f.Severity == FindingSeverity.Warning), summary.WarningCount);
         Assert.Equal(findings.Count(f => f.Severity == FindingSeverity.Notice), summary.NoticeCount);
-        Assert.Equal(1, summary.RenderDependentSkippedCount); // contrast notice, rendering off
+        Assert.Equal(3, summary.RenderDependentSkippedCount); // contrast + mobile tap-target + mobile content-fit notices, rendering off
         Assert.True(summary.CountByFamily.ContainsKey(AccessibilityRuleSet.Families.Images));
         Assert.True(summary.CountByRule.ContainsKey(AccessibilityRuleKeys.ImageAlt));
+        // CAP-D1-110: the summary separates machine-decidable violations from
+        // heuristic signals needing human assessment.
+        Assert.True(summary.MachineDetectableCount + summary.HumanAssessmentCount == summary.TotalFindings);
+        Assert.True(summary.MachineDetectableCount > 0);
     }
 
     [Fact]
@@ -157,13 +161,20 @@ public sealed class AccessibilityAnalyzerTests
     public void RuleSet_IsVersionedAndCoversAllKeys()
     {
         Assert.False(string.IsNullOrWhiteSpace(AccessibilityRuleSet.Version));
-        Assert.Equal(17, AccessibilityRuleSet.Rules.Count);
+        // 17 baseline rules + accessible-names + the five mobile-friendliness
+        // rules (CAP-C-093/094/X01) granted to WP-12-02.
+        Assert.Equal(23, AccessibilityRuleSet.Rules.Count);
         Assert.All(AccessibilityRuleSet.Rules, rule =>
         {
             Assert.False(string.IsNullOrWhiteSpace(rule.Remediation));
             Assert.NotNull(AccessibilityRuleSet.Find(rule.Key));
         });
         Assert.Null(AccessibilityRuleSet.Find("accessibility.does-not-exist"));
-        Assert.Single(AccessibilityRuleSet.Rules, rule => rule.RequiresRendering);
+        // Colour contrast plus the two render-dependent mobile geometry rules.
+        Assert.Equal(3, AccessibilityRuleSet.Rules.Count(rule => rule.RequiresRendering));
+        // CAP-D1-110: every rule declares its assessment kind, and at least one
+        // rule is a heuristic signal needing human assessment.
+        Assert.Contains(AccessibilityRuleSet.Rules, rule => !rule.MachineDetectable && rule.HumanAssessment is not null);
+        Assert.Contains(AccessibilityRuleSet.Rules, rule => rule.MachineDetectable && rule.HumanAssessment is null);
     }
 }

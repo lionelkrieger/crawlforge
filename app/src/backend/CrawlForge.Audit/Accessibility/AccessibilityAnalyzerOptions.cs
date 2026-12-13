@@ -33,6 +33,14 @@ public sealed class AccessibilityAnalyzerOptions
     public IReadOnlyDictionary<string, AccessibilityRuleOverride> RuleOverrides { get; init; } =
         new Dictionary<string, AccessibilityRuleOverride>(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Optional rendered (computed) style snapshot for the page under analysis.
+    /// Supplied by the host wiring from the rendered tree; null means the
+    /// color-contrast check uses the rendered document's own declarations (and
+    /// reports a requires-rendering notice when even those are unavailable).
+    /// </summary>
+    public RenderedStyleSnapshot? RenderedStyles { get; init; }
+
     /// <summary>Tests whether a rule is enabled under these options.</summary>
     /// <param name="ruleKey">Stable rule key.</param>
     /// <returns>True when the category and the rule are enabled.</returns>
@@ -88,6 +96,31 @@ public sealed class AccessibilityAnalyzerOptions
         {
             Enabled = enabled,
             RuleOverrides = ruleOverrides ?? new Dictionary<string, AccessibilityRuleOverride>(StringComparer.Ordinal),
+        };
+    }
+
+    /// <summary>
+    /// Builds options from a rule-set configuration document (UI-04 / audit
+    /// configuration) plus the per-category audit enablement payload. The
+    /// configuration governs per-rule enablement and severity; the toggles
+    /// govern the whole category. Everything is resolved locally.
+    /// </summary>
+    /// <param name="ruleSetConfigJson">Rule-set configuration document, when present.</param>
+    /// <param name="auditTogglesJson">Per-category audit enablement payload, when present.</param>
+    /// <param name="renderedStyles">Optional rendered computed-style snapshot.</param>
+    /// <returns>Options reflecting the local configuration.</returns>
+    public static AccessibilityAnalyzerOptions FromRuleSetConfig(
+        string? ruleSetConfigJson,
+        string? auditTogglesJson = null,
+        RenderedStyleSnapshot? renderedStyles = null)
+    {
+        var config = AccessibilityRuleSetConfigSerializer.Deserialize(ruleSetConfigJson);
+        var configured = AccessibilityRuleSetConfigSerializer.ToOptions(config);
+        return new AccessibilityAnalyzerOptions
+        {
+            Enabled = FromAuditTogglesJson(auditTogglesJson).Enabled,
+            RuleOverrides = configured.RuleOverrides,
+            RenderedStyles = renderedStyles
         };
     }
 }

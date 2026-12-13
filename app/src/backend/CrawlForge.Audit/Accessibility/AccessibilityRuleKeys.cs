@@ -60,4 +60,25 @@ public static class AccessibilityRuleKeys
     /// computed-style verification requires the rendered tree.
     /// </summary>
     public const string ColorContrast = "accessibility.color-contrast";
+
+    /// <summary>
+    /// An interactive element (button or interactive role) has no accessible
+    /// name (accessible-names family).
+    /// </summary>
+    public const string AccessibleName = "accessibility.accessible-name";
+
+    /// <summary>The page has no viewport meta tag, or it is not device-width (mobile family).</summary>
+    public const string MobileViewport = "accessibility.mobile-viewport";
+
+    /// <summary>The document carries no responsive-design signal (mobile family).</summary>
+    public const string MobileResponsive = "accessibility.mobile-responsive";
+
+    /// <summary>A tap target is smaller than the recommended minimum (mobile family).</summary>
+    public const string MobileTapTarget = "accessibility.mobile-tap-target";
+
+    /// <summary>Declared font sizes are below the legibility minimum (mobile family).</summary>
+    public const string MobileFont = "accessibility.mobile-font";
+
+    /// <summary>An element is wider than the emulated mobile viewport (mobile family).</summary>
+    public const string MobileContentFit = "accessibility.mobile-content-fit";
 }
