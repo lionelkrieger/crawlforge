@@ -1,19 +1,33 @@
 """Verdict-logic self-tests: the evaluator must MEASURE probe-shaped data and
 reproduce probe-2's verdict semantics (4 pass / 5 partial / 10 fail /
-12 not_testable in http AND js), and must flip verdicts when the measured
-evidence changes (proving nothing is hardcoded)."""
+12 not_testable over the ORIGINAL 31-trap set in http AND js), and must flip
+verdicts when the measured evidence changes (proving nothing is hardcoded).
+
+D-044 (6): traps added after probe-2 that have no evaluator yet (the CR-032 /
+D-041 ruling (6) cases robots-duplicate-group and robots-503-control, landed
+in WP-12-A1 commit 5e5f602) report not_testable until WP-12-19 lands their
+evaluators. Expected counts are DERIVED from the live trap document and the
+evaluator registry, never hardcoded totals; the workpiece that adds an
+evaluator must also extend the synthetic probe data and these self-tests."""
 
 import json
 import unittest
 from pathlib import Path
 
-from harness.verdicts import evaluate_matrix, count_verdicts, merge_audit_data
+from harness.verdicts import evaluate_matrix, count_verdicts, merge_audit_data, EVALUATORS
 from tests.synthetic import build_data, build_ctx, BASE, _f
 
 EXPECTED_PATH = Path(__file__).resolve().parents[2] / "fixture-site" / "expected-results.json"
 TRAPS = json.loads(EXPECTED_PATH.read_text(encoding="utf-8"))["traps"]
 
+# Historical probe-2 baseline over the ORIGINAL 31-trap set (frozen measurement).
 PROBE2_COUNTS = {"pass": 4, "partial": 5, "fail": 10, "not_testable": 12}
+# Traps with no evaluator yet: each reports not_testable ("no expectation
+# logic") until its owning workpiece lands the evaluator (D-044 (6): WP-12-19
+# owns the robots-duplicate-group / robots-503-control evaluators).
+UNEVALUATED_TRAPS = [t["id"] for t in TRAPS if t["id"] not in EVALUATORS]
+PROBE2_EXPECTED_COUNTS = dict(
+    PROBE2_COUNTS, not_testable=PROBE2_COUNTS["not_testable"] + len(UNEVALUATED_TRAPS))
 PROBE2_RESULTS = {
     "noindex": "pass", "canonical-conflict": "pass", "soft-404-server": "pass", "missing-alt": "pass",
     "redirect-chain": "partial", "redirect-loop": "partial", "robots-blocked": "partial",
@@ -28,7 +42,10 @@ class VerdictLogicTests(unittest.TestCase):
     def test_http_matrix_reproduces_probe2(self):
         data = build_data()
         verdicts = evaluate_matrix(TRAPS, "http", build_ctx("http"), data)
-        self.assertEqual(count_verdicts(verdicts), PROBE2_COUNTS)
+        self.assertEqual(count_verdicts(verdicts), PROBE2_EXPECTED_COUNTS)
+        for tid in UNEVALUATED_TRAPS:  # D-044 (6): not_testable until WP-12-19
+            self.assertEqual(verdicts[tid]["result"], "not_testable")
+            self.assertIn("no expectation logic", verdicts[tid]["evidence"])
         for tid, expected in PROBE2_RESULTS.items():
             self.assertEqual(verdicts[tid]["result"], expected, f"{tid}: {verdicts[tid]['evidence']}")
         for tid, v in verdicts.items():
@@ -37,7 +54,10 @@ class VerdictLogicTests(unittest.TestCase):
     def test_js_matrix_reproduces_probe2_when_rendering_inert(self):
         data = build_data()
         verdicts = evaluate_matrix(TRAPS, "js", build_ctx("js", inert=True), data)
-        self.assertEqual(count_verdicts(verdicts), PROBE2_COUNTS)
+        self.assertEqual(count_verdicts(verdicts), PROBE2_EXPECTED_COUNTS)
+        for tid in UNEVALUATED_TRAPS:  # D-044 (6): not_testable until WP-12-19
+            self.assertEqual(verdicts[tid]["result"], "not_testable")
+            self.assertIn("no expectation logic", verdicts[tid]["evidence"])
         for tid, expected in PROBE2_RESULTS.items():
             self.assertEqual(verdicts[tid]["result"], expected, f"{tid}: {verdicts[tid]['evidence']}")
         # js-capture traps are not_testable specifically because of DETECTED inertness
@@ -105,7 +125,7 @@ class VerdictLogicTests(unittest.TestCase):
     def test_dual_mode_all_not_testable(self):
         for mode in ("dual", "adaptive"):
             v = evaluate_matrix(TRAPS, mode, {"wire_probe_evidence": "no wire support"}, {})
-            self.assertEqual(count_verdicts(v), {"pass": 0, "partial": 0, "fail": 0, "not_testable": 31})
+            self.assertEqual(count_verdicts(v), {"pass": 0, "partial": 0, "fail": 0, "not_testable": len(TRAPS)})
 
     def test_late_meta_change_not_testable_in_http_js(self):
         data = build_data()

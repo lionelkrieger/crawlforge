@@ -16,6 +16,17 @@ EXPECTED_PATH = HARNESS_DIR.parent / "fixture-site" / "expected-results.json"
 SURFACE_IDS = [s[0] for s in SURFACE_CATALOGUE]
 SURFACE_STATUSES = {"reachable_and_functional", "reachable_but_placeholder", "not_reachable", "not_applicable_yet"}
 
+# Additive trap generations after the original probe-2 set (D-044 (6)): a
+# committed verdict doc is validated against the trap universe in effect at
+# its run — traps added AFTER the run date are not required in that doc, so
+# historical evidence stays valid without rewriting it. Convention: a run
+# dated on/after a generation's landing date must include that generation.
+# Landing dates are UTC dates of the commit that added the cases.
+TRAP_ADDITIONS = [
+    # D-041 ruling (6) / CR-032, WP-12-A1 commit 5e5f602 (2026-12-12):
+    ("20261212", {"robots-duplicate-group", "robots-503-control"}),
+]
+
 
 def load_traps():
     return json.loads(EXPECTED_PATH.read_text(encoding="utf-8"))["traps"]
@@ -72,7 +83,7 @@ class HarnessVerdictShapeTests(unittest.TestCase):
         traps = load_traps()
         tv = {t["id"]: {"result": "pass", "evidence": "x"} for t in traps}
         tv["noindex"]["result"] = "mostly-pass"
-        doc = {"modes": {"http": {"traps": tv, "counts": {"pass": 31, "partial": 0, "fail": 0, "not_testable": 0}}},
+        doc = {"modes": {"http": {"traps": tv, "counts": count_verdicts(tv)}},
                "global_assertions": [{"id": "no-non-get-requests", "ok": True}]}
         problems = validate_verdict_doc(doc, traps, ["http"])
         self.assertTrue(any("invalid verdict" in p for p in problems))
@@ -89,16 +100,25 @@ class HarnessVerdictShapeTests(unittest.TestCase):
         self.assertTrue(any("counts" in p for p in problems))
 
     def test_committed_verdict_docs_conform(self):
-        """Every results/*/verdicts.json on disk must conform (skipped when none)."""
+        """Every results/*/verdicts.json on disk must conform against the trap
+        universe in effect at its run (skipped when none). D-044 (6): additive
+        trap generations (TRAP_ADDITIONS) do not invalidate earlier evidence."""
         docs = sorted((HARNESS_DIR / "results").glob("*/verdicts.json"))
         if not docs:
             self.skipTest("no verdict docs on disk yet")
         traps = load_traps()
+        known = {t["id"] for t in traps}
+        for _added, ids in TRAP_ADDITIONS:
+            self.assertTrue(ids <= known, f"TRAP_ADDITIONS names unknown traps: {ids - known}")
         for p in docs:
             doc = json.loads(p.read_text(encoding="utf-8"))
+            run_date = p.parent.name[:8]  # results/<YYYYMMDDTHHMMSSZ>/verdicts.json
+            traps_at_run = [t for t in traps
+                            if not any(t["id"] in ids and added > run_date
+                                       for added, ids in TRAP_ADDITIONS)]
             requested = doc.get("modes_requested") or []
             bulk = [m for m in requested if m in ("http", "js")]
-            problems = validate_verdict_doc(doc, traps, bulk)
+            problems = validate_verdict_doc(doc, traps_at_run, bulk)
             self.assertEqual(problems, [], f"{p}: {problems}")
 
     def test_surfaces_doc_shape(self):
