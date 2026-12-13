@@ -24,6 +24,18 @@ max_parallel_agents: 8
 # pass before the next slice is dispatched. WP-12-10 stays in V3 (owner ruling D-040).
 # D-041/CR-032/D-043: wave-12-V0 is the fast-track amendment wave (WP-12-A1, runs alone
 # per §11/D-025(c)); the CR-032 build workpieces then join wave-12-V1.
+# D-045 (2026-12-13, amends D-043/D-044): wave-12-V1 roster for 2026-12-13 only —
+# subq / subq-savant-1.4 builds WP-12-19 and WP-12-20; longcat / LongCat-2.5-Preview
+# builds WP-12-01, WP-12-02 and WP-12-03 (WP-12-02 dispatches after WP-12-01 completes,
+# its plan dependency). All builders are subagents with explicit provider/model under
+# the alibaba / qwen4-max orchestrator (D-037 review of every diff; tencent / hy4 second
+# reviewer where §10.5 requires it). Savant is not used after 2026-12-13: any Savant
+# workpiece not completed by 23:00 SAST on 2026-12-13 stops at a clean, committed
+# checkpoint and hands off to LongCat with a written hand-off note (what is done, what
+# remains). From 2026-12-14 LongCat is the primary standard-tier builder; the Tencent
+# models are overflow and escalation only. Bake-off: Savant vs LongCat with the D-042
+# recording fields per workpiece. assigned_agent below records the cf-wp-12-xx builder
+# identity per workpiece (model routing in this comment and AGENT-INSTRUCTIONS §10.5).
 parallel_waves:
   - wave_id: "wave-12-V0"
     workpiece_ids: ["WP-12-A1"]
@@ -253,6 +265,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V1"
+    assigned_agent: "cf-wp-12-01"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-10-04"]
     context_files:
       - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\03-accessibility-and-cwv-performance.md"
@@ -307,6 +320,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V1"
+    assigned_agent: "cf-wp-12-02"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces: ["WP-12-01"]
     context_files:
       - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\03-accessibility-and-cwv-performance.md"
@@ -362,6 +376,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V1"
+    assigned_agent: "cf-wp-12-03"   # D-045: longcat / LongCat-2.5-Preview
     depends_on_workpieces_cross_phase: ["WP-09-11"]
     context_files:
       - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\01-pipeline-and-content-scoping.md"
@@ -1154,6 +1169,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V1"
+    assigned_agent: "cf-wp-12-19"   # D-045: subq / subq-savant-1.4 (2026-12-13 only)
     depends_on_workpieces: ["WP-12-A1"]
     context_files:
       - "E:\\Crawlforge\\architecture\\03-crawl-engine\\01-limits-and-aimd-politeness.md"
@@ -1221,6 +1237,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V1"
+    assigned_agent: "cf-wp-12-20"   # D-045: subq / subq-savant-1.4 (2026-12-13 only)
     depends_on_workpieces: ["WP-12-A1"]
     context_files:
       - "E:\\Crawlforge\\architecture\\03-crawl-engine\\02-frontier-fetching-and-waf.md"
