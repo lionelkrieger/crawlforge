@@ -218,6 +218,18 @@ workpieces:
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests\\"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\"
       - "E:\\Crawlforge\\app\\tests\\frontend\\contracts\\"
+      # D-044 (5)/(6) grants (precedent D-036: acceptance infrastructure): the
+      # CR-032/D-041 ruling (6) additive fixture cases (delivered in 5e5f602,
+      # all 31 existing traps and expectations unchanged) and the harness
+      # trap-count follow-up fix. The 20261212T184516Z run is the fixture-proof
+      # evidence committed with 5e5f602 (harness-generated, nonGet == []).
+      - "E:\\Crawlforge\\app\\tests\\fixture-site\\expected-results.json"
+      - "E:\\Crawlforge\\app\\tests\\fixture-site\\pages.mjs"
+      - "E:\\Crawlforge\\app\\tests\\fixture-site\\server.mjs"
+      - "E:\\Crawlforge\\app\\tests\\fixture-site\\README.md"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\tests\\test_verdict_logic.py"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\tests\\test_verdict_shape.py"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\results\\20261212T184516Z\\"
     deliverables:
       - "Additive ContentArtifactKind.RobotsTxt (append-only) with C# and TS mirrors; the robots body is attached to a materialized /robots.txt url_record (no nullable url_id, no dedicated table)"
       - "First-class governance verdict 'unreachable' (states status/error and time; no per-bot prediction) with its TypeScript mirror"
@@ -226,6 +238,8 @@ workpieces:
       - "Run-without-robots-rules marker in audits.configuration_snapshot_json"
       - "Sitemap-seeds member in crawl_configurations.scope_rules_json and the list-bounded flag on the audit-start wire"
       - "Any item that turns out to need a schema migration (or a wire-token or parent-member change) stops and reports: no migration is made in this fast-track amendment (D-025(c), §11)"
+      - "D-044 (5) grant (precedent D-036, acceptance infrastructure): the CR-032/D-041 ruling (6) additive fixture cases, delivered in 5e5f602 — a second 'User-agent: *' group disallowing /dup-group/ with /pages/dup-group.html (sitemap-listed) linking /dup-group/blocked.html; the robots.txt 503 control (GET /__fixture/robots-status?code=503|200, invalid code 400, /__fixture/reset restores 200); expected-results entries robots-duplicate-group and robots-503-control appended; all 31 existing traps and expected results unchanged; proof run 20261212T184516Z with /__fixture/requests nonGet == []"
+      - "D-044 (6) follow-up (done now): acceptance-harness trap-count fix — the self-tests' hardcoded 31-trap counts tolerate the additive CR-032 cases; robots-duplicate-group and robots-503-control report not_testable until WP-12-19 lands their evaluators"
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests"
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
@@ -1131,9 +1145,10 @@ workpieces:
     acceptance_criteria_refs: []
 
   # D-041 ruling (6) fixture cases (a second "User-agent: *" group and a robots 503
-  # control) are owner-approved in CR-032 but not yet present in app/tests/fixture-site;
-  # they must land (expected-results sign-off already given) before WP-12-19's done_when
-  # and the WP-12-17 smoke walk can pass. The plan assigns no builder that fixture path.
+  # control) landed in WP-12-A1 (commit 5e5f602; owner-approved CR-032 additive cases,
+  # D-044 (5), precedent D-036). Their harness evaluators are granted to WP-12-19
+  # (D-044 (6), precedent D-036: harness verdict files go to the workpiece that proves
+  # them); until WP-12-19 lands, both traps report not_testable.
   - workpiece_id: "WP-12-19"
     title: "Robots Resilience — Status Mapping, Unreachable Policy, Duplicate Groups, Last-Good & Sitemap Fallback; Governance Unreachable Verdict"
     phase_id: "phase-12"
@@ -1179,6 +1194,16 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Crawler\\Sitemaps\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Politeness\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Sitemaps\\"
+      # D-044 (6) grant (precedent D-036: harness verdict files go to the workpiece
+      # that proves them): the robots-duplicate-group and robots-503-control
+      # evaluators, the 503-control run setup/reset through the real fixture
+      # controls, and the self-tests/synthetic data that prove them. Until these
+      # land, both traps report not_testable.
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\harness\\verdicts.py"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\harness\\fixture.py"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\harness\\audits.py"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py"
+      - "E:\\Crawlforge\\app\\tests\\fixture-acceptance\\tests\\"
     deliverables:
       - "Status mapping per §4.4.1: 200 parsed; 4xx except 429 = no robots.txt; 5xx, 429 and network errors = unreachable with status/error + first-unreachable timestamp and no permissive empty document; 429 Retry-After honoured within the bounds"
       - "Duplicate user-agent groups merged per RFC 9309 §2.2.1 everywhere SelectGroup is used (crawl decisions, crawl-delay, RobotsBlockFindingFactory, governance matrix)"
@@ -1188,7 +1213,7 @@ workpieces:
       - "AIMD and the robots crawl-delay floor apply throughout, including retries and recovery probes"
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests --filter \"FullyQualifiedName~Politeness|FullyQualifiedName~Sitemaps\""
-    done_when: "New fixture-site cases prove it end to end (D-041 ruling 6): the second User-agent group blocks the linked page under the newly disallowed path, and the robots 503 control yields crawl-and-flag behaviour (Critical indexability.robots-unreachable with status and window; last-good only within 30 days with the copy date; otherwise the audit is marked run without robots rules; sitemap fallback still finds the fixture sitemap) with /__fixture/requests nonGet == []; contract-conformance tests feed real producer output into real consumers; the governance matrix reports 'unreachable' with status/error and time."
+    done_when: "The CR-032 fixture cases landed by WP-12-A1 (5e5f602; D-041 ruling 6) prove it end to end through this workpiece's harness evaluators (D-044 (6), precedent D-036; until the evaluators land both traps report not_testable): the second User-agent group blocks the linked page under the newly disallowed path, and the robots 503 control yields crawl-and-flag behaviour (Critical indexability.robots-unreachable with status and window; last-good only within 30 days with the copy date; otherwise the audit is marked run without robots rules; sitemap fallback still finds the fixture sitemap) with /__fixture/requests nonGet == []; contract-conformance tests feed real producer output into real consumers; the governance matrix reports 'unreachable' with status/error and time; the acceptance-harness self-tests pass with the new evaluators."
     acceptance_criteria_refs: [49]
 
   - workpiece_id: "WP-12-20"
