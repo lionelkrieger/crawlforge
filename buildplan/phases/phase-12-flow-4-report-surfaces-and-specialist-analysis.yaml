@@ -1189,6 +1189,13 @@ workpieces:
     status: "pending"
     parallel_group: "wave-12-V1W"
     depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20", "WP-12-A2"]   # D-046: V1W waits on the TLS amendment + the WP-12-03 reopen
+    # Wiring handoffs committed: WP-12-19-HANDOFF.md (Crawler\Politeness, e2243d6)
+    # — robots outcome/policy switch at AuditExecutionEngine.cs:1204, Critical
+    # finding + run-without-rules marker, last-good DI at :937 + RobotsArtifactWriter
+    # persistence, sitemap fallback inputs at :1112-1147, browser-UA diagnostic
+    # probe, AIMD-on-retries note; WP-12-20-HANDOFF.md (frontend project, b5fa029)
+    # — buildAuditStartRequest at the start call sites + engine sitemap-seeds /
+    # robots-policy call sites. Gate proof includes a dedicated --robots-503 run.
     context_files:
       - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
@@ -1299,8 +1306,22 @@ workpieces:
     # MaxRetryDelay fix 11:21Z, harness evaluators + self-tests in progress
     # 11:25-11:27Z (verdicts.py, fixture.py, run_fixture_acceptance.py, synthetic.py,
     # test_verdict_logic.py, new test_robots_resilience_verdicts.py).
-    status: "in_progress"
+    # Completed 2026-12-13 ~11:45Z, commit e2243d6 (successor #3, 95a53aef):
+    # lead review APPROVED — ownership clean (incl. Geo + D-044(6) harness grants);
+    # spot re-runs canonical SDK 10.0.404: Crawler Politeness|Sitemaps 121/0,
+    # Intelligence Geo 52/0, harness self-tests 67 OK (builder sandbox counts
+    # 118/52/67; the canonical filter catches 3 more). Bake-off: subq/subq-savant-1.4;
+    # lineage a ~50min turn-end incomplete, b ~11min died after compile fixes,
+    # c orphaned by harness restart (zero output), #3 ~13:02-13:35 SAST (~33 min);
+    # tokens not exposed to builder; finish tier standard; 1 review round.
+    # Live CR-032 trap proof (both evaluators end to end) moves to the wave-12-V1W
+    # slice gate after WP-12-17 wiring (phase-11 precedent D-025(b)/D-040): the
+    # engine still calls legacy GetDocumentAsync; the 503 trap needs a dedicated
+    # --robots-503 harness run. Browser-UA diagnostic probe + AIMD-on-retries
+    # confirmation carried in WP-12-19-HANDOFF.md for 17.
+    status: "completed"
     started_at: "2026-12-13T09:09:00Z"
+    completed_at: "2026-12-13T11:45:00Z"
     parallel_group: "wave-12-V1"
     assigned_agent: "cf-wp-12-19"   # D-045: subq / subq-savant-1.4 (2026-12-13 only)
     depends_on_workpieces: ["WP-12-A1"]
