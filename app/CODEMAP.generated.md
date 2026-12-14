@@ -1,10 +1,10 @@
 # CrawlForge generated wiring inventory
 
-Source HEAD commit: `c508db5c522ae3620c99839504087ebc74ecdccd` (git rev-parse HEAD of the repository containing the scan root; the working tree may carry uncommitted changes on top).
+Source HEAD commit: `31a77121f22d1ba0cb135b1cabff5a0f6f664979` (git rev-parse HEAD of the repository containing the scan root; the working tree may carry uncommitted changes on top).
 
 Generated from source by `tools/governance-analyzer --inventory` (syntax-only C#, comment-aware TS). No timestamps. Paths are relative to the scan root `src`.
 
-Scan root label: `src`; source files scanned: 893.
+Scan root label: `src`; source files scanned: 894.
 
 ## Host modules
 
@@ -608,17 +608,17 @@ Class `[Route]` combined with action `[HttpGet]`/`[HttpPost]`/`[HttpPut]`/`[Http
 
 | Pane | Component | Source |
 |---|---|---|
-| `dashboard` | `ReportDashboard` | `frontend/src/shell/AuditViews.tsx:534` |
-| `issues` | `IssueExplorer` | `frontend/src/shell/AuditViews.tsx:544` |
-| `urls` | `UrlExplorer` | `frontend/src/shell/AuditViews.tsx:553` |
-| `rendered` | `RenderedComparisonSurface` | `frontend/src/shell/AuditViews.tsx:562` |
-| `accessibility` | `AccessibilitySurface` | `frontend/src/shell/AuditViews.tsx:565` |
-| `performance` | `PerformanceSurface` | `frontend/src/shell/AuditViews.tsx:568` |
-| `navigation` | `NavigationInventoryPane` | `frontend/src/shell/AuditViews.tsx:571` |
-| `analytics` | `SiteTypeAnalyticsPane` | `frontend/src/shell/AuditViews.tsx:574` |
-| `content` | `SpecialistContentHub` | `frontend/src/shell/AuditViews.tsx:577` |
-| `comparison` | `AuditComparisonSurface` | `frontend/src/shell/AuditViews.tsx:585` |
-| `visualization` | `VisualizationSurface` | `frontend/src/shell/AuditViews.tsx:592` |
+| `dashboard` | `ReportDashboard` | `frontend/src/shell/AuditViews.tsx:544` |
+| `issues` | `IssueExplorer` | `frontend/src/shell/AuditViews.tsx:554` |
+| `urls` | `UrlExplorer` | `frontend/src/shell/AuditViews.tsx:563` |
+| `rendered` | `RenderedComparisonSurface` | `frontend/src/shell/AuditViews.tsx:572` |
+| `accessibility` | `AccessibilitySurface` | `frontend/src/shell/AuditViews.tsx:575` |
+| `performance` | `PerformanceSurface` | `frontend/src/shell/AuditViews.tsx:578` |
+| `navigation` | `NavigationInventoryPane` | `frontend/src/shell/AuditViews.tsx:581` |
+| `analytics` | `SiteTypeAnalyticsPane` | `frontend/src/shell/AuditViews.tsx:584` |
+| `content` | `SpecialistContentHub` | `frontend/src/shell/AuditViews.tsx:587` |
+| `comparison` | `AuditComparisonSurface` | `frontend/src/shell/AuditViews.tsx:595` |
+| `visualization` | `VisualizationSurface` | `frontend/src/shell/AuditViews.tsx:602` |
 
 ## CODEMAP.md hand-written counts (sanity check)
 
