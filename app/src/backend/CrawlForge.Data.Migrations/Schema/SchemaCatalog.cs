@@ -104,6 +104,16 @@ public static partial class SchemaCatalog
         TlsOutcomeColumnsLazy.Value;
 
     /// <summary>
+    /// WP-12-A3 (D-052, CR-020/D-019) typed finding-priority columns
+    /// (FS-CRAWL-001 §7.5), applied by migration version 9 and merged into the
+    /// final catalog shape. Separate from the version-3/5/6/7/8 sets so existing
+    /// databases receive the columns through the new ledger version; the
+    /// version-3 FK-rebuild shape deliberately excludes them.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>> FindingPriorityColumnsByTable =>
+        FindingPriorityColumnsLazy.Value;
+
+    /// <summary>
     /// All 40 logical schema objects in their final shape: baseline tables with
     /// additive columns merged, followed by the additive tables and the
     /// materialized read model.
@@ -144,6 +154,7 @@ public static partial class SchemaCatalog
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> RenderBrowserColumnsLazy = new(BuildRenderBrowserColumns);
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> ConsentStateColumnsLazy = new(BuildConsentStateColumns);
     private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> TlsOutcomeColumnsLazy = new(BuildTlsOutcomeColumns);
+    private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>>> FindingPriorityColumnsLazy = new(BuildFindingPriorityColumns);
     private static readonly Lazy<IReadOnlyList<TableDefinition>> AllTablesLazy = new(BuildAllTables);
     private static readonly Lazy<IReadOnlyList<TableDefinition>> AdditiveVersionTablesLazy = new(BuildAdditiveVersionTables);
     private static readonly Lazy<IReadOnlyList<MigrationDefinition>> MigrationsLazy = new(BuildMigrations);
@@ -230,6 +241,11 @@ public static partial class SchemaCatalog
                 merged = merged with { Columns = [.. merged.Columns, .. tlsColumns] };
             }
 
+            if (FindingPriorityColumnsByTable.TryGetValue(baseline.Name, out var priorityColumns))
+            {
+                merged = merged with { Columns = [.. merged.Columns, .. priorityColumns] };
+            }
+
             if (AdditiveForeignKeysByTable.TryGetValue(baseline.Name, out var additiveKeys))
             {
                 merged = merged with { ForeignKeys = [.. merged.ForeignKeys, .. additiveKeys] };
@@ -247,7 +263,8 @@ public static partial class SchemaCatalog
     {
         // Version-3 shape only: baseline + additive columns + additive foreign
         // keys. Later-version column sets (CaptureModeColumnsByTable v5,
-        // RenderBrowserColumnsByTable v6 and ConsentStateColumnsByTable v7) are
+        // RenderBrowserColumnsByTable v6, ConsentStateColumnsByTable v7,
+        // TlsOutcomeColumnsByTable v8 and FindingPriorityColumnsByTable v9) are
         // deliberately excluded — see AdditiveVersionTables.
         var result = new List<TableDefinition>(BaselineTables.Count + AdditiveTables.Count + ReadModelTables.Count);
         foreach (var baseline in BaselineTables)

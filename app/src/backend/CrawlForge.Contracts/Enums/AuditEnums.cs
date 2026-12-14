@@ -20,6 +20,32 @@ public enum FindingSeverity
 }
 
 /// <summary>
+/// Typed remediation-effort indicator of a finding (FS-CRAWL-001 §7.5,
+/// CR-020/D-019): an effort estimate independent of severity and business
+/// importance. <see cref="Unspecified"/> is the baseline (no estimate).
+/// <para>
+/// Named distinctly from the engine-local
+/// <c>CrawlForge.Audit.FindingPrioritizer.RemediationEffort</c> (WP-12-05's
+/// derived prioritisation vocabulary) so both can be imported side by side;
+/// this is the LOCKED contract member persisted and exposed on the wire.
+/// </para>
+/// </summary>
+public enum FindingRemediationEffort
+{
+    /// <summary>No effort estimate (baseline; preserves pre-CR-020 behaviour).</summary>
+    Unspecified = 0,
+
+    /// <summary>Low effort (configuration or copy change).</summary>
+    Low = 1,
+
+    /// <summary>Medium effort (template or markup change).</summary>
+    Medium = 2,
+
+    /// <summary>High effort (structural or cross-page change).</summary>
+    High = 3,
+}
+
+/// <summary>
 /// Finding taxonomy categories (schema catalog: findings.category). The three
 /// additive categories Log Intelligence, AI Search (GEO), and Analytics &amp; Tagging
 /// are defined by FS-CRAWL-002 Appendix A; additive categories may be appended.

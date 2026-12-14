@@ -29,7 +29,7 @@ public sealed class TlsOutcomeMigrationTests : IAsyncLifetime
     [Fact]
     public void Catalog_Version8_AddsNullableTlsOutcomeJsonToUrlRecords()
     {
-        Assert.Equal(8, SchemaCatalog.LatestVersion);
+        Assert.Equal(9, SchemaCatalog.LatestVersion);
         var v8 = SchemaCatalog.Migrations.Single(m => m.Version == 8);
         Assert.Equal("tls-outcome-columns", v8.Name);
 
@@ -57,7 +57,7 @@ public sealed class TlsOutcomeMigrationTests : IAsyncLifetime
     public async Task Sqlite_Migrate_CreatesNullableTlsOutcomeJson()
     {
         await _db.MigrateAsync();
-        Assert.Equal(8, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
 
         await using var connection = await _db.OpenAsync();
         var columns = await SchemaInspector.GetColumnsAsync(connection, "url_records");
@@ -75,7 +75,7 @@ public sealed class TlsOutcomeMigrationTests : IAsyncLifetime
         await _db.MigrateAsync();
 
         Assert.Equal(before, await CaptureSchemaAsync());
-        Assert.Equal(8, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
         await using var connection = await _db.OpenAsync();
         var columns = await SchemaInspector.GetColumnsAsync(connection, "url_records");
         Assert.Single(columns, c => c.Name == "tls_outcome_json");
@@ -98,7 +98,7 @@ public sealed class TlsOutcomeMigrationTests : IAsyncLifetime
 
         // The full catalog run applies only version 8 and adds the column.
         await _db.MigrateAsync();
-        Assert.Equal(8, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
         await using (var connection = await _db.OpenAsync())
         {
             var columns = await SchemaInspector.GetColumnsAsync(connection, "url_records");

@@ -166,7 +166,9 @@ internal static class AuditWireMapper
             ApiEnumConverter<AuditCategory>.ToWireValue(finding.Category),
             finding.UrlId?.ToString(),
             message,
-            evidenceWire);
+            evidenceWire,
+            finding.BusinessImportance,
+            finding.RemediationEffort is { } effort ? ApiEnumConverter<CrawlForge.Contracts.Enums.FindingRemediationEffort>.ToWireValue(effort) : null);
     }
 
     /// <summary>
@@ -186,7 +188,9 @@ internal static class AuditWireMapper
             ApiEnumConverter<AuditCategory>.ToWireValue(draft.Category),
             draft.UrlId?.ToString(),
             message,
-            evidenceWire);
+            evidenceWire,
+            draft.BusinessImportance,
+            draft.RemediationEffort is { } effort ? ApiEnumConverter<CrawlForge.Contracts.Enums.FindingRemediationEffort>.ToWireValue(effort) : null);
     }
 
     /// <summary>

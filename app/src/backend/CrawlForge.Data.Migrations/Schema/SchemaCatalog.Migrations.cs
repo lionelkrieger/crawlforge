@@ -136,6 +136,23 @@ public static partial class SchemaCatalog
             }
         }
 
+        // Version 9 — WP-12-A3 (D-052, CR-020/D-019) typed finding-priority
+        // columns: findings.business_importance and findings.remediation_effort
+        // (FS-CRAWL-001 §7.5: typed fields of the finding contract in storage,
+        // REST, hub and MCP payloads). A NEW version because versions 1-8 are
+        // already recorded in existing ledgers; fresh databases apply it after
+        // version 8. Nullable on both columns - null = baseline. The version-3
+        // foreign-key rebuild continues to use AdditiveVersionTables, which
+        // excludes these columns (WP-10-A1 lesson).
+        var findingPriorityOperations = new List<MigrationOperation>();
+        foreach (var (tableName, columns) in FindingPriorityColumnsByTable)
+        {
+            foreach (var column in columns)
+            {
+                findingPriorityOperations.Add(new AddColumnOperation(tableName, column));
+            }
+        }
+
         return
         [
             new MigrationDefinition(1, "baseline-schema", baselineOperations),
@@ -146,6 +163,7 @@ public static partial class SchemaCatalog
             new MigrationDefinition(6, "render-browser-columns", renderBrowserOperations),
             new MigrationDefinition(7, "consent-state-columns", consentStateOperations),
             new MigrationDefinition(8, "tls-outcome-columns", tlsOutcomeOperations),
+            new MigrationDefinition(9, "finding-priority-columns", findingPriorityOperations),
         ];
     }
 }

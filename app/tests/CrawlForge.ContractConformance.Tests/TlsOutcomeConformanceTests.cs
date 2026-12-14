@@ -196,7 +196,7 @@ public sealed class TlsOutcomeConformanceTests
 
         await using var ledger = connection.CreateCommand();
         ledger.CommandText = "SELECT MAX(version) FROM schema_migrations;";
-        Assert.Equal(8L, Convert.ToInt64(await ledger.ExecuteScalarAsync()));
+        Assert.Equal(9L, Convert.ToInt64(await ledger.ExecuteScalarAsync()));
     }
 
     private async Task<AuditDto> CreateAuditAsync(SqlRepository<AuditDto> audits) =>

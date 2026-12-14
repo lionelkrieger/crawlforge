@@ -16,6 +16,14 @@ namespace CrawlForge.Contracts.Entities;
 /// <param name="EvidenceJson">Structured evidence payload.</param>
 /// <param name="RecommendationKey">Optional recommendation catalog key.</param>
 /// <param name="IsSuppressed">Whether a project suppression covers this finding.</param>
+/// <param name="BusinessImportance">
+/// Additive (CR-020, D-019): the rule's local priority/importance ranking,
+/// independent of severity. Null = baseline (no ranking recorded).
+/// </param>
+/// <param name="RemediationEffort">
+/// Additive (CR-020, D-019): typed remediation-effort indicator, independent
+/// of severity and business importance. Null = baseline (no estimate).
+/// </param>
 public sealed record FindingDto(
     long Id,
     long AuditId,
@@ -25,7 +33,9 @@ public sealed record FindingDto(
     long? UrlId,
     string EvidenceJson,
     string? RecommendationKey,
-    bool IsSuppressed);
+    bool IsSuppressed,
+    int? BusinessImportance = null,
+    FindingRemediationEffort? RemediationEffort = null);
 
 /// <summary>
 /// Precomputed aggregate (schema catalog: metric_summaries). Powers dashboards

@@ -141,7 +141,18 @@ public sealed record FindingEvidenceWire(string? Snippet, string? Selector, IRea
 /// <param name="UrlId">URL reference, when URL-scoped.</param>
 /// <param name="Message">Human-readable message.</param>
 /// <param name="Evidence">Evidence, when present.</param>
-public sealed record FindingWire(string Id, string RuleKey, string Severity, string Category, string? UrlId, string Message, FindingEvidenceWire? Evidence);
+public sealed record FindingWire(
+    string Id,
+    string RuleKey,
+    string Severity,
+    string Category,
+    string? UrlId,
+    string Message,
+    FindingEvidenceWire? Evidence,
+    // Additive (WP-12-A3, CR-020/D-019): typed priority members. Null keeps
+    // the baseline wire exactly as before.
+    int? BusinessImportance = null,
+    string? RemediationEffort = null);
 
 /// <summary>Wire metric delta between two audits.</summary>
 /// <param name="Metric">Metric key.</param>

@@ -355,6 +355,8 @@ public sealed class AuditExplorerController : ApiControllerBase
     /// <param name="category">Optional category filter.</param>
     /// <param name="ruleKey">Optional rule key filter.</param>
     /// <param name="urlId">Optional URL filter.</param>
+    /// <param name="businessImportance">Optional business-importance filter (typed priority, CR-020/D-019).</param>
+    /// <param name="remediationEffort">Optional remediation-effort filter (typed effort, CR-020/D-019).</param>
     /// <param name="offset">Page offset.</param>
     /// <param name="limit">Page size.</param>
     /// <param name="sort">Optional sort field.</param>
@@ -368,6 +370,8 @@ public sealed class AuditExplorerController : ApiControllerBase
         [FromQuery] string? category,
         [FromQuery] string? ruleKey,
         [FromQuery] string? urlId,
+        [FromQuery] string? businessImportance = null,
+        [FromQuery] string? remediationEffort = null,
         [FromQuery] int offset = 0,
         [FromQuery] int limit = 50,
         [FromQuery] string? sort = null,
@@ -410,7 +414,29 @@ public sealed class AuditExplorerController : ApiControllerBase
             filters["urlId"] = urlId;
         }
 
-        if (!TryBindSort(sort, order, ["id", "ruleKey", "severity", "category"], out var sortBy, out var descending, out var sortError))
+        // WP-12-A3 (CR-020/D-019): the typed priority members are first-class
+        // filter dimensions, not free-form evidence lookups.
+        if (businessImportance is not null)
+        {
+            if (!int.TryParse(businessImportance, out var parsedImportance))
+            {
+                return ValidationError($"Unknown businessImportance '{businessImportance}'.", [new ApiFieldError("businessImportance", "Use an integer ranking.")]);
+            }
+
+            filters["businessImportance"] = parsedImportance.ToString();
+        }
+
+        if (remediationEffort is not null)
+        {
+            if (!ApiEnumConverter<FindingRemediationEffort>.TryParse(remediationEffort, out var parsedEffort))
+            {
+                return ValidationError($"Unknown remediationEffort '{remediationEffort}'.", [new ApiFieldError("remediationEffort", "Use a known effort key.")]);
+            }
+
+            filters["remediationEffort"] = ((int)parsedEffort).ToString();
+        }
+
+        if (!TryBindSort(sort, order, ["id", "ruleKey", "severity", "category", "businessImportance", "remediationEffort"], out var sortBy, out var descending, out var sortError))
         {
             return ValidationError(sortError!);
         }

@@ -196,6 +196,13 @@ export interface FindingEvidence {
 }
 
 /**
+ * Typed remediation-effort vocabulary (FS-CRAWL-001 §7.5, CR-020/D-019).
+ * Wire names are the lowercase contracts enum names; `unspecified` is the
+ * baseline (no estimate recorded).
+ */
+export type RemediationEffort = 'unspecified' | 'low' | 'medium' | 'high';
+
+/**
  * One audit finding. Severity/category/ruleKey are local rule catalogue
  * keys (string-typed; the catalogue is bundled, never remote).
  */
@@ -207,6 +214,10 @@ export interface Finding {
   readonly urlId: EntityId | null;
   readonly message: string;
   readonly evidence?: FindingEvidence | null;
+  /** Typed business-importance ranking (CR-020; null = no ranking recorded). */
+  readonly businessImportance?: number | null;
+  /** Typed remediation-effort indicator (CR-020; null = no estimate). */
+  readonly remediationEffort?: RemediationEffort | null;
 }
 
 /** GET /api/audits/{id}/findings — severity, category, rule key, URL filters. */
@@ -215,6 +226,10 @@ export interface FindingListQuery extends ListQuery {
   readonly category?: string;
   readonly ruleKey?: string;
   readonly urlId?: EntityId;
+  /** Typed business-importance filter (CR-020). */
+  readonly businessImportance?: number;
+  /** Typed remediation-effort filter (CR-020). */
+  readonly remediationEffort?: RemediationEffort;
 }
 
 /** Scope diagnostics for a URL (additive, FS-CRAWL-002 §4). */

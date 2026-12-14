@@ -375,6 +375,27 @@ public class FrontendMirrorParityTests
         }
     }
 
+    [Fact]
+    public void FindingWireShapeCarriesTheTypedPriorityMembers()
+    {
+        // WP-12-A3 (D-052/CR-020): business importance and remediation effort are
+        // TYPED finding members (never free-form evidence JSON), mirrored on the
+        // frontend contract and filterable on the findings list query.
+        string audits = File.ReadAllText(AuditsTs);
+        Assert.Contains("readonly businessImportance?: number | null;", audits, StringComparison.Ordinal);
+        Assert.Contains("readonly remediationEffort?: RemediationEffort | null;", audits, StringComparison.Ordinal);
+        Assert.Contains("readonly businessImportance?: number;", audits, StringComparison.Ordinal);
+        Assert.Contains("readonly remediationEffort?: RemediationEffort;", audits, StringComparison.Ordinal);
+
+        // The effort vocabulary mirrors the locked contracts enum wire names.
+        int start = audits.IndexOf("export type RemediationEffort =", StringComparison.Ordinal);
+        Assert.True(start >= 0, "RemediationEffort union is missing from audits.ts.");
+        int end = audits.IndexOf(';', start);
+        Assert.True(end > start, "RemediationEffort union is not terminated.");
+        string[] wire = Regex.Matches(audits[start..end], "'([^']*)'").Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(Enum.GetValues<FindingRemediationEffort>().Select(EnumWireNames.ToWireValue), wire);
+    }
+
     /// <summary>Extracts the quoted strings of a frozen `export const NAME = [...] as const` array.</summary>
     private static string[] ExtractConstArray(string source, string constName)
     {

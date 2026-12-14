@@ -665,7 +665,9 @@ workpieces:
   - workpiece_id: "WP-12-A3"
     title: "Finding Model Contract Amendment — Typed Business Importance & Remediation Effort (CR-020), Migration v9, Wire Exposure"
     phase_id: "phase-12"
-    status: "pending"
+    status: "completed"
+    started_at: "2026-12-14T11:21:48Z"
+    completed_at: "2026-12-14T11:42:00Z"
     parallel_group: "wave-12-V2A"
     assigned_agent: "lead"   # orchestrator-tier serialized amendment (§10.5/§11); runs alone, lead-built (precedent WP-12-A2)
     # Raised by D-052 (2026-12-14) from WP-12-05 discovery T2: architecture §7.5
@@ -680,6 +682,18 @@ workpieces:
     # full serialized block (§11). Built lead-owned BEFORE wave-12-V2W wiring; the V2
     # engine builders (05/06/07/09/11/08/15) do not mutate Contracts and proceed.
     # WP-12-18 depends on this amendment (wiring stamps + exposes the typed fields).
+    # CLOSED 2026-12-14 (D-057), lead-built: DTO/draft members + FindingRemediationEffort
+    # enum, migration v9 columns, emitter stamps typed fields and drops the EvidenceJson
+    # stamping, REST FindingWire members + findings filters/sort, MCP resource members,
+    # TS mirror + parity lock; FindingPriorityConformanceTests (3) and
+    # FindingPriorityMigrationTests (4) added. Verified: Contracts 93/0, Conformance
+    # 152/0 (8 skipped), Data.Migrations 68/0 (3 MySQL skips), Audit 1215/0, Mcp 87/0,
+    # Data.Repositories 145/0 (1 skip), solution build 0/0, frontend build + electron
+    # tsc exit 0, governance analyzer PASS. Contracts re-locked. Plan correction: the
+    # contract enum is named FindingRemediationEffort to avoid CS0104 with the
+    # engine-local FindingPrioritizer.RemediationEffort. Handoff: WP-12-A3-HANDOFF.md
+    # in Audit/Pipeline (WP-12-18 wiring needs, incl. the crawl/security/re-audit call
+    # sites that drop the typed members, and the issue-explorer controls).
     depends_on_workpieces: ["WP-12-05"]
     additive_only: true
     schema_migration: true   # migration v9 — full serialized block (§11); no fast track
@@ -707,6 +721,12 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\Pipeline\\"
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\api\\"
+      # Orchestrator plan correction 2026-12-14 (D-057; precedent D-048/D-052):
+      # FindingEmitterTests asserted the pre-CR-020 EvidenceJson priority/
+      # remediationDifficulty stamping that deliverable 3 replaces with typed
+      # fields; the exact test file is granted so the assertion moves with the
+      # behaviour instead of staying stale outside the boundary.
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Audit.Tests\\Pipeline\\FindingEmitterTests.cs"
     deliverables:
       - "Additive FindingDto.BusinessImportance (int? local priority/importance ranking) + FindingDto.RemediationEffort (typed effort indicator) [AdditiveMember]; no parent-member change; null = baseline"
       - "findings.business_importance + findings.remediation_effort nullable columns via migration v9 (new ledger version; null = baseline); repository read/write mapping"

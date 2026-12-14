@@ -10,7 +10,9 @@ namespace CrawlForge.Audit.Tests.Pipeline;
 /// <summary>
 /// Suppression-aware finding emission (FS-CRAWL-001 §7.5) on the real stack:
 /// project-scoped, reversible suppressions; suppressed findings stay
-/// inspectable; evidence carries first-seen audit reference and rule metadata.
+/// inspectable; evidence carries the first-seen audit reference while the rule
+/// metadata rides the typed business-importance / remediation-effort members
+/// (CR-020/D-019).
 /// Findings reference stored URL records (findings.url_id FK).
 /// </summary>
 public class FindingEmitterTests : IClassFixture<AuditSqliteStackFixture>
@@ -57,12 +59,18 @@ public class FindingEmitterTests : IClassFixture<AuditSqliteStackFixture>
         using var evidence = JsonDocument.Parse(finding.EvidenceJson);
         Assert.Equal(auditId, evidence.RootElement.GetProperty("firstSeenAuditId").GetInt64());
         Assert.Equal("x", evidence.RootElement.GetProperty("detail").GetString());
-        Assert.True(evidence.RootElement.GetProperty("priority").GetInt32() > 0);
-        Assert.Equal("medium", evidence.RootElement.GetProperty("remediationDifficulty").GetString());
+        // WP-12-A3 (CR-020/D-019): priority/effort are TYPED finding members now,
+        // never free-form evidence JSON.
+        Assert.False(evidence.RootElement.TryGetProperty("priority", out _));
+        Assert.False(evidence.RootElement.TryGetProperty("remediationDifficulty", out _));
+        Assert.Equal(60, finding.BusinessImportance);
+        Assert.Equal(FindingRemediationEffort.Medium, finding.RemediationEffort);
 
         var readBack = await _stack.Findings.GetByIdAsync(finding.Id);
         Assert.NotNull(readBack);
         Assert.Equal("content.keyword-cannibalization", readBack.RuleKey);
+        Assert.Equal(60, readBack.BusinessImportance);
+        Assert.Equal(FindingRemediationEffort.Medium, readBack.RemediationEffort);
     }
 
     [Fact]

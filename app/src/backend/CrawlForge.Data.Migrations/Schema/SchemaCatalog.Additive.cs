@@ -454,4 +454,27 @@ public static partial class SchemaCatalog
                 Col("tls_outcome_json", LogicalType.Json, nullable: true),
             ],
         };
+
+    /// <summary>
+    /// WP-12-A3 (D-052, CR-020/D-019) typed finding-priority columns, applied by
+    /// migration version 9. FS-CRAWL-001 §7.5: business importance and
+    /// remediation effort are typed fields of the finding contract in storage,
+    /// not free-form JSON. Two NEW nullable columns on findings (the evidence
+    /// JSON keeps its own payload and is not repurposed). Kept SEPARATE from the
+    /// version-3/5/6/7/8 sets: existing databases already have those ledger
+    /// versions recorded, so the new columns must ride a NEW version; a fresh
+    /// database applies version 9 after version 8.
+    /// <see cref="BuildAdditiveVersionTables"/> still describes only the
+    /// version-3 shape used by the embedded foreign-key table rebuild. Nullable
+    /// on both columns — null = baseline (no ranking / no effort estimate).
+    /// </summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<ColumnDefinition>> BuildFindingPriorityColumns() =>
+        new Dictionary<string, IReadOnlyList<ColumnDefinition>>(StringComparer.Ordinal)
+        {
+            ["findings"] =
+            [
+                Col("business_importance", LogicalType.Int32, nullable: true),
+                Col("remediation_effort", LogicalType.Int32, nullable: true),
+            ],
+        };
 }

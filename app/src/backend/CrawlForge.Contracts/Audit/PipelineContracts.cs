@@ -120,13 +120,24 @@ public sealed record ElementInventoryItem(string Group, string PayloadJson, int 
 /// <param name="UrlId">URL reference; null for site-wide findings.</param>
 /// <param name="EvidenceJson">Structured evidence payload.</param>
 /// <param name="RecommendationKey">Optional recommendation catalog key.</param>
+/// <param name="BusinessImportance">
+/// Additive (CR-020, D-019): local priority/importance ranking when an
+/// analyzer supplies one; null lets the emitter resolve it from the rule
+/// catalog.
+/// </param>
+/// <param name="RemediationEffort">
+/// Additive (CR-020, D-019): typed effort indicator when an analyzer supplies
+/// one; null lets the emitter resolve it from the rule catalog.
+/// </param>
 public sealed record FindingDraft(
     string RuleKey,
     Enums.AuditCategory Category,
     Enums.FindingSeverity Severity,
     long? UrlId,
     string EvidenceJson,
-    string? RecommendationKey);
+    string? RecommendationKey,
+    int? BusinessImportance = null,
+    Enums.FindingRemediationEffort? RemediationEffort = null);
 
 /// <summary>
 /// One metric contribution produced during auditing (schema catalog:

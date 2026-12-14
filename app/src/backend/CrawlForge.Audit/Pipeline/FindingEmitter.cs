@@ -2,6 +2,7 @@ using System.Globalization;
 using CrawlForge.Contracts.Audit;
 using CrawlForge.Contracts.Common;
 using CrawlForge.Contracts.Entities;
+using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Persistence;
 
 namespace CrawlForge.Audit.Pipeline;
@@ -12,7 +13,8 @@ namespace CrawlForge.Audit.Pipeline;
 /// the same project. Suppressed findings remain persisted and inspectable
 /// (IsSuppressed flag) but are excluded from default counts and scoring.
 /// Evidence is enriched with the first-seen audit reference for delta tracking
-/// and, when registered, the rule's priority and remediation difficulty.
+/// and the typed business-importance / remediation-effort fields are stamped on
+/// the finding contract (CR-020/D-019: typed fields, never free-form JSON).
 /// </summary>
 public sealed class FindingEmitter
 {
@@ -53,6 +55,7 @@ public sealed class FindingEmitter
         {
             cancellationToken.ThrowIfCancellationRequested();
             var evidence = EnrichEvidence(draft, auditId);
+            var (businessImportance, remediationEffort) = ResolvePriority(draft);
             var dto = new FindingDto(
                 Id: 0,
                 AuditId: auditId,
@@ -62,7 +65,9 @@ public sealed class FindingEmitter
                 UrlId: draft.UrlId,
                 EvidenceJson: evidence,
                 RecommendationKey: draft.RecommendationKey,
-                IsSuppressed: IsSuppressed(draft, suppressions));
+                IsSuppressed: IsSuppressed(draft, suppressions),
+                BusinessImportance: businessImportance,
+                RemediationEffort: remediationEffort);
             persisted.Add(await _findings.CreateAsync(dto, cancellationToken));
         }
 
@@ -126,6 +131,25 @@ public sealed class FindingEmitter
         return page.Items;
     }
 
+    /// <summary>
+    /// Resolves the typed priority fields (CR-020): an analyzer-supplied value
+    /// wins, otherwise the registered rule definition supplies the importance
+    /// ranking and the effort estimate. Both stay null when nothing is known,
+    /// which preserves the pre-CR-020 baseline.
+    /// </summary>
+    private (int? BusinessImportance, FindingRemediationEffort? RemediationEffort) ResolvePriority(FindingDraft draft)
+    {
+        var businessImportance = draft.BusinessImportance;
+        var remediationEffort = draft.RemediationEffort;
+        if (_catalog is not null && _catalog.TryGet(draft.RuleKey, out var definition) && definition is not null)
+        {
+            businessImportance ??= definition.Priority;
+            remediationEffort ??= FindingPriorityMapping.FromDifficulty(definition.RemediationDifficulty);
+        }
+
+        return (businessImportance, remediationEffort);
+    }
+
     private string EnrichEvidence(FindingDraft draft, long auditId)
     {
         var fields = new Dictionary<string, object?>
@@ -135,15 +159,6 @@ public sealed class FindingEmitter
             // records the observing audit as the first-seen reference.
             ["firstSeenAuditId"] = auditId,
         };
-
-        if (_catalog is not null && _catalog.TryGet(draft.RuleKey, out var definition) && definition is not null)
-        {
-            fields["priority"] = definition.Priority;
-            if (definition.RemediationDifficulty is not null)
-            {
-                fields["remediationDifficulty"] = definition.RemediationDifficulty;
-            }
-        }
 
         return PipelineDiagnostics.MergeEvidence(draft.EvidenceJson, fields);
     }
