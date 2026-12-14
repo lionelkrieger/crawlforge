@@ -24,8 +24,9 @@ import {
   Title
 } from '@mantine/core';
 import { useShell, useStoreSelector } from './ShellContext';
+import { ListPager } from './ListPager';
 import { useLiveProgress } from '../store/liveProgress';
-import { selectAudits, selectProjects } from '../store/selectors';
+import { selectAudits, selectAuditsPage, selectProjects, selectProjectsPage } from '../store/selectors';
 import { IconFolder, IconSpider, IconPlus, IconShield, IconChevronRight } from '../theme/icons';
 import { formatCount, formatDateTime } from './format';
 import type { AuditSummary } from '../contracts/api/audits';
@@ -219,7 +220,9 @@ function AuditRow({ audit, onOpen }: { audit: AuditSummary; onOpen: (id: string)
 export function HubDashboard() {
   const { services, navigation } = useShell();
   const projects = useStoreSelector(selectProjects);
+  const projectsPage = useStoreSelector(selectProjectsPage);
   const audits = useStoreSelector(selectAudits);
+  const auditsPage = useStoreSelector(selectAuditsPage);
   const connectionState = useStoreSelector((state) => state.hub.connectionState);
   const wafTotals = useLiveProgress(services.live, (state) => state.wafCountsByAudit);
   const [createOpen, setCreateOpen] = useState(false);
@@ -370,6 +373,7 @@ export function HubDashboard() {
             </Table>
           </Table.ScrollContainer>
         )}
+        <ListPager id="projects" page={projectsPage} onPage={(offset) => void services.actions.loadProjects({ offset })} />
         {startError ? (
           <Text size="sm" c="red" mt="sm" data-testid="start-audit-error">{startError}</Text>
         ) : null}
@@ -413,6 +417,7 @@ export function HubDashboard() {
             </Table>
           </Table.ScrollContainer>
         )}
+        <ListPager id="hub-audits" page={auditsPage} onPage={(offset) => void services.actions.loadAudits({ offset })} />
       </Paper>
 
       <CreateProjectModal opened={createOpen} onClose={() => setCreateOpen(false)} />

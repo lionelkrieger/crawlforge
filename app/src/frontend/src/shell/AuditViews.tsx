@@ -124,13 +124,13 @@ function LifecycleControls({ auditId, state }: { auditId: string; state: string 
 export function AuditsView() {
   const { navigation, services } = useShell();
   const audits = useStoreSelector(selectAudits);
+  const auditsPage = useStoreSelector(selectAuditsPage);
 
-  // The store keeps ONE list window and the API default is ascending id order,
-  // so once the history passes the page size the newest audits (including the
-  // one just run) fall outside it and the report for them cannot be opened
-  // from this view. Re-read the first page newest-first whenever it mounts.
+  // The store keeps ONE list window, so refresh it on mount: a run started
+  // after the shell bootstrap would otherwise not be in the list. Ordering
+  // (newest first) is the store's default for this list.
   useEffect(() => {
-    void services.actions.loadAudits({ sort: 'id', order: 'desc' });
+    void services.actions.loadAudits();
   }, [services]);
 
   return (
@@ -182,6 +182,7 @@ export function AuditsView() {
           </Table.ScrollContainer>
         </Paper>
       )}
+      <ListPager id="audits" page={auditsPage} onPage={(offset) => void services.actions.loadAudits({ offset })} />
     </Stack>
   );
 }

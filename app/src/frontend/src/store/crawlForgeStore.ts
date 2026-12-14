@@ -56,6 +56,18 @@ import { measureFrontendJsHeap } from './frontendHeap';
 /** Default list window size for shell loaders (server clamps its own bound). */
 export const DEFAULT_LIST_LIMIT = 50;
 
+/**
+ * Default ordering for the shell's project/audit list windows: newest first.
+ * The API default is ascending key order, which makes everything past the
+ * first page unreachable from the UI once the history outgrows one window.
+ */
+const NEWEST_FIRST: ListQuery = { sort: 'id', order: 'desc' };
+
+/** Merges the newest-first default under any caller-supplied query fields. */
+function newestFirst(query: ListQuery | undefined): ListQuery {
+  return { ...NEWEST_FIRST, ...(query ?? {}) };
+}
+
 /** Creates the initial (empty, offline-safe) normalized state. */
 export function createInitialState(): CrawlForgeState {
   return {
@@ -225,7 +237,7 @@ export function createStoreActions(
     },
 
     loadProjects(query) {
-      return loadList<ProjectSummary>('projects.list', query, (items, page) => {
+      return loadList<ProjectSummary>('projects.list', newestFirst(query), (items, page) => {
         store.setState((state) => ({
           projects: { entities: upsertEntities(state.projects.entities, items), listPage: page }
         }));
@@ -233,7 +245,7 @@ export function createStoreActions(
     },
 
     loadAudits(query) {
-      return loadList<AuditSummary>('audits.list', query, (items, page) => {
+      return loadList<AuditSummary>('audits.list', newestFirst(query), (items, page) => {
         store.setState((state) => ({
           audits: { ...state.audits, entities: upsertEntities(state.audits.entities, items), listPage: page }
         }));

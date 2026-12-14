@@ -23,6 +23,10 @@ export const selectSettings: Selector<AppSettings | null> = (state) => state.set
 export const selectProjects: Selector<readonly ProjectSummary[]> = (state) =>
   state.projects.listPage ? state.projects.listPage.items : tableToList(state.projects.entities);
 
+/** The current project list window (offset/limit/total), when loaded. */
+export const selectProjectsPage: Selector<WindowedPage<ProjectSummary> | null> = (state) =>
+  state.projects.listPage;
+
 /** One project by id. */
 export function selectProjectById(id: string): Selector<ProjectSummary | undefined> {
   return (state) => state.projects.entities.byId[id];
@@ -31,6 +35,10 @@ export function selectProjectById(id: string): Selector<ProjectSummary | undefin
 /** Audit summaries in list order (bounded window). */
 export const selectAudits: Selector<readonly AuditSummary[]> = (state) =>
   state.audits.listPage ? state.audits.listPage.items : tableToList(state.audits.entities);
+
+/** The current audit list window (offset/limit/total), when loaded. */
+export const selectAuditsPage: Selector<WindowedPage<AuditSummary> | null> = (state) =>
+  state.audits.listPage;
 
 /** The active audit summary, when one is selected. */
 export const selectActiveAudit: Selector<AuditSummary | null> = (state) =>

@@ -250,9 +250,11 @@ class UiWalker:
         # editor mounting) with a bounded retry instead of trusting one click.
         opened = False
         last_error = None
+        clicks = 0
         for _ in range(3):
             try:
                 self.cdp.click(testid="new-project-button")
+                clicks += 1
             except CdpError as e:
                 last_error = str(e)
                 self.cdp.wait(400)
@@ -274,9 +276,9 @@ class UiWalker:
             self.cdp.wait(300)
         if not opened:
             self.record("UI-04", "not_reachable",
-                        "New project dialog did not open after asserted, retried clicks on new-project-button "
+                        f"New project dialog did not open after {clicks} asserted click(s) on new-project-button "
                         f"(last error={last_error}); no configuration editor surface exists.",
-                        self.shot("UI-04-modal-absent"))
+                        self.shot("UI-04-modal-absent"), extra={"new_project_clicks": clicks})
             return
         d = self.dump()
         inputs = d.get("inputs") or []
@@ -284,16 +286,25 @@ class UiWalker:
         shot = self.shot("UI-04-new-project-dialog")
         self.cdp.key("Escape")
         self.cdp.wait(500)
+        # Retries must never hide a defect: needing more than one click to open a
+        # plain toolbar button is a product defect and is reported as such.
+        defect = (f" PRODUCT DEFECT: the New project dialog needed {clicks} clicks to open (expected 1)."
+                  if clicks > 1 else "")
         if tabs_present and len(inputs) > 3:
-            self.record("UI-04", "reachable_and_functional", f"Configuration editor tabs present: {tabs_present}.", shot)
+            self.record("UI-04", "reachable_and_functional",
+                        f"Configuration editor tabs present: {tabs_present}. New project clicks needed: {clicks}.{defect}",
+                        shot, extra={"tabs_present": tabs_present, "dialog_inputs": inputs,
+                                     "new_project_clicks": clicks, "product_defect": clicks > 1})
         else:
             self.record("UI-04", "not_reachable",
-                        f"No configuration editor: {len(tabs_present)} of {len(CONFIG_EDITOR_TABS)} documented tabs. "
+                        f"No configuration editor: {len(tabs_present)} of {len(CONFIG_EDITOR_TABS)} documented tabs "
+                        f"after {clicks} click(s) on new-project-button. "
                         f"The only configuration inputs are the New project dialog fields "
                         f"{json.dumps([i.get('testid') or i.get('placeholder') for i in inputs])}; "
                         "no limit, AIMD, rendering, directive, analysis or extraction inputs exist. "
                         "Audit limits must be bounded via REST PUT (recorded in ui-entry evidence).",
-                        shot, extra={"tabs_present": tabs_present, "dialog_inputs": inputs})
+                        shot, extra={"tabs_present": tabs_present, "dialog_inputs": inputs,
+                                     "new_project_clicks": clicks, "product_defect": clicks > 1})
 
     def ui_05(self):
         self.ensure_hub()
