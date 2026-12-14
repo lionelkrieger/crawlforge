@@ -74,6 +74,10 @@ workpieces:
     status: "pending"
     parallel_group: "wave-13A"
     depends_on_workpieces_cross_phase: ["WP-09-10"]
+    # D-063 (2026-12-14): inherits the WP-12-A3 §2.6 MCP findings-query filters
+    # (businessImportance/remediationEffort), routed from WP-12-18 — McpResourceSurface
+    # is outside 18's owned paths and MCP is phase-13's seam. The A3 typed members already
+    # ride the finding resource JSON (data parity); this adds the filterable query.
     context_files:
       - "E:\\Crawlforge\\architecture\\05-api-hub-and-mcp\\03-local-mcp-server-and-agents.md"
     architecture_sections:
@@ -91,6 +95,8 @@ workpieces:
         test: "AgentDataContractConformanceTests — REST export, MCP resource, JSONL file agree"
       - payload: "paged findings with evidence locators over MCP resources"
         test: "McpResourcePaginationConformanceTests"
+      - payload: "MCP findings query filtered by businessImportance/remediationEffort returns the matching typed findings (uniform with the REST findings filters); A3 typed members ride the resource JSON"
+        test: "McpFindingsQueryFilterConformanceTests"
     reopens:
       - workpiece_id: "WP-05-04"
         evidence: "J-212 agent data contract has no engine (code-level); J-208/J-213 resource coverage partial per probe-2 #57"
@@ -101,6 +107,7 @@ workpieces:
     deliverables:
       - "Agent data contract per §11.7/11.8: versioned JSONL record schema (URLs, findings with evidence locators, scores, graph summaries); deterministic ordering; pagination tokens; export writer shared with the export engine"
       - "MCP resources expose the same records; evidence locators resolve to stored bodies/rendered captures"
+      - "MCP findings-query filters for the WP-12-A3 typed priority fields (businessImportance/remediationEffort): a filterable findings query over MCP (additive tool arguments or resource query params), uniform with the REST findings filters. Routed here from WP-12-18 / A3 handoff §2.6 (D-063): the typed members already ride the finding resource JSON; only the query filters were deferred. McpResourceSurface is outside WP-12-18's owned paths."
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Mcp.Tests --filter FullyQualifiedName~Resources"
     done_when: "Phase-gate MCP session: client pages through all fixture findings with evidence, exports agent JSONL, and the file matches MCP resource reads byte-for-byte; schema version present; no finding lacks an evidence locator."

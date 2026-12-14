@@ -915,8 +915,14 @@ workpieces:
     # store for segments/custom-rules/templates/priorities -> engine records +
     # conformance tests; REST/hub/MCP + persistence is WP-12-18 (or A3). done_when
     # fixture/UI proof at V2W gate (after A3 + 18). Status verifying pending V2W.
-    status: "verifying"
+    # D-063 (2026-12-14): V2W gate passed — WP-12-18 wired the segments/custom-rules/
+    # templates persistence + UI-06/UI-16 mounts; slice smoke (audit 76) 11/11 surfaces
+    # reachable_and_functional with real fixture data (UI-06 segments, UI-16 templates/
+    # custom-rules/WAF detection_rows=2), nonGet==[], EXIT 0. done_when fixture/UI proof
+    # satisfied; status completed.
+    status: "completed"
     started_at: "2026-12-14T07:58:00Z"
+    completed_at: "2026-12-14T20:45:00Z"
     assigned_agent: "cf-wp-12-05"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 1
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
@@ -1832,51 +1838,61 @@ workpieces:
   - workpiece_id: "WP-12-18"
     title: "Slice V2 Wiring — Content Intelligence/Graph/Report-Surface Registration & Mounting"
     phase_id: "phase-12"
-    # IN PROGRESS 2026-12-14 (lead session). Landed in this session:
-    #  - DI (EngineServicesModule): IAnchorTextAnalyzer + ILinkStructureAnalyzer;
-    #    LinkGraphEnrichmentPass now persists whole-graph aggregates, anchor-text
-    #    analytics and navigation/breadcrumb structure (WP-12-04 §3.1/§3.2);
+    # COMPLETED 2026-12-14 (lead-built wiring, wave-12-V2W; orchestrator-reviewed,
+    # D-063 closes 18 + 05 on the slice-V2 gate). Landed across c508db5 (wiring),
+    # 336f64f (WiringGate ratchet) and the acceptance-fidelity commit:
+    #  - DI (EngineServicesModule): IAnchorTextAnalyzer/ILinkStructureAnalyzer +
+    #    LinkGraphEnrichmentPass whole-graph aggregates/anchor-text/navigation;
     #    TemplateIdentifier/Aggregator/SiteAnalyzer, SegmentEvaluator/Store/
-    #    SiteAnalyzer, CustomRuleEvaluator/Host, CustomRuleSiteEvaluator and
-    #    FindingPriorityScorer (WP-12-05 §3.1); CustomContentPipeline
-    #    (WP-12-07 §4.1); IVectorSimilarityStore -> DbVectorSimilarityStore passed
-    #    to SemanticLinkingPipeline (WP-12-06 §3.2); AuditHistoryReader +
-    #    AuditChangeDetectionReader (WP-12-09 §3.1).
-    #  - Execution: typed finding members propagated in RecordCrawlDraftsAsync,
-    #    the external-broken-link re-audit copy (raw-SQL columns) and
-    #    SecurityFindingPersistence (A3 §2.1-2.3); PersistCustomContentAsync now
-    #    runs CustomContentPipeline and the legacy parser was removed (§4.1-4.2);
-    #    template and segment site passes run failure-isolated in
-    #    RunSitePassesAsync (WP-12-05 §3.2).
-    #  - UI mounts: report panes for the content/SEO specialist hub (UI-16,
-    #    includes the WAF entry), audit comparison (UI-15) and the visualization
-    #    window (UI-14); project-scoped Logs (UI-17) and audit history (UI-07)
-    #    views; LinkGraphSurface accepts the zone color mode (fixes the WP-12-15
-    #    typecheck defect noted by D-057).
-    #  - Verified: CrawlForge.sln build 0 warnings/0 errors (CF_AGENT_ID
-    #    cf-wp-12-18); frontend `npm run build` PASS; shell+report+project vitest
-    #    243/0.
-    # REMAINING (not done; the wave gate cannot run until these land):
-    #  - UI-04 extraction configuration tab + additive CustomExtraction wire
-    #    member/mirror (D-055) LANDED 2026-12-14: ProjectWireContracts/
-    #    ProjectWireMapper/ConfigurationsController, projects.ts mirror,
-    #    configurationModel codecs, ExtractionConfigPanel swap (project vitest
-    #    87/0). Remaining: UI-19 Finder send-to + dynamic query fields; UI-13
-    #    dynamic columns; UI-06 segments view (no persisted segment store or
-    #    REST route exists).
-    #  - REST wire D-053: async SemanticsController job + embedding-progress/
-    #    completed hub producers, configuration-time content-scope validation,
-    #    additive n-gram cluster-evidence wire; issue-explorer typed priority
-    #    columns/filters and MCP findings-query filters (A3 handoff §2.5-2.6).
-    #  - The fixture acceptance walk
-    #    (--surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20)
-    #    has NOT been run in this session.
-    # Seam exceptions used (recorded for the orchestrator): SecurityFindingPersistence
-    # (Audit/Security) for the A3 propagation, and graphs/LinkGraphSurface.tsx
-    # (WP-12-15's path) for the zone-mode prop.
-    status: "in_progress"
+    #    SiteAnalyzer, CustomRuleEvaluator/Host, CustomRuleSiteEvaluator,
+    #    FindingPriorityScorer; CustomContentPipeline; IVectorSimilarityStore ->
+    #    DbVectorSimilarityStore into SemanticLinkingPipeline; AuditHistoryReader +
+    #    AuditChangeDetectionReader; SemanticJobProgressRelay (D-053 hub producers).
+    #  - Execution: A3 typed finding members propagated (RecordCrawlDraftsAsync,
+    #    external-broken-link re-audit copy, SecurityFindingPersistence);
+    #    PersistCustomContentAsync runs CustomContentPipeline (legacy parser removed);
+    #    template/segment site passes failure-isolated in RunSitePassesAsync.
+    #  - REST wire (D-053): async SemanticsController job (queued + SemanticJobProgress
+    #    relayed to embedding-progress/embedding-completed, DefaultSimilarityThreshold
+    #    0.75, Similar via IVectorSimilarityStore.LoadPairsAsync); config-time
+    #    content-scope validation; additive n-gram cluster-evidence wire; A3 typed
+    #    finding fields consumed in the finding wire + issue-explorer filter/sort.
+    #  - Custom-extraction wire (D-055): additive CustomExtraction member + TS mirror +
+    #    ProjectWireMapper; ExportDatasetReader -> CustomDefinitionPayload.Parse;
+    #    UI-04 extraction tab.
+    #  - UI mounts: UI-16 content/SEO specialist hub (incl. WAF entry), UI-15 comparison,
+    #    UI-14 visualization, UI-17 logs, UI-07 audit history, UI-06 segments + picker,
+    #    UI-19 query/Finder, UI-13 dynamic columns, UI-04 extraction tab.
+    #  - Open items resolved (D-063): semantics test asserts queued + awaits the fake
+    #    job; embedding hub conformance un-skipped (relay producer wired); MCP
+    #    findings-query filters routed to WP-13-02; A4 T1 green.
+    #  - Acceptance fidelity (D-036 precedent, granted to 18; subq cf-wp-12-18 measured
+    #    the list-window root cause live): AuditsView reloads newest-first on mount +
+    #    open-audit-{id} testid (the store window was the first ascending API page, so
+    #    the current audit was never listed and the report fell back to audit 1);
+    #    ui_walker ui_04 gates on a visible editor tab, ui_06/07/17 open the project
+    #    overview, ui_16 walks the content-hub WAF tab; fixture-site WAF trap pages
+    #    (200 HTML corroborating Cloudflare signatures, >=2 facets within the 4096-byte
+    #    fetch snippet) so WP-12-03 records detection rows.
+    # Gate evidence (canonical surface, CF_AGENT_ID unset): sln build 0/0; frontend
+    #    build + typecheck PASS; electron typecheck PASS; check_traceability 250 tagged/
+    #    275 total/24 surfaces (architecture restored); check_buildplan 70 WPs no
+    #    overlaps; WiringGate 4/0 (10 FIXED deleted, 19 NEW documented, accepted 122);
+    #    NR governance 0 violations. Slice smoke (audit 76, results/20261214T204313Z):
+    #    11/11 surfaces reachable_and_functional, UI-16 WAF detection_rows=2, report on
+    #    the current audit, http pass=20/fail=0/not_testable=13, nonGet==[], EXIT 0.
+    # Seam exceptions/grants (recorded): SecurityFindingPersistence (Audit/Security, A3
+    #    propagation); graphs/LinkGraphSurface.tsx (WP-12-15 path, zone-mode prop);
+    #    shell/* (frontend_shell seam); explorers/coreExplorers.tsx + issues/
+    #    IssueExplorer.tsx (A3 priority controls); tests/* (Api.Tests semantics,
+    #    ContractConformance embedding + inventory, frontend shell/project);
+    #    harness/ui_walker.py + fixture-site/* (D-036 acceptance infrastructure).
+    # Tier-2 follow-up (not blocking): hub project list still uses the ascending window
+    #    (ui_entry.proven=false, REST fallback) — same root cause as the audits fix.
+    status: "completed"
     assigned_agent: "lead"
     started_at: "2026-12-14T13:40:00Z"
+    completed_at: "2026-12-14T20:45:00Z"
     parallel_group: "wave-12-V2W"
     depends_on_workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-A3", "WP-12-A4"]   # D-052: A3 typed finding fields (CR-020); D-060: A4 segments wire — A4 closes BEFORE 18 reaches UI-06; 18 binds UI-06 + the UI-11..UI-16 segment picker to the A4 segments route (18 wires its other items in the meantime)
     context_files:
