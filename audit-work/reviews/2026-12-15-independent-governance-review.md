@@ -1,0 +1,60 @@
+# Independent governance review — CrawlForge orchestration rules
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-15 |
+| Reviewer | Independent reviewer (no prior work on this project) |
+| Scope | `CLAUDE.md`, `audit-work/SOURCE-OF-TRUTH-LOOP.md`, `buildplan/AGENT-INSTRUCTIONS.md`, `audit-work/decisions-log.md`, `buildplan/index.yaml`, phase-12 YAML, hand-over/report/review evidence, git history |
+| Method | Read-only; every finding cites a file and section/line or a decision number. No build or test run. |
+
+## Summary
+
+**The operating manual has turned into an append-only history.** `AGENT-INSTRUCTIONS.md` is 407 lines but ~62 KB, and most of that weight is dated amendment prose inside normative text: the document-control "Amendment record" (line 11) is one table cell containing the entire routing history from v2.2c to v2.2d; §10.5 (lines 337–362) restates decision-by-decision how the builder roster changed from D-037 to D-067. The same section simultaneously says Savant is "not used after 2026-12-13" (line 342) and re-admits it for V3 (line 356), and says the orchestrator owns "serial wiring workpieces, integration across layers, phase gates" (line 345) while D-067 says it does "no building, fixing or gate-running in its own session" (line 354). An orchestrator that reads this must reconcile superseded rules against current ones every session. That is exactly the kind of load that produces stale readings and drifting accuracy as a session grows.
+
+**Operational routing carries the same governance weight as product decisions, and churns fast.** Of the 67 entries in `decisions-log.md` (110 KB, append-only), seven reversed the V1–V3 builder roster in thirteen days: D-037 → D-042 → D-043 → D-044 → D-045 → D-051 → D-067. Each is an owner decision, each restates prior context, each is copied into the manual, the phase YAML header and the hand-over. These choices are also pinned to fast-moving quota numbers written into immutable text: D-043 says Alibaba is 72% used, D-051 says 80.58%, and the 2026-12-14 hand-over says 92.74%. A routing rule that is really a mutable roster is being governed like a product requirement.
+
+**The completion frame still rewards closing over working, and the newest correction is the right one.** D-063 closed WP-12-18 and WP-12-05, D-064 reopened them because the close was premature on the owner's criteria, and D-065 re-closed them only after every `done_when` clause was verified. That is direct evidence that the ledger-plus-gate framing invites premature closure. §5.6 item 2 makes it worse structurally: the harness runs once per phase and is recorded against every workpiece, so closure naturally batches at one event and a workpiece that is 90% working looks identical to one that is finished until that event. D-066 (product truth, §5.3) is a correct and load-bearing response; it should not be weakened.
+
+**A lot of ceremony produces no usable information and competes with the work.** Workpiece reports are required to record tokens/credits and wall time per builder (D-042(4), manual §10.5), but the harness does not expose per-child token usage — the orchestrator's own wave-12-V1 report says so twice (§3, §7) and fills the fields with session-level or unavailable figures. Meanwhile the context an orchestrator must load before acting is large: the manual (~62 KB), decisions log (110 KB), build-plan index (22 KB), the phase-12 YAML (164 KB) and `CLAUDE.md` + the loop file (~14 KB) total roughly 370 KB, on the order of 90k tokens if read whole.
+
+**Everything still depends on one long-running session, and the material that should relieve that is scattered.** The orchestrator is the sole ledger writer, sole reviewer and (until D-067) the wiring builder, and many in-flight rulings exist only in chat. D-067(h) now requires a hand-over at every wave and working day, and `audit-work/handover/2026-12-14-orchestrator-handover.md` is a good example, but hand-over files live in three different places (`audit-work/handover/`, `audit-work/coordination/`, per-workpiece hand-offs under `app/src/...`), and the hand-over itself carries unresolved owner items (D-066(a) retroactivity, D-056 provenance). The 2026-11-23 hand-over (§5) documents the failure mode in the coordinator's own words: stale assumptions after context compression.
+
+## Findings
+
+| ID | Cat | Evidence | Effect on the orchestrator | Recommendation | Effort |
+|---|---|---|---|---|---|
+| G-01 | 1,2 | `AGENT-INSTRUCTIONS.md` line 11: amendment record is one cell of dated routing history ending at v2.2d; Version still "2.2" (line 6) though D-062/D-066/D-067 amended the body on 2026-12-14 | Re-reading and reconciling superseded rules every session; the control block no longer describes the document | Move dated history out of the manual into a `ROUTING-HISTORY.md`; keep one "current rules" statement | S |
+| G-02 | 2 | `AGENT-INSTRUCTIONS.md` line 342 ("not used after 2026-12-13") vs line 356 (D-067 re-admits Savant); line 345 (orchestrator tier does wiring/gates) vs line 354 (no building/gate-running) | A rule can be read two ways; the agent may build or refuse to build, both defensibly | State one current rule per topic; put "superseded by" only in history | S |
+| G-03 | 3 | `decisions-log.md`: D-037, D-042, D-043, D-044, D-045, D-051, D-067 all change builder routing; each 1–4 KB | High recurring read cost; routing changes need a 2 KB decision plus manual/YAML/hand-over edits | Keep product decisions in the log; move roster to one small mutable table (or config) with the decision ID | M |
+| G-04 | 2,3 | Manual §10.5 and phase-12 YAML header (lines 27–43) duplicate the same routing text; index `max_parallel_agents: 8` (line 103) vs D-051 cap of 2 vs "ceiling not target" | Three sources for one number; drift already visible (YAML still says Savant sunset) | Single source; other documents reference it | S |
+| G-05 | 1 | `AGENT-INSTRUCTIONS.md` lines 39 and 151 say "CR-001…CR-018 applied", but CR-019…CR-032 exist (D-019–D-021, D-041, D-052) | Orchestrator may treat a later CR as not applied | Replace with a pointer to `architecture/changes/INDEX.md` | S |
+| G-06 | 4 | D-063 premature close → D-064 correction → D-065 re-close; `reviews/2026-12-14-wave-12-V2-to-V2W-review.md` §4.1 (WP-12-05 engine-only against its own `done_when`); D-066 written for "optimized for everything green" | Temptation to close on gate counts or relabel a defect as Tier-2 | Keep D-066 §5.3 mechanisms; require the specific `done_when` clause and evidence per workpiece at close, not a batch phase-gate sweep | M |
+| G-07 | 4 | index lines 51–55 (52 completed) vs `acceptance_criteria_ledger` (49 pending, 8 completed) and phase-12 `gated_acceptance_criteria: []` | Product work can be "completed" with no acceptance criterion closed; the only closure signal is wiring-gate smoke | At each slice gate, close the criteria whose surface was proven (as §8 already allows) | S |
+| G-08 | 5 | D-042(4)/§10.5 require tokens/credits and wall time; `reports/wave-12-V1-final-session-report.md` §3/§7 say the harness does not expose per-child usage | Required fields cannot be filled honestly; reports carry estimates that look like data | Drop token/credit fields or replace with measurable proxies (wall time, review rounds) | S |
+| G-09 | 5 | Every wiring wave runs 5 light-gate commands + inventory regeneration + WiringGate + slice smoke (phase-12 lines 182–222); phase gate runs full solution tests + conformance + governance + 3 fixture runs | Large orchestrator effort per wave; but these control real risks | Keep; consider caching inventory only when source changed (already the stamp-lag trap in the hand-over) | S |
+| G-10 | 6 | Orchestrator is sole ledger writer/reviewer and pre-D-067 builder; D-058 records a parallel loop self-marking the plan; hand-overs live in three locations; `handover/2026-12-14-orchestrator-handover.md` lists open owner items | Loss of a session loses in-flight rulings; recovery depends on the last hand-over being complete | Keep D-067(h); make one canonical hand-over location and require open owner items to be in the decisions log, not only the hand-over | M |
+| G-11 | 1 | Committed `node_modules` under `audit-work/reports/runtime-probe-2/tools/` and `audit-work/history/runtime-probe-1/tools/` (thousands of files) | Searches and reads over the evidence tree are expensive and noisy; `CLAUDE.md` §46 does not list them as excluded | Git-ignore/vendor these outside `audit-work`, or add them to the excluded-folder list | S |
+| G-12 | 7 | §5.1 item 6 (D-062) vs D-067(b) (Savant subagent prepares the brief read-only); D-067(c) re-admits Savant while the hand-over warns "Do not assume Savant availability" | Brief preparation now depends on a model whose availability is explicitly uncertain; two owners for one step | Keep brief-prep; state one owner and one fallback; keep reproduce-cause only for fix/rework briefs | S |
+
+## Load-bearing rules (keep unchanged)
+
+- **One-way authority loop** (`SOURCE-OF-TRUTH-LOOP.md` §2): decisions → register → architecture → build plan → app. This is the reason the project does not drift back to "the plan is its own source of truth".
+- **`done_when` is fixture acceptance through the real UI/MCP entry points, never unit tests alone** (§5.6, §12.1). This is the central product-quality guarantee and is exactly what the first build lacked.
+- **Crawl-safety assertions**: `nonGet == []` and `never-place-bet` (§12.1). Cheap and prevent real harm.
+- **Contract-conformance on every cross-layer payload** (§12.2). The first build's worst defects were wire-shape mismatches; this is a proven guard.
+- **Orchestrator-only ledger writes** (§5, §10.1) and **disjoint `owned_paths` + `CF_AGENT_ID` isolation** (§4, §10.2). These remove whole classes of race and last-writer loss.
+- **Second review by `tencent/hy4` on wiring, security-sensitive work and once-failed workpieces** (§10.5). Independent review caught real majors (R2-1/R2-2 in WP-12-17).
+- **D-066 product-truth mechanisms (a) and (b)** (§5.3): a harness/walker change that flips a check to pass is listed separately and gets a second review; classifying a user-visible defect as Tier-2 needs an owner ruling. These target the observed failure directly.
+- **Brief preparation before dispatch** (§5.1 item 6) and the **stop rule** (§5.3 item 3: three attempts or 30 minutes, then report). D-062 cites concrete loops caused by guessed briefs; the stop rule bounds wasted spend.
+
+## Suggested minimal change set (priority order)
+
+1. **Consolidate routing into one short current-state table** (G-02, G-03, G-04). Delete the dated routing prose from §10.5 and the phase-12 YAML header; move it to `ROUTING-HISTORY.md`. State each current rule once. This removes the two direct contradictions and most of the manual's history weight at once.
+2. **Repair the manual's control block** (G-01, G-05): update the version/amendment record or replace it with "current amendments: see decisions log"; replace "CR-001…CR-018" with a pointer to `architecture/changes/INDEX.md`.
+3. **Separate operational routing from product decisions** (G-03): keep `D-nnn` for product/owner choices; keep the mutable roster (who builds what, parallelism, quota bands) in one file that can change without a new governance decision each time.
+4. **Keep D-066 and tighten closure evidence** (G-06, G-07): require each closed workpiece's report to name the `done_when` clause and its evidence, and close acceptance criteria at the gate that proves their surface. Do not add a new review layer.
+5. **Drop unmeasurable ceremony** (G-08): remove token/credit fields the harness cannot supply; keep wall time, review rounds and finish tier.
+6. **Make hand-over single-sourced** (G-10): one canonical location; open owner items must also be in the decisions log. Keep the D-067(h) rhythm.
+7. **Clean the evidence tree** (G-11): exclude or relocate the vendored `node_modules` under `audit-work/`.
+
+Steps 1–3 are documentation-only, low risk, and address the largest share of context load and contradiction. Steps 4–6 preserve every product-quality guarantee.
