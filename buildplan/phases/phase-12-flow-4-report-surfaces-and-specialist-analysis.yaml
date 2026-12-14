@@ -24,18 +24,9 @@ max_parallel_agents: 8
 # pass before the next slice is dispatched. WP-12-10 stays in V3 (owner ruling D-040).
 # D-041/CR-032/D-043: wave-12-V0 is the fast-track amendment wave (WP-12-A1, runs alone
 # per §11/D-025(c)); the CR-032 build workpieces then join wave-12-V1.
-# D-045 (2026-12-13, amends D-043/D-044): wave-12-V1 roster for 2026-12-13 only —
-# subq / subq-savant-1.4 builds WP-12-19 and WP-12-20; longcat / LongCat-2.5-Preview
-# builds WP-12-01, WP-12-02 and WP-12-03 (WP-12-02 dispatches after WP-12-01 completes,
-# its plan dependency). All builders are subagents with explicit provider/model under
-# the alibaba / qwen4-max orchestrator (D-037 review of every diff; tencent / hy4 second
-# reviewer where §10.5 requires it). Savant is not used after 2026-12-13: any Savant
-# workpiece not completed by 23:00 SAST on 2026-12-13 stops at a clean, committed
-# checkpoint and hands off to LongCat with a written hand-off note (what is done, what
-# remains). From 2026-12-14 LongCat is the primary standard-tier builder; the Tencent
-# models are overflow and escalation only. Bake-off: Savant vs LongCat with the D-042
-# recording fields per workpiece. assigned_agent below records the cf-wp-12-xx builder
-# identity per workpiece (model routing in this comment and AGENT-INSTRUCTIONS §10.5).
+# Builder routing/roster: see buildplan/ROSTER.md (single current source, D-068); routing
+# history is in buildplan/history/ROUTING-HISTORY.md. assigned_agent below records the
+# cf-wp-12-xx builder identity per workpiece.
 # D-046 (2026-12-13): WP-12-03's CAP-D2-112/118 are blocked-on-contract (no TLS
 # member/carrier for the FS-CRAWL-001 §5.4 TLS outcome). Serialized amendment
 # WP-12-A2 (wave-12-V1A, migration v8 — no fast track) runs after the V1 builds
