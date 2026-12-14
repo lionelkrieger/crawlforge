@@ -35,6 +35,8 @@ import type { GridContributionRegistry } from '../../grid/contributions';
 import type { GridExportHandoff } from '../../grid/types';
 import type { ExplorerDefinition, SummaryChip, DrilldownSpec, DrilldownDetail } from './explorerTypes';
 import { logSummaryChips, consentChips } from './analysisExplorers';
+import { filterBySegmentTree, type SegmentMatchInput } from '../../shell/segmentMatcher';
+import type { SegmentRuleTree } from '../../contracts/api/segments';
 import './explorers.css';
 
 /** Host props. */
@@ -44,6 +46,27 @@ export interface ExplorerHostProps {
   readonly auditId?: string | null;
   /** Plugin contribution registry (WP-06-06). */
   readonly registry?: GridContributionRegistry;
+  /**
+   * Selected report-surface segment (WP-12-18): its rule tree filters the
+   * rows already loaded in this window client-side; null keeps every row.
+   */
+  readonly segmentRuleTree?: SegmentRuleTree | null;
+}
+
+/** Projects a generic explorer row onto the segment matcher's input. */
+function segmentInputFromRow(row: RowData): SegmentMatchInput {
+  const record = row as Record<string, unknown>;
+  const url = typeof record.canonicalUrl === 'string'
+    ? record.canonicalUrl
+    : typeof record.url === 'string'
+      ? record.url
+      : '';
+  return {
+    url,
+    ...(typeof record.depth === 'number' ? { depth: record.depth } : {}),
+    ...(typeof record.statusClass === 'string' ? { statusClass: record.statusClass } : {}),
+    ...(typeof record.indexable === 'boolean' ? { indexable: record.indexable } : {})
+  };
 }
 
 /** Adapters for the non-array locked response shapes. */
@@ -73,7 +96,7 @@ function adapterFor(kind: ExplorerDefinition['adapterKind']): ResponseAdapter<Ro
 }
 
 /** The explorer surface. */
-export function ExplorerHost({ definition, auditId: auditIdOverride, registry }: ExplorerHostProps) {
+export function ExplorerHost({ definition, auditId: auditIdOverride, registry, segmentRuleTree }: ExplorerHostProps) {
   const shell = useShell();
   const activeAudit = useStoreSelector(selectActiveAudit);
   const auditId = auditIdOverride !== undefined ? auditIdOverride : activeAudit?.id ?? null;
@@ -94,7 +117,7 @@ export function ExplorerHost({ definition, auditId: auditIdOverride, registry }:
   // the latest value into the column factory without an effect loop).
   const dynamicColumnsRef = useRef<readonly string[]>([]);
 
-  const source = useMemo(() => {
+  const baseSource = useMemo(() => {
     if (!api || !auditId) return createOfflineDataSource<RowData>(`${definition.route}|offline`);
     return createExplorerDataSource<RowData, ApiRouteKey>({
       api,
@@ -104,6 +127,21 @@ export function ExplorerHost({ definition, auditId: auditIdOverride, registry }:
       adapter: adapterFor(definition.adapterKind)
     });
   }, [api, auditId, definition.route, definition.adapterKind, activeView?.query]);
+
+  // WP-12-18: apply the selected segment to the rows already loaded.
+  const source = useMemo(() => {
+    const tree = segmentRuleTree ?? null;
+    if (!tree) return baseSource;
+    return {
+      sourceKey: `${baseSource.sourceKey}|segment:${JSON.stringify(tree)}`,
+      async fetchPage(query: Parameters<typeof baseSource.fetchPage>[0], signal?: AbortSignal) {
+        const result = await baseSource.fetchPage(query, signal);
+        if (!result.ok) return result;
+        const rows = filterBySegmentTree(result.page.rows, tree, segmentInputFromRow);
+        return { ...result, page: { ...result.page, rows } };
+      }
+    };
+  }, [baseSource, segmentRuleTree]);
 
   const dynamicKey = dynamicColumnsRef.current.join('|');
   const columnContext = useMemo(

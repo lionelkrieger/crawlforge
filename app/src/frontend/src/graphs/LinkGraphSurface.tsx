@@ -26,7 +26,7 @@ import { useGraphRenderer } from './useGraphRenderer';
 export interface LinkGraphSurfaceProps {
   readonly data: GraphData | null;
   readonly weighted: boolean;
-  readonly colorMode: 'status' | 'depth';
+  readonly colorMode: 'status' | 'depth' | 'zone';
   readonly budget?: LodBudget;
   /** Live label-density control (sigma labelRenderedSizeThreshold). */
   readonly labelThreshold?: number;

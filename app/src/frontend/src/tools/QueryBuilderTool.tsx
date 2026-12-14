@@ -34,6 +34,8 @@ import type {
   SavedQuery
 } from '../contracts/api/queries';
 import type { JsonPrimitive } from '../contracts/common/primitives';
+import { dynamicColumnFields } from '../surfaces/specialist/extraction/dynamicColumns';
+import type { DynamicColumnView } from '../surfaces/specialist/extraction/extractionModel';
 
 /** Maximum rule-tree nesting (backend whitelist). */
 export const MAX_TREE_DEPTH = 16;
@@ -121,12 +123,14 @@ function RuleNodeEditor({
   node,
   path,
   depth,
+  fields,
   onChange,
   onRemove
 }: {
   node: QueryRuleNode;
   path: readonly number[];
   depth: number;
+  fields: readonly string[];
   onChange: (path: readonly number[], next: QueryRuleNode) => void;
   onRemove: (path: readonly number[]) => void;
 }) {
@@ -136,8 +140,8 @@ function RuleNodeEditor({
         <Select
           size="xs"
           w={150}
-          data={[...QUERY_FIELDS]}
-          value={QUERY_FIELDS.includes(node.field as (typeof QUERY_FIELDS)[number]) ? node.field : null}
+          data={[...fields]}
+          value={fields.includes(node.field) ? node.field : null}
           onChange={(value) => value && onChange(path, { ...node, field: value })}
           placeholder="field"
           searchable
@@ -231,6 +235,7 @@ function RuleNodeEditor({
             node={child}
             path={[...path, index]}
             depth={depth + 1}
+            fields={fields}
             onChange={onChange}
             onRemove={onRemove}
           />
@@ -240,8 +245,17 @@ function RuleNodeEditor({
   );
 }
 
+/** Query-builder tool props. */
+export interface QueryBuilderToolProps {
+  /**
+   * Dynamic extraction/snippet columns (WP-12-07) from the configured
+   * extraction rules; each becomes a locked `extract:`/`snippet:` query field.
+   */
+  readonly dynamicColumns?: readonly DynamicColumnView[];
+}
+
 /** The query-builder tool. */
-export function QueryBuilderTool() {
+export function QueryBuilderTool({ dynamicColumns = [] }: QueryBuilderToolProps = {}) {
   const { pending, error, fieldErrors, run } = useToolCall();
   const [tree, setTree] = useState<QueryRuleNode>({
     kind: 'group',
@@ -293,6 +307,15 @@ export function QueryBuilderTool() {
       await loadSaved();
     }
   };
+
+  // Configured extraction rules contribute dynamic-column query fields on top
+  // of the curated URL-record fields (WP-12-07 §4.5; locked extract:/snippet:
+  // naming preserved).
+  const dynamicFields = useMemo(() => dynamicColumnFields(dynamicColumns), [dynamicColumns]);
+  const fields = useMemo(
+    () => [...QUERY_FIELDS, ...dynamicFields.map((field) => field.field)],
+    [dynamicFields]
+  );
 
   const treeJson = useMemo(() => JSON.stringify(tree, null, 2), [tree]);
 
@@ -375,7 +398,12 @@ export function QueryBuilderTool() {
           </Text>
         )}
 
-        <RuleNodeEditor node={tree} path={[]} depth={1} onChange={changeNode} onRemove={deleteNode} />
+        {dynamicFields.length > 0 ? (
+          <Text size="xs" c="dimmed" data-testid="query-dynamic-fields">
+            Dynamic fields: {dynamicFields.map((field) => field.label).join(' · ')}
+          </Text>
+        ) : null}
+        <RuleNodeEditor node={tree} path={[]} depth={1} fields={fields} onChange={changeNode} onRemove={deleteNode} />
         <ToolErrorBanner error={error} fieldErrors={fieldErrors} testId="query-error" />
         <CodeBlock label="Rule tree JSON" code={treeJson} testId="query-json" maxHeight={200} />
       </Stack>

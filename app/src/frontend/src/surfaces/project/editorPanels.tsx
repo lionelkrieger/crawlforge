@@ -48,6 +48,7 @@ import {
 import { BUILT_IN_SAFETY_EXCLUSIONS, SITE_TYPE_RULES } from '../sitetypes/siteTypeRules';
 import { DisabledSection, FieldSection, KeyValueEditor, LaterPhaseSection, LimitField, PatternListField, SitemapSeedsEditor, ToggleRow } from './editorFields';
 import { ListModePanel } from './ListModePanel';
+import { ExtractionConfigPanel, parseDefinitionPayload, serializeDefinitionPayload } from '../specialist/extraction';
 
 /** Panel props: the whole form value + a whole-value change callback. */
 export interface PanelProps {
@@ -992,16 +993,18 @@ export function ThresholdsPanel({ value: _value, onChange: _onChange }: PanelPro
 
 // ── 12. Extraction and search (phase 12) ────────────────────────────────────
 
-export function ExtractionPanel({ value: _value, onChange: _onChange }: PanelProps) {
+export function ExtractionPanel({ value, onChange }: PanelProps) {
+  // WP-12-18 wiring (D-055): the real extraction configuration surface replaces
+  // the placeholder. The opaque document rides ConfigurationFormValue.
+  // customExtraction and is serialized by the same codec the engine parses.
+  const definition = parseDefinitionPayload(value.customExtraction);
   return (
     <Stack gap="md" data-testid="config-panel-extraction">
-      <LaterPhaseSection title="Custom extraction" phase={12} feature="Extraction rules, dynamic columns and JS snippets (WP-12-07)" testid="config-extraction-section">
-        <Textarea label="Extraction rules" placeholder="One CSS selector rule per line" data-testid="config-extraction-rules" disabled />
-        <ToggleRow label="Capture JavaScript snippets" checked={false} onChange={() => undefined} testid="config-extraction-snippets" disabled />
-      </LaterPhaseSection>
-      <LaterPhaseSection title="Custom search" phase={12} feature="Saved search queries over crawled content (WP-12-07)" testid="config-search-section">
-        <Textarea label="Search queries" placeholder="One query per line" data-testid="config-search-queries" disabled />
-      </LaterPhaseSection>
+      <ExtractionConfigPanel
+        value={definition}
+        onChange={(next) => onChange({ ...value, customExtraction: serializeDefinitionPayload(next) })}
+        testId="config-extraction"
+      />
     </Stack>
   );
 }

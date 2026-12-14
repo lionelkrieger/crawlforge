@@ -3,6 +3,8 @@ using CrawlForge.Api.Metrics;
 using CrawlForge.Audit.Accessibility;
 using CrawlForge.Audit.ContentQuality;
 using CrawlForge.Audit.Custom;
+using CrawlForge.Audit.CustomRules;
+using CrawlForge.Audit.FindingPrioritizer;
 using CrawlForge.Audit.Indexability;
 using CrawlForge.Audit.Indexability.SiteTypes;
 using CrawlForge.Audit.LinkGraph;
@@ -10,6 +12,8 @@ using CrawlForge.Audit.Performance;
 using CrawlForge.Audit.Pipeline;
 using CrawlForge.Audit.Scoring;
 using CrawlForge.Audit.Scoping;
+using CrawlForge.Audit.Segmentation;
+using CrawlForge.Audit.Templates;
 using CrawlForge.Audit.Security;
 using CrawlForge.Audit.StructuredData;
 using CrawlForge.Contracts.Api;
@@ -447,9 +451,18 @@ public sealed class EngineServicesModule : IHostModule
             p.GetRequiredService<IDbProvider>()));
         services.AddSingleton<IWeightedLinkEquityCalculator>(p =>
             p.GetRequiredService<WeightedLinkEquityCalculator>());
+        // Slice-V2 wiring (WP-12-18, WP-12-04 handoff §3.1): anchor-text and
+        // navigation/breadcrumb analyzers are live production surfaces.
+        services.AddSingleton<IAnchorTextAnalyzer>(p =>
+            new AnchorTextAnalyzer(p.GetRequiredService<IDbProvider>()));
+        services.AddSingleton<ILinkStructureAnalyzer>(p =>
+            new LinkStructureAnalyzer(p.GetRequiredService<IDbProvider>()));
         services.AddSingleton(p => new LinkGraphEnrichmentPass(
             p.GetRequiredService<IDbProvider>(),
-            p.GetRequiredService<WeightedLinkEquityCalculator>()));
+            p.GetRequiredService<WeightedLinkEquityCalculator>(),
+            p.GetRequiredService<ILinkGraphAnalyzer>(),
+            p.GetRequiredService<IAnchorTextAnalyzer>(),
+            p.GetRequiredService<ILinkStructureAnalyzer>()));
         services.AddSingleton(_ => TechnologyFingerprintCatalogue.Load(
             AssetLocator.ResolveFile("tech-fingerprints", "tech-catalogue.json")));
         services.AddSingleton<ITechnologyDetector>(p => new TechnologyDetector(
@@ -465,12 +478,47 @@ public sealed class EngineServicesModule : IHostModule
         services.AddSingleton<ICustomContentExtractor>(_ => new CustomContentExtractor());
         services.AddSingleton<ICustomContentSearch>(_ => new CustomContentSearch());
         services.AddSingleton<IJsSnippetRunner>(_ => new JintSnippetRunner());
+        // Slice-V2 wiring (WP-12-18, WP-12-07 handoff §4.1): the richer
+        // custom-definition runner replaces the engine's legacy parser at the
+        // execution call site.
+        services.AddSingleton(_ => new CustomContentPipeline());
+
+        // Slice-V2 wiring (WP-12-18, WP-12-05 handoff §3.1): templates,
+        // segments, custom issue rules and finding prioritisation.
+        services.AddSingleton<TemplateIdentifier>();
+        services.AddSingleton<TemplateAggregator>();
+        services.AddSingleton(p => new TemplateSiteAnalyzer(
+            p.GetRequiredService<IReadRepository<UrlRecordDto>>(),
+            p.GetRequiredService<IReadRepository<FindingDto>>()));
+        services.AddSingleton<SegmentEvaluator>();
+        services.AddSingleton<SegmentStore>();
+        // WP-12-18: the persisted segment store (saved_views under the
+        // "segments" surface key) feeds the site pass; the in-memory store
+        // stays the unit-test surface (WP-12-A4 handoff §4).
+        services.AddSingleton(p => new SavedViewSegmentStore(
+            p.GetRequiredService<IReadRepository<SavedViewDto>>(),
+            p.GetRequiredService<IWriteRepository<SavedViewDto>>(),
+            p.GetRequiredService<IReadRepository<UrlRecordDto>>(),
+            p.GetRequiredService<SegmentEvaluator>()));
+        services.AddSingleton(p => new SegmentSiteAnalyzer(
+            p.GetRequiredService<IReadRepository<UrlRecordDto>>(),
+            p.GetRequiredService<IReadRepository<FindingDto>>()));
+        services.AddSingleton<CustomRuleEvaluator>();
+        services.AddSingleton<CustomRuleSiteEvaluator>();
+        services.AddSingleton(p => new CustomRuleHost(
+            Array.Empty<CustomIssueRule>(),
+            p.GetRequiredService<CustomRuleEvaluator>()));
+        services.AddSingleton<FindingPriorityScorer>();
     }
 
     private static void RegisterIntelligence(IServiceCollection services)
     {
         services.AddSingleton(p => new NGramReadModel(p.GetRequiredService<IDbProvider>()));
         services.AddSingleton(p => new AuditComparisonReader(p.GetRequiredService<IDbProvider>()));
+        // Slice-V2 wiring (WP-12-18, WP-12-09 handoff §3.1): comparison history
+        // and change detection read models for UI-07/UI-15.
+        services.AddSingleton(p => new AuditHistoryReader(p.GetRequiredService<IDbProvider>()));
+        services.AddSingleton(p => new AuditChangeDetectionReader(p.GetRequiredService<IDbProvider>()));
         services.AddSingleton<IStopWordFilter>(p => new StopWordFilter(
             p.GetRequiredService<IDbProvider>(),
             AssetLocator.ResolveDirectory("stopwords")));
@@ -497,12 +545,21 @@ public sealed class EngineServicesModule : IHostModule
             p.GetRequiredService<IReadRepository<MetricSummaryDto>>(),
             p.GetRequiredService<IWriteRepository<MetricSummaryDto>>(),
             p.GetRequiredService<IReadRepository<AuditDto>>()));
+        // Slice-V2 wiring (WP-12-18, WP-12-06 handoff §3.2): the DB-backed
+        // vector store replaces the failure-isolated in-memory fallback.
+        services.AddSingleton<IVectorSimilarityStore>(p =>
+            new DbVectorSimilarityStore(p.GetRequiredService<IDbProvider>()));
+        // WP-12-18 (D-053): relay SemanticJobProgress to the hub's
+        // embedding-progress (<=1/s) and embedding-completed events.
+        services.AddSingleton<SemanticJobProgressRelay>();
         services.AddSingleton<ISemanticLinkAnalyzer>(p => new SemanticLinkingPipeline(
             p.GetRequiredService<ILocalEmbeddingProvider>(),
             p.GetRequiredService<ITolerantDomParser>(),
             p.GetRequiredService<IContentScopeResolver>(),
             p.GetRequiredService<IContentStore>(),
-            p.GetRequiredService<SemanticPersistence>()));
+            p.GetRequiredService<SemanticPersistence>(),
+            progress: p.GetRequiredService<SemanticJobProgressRelay>(),
+            vectorStore: p.GetRequiredService<IVectorSimilarityStore>()));
         services.AddSingleton(p => new GeoReadinessAnalyzer(
             p.GetRequiredService<IDbProvider>(),
             p.GetRequiredService<IContentStore>(),

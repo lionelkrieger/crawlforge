@@ -19,6 +19,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Box, Button, Group, Stack, Text, TextInput } from '@mantine/core';
 import { IconCheck, IconExport, IconPlus, IconSearch, IconX } from '../../theme/icons';
 import { CodeBlock } from '../shared/CodeBlock';
+import { SelectorRuleBuilder } from '../../surfaces/specialist/extraction/SelectorRuleBuilder';
 import { sanitizeArtifact } from './sanitize';
 import { captureSelector, countCssMatches, textPreviewOf, type CssCount, type SelectorCapture } from './selectorEngine';
 import './picker.css';
@@ -256,6 +257,18 @@ export function SelectorPicker({
           {manualCount.error ? 'invalid' : `${manualCount.count} match${manualCount.count === 1 ? '' : 'es'}`}
         </Badge>
       </Group>
+
+      {/* UI-19: the Finder-style rule builder is mounted over the same sandbox
+          root so a captured selector can be sent into a new extraction rule or
+          into content scoping (WP-12-07 §4.5). */}
+      {sandboxRoot && (onSendToExtraction || onSendToScope) ? (
+        <SelectorRuleBuilder
+          root={sandboxRoot as HTMLElement}
+          onSendToExtraction={(rule) => onSendToExtraction?.(rule.selector)}
+          onSendToScoping={onSendToScope ? (selection) => onSendToScope(selection.css, 'include') : undefined}
+          testId={`${testId}-rule-builder`}
+        />
+      ) : null}
 
       {capture ? (
         <Box className="cf-picker-capture" data-testid={`${testId}-capture`}>

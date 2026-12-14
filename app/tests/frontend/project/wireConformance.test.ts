@@ -120,9 +120,9 @@ describe('configuration editor ↔ REST DTO conformance', () => {
     // WP-12-A1 (D-041/CR-032) adds the robotsPolicy + sitemapSeeds members,
     // persisted into the same behaviour document.
     expect(Object.keys(json).sort()).toEqual([
-      'aimd', 'captureMode', 'captureSettings', 'clickDiscovery', 'enabledCategories', 'hashRouteMode', 'limits', 'name',
-      'redirectChecks', 'rendering', 'respectRobotsTxt', 'rewrite', 'robotsPolicy', 'scopeRules', 'sitemapSeeds', 'startUrls',
-      'virtualRobotsTxt'
+      'aimd', 'captureMode', 'captureSettings', 'clickDiscovery', 'customExtraction', 'enabledCategories', 'hashRouteMode',
+      'limits', 'name', 'redirectChecks', 'rendering', 'respectRobotsTxt', 'rewrite', 'robotsPolicy', 'scopeRules',
+      'sitemapSeeds', 'startUrls', 'virtualRobotsTxt'
     ]);
     // WP-12-A1: null = default/untouched (crawl-and-flag; no seeds configured).
     expect(json.robotsPolicy).toBeNull();

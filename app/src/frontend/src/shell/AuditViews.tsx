@@ -45,14 +45,30 @@ import { UrlExplorer } from '../surfaces/explorers/urls/UrlExplorer';
 import { CaptureModeIndicator, RenderedComparisonSurface } from '../surfaces/explorers/rendered';
 import { NavigationInventoryPanel, SiteTypeFindingsPanel, loadNavigationInventory } from '../surfaces/sitetypes';
 import { AccessibilitySurface, PerformanceSurface } from '../surfaces/specialist';
+import { SpecialistContentHub } from '../surfaces/specialist/content';
+import { AuditComparisonSurface } from '../surfaces/comparison';
+import { VisualizationSurface } from '../surfaces/dashboards/VisualizationSurface';
 import type { Finding, NavigationInventoryRow } from '../contracts/api/audits';
 import { ExportDialog } from '../surfaces/export/ExportDialog';
 import { applyChartCrossFilter, selectionToFindingQuery, type ChartSelection } from '../charts/crossFilter';
+import { SegmentPicker } from './SegmentPicker';
+import type { Segment } from '../contracts/api/segments';
 
 /** Report workspace panes (WP-09-11 mounting; exact nav labels per UI map).
  * WP-11-05 G adds the standalone UI-12 navigation-inventory and UI-16
  * analytics-and-tagging specialist panes (D-028 R11: no ExplorerId change). */
-type ReportPane = 'dashboard' | 'issues' | 'urls' | 'rendered' | 'accessibility' | 'performance' | 'navigation' | 'analytics';
+type ReportPane =
+  | 'dashboard'
+  | 'issues'
+  | 'urls'
+  | 'rendered'
+  | 'accessibility'
+  | 'performance'
+  | 'navigation'
+  | 'analytics'
+  | 'content'
+  | 'comparison'
+  | 'visualization';
 
 /** Lifecycle control for the active audit (real API calls). */
 function LifecycleControls({ auditId, state }: { auditId: string; state: string }) {
@@ -189,6 +205,9 @@ export function ReportView() {
   // UI-10 capture mode: undefined = configuration not loaded (loading or the
   // read failed) → NO indicator at all; null/known mode = loaded (below).
   const [captureMode, setCaptureMode] = useState<CaptureModeWire | null | undefined>(undefined);
+  // UI-06 segment picker (WP-12-18): the selected segment's rule tree is
+  // applied client-side by the mounted report surfaces.
+  const [segment, setSegment] = useState<Segment | null>(null);
 
   // UI-16 drill-down (WP-10-04 mounting): hand the URL to the urls pane, which
   // opens its detail drawer through the same openDetail mechanism as row
@@ -391,6 +410,17 @@ export function ReportView() {
       ) : null}
 
       <Paper withBorder p="md" data-testid="report-workspace">
+        <Group gap="sm" mb="sm" wrap="wrap" justify="space-between">
+          <SegmentPicker
+            auditId={audit.id}
+            api={services.api}
+            value={segment?.id ?? null}
+            onChange={setSegment}
+          />
+          <Text size="xs" c="dimmed">
+            {segment ? 'Filtering loaded rows by the selected segment.' : 'All URLs.'}
+          </Text>
+        </Group>
         <Group gap={6} mb="sm" wrap="wrap">
           <Button
             size="compact-xs"
@@ -466,6 +496,33 @@ export function ReportView() {
           </Button>
           <Button
             size="compact-xs"
+            variant={pane === 'content' ? 'light' : 'subtle'}
+            color="signal"
+            onClick={() => setPane('content')}
+            data-testid="report-nav-content"
+          >
+            Content &amp; SEO specialists
+          </Button>
+          <Button
+            size="compact-xs"
+            variant={pane === 'comparison' ? 'light' : 'subtle'}
+            color="signal"
+            onClick={() => setPane('comparison')}
+            data-testid="report-nav-comparison"
+          >
+            Comparison
+          </Button>
+          <Button
+            size="compact-xs"
+            variant={pane === 'visualization' ? 'light' : 'subtle'}
+            color="signal"
+            onClick={() => setPane('visualization')}
+            data-testid="report-nav-visualization"
+          >
+            Visualizations
+          </Button>
+          <Button
+            size="compact-xs"
             variant="subtle"
             color="ember"
             onClick={() => setExportOpen(true)}
@@ -494,7 +551,13 @@ export function ReportView() {
           />
         ) : null}
         {pane === 'urls' ? (
-          <UrlExplorer auditId={audit.id} api={services.api} openUrlId={openUrlId} openUrlKey={openUrlKey} />
+          <UrlExplorer
+            auditId={audit.id}
+            api={services.api}
+            openUrlId={openUrlId}
+            openUrlKey={openUrlKey}
+            segmentRuleTree={segment?.ruleTree ?? null}
+          />
         ) : null}
         {pane === 'rendered' ? (
           <RenderedComparisonSurface api={services.api} auditId={audit.id} onOpenUrl={openUrl} />
@@ -510,6 +573,28 @@ export function ReportView() {
         ) : null}
         {pane === 'analytics' ? (
           <SiteTypeAnalyticsPane auditId={audit.id} onOpenUrl={openUrl} />
+        ) : null}
+        {pane === 'content' ? (
+          <SpecialistContentHub
+            api={services.api}
+            auditId={audit.id}
+            projectId={audit.projectId}
+            onOpenUrl={openUrl}
+          />
+        ) : null}
+        {pane === 'comparison' ? (
+          <AuditComparisonSurface
+            api={services.api}
+            projectId={audit.projectId}
+            baseAuditId={audit.id}
+          />
+        ) : null}
+        {pane === 'visualization' ? (
+          <VisualizationSurface
+            api={services.api}
+            auditId={audit.id}
+            onNodeSelect={(nodeId) => openUrl(nodeId)}
+          />
         ) : null}
       </Paper>
 

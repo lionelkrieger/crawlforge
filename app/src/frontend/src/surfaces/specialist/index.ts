@@ -10,3 +10,6 @@
 
 export * from './accessibility';
 export * from './performance';
+// WP-12-18 (WP-12-07 §4.4): extraction/search/snippet specialists (UI-16) and
+// the UI-19 selector rule builder.
+export * from './extraction';

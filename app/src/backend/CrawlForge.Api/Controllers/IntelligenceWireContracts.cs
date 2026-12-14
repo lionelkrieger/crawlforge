@@ -107,13 +107,32 @@ public sealed record HostOverrideRequest(double? Rate, double? Concurrency);
 /// <summary>One cannibalization cluster page.</summary>
 /// <param name="UrlId">URL identifier.</param>
 /// <param name="CanonicalUrl">Canonical URL.</param>
-/// <param name="Occurrences">Occurrence weight.</param>
-public sealed record CannibalizationPageWire(string UrlId, string CanonicalUrl, long Occurrences);
+/// <param name="Occurrences">Occurrence weight (rounded term frequency, legacy member).</param>
+/// <param name="TermFrequency">Additive: unrounded term frequency (§5.5 evidence).</param>
+/// <param name="CanonicalTarget">Additive: declared canonical target, when any.</param>
+public sealed record CannibalizationPageWire(
+    string UrlId,
+    string CanonicalUrl,
+    long Occurrences,
+    double? TermFrequency = null,
+    string? CanonicalTarget = null);
 
 /// <summary>One cannibalization cluster.</summary>
 /// <param name="Ngram">Contested n-gram term.</param>
 /// <param name="Pages">Competing pages.</param>
-public sealed record NgramCannibalizationClusterWire(string Ngram, IReadOnlyList<CannibalizationPageWire> Pages);
+/// <param name="Zone">Additive: zone of the shared primary term.</param>
+/// <param name="Order">Additive: n-gram order (2 or 3).</param>
+/// <param name="SiteDocumentFrequency">Additive: site-wide DF of the term in the zone/order.</param>
+/// <param name="SameCanonicalTarget">Additive: whether every member declares the same canonical target.</param>
+/// <param name="SharedCanonicalTarget">Additive: the single shared canonical target, when same.</param>
+public sealed record NgramCannibalizationClusterWire(
+    string Ngram,
+    IReadOnlyList<CannibalizationPageWire> Pages,
+    string? Zone = null,
+    int? Order = null,
+    long? SiteDocumentFrequency = null,
+    bool? SameCanonicalTarget = null,
+    string? SharedCanonicalTarget = null);
 
 /// <summary>One topical gap row.</summary>
 /// <param name="Ngram">Gap term.</param>

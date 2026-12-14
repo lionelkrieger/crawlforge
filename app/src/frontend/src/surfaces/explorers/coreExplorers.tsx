@@ -187,13 +187,33 @@ export const issueExplorer: ExplorerDefinition<Finding> = {
       size: 180,
       cell: (value) => <TextCell value={value} mono />,
       meta: { serverField: 'urlId', queryable: true, valueKind: 'text' }
-    }), enableSorting: false }
+    }), enableSorting: false },
+    // Typed priority members (WP-12-A3, CR-020; the findings route accepts
+    // both as filters and sort fields). Appended so existing column indices
+    // (the IssueExplorer status column) stay stable. Null = no ranking.
+    makeColumn<Finding, number | null | undefined>('businessImportance', 'Importance', (row) => row.businessImportance, {
+      size: 110,
+      cell: (value) => (value === null || value === undefined
+        ? <span className="cf-cell-empty">—</span>
+        : <NumberCell value={value} />),
+      meta: { serverField: 'businessImportance', queryable: true, valueKind: 'number', numeric: true }
+    }),
+    makeColumn<Finding, Finding['remediationEffort']>('remediationEffort', 'Effort', (row) => row.remediationEffort, {
+      size: 110,
+      cell: (value) => {
+        const effort = value ?? 'unspecified';
+        return <Badge tone={effort === 'high' ? 'danger' : effort === 'medium' ? 'warning' : effort === 'low' ? 'success' : 'neutral'}>{effort}</Badge>;
+      },
+      meta: { serverField: 'remediationEffort', queryable: true, valueKind: 'text' }
+    })
   ],
   queryFields: () => [
     makeField('severity', 'Severity', 'text', { serverFilter: 'severity' }),
     makeField('category', 'Category', 'text', { serverFilter: 'category' }),
     makeField('ruleKey', 'Rule key', 'text', { serverFilter: 'ruleKey' }),
-    makeField('urlId', 'URL record id', 'text', { serverFilter: 'urlId' })
+    makeField('urlId', 'URL record id', 'text', { serverFilter: 'urlId' }),
+    makeField('businessImportance', 'Business importance', 'number', { serverFilter: 'businessImportance' }),
+    makeField('remediationEffort', 'Remediation effort', 'text', { serverFilter: 'remediationEffort' })
   ],
   drilldown: (row): DrilldownSpec => ({
     title: row.ruleKey,

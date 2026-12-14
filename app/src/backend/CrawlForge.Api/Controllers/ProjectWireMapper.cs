@@ -171,7 +171,8 @@ internal static class ProjectWireMapper
             // WP-12-A1 (D-041/CR-032): robots policy and sitemap seeds from the
             // same behavior document. Absent members stay null (defaults preserved).
             behavior[CrawlBehaviourDocument.RobotsPolicy]?.GetValue<string>(),
-            ToSitemapSeeds(behavior[CrawlBehaviourDocument.SitemapSeeds]));
+            ToSitemapSeeds(behavior[CrawlBehaviourDocument.SitemapSeeds]),
+            configuration.CustomExtractionRulesJson);
     }
 
     /// <summary>Projects the capture settings document onto the wire (null stays null).</summary>

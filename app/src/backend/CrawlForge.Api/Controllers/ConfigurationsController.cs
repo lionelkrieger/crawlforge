@@ -5,6 +5,7 @@ using CrawlForge.Contracts.Crawl;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Persistence;
+using CrawlForge.Audit.Scoping;
 using CrawlForge.Crawler.Canonicalization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -152,6 +153,26 @@ public sealed class ConfigurationsController : ApiControllerBase
             now);
         configuration = ProjectWireMapper.ApplyExtensions(configuration, request.ContentScope, request.Rewrite, request.Consent, request.ZoneWeights,
             request.CaptureMode, request.CaptureSettings, request.RedirectChecks, request.HashRouteMode, request.ClickDiscovery);
+        // WP-12-18 (D-053, WP-12-06 §3.4): reject invalid content-scope
+        // selectors at configuration time, before anything is persisted
+        // (FS-CRAWL-002 §4.2).
+        try
+        {
+            ContentScopeValidator.Validate(configuration.ContentScope);
+        }
+        catch (ContentScopeValidationException ex)
+        {
+            return ValidationError(
+                "Content scope contains invalid selectors.",
+                ex.EntryErrors.Select(error => new ApiFieldError("contentScope", error)).ToArray());
+        }
+        // WP-12-18 (D-055): the opaque custom-definition document rides the
+        // existing CustomExtractionRulesJson carrier (no migration). Non-null
+        // replaces; empty string clears.
+        if (request.CustomExtraction is not null)
+        {
+            configuration = configuration with { CustomExtractionRulesJson = request.CustomExtraction };
+        }
 
         var created = await _writes.CreateAsync(configuration, cancellationToken);
         return CreatedEnvelope(ProjectWireMapper.ToConfiguration(created, await LoadProfilesAsync(id, cancellationToken)));
@@ -333,6 +354,24 @@ public sealed class ConfigurationsController : ApiControllerBase
 
         configuration = ProjectWireMapper.ApplyExtensions(configuration, request.ContentScope, request.Rewrite, request.Consent, request.ZoneWeights,
             request.CaptureMode, request.CaptureSettings, request.RedirectChecks, request.HashRouteMode, request.ClickDiscovery);
+        // WP-12-18 (D-053, WP-12-06 §3.4): configuration-time content-scope
+        // validation (uniform validation error, nothing persisted on failure).
+        try
+        {
+            ContentScopeValidator.Validate(configuration.ContentScope);
+        }
+        catch (ContentScopeValidationException ex)
+        {
+            return ValidationError(
+                "Content scope contains invalid selectors.",
+                ex.EntryErrors.Select(error => new ApiFieldError("contentScope", error)).ToArray());
+        }
+        // WP-12-18 (D-055): non-null replaces the persisted custom document;
+        // null/omitted leaves it unchanged.
+        if (request.CustomExtraction is not null)
+        {
+            configuration = configuration with { CustomExtractionRulesJson = request.CustomExtraction };
+        }
 
         var updated = await _writes.UpdateAsync(configuration, cancellationToken);
         return OkEnvelope(ProjectWireMapper.ToConfiguration(updated, await LoadProfilesAsync(updated.ProjectId, cancellationToken)));

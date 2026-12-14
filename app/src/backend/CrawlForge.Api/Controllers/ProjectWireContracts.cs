@@ -306,7 +306,9 @@ public sealed record AuditConfigurationWire(
     bool? HashRouteMode = null,
     ClickDiscoverySettingsWire? ClickDiscovery = null,
     string? RobotsPolicy = null,
-    IReadOnlyList<string>? SitemapSeeds = null);
+    IReadOnlyList<string>? SitemapSeeds = null,
+    // Additive (WP-12-18, D-055): opaque custom-definition JSON document.
+    string? CustomExtraction = null);
 
 /// <summary>POST /api/projects/{id}/configurations — creation payload.</summary>
 /// <param name="Name">Configuration name (required).</param>
@@ -357,7 +359,10 @@ public sealed record ConfigurationCreateRequest(
     bool? HashRouteMode = null,
     ClickDiscoverySettingsWire? ClickDiscovery = null,
     string? RobotsPolicy = null,
-    IReadOnlyList<string>? SitemapSeeds = null);
+    IReadOnlyList<string>? SitemapSeeds = null,
+    // Additive (WP-12-18, D-055): opaque custom-definition JSON document;
+    // non-null replaces the persisted document, null/omitted = unchanged.
+    string? CustomExtraction = null);
 
 /// <summary>PUT /api/configurations/{id} — subset payload.</summary>
 /// <param name="Name">Optional name.</param>
@@ -413,7 +418,10 @@ public sealed record ConfigurationUpdateRequest(
     bool? HashRouteMode = null,
     ClickDiscoverySettingsWire? ClickDiscovery = null,
     string? RobotsPolicy = null,
-    IReadOnlyList<string>? SitemapSeeds = null);
+    IReadOnlyList<string>? SitemapSeeds = null,
+    // Additive (WP-12-18, D-055): opaque custom-definition JSON document;
+    // non-null replaces the persisted document, null/omitted = unchanged.
+    string? CustomExtraction = null);
 
 /// <summary>Wire suppression scope.</summary>
 /// <param name="UrlId">Optional URL scope.</param>

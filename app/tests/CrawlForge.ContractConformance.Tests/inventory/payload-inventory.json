@@ -1548,24 +1548,24 @@
         "inSpec": true,
         "inFrontend": true,
         "inCatalog": true,
-        "producer": "NONE (CODEMAP §6: no producer)",
+        "producer": "SemanticJobProgressRelay (Host/Composition, WP-12-18 D-053); non-final SemanticJobProgress reports throttled <=1/s",
         "liveCapture": false,
         "coveredBy": [
-          "HubEventWireConformanceTests.EmbeddingProgress_NoProducer_ContractSide"
+          "HubEventWireConformanceTests.EmbeddingProgress_ProducerWired_ShapeLock"
         ],
-        "gap": "G05: no producer"
+        "gap": "G05 RESOLVED (WP-12-18 D-053): producer wired (SemanticJobProgressRelay); shape lock over the real relay"
       },
       {
         "name": "embedding-completed",
         "inSpec": true,
         "inFrontend": true,
         "inCatalog": true,
-        "producer": "NONE (CODEMAP §6: no producer)",
+        "producer": "SemanticJobProgressRelay (Host/Composition, WP-12-18 D-053); final SemanticJobProgress report (finalCounts + passes)",
         "liveCapture": false,
         "coveredBy": [
-          "HubEventWireConformanceTests.EmbeddingCompleted_NoProducer_ContractSide"
+          "HubEventWireConformanceTests.EmbeddingCompleted_ProducerWired_ShapeLock"
         ],
-        "gap": "G05: no producer"
+        "gap": "G05 RESOLVED (WP-12-18 D-053): producer wired (SemanticJobProgressRelay); shape lock over the real relay"
       },
       {
         "name": "local-notification",

@@ -129,7 +129,17 @@ public sealed class NgramsController : ApiControllerBase
         var items = clusters
             .Select(c => new NgramCannibalizationClusterWire(
                 c.Term,
-                c.Members.Select(m => new CannibalizationPageWire(m.UrlId.ToString(), m.CanonicalUrl, (long)Math.Round(m.TermFrequency))).ToList()))
+                c.Members.Select(m => new CannibalizationPageWire(
+                    m.UrlId.ToString(),
+                    m.CanonicalUrl,
+                    (long)Math.Round(m.TermFrequency),
+                    m.TermFrequency,
+                    m.DeclaredCanonicalTarget)).ToList(),
+                ZoneWire(c.Zone),
+                c.Order,
+                c.SiteDocumentFrequency,
+                c.SameCanonicalTarget,
+                c.SharedCanonicalTarget))
             .ToList();
         return OkEnvelope(items, new PaginationMetadata(Math.Max(0, offset), Math.Clamp(limit, 1, MaxPageSize), items.Count));
     }

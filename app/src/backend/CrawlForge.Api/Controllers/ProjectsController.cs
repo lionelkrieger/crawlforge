@@ -2,6 +2,7 @@ using System.Text.Json;
 using CrawlForge.Contracts.Common;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Persistence;
+using CrawlForge.Audit.Scoping;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CrawlForge.Api.Controllers;
@@ -163,6 +164,18 @@ public sealed class ProjectsController : ApiControllerBase
         }
 
         project = ProjectWireMapper.ApplyExtensions(project, request.ContentScope, request.Rewrite, request.Consent, request.ZoneWeights);
+        // WP-12-18 (D-053, WP-12-06 §3.4): reject invalid content-scope
+        // selectors at configuration time with the uniform validation error.
+        try
+        {
+            ContentScopeValidator.Validate(project.ContentScope);
+        }
+        catch (ContentScopeValidationException ex)
+        {
+            return ValidationError(
+                "Content scope contains invalid selectors.",
+                ex.EntryErrors.Select(error => new ApiFieldError("contentScope", error)).ToArray());
+        }
         project = project with { UpdatedAt = DateTimeOffset.UtcNow };
 
         var updated = await _writes.UpdateAsync(project, cancellationToken);

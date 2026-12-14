@@ -28,6 +28,11 @@ import { DataGrid } from '../../../grid/DataGrid';
 import { urlExplorer } from '../coreExplorers';
 import { UrlDetailPanel } from './UrlDetailPanel';
 import type { UrlDetailWireView, UrlExplorerFilters, UrlOpenTarget } from './types';
+import { filterBySegmentTree } from '../../../shell/segmentMatcher';
+import type { SegmentRuleTree } from '../../../contracts/api/segments';
+import { dynamicColumnFields, exportColumns } from '../../specialist/extraction/dynamicColumns';
+import type { DynamicColumnView } from '../../specialist/extraction/extractionModel';
+import type { GridColumnDef } from '../../../grid/types';
 import './urls.css';
 
 /** Surface props (audit/api overrides serve tests and split views). */
@@ -50,6 +55,32 @@ export interface UrlExplorerProps {
   readonly openUrlId?: string | null;
   /** Change token so a request for the SAME url id can re-open the drawer. */
   readonly openUrlKey?: number | null;
+  /**
+   * Selected report-surface segment (WP-12-18). The rule tree is applied
+   * client-side to the rows already loaded in this window; null keeps every
+   * row. The server window/pagination is unchanged.
+   */
+  readonly segmentRuleTree?: SegmentRuleTree | null;
+  /**
+   * Dynamic extraction/snippet columns (WP-12-07 §4.5, UI-13). Each becomes a
+   * grid column (export column naming `custom.*` / `snippet.*`) and a locked
+   * `extract:`/`snippet:` query field. Values come from the row payload when
+   * present; the URL-record wire itself carries no extraction members.
+   */
+  readonly dynamicColumns?: readonly DynamicColumnView[];
+}
+
+/** Stable empty default so omitted props keep hook identities stable. */
+const NO_DYNAMIC_COLUMNS: readonly DynamicColumnView[] = [];
+
+/** Projects a URL row onto the segment matcher's input (literal path via URL). */
+function toSegmentInput(row: UrlRecordSummary): { url: string; depth: number; statusClass: string; indexable: boolean } {
+  return {
+    url: row.canonicalUrl,
+    depth: row.depth,
+    statusClass: row.statusClass,
+    indexable: row.indexable
+  };
 }
 
 const STATUS_CLASSES: readonly HttpStatusClass[] = ['1xx', '2xx', '3xx', '4xx', '5xx'];
@@ -81,7 +112,7 @@ function hasActiveFilters(filters: UrlExplorerFilters): boolean {
 }
 
 /** The URL explorer surface. */
-export function UrlExplorer({ auditId: auditIdOverride, api: apiOverride, onOpenUrl, initialFilters, openUrlId, openUrlKey }: UrlExplorerProps) {
+export function UrlExplorer({ auditId: auditIdOverride, api: apiOverride, onOpenUrl, initialFilters, openUrlId, openUrlKey, segmentRuleTree, dynamicColumns = NO_DYNAMIC_COLUMNS }: UrlExplorerProps) {
   const shell = useShell();
   const activeAudit = useStoreSelector(selectActiveAudit);
   const auditId = auditIdOverride !== undefined ? auditIdOverride : activeAudit?.id ?? null;
@@ -167,7 +198,7 @@ export function UrlExplorer({ auditId: auditIdOverride, api: apiOverride, onOpen
     return query;
   }, [filters]);
 
-  const source = useMemo(() => {
+  const baseSource = useMemo(() => {
     if (!api || !auditId) return createOfflineDataSource<UrlRecordSummary>('audits.listUrls|offline');
     return createExplorerDataSource<UrlRecordSummary, 'audits.listUrls'>({
       api,
@@ -178,10 +209,54 @@ export function UrlExplorer({ auditId: auditIdOverride, api: apiOverride, onOpen
     });
   }, [api, auditId, baseQuery]);
 
+  // WP-12-18: apply the selected segment's rule tree to the rows already
+  // loaded in this window (client-side; the server window is unchanged).
+  const source = useMemo(() => {
+    const tree = segmentRuleTree ?? null;
+    if (!tree) return baseSource;
+    return {
+      sourceKey: `${baseSource.sourceKey}|segment:${JSON.stringify(tree)}`,
+      async fetchPage(query: Parameters<typeof baseSource.fetchPage>[0], signal?: AbortSignal) {
+        const result = await baseSource.fetchPage(query, signal);
+        if (!result.ok) return result;
+        const rows = filterBySegmentTree(result.page.rows, tree, toSegmentInput);
+        return { ...result, page: { ...result.page, rows } };
+      }
+    };
+  }, [baseSource, segmentRuleTree]);
+
   // ── Columns: locked definition + custom visibility ─────────────────────
-  const columnContext = useMemo(() => ({ dynamicColumns: [] as readonly string[], viewId: null as string | null }), []);
-  const allColumns = useMemo(() => urlExplorer.columns(columnContext), [columnContext]);
-  const queryFields = useMemo(() => urlExplorer.queryFields(columnContext), [columnContext]);
+  const dynamicColumnKeys = useMemo(() => dynamicColumns.map((column) => column.key), [dynamicColumns]);
+  const columnContext = useMemo(
+    () => ({ dynamicColumns: dynamicColumnKeys, viewId: null as string | null }),
+    [dynamicColumnKeys]
+  );
+  const allColumns = useMemo<readonly GridColumnDef<UrlRecordSummary>[]>(() => {
+    const dynamicDefs = exportColumns(dynamicColumns).map((column) => ({
+      id: column.key,
+      header: column.label,
+      accessorFn: (row: UrlRecordSummary) => (row as unknown as Record<string, unknown>)[column.key],
+      cell: (info: { getValue: () => unknown }) => {
+        const value = info.getValue();
+        return value === null || value === undefined ? '' : String(value);
+      },
+      meta: { valueKind: column.valueType }
+    })) as unknown as GridColumnDef<UrlRecordSummary>[];
+    return [...urlExplorer.columns(columnContext), ...dynamicDefs];
+  }, [columnContext, dynamicColumns]);
+  const queryFields = useMemo(
+    () => [...urlExplorer.queryFields(columnContext), ...dynamicColumnFields(dynamicColumns)],
+    [columnContext, dynamicColumns]
+  );
+  // Dynamic columns are discovered after the first extraction window: reveal
+  // them without disturbing the user's explicit visibility choices.
+  useEffect(() => {
+    if (dynamicColumnKeys.length === 0) return;
+    setVisibleColumns((current) => {
+      const missing = dynamicColumnKeys.filter((key) => !current.includes(key));
+      return missing.length === 0 ? current : [...current, ...missing];
+    });
+  }, [dynamicColumnKeys]);
   const columns = useMemo(
     () => allColumns.filter((column) => visibleColumns.includes(String(column.id))),
     [allColumns, visibleColumns]

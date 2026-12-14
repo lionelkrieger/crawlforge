@@ -7,7 +7,17 @@
  */
 
 /** The shell's navigable views (window catalog subset owned by the shell). */
-export type ShellView = 'hub' | 'audits' | 'report' | 'tools' | 'settings' | 'project' | 'configurations';
+export type ShellView =
+  | 'hub'
+  | 'audits'
+  | 'report'
+  | 'tools'
+  | 'settings'
+  | 'project'
+  | 'configurations'
+  | 'project-logs'
+  | 'project-history'
+  | 'project-segments';
 
 /** Persisted split-pane layout. */
 export interface PaneLayoutState {
@@ -36,7 +46,10 @@ export const DEFAULT_WINDOW_STATE: ShellWindowState = {
   selectedProjectId: null
 };
 
-const VIEWS: readonly ShellView[] = ['hub', 'audits', 'report', 'tools', 'settings', 'project', 'configurations'];
+const VIEWS: readonly ShellView[] = [
+  'hub', 'audits', 'report', 'tools', 'settings', 'project', 'configurations',
+  'project-logs', 'project-history', 'project-segments'
+];
 
 /** Validates and clamps an unknown persisted value. */
 export function sanitizeWindowState(value: unknown): ShellWindowState {

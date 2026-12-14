@@ -23,14 +23,28 @@ public sealed class LinkGraphEnrichmentPass
 
     private readonly IDbProvider _provider;
     private readonly WeightedLinkEquityCalculator _equity;
+    private readonly ILinkGraphAnalyzer _analyzer;
+    private readonly IAnchorTextAnalyzer _anchorText;
+    private readonly ILinkStructureAnalyzer _linkStructure;
 
-    /// <summary>Creates the pass over the provider and equity calculator.</summary>
+    /// <summary>Creates the pass over the provider, equity calculator and graph analyzers.</summary>
     /// <param name="provider">The configured database provider.</param>
     /// <param name="equity">The weighted link-equity calculator.</param>
-    public LinkGraphEnrichmentPass(IDbProvider provider, WeightedLinkEquityCalculator equity)
+    /// <param name="analyzer">Whole-graph aggregate analyzer (CAP-E-X03).</param>
+    /// <param name="anchorText">Anchor-text analyzer (CAP-E-125).</param>
+    /// <param name="linkStructure">Navigation/breadcrumb structure analyzer (CAP-E-126/127).</param>
+    public LinkGraphEnrichmentPass(
+        IDbProvider provider,
+        WeightedLinkEquityCalculator equity,
+        ILinkGraphAnalyzer analyzer,
+        IAnchorTextAnalyzer anchorText,
+        ILinkStructureAnalyzer linkStructure)
     {
         _provider = provider;
         _equity = equity;
+        _analyzer = analyzer;
+        _anchorText = anchorText;
+        _linkStructure = linkStructure;
     }
 
     /// <summary>Resolves edge targets, computes equity, and stamps edge contributions.</summary>
@@ -46,6 +60,18 @@ public sealed class LinkGraphEnrichmentPass
         await _equity.PersistAsync(auditId, result, cancellationToken).ConfigureAwait(false);
 
         await StampEdgeEquityAsync(auditId, result, cancellationToken).ConfigureAwait(false);
+
+        // Slice-V2 wiring (WP-12-18, WP-12-04 handoff §3.2): persist the
+        // whole-graph aggregates, anchor-text analytics and navigation/breadcrumb
+        // structure so the visualization window reads real stored metrics.
+        var aggregate = await _analyzer.ComputeAggregateAsync(auditId, cancellationToken).ConfigureAwait(false);
+        await _analyzer.PersistAggregateAsync(auditId, aggregate, cancellationToken).ConfigureAwait(false);
+
+        var anchors = await _anchorText.AnalyzeAsync(auditId, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await _anchorText.PersistAsync(auditId, anchors, cancellationToken).ConfigureAwait(false);
+
+        var structure = await _linkStructure.AnalyzeAsync(auditId, cancellationToken).ConfigureAwait(false);
+        await _linkStructure.PersistAsync(auditId, structure, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>

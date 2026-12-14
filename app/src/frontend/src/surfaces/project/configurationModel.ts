@@ -362,6 +362,12 @@ export interface ConfigurationFormValue {
    */
   readonly sitemapSeeds: readonly string[] | null;
   /**
+   * Custom-definition document (WP-12-18, D-055 wire `customExtraction`): the
+   * opaque JSON produced by the extraction payload codec. null = untouched
+   * (preserve the stored document); a string replaces it ('' clears it).
+   */
+  readonly customExtraction: string | null;
+  /**
    * §10.2 List Mode panel state (URL list, format/header/column selection and
    * the list-only/list-bounded discovery selector). Session-only: it feeds the
    * audit-start wire (`buildAuditStartRequest`), never a configuration write.
@@ -418,6 +424,7 @@ export function defaultConfigurationForm(seedUrl?: string): ConfigurationFormVal
     consentStates: { ...DEFAULT_CONSENT_STATES, states: ['none'], platformSelectors: [] },
     robotsPolicy: null,
     sitemapSeeds: null,
+    customExtraction: null,
     listMode: { ...DEFAULT_LIST_MODE },
     rewrite: { rules: [], hostMappings: [] }
   };
@@ -481,6 +488,7 @@ export function configurationFromWire(dto: ConfigurationWireDto): ConfigurationF
     consentStates: consentStatesFromWire(dto.consent?.consentStates),
     robotsPolicy: robotsPolicyFromWire(dto.robotsPolicy),
     sitemapSeeds: dto.sitemapSeeds ? [...dto.sitemapSeeds] : null,
+    customExtraction: dto.customExtraction ?? null,
     listMode: { ...DEFAULT_LIST_MODE },
     ...(dto.contentScope ? { contentScope: dto.contentScope } : {}),
     ...(dto.rewrite ? { rewrite: dto.rewrite } : {}),
@@ -519,6 +527,7 @@ export function configurationToCreateRequest(value: ConfigurationFormValue): Con
     // seeds); [] clears the sitemap-seed member.
     robotsPolicy: value.robotsPolicy,
     sitemapSeeds: value.sitemapSeeds,
+    customExtraction: value.customExtraction,
     ...(value.contentScope ? { contentScope: value.contentScope } : {}),
     ...(value.rewrite ? { rewrite: value.rewrite } : {}),
     // Consent merges the normalized consent-states group back under `consent`,
@@ -560,6 +569,7 @@ export function configurationToUpdateRequest(value: ConfigurationFormValue): Con
     // preserves the stored member, [] clears the sitemap seeds.
     robotsPolicy: value.robotsPolicy,
     sitemapSeeds: value.sitemapSeeds,
+    customExtraction: value.customExtraction,
     ...(value.contentScope ? { contentScope: value.contentScope } : {}),
     ...(value.rewrite ? { rewrite: value.rewrite } : {}),
     // Consent merges the normalized consent-states group back under `consent`,

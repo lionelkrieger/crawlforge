@@ -49,7 +49,9 @@ public sealed class SecurityFindingPersistence
         UrlId: draft.UrlId,
         EvidenceJson: draft.EvidenceJson,
         RecommendationKey: draft.RecommendationKey,
-        IsSuppressed: false);
+        IsSuppressed: false,
+        BusinessImportance: draft.BusinessImportance,
+        RemediationEffort: draft.RemediationEffort);
 
     /// <summary>
     /// Maps and persists drafts in order, applying the shared project-scoped

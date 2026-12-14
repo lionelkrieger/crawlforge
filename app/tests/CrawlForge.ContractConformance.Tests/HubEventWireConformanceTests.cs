@@ -3,7 +3,9 @@ using CrawlForge.Contracts.Api;
 using CrawlForge.ContractConformance.Tests.Harness;
 using CrawlForge.Crawler.Politeness;
 using CrawlForge.Crawler.Scheduling;
+using CrawlForge.Host.Composition;
 using CrawlForge.Host.Execution;
+using CrawlForge.Intelligence.Embeddings;
 using Xunit;
 
 namespace CrawlForge.ContractConformance.Tests;
@@ -639,18 +641,66 @@ public sealed class HubEventWireConformanceTests
         Assert.Contains("WafWiringTests", entry.Producer);
     }
 
-    /// <summary>G05: embedding-progress has no producer (CODEMAP §6); contract-side inventory only.</summary>
-    [Fact(Skip = "G05: embedding-progress has no producer in the backend (CODEMAP §6); contract-side coverage only — see GAPS.md")]
-    public void EmbeddingProgress_NoProducer_ContractSide()
+    /// <summary>
+    /// G05 RESOLVED (WP-12-18, D-053): embedding-progress now has a real producer —
+    /// <see cref="SemanticJobProgressRelay"/> (Host/Composition) relays non-final
+    /// <see cref="SemanticJobProgress"/> reports to the hub, throttled to ≤1/s.
+    /// Producer-side shape lock over the REAL relay feeding a capturing IRealtimeHub.
+    /// </summary>
+    [Fact]
+    public void EmbeddingProgress_ProducerWired_ShapeLock()
     {
-        AssertNoProducer("embedding-progress");
+        var hub = new CapturingRealtimeHub();
+        var relay = new SemanticJobProgressRelay(hub);
+        relay.Report(new SemanticJobProgress(42, 3, 10, "onnx-model", "embedding"));
+
+        var emitted = Assert.Single(hub.Events);
+        Assert.Equal("embedding-progress", emitted.Name);
+        using var document = JsonDocument.Parse(emitted.PayloadJson);
+        Assert.Equal("42", document.RootElement.GetProperty("auditId").GetString());
+        Assert.Equal(3, document.RootElement.GetProperty("embeddedCount").GetInt32());
+        Assert.Equal(10, document.RootElement.GetProperty("totalEligible").GetInt32());
+        // The hub payload binds the EmbeddingProvider vocabulary ('onnx' | 'loopback-daemon').
+        Assert.Equal("onnx", document.RootElement.GetProperty("provider").GetString());
+        Assert.Equal("embedding", document.RootElement.GetProperty("phase").GetString());
+        Assert.Equal(TimeSpan.FromSeconds(1), emitted.ThrottleInterval);
+
+        var entry = PayloadInventory.Load().Hub.Events.Single(e => e.Name == "embedding-progress");
+        Assert.True(entry.InSpec);
+        Assert.True(entry.InCatalog);
+        Assert.False(entry.Producer.StartsWith("NONE", StringComparison.Ordinal));
     }
 
-    /// <summary>G05: embedding-completed has no producer (CODEMAP §6); contract-side inventory only.</summary>
-    [Fact(Skip = "G05: embedding-completed has no producer in the backend (CODEMAP §6); contract-side coverage only — see GAPS.md")]
-    public void EmbeddingCompleted_NoProducer_ContractSide()
+    /// <summary>
+    /// G05 RESOLVED (WP-12-18, D-053): embedding-completed now has a real producer —
+    /// <see cref="SemanticJobProgressRelay"/> emits the final report as
+    /// embedding-completed (finalCounts + pass summaries). Producer-side shape lock
+    /// over the REAL relay feeding a capturing IRealtimeHub.
+    /// </summary>
+    [Fact]
+    public void EmbeddingCompleted_ProducerWired_ShapeLock()
     {
-        AssertNoProducer("embedding-completed");
+        var hub = new CapturingRealtimeHub();
+        var relay = new SemanticJobProgressRelay(hub);
+        relay.Report(new SemanticJobProgress(42, 8, 10, "onnx-model", "completed", IsFinal: true));
+
+        var emitted = Assert.Single(hub.Events);
+        Assert.Equal("embedding-completed", emitted.Name);
+        using var document = JsonDocument.Parse(emitted.PayloadJson);
+        Assert.Equal("42", document.RootElement.GetProperty("auditId").GetString());
+        var finalCounts = document.RootElement.GetProperty("finalCounts");
+        Assert.Equal(8, finalCounts.GetProperty("embedded").GetInt32());
+        Assert.Equal(10, finalCounts.GetProperty("totalEligible").GetInt32());
+        Assert.Equal(2, finalCounts.GetProperty("skipped").GetInt32());
+        var passes = document.RootElement.GetProperty("passes");
+        Assert.Equal(0, passes.GetProperty("clusters").GetInt32());
+        Assert.Equal(0, passes.GetProperty("linkOpportunities").GetInt32());
+        Assert.Equal(0, passes.GetProperty("lowRelevanceLinks").GetInt32());
+
+        var entry = PayloadInventory.Load().Hub.Events.Single(e => e.Name == "embedding-completed");
+        Assert.True(entry.InSpec);
+        Assert.True(entry.InCatalog);
+        Assert.False(entry.Producer.StartsWith("NONE", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -766,14 +816,6 @@ public sealed class HubEventWireConformanceTests
     /// (scheduleDefinitionId today, scheduleId in the frozen contract).</summary>
     private bool MatchesScheduleId(JsonElement payload) =>
         MatchesId(payload, "scheduleDefinitionId", _fixture.ScheduleId) || MatchesId(payload, "scheduleId", _fixture.ScheduleId);
-
-    private static void AssertNoProducer(string name)
-    {
-        var entry = PayloadInventory.Load().Hub.Events.Single(e => e.Name == name);
-        Assert.True(entry.InSpec);
-        Assert.StartsWith("NONE", entry.Producer, StringComparison.Ordinal);
-        Assert.False(entry.LiveCapture);
-    }
 
     private static void AssertLockedHostThrottleNames(JsonElement payload)
     {

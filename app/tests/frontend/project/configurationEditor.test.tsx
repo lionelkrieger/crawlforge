@@ -285,8 +285,9 @@ describe('later-phase controls (CR-022 disabled-with-note)', () => {
     expect(byTestId(container, 'config-thresholds-section-note')!.textContent).toContain('engine lands in phase 12');
     expect((byTestId(container, 'config-threshold-error') as HTMLInputElement).disabled).toBe(true);
     await clickTab(container, 'Extraction and search');
-    expect(byTestId(container, 'config-extraction-section-note')!.textContent).toContain('engine lands in phase 12');
-    expect((byTestId(container, 'config-extraction-rules') as HTMLTextAreaElement).disabled).toBe(true);
+    // WP-12-18 (D-055): the placeholder is replaced by the real extraction
+    // configuration surface bound to the CustomExtraction document.
+    expect(container.querySelector('[data-testid^="config-extraction"]')).not.toBeNull();
   });
 
   it('capture controls are live (WP-10-04): mode select drives rendering.enabled; UA controls work', async () => {

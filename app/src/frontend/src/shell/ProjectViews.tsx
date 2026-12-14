@@ -13,6 +13,8 @@ import { useShell, useStoreSelector } from './ShellContext';
 import { selectAudits, selectProjects } from '../store/selectors';
 import { ProjectOverview, type OverviewSection } from '../surfaces/project/ProjectOverview';
 import { ConfigurationsList } from '../surfaces/project/ConfigurationsList';
+import { LogsSurface } from '../surfaces/logs';
+import { AuditHistorySurface } from '../surfaces/comparison';
 import { buildAuditStartRequest, DEFAULT_LIST_MODE, type ListModeFormValue } from '../surfaces/project/listMode';
 import type { ConfigurationSummary } from '../contracts/api/projects';
 
@@ -92,7 +94,8 @@ export function ProjectView() {
       if (!projectId) return;
       if (section === 'configurations') navigation.openConfigurations(projectId);
       else if (section === 'audits') navigation.setView('audits');
-      else navigation.setView('tools');
+      else if (section === 'logs') navigation.setView('project-logs');
+      else navigation.setView('project');
     },
     [navigation, projectId]
   );
@@ -112,7 +115,15 @@ export function ProjectView() {
     <Stack gap="sm" data-testid="project-view">
       <Group justify="space-between">
         <BackToHub />
-        <Title order={4}>{project.name}</Title>
+        <Group gap="xs">
+          <Button variant="subtle" color="steel" size="compact-sm" onClick={() => navigation.setView('project-segments')} data-testid="project-open-segments">
+            Segments
+          </Button>
+          <Button variant="subtle" color="steel" size="compact-sm" onClick={() => navigation.setView('project-history')} data-testid="project-open-history">
+            Audit history
+          </Button>
+          <Title order={4}>{project.name}</Title>
+        </Group>
       </Group>
       <ProjectOverview
         project={project}
@@ -123,6 +134,35 @@ export function ProjectView() {
         onOpenAudit={navigation.openAudit}
         startingAudit={starting}
         startError={startError}
+      />
+    </Stack>
+  );
+}
+
+/** Project › Logs (UI-17): import manager + correlation against the latest audit. */
+export function ProjectLogsView() {
+  const { services, navigation } = useShell();
+  const audits = useStoreSelector(selectAudits);
+  const projectId = navigation.selectedProjectId;
+  const latestAudit = audits.find((audit) => audit.projectId === projectId) ?? null;
+  return (
+    <Stack gap="sm" data-testid="project-logs-view">
+      <BackToHub />
+      <LogsSurface api={services.api} projectId={projectId} auditId={latestAudit?.id ?? null} />
+    </Stack>
+  );
+}
+
+/** Project › Audit history (UI-07): trend, retention and per-audit rows. */
+export function ProjectHistoryView() {
+  const { services, navigation } = useShell();
+  return (
+    <Stack gap="sm" data-testid="project-history-view">
+      <BackToHub />
+      <AuditHistorySurface
+        api={services.api}
+        projectId={navigation.selectedProjectId}
+        onOpenAudit={navigation.openAudit}
       />
     </Stack>
   );

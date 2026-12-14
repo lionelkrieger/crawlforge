@@ -25,7 +25,8 @@ import { CommandPalette, PaletteTrigger } from './CommandPalette';
 import { ActivityFeed } from './ActivityFeed';
 import { HubDashboard } from './HubDashboard';
 import { AuditsView, ReportView } from './AuditViews';
-import { ProjectView, ConfigurationsView } from './ProjectViews';
+import { ProjectView, ConfigurationsView, ProjectLogsView, ProjectHistoryView } from './ProjectViews';
+import { SegmentsView } from './SegmentsView';
 import { ToolsView } from './ToolsView';
 import { SettingsSurface } from './SettingsSurface';
 import { SurfaceErrorBoundary } from './ErrorBoundary';
@@ -88,6 +89,12 @@ function ViewContent({ view }: { view: ShellView }) {
       return <ProjectView />;
     case 'configurations':
       return <ConfigurationsView />;
+    case 'project-logs':
+      return <ProjectLogsView />;
+    case 'project-history':
+      return <ProjectHistoryView />;
+    case 'project-segments':
+      return <SegmentsView />;
     case 'tools':
       return <ToolsView />;
     case 'settings':

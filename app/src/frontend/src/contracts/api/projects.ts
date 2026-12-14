@@ -351,6 +351,12 @@ export interface AuditConfiguration extends ConfigurationSummary, ExtensionSetti
   readonly respectRobotsTxt: boolean;
   /** Virtual robots.txt body applied when the target serves none. */
   readonly virtualRobotsTxt?: string | null;
+  /**
+   * Additive (WP-12-18, D-055): opaque custom-definition JSON document
+   * (extraction rules, search items, JS snippets) persisted on the
+   * configuration. Null/absent = no custom definitions.
+   */
+  readonly customExtraction?: string | null;
 }
 
 /** POST /api/projects/{id}/configurations — configuration fields (project from path). */
@@ -363,6 +369,8 @@ export interface ConfigurationCreateRequest extends ExtensionSettings, CaptureCo
   readonly rendering?: RenderingSettings;
   readonly respectRobotsTxt?: boolean;
   readonly virtualRobotsTxt?: string | null;
+  /** Additive (WP-12-18, D-055): opaque custom-definition JSON document. */
+  readonly customExtraction?: string | null;
 }
 
 /** PUT /api/configurations/{id} — any subset of configuration fields. */
@@ -375,6 +383,8 @@ export interface ConfigurationUpdateRequest extends ExtensionSettings, CaptureCo
   readonly rendering?: RenderingSettings;
   readonly respectRobotsTxt?: boolean;
   readonly virtualRobotsTxt?: string | null;
+  /** Additive (WP-12-18, D-055): non-null replaces the persisted document. */
+  readonly customExtraction?: string | null;
 }
 
 /** Finding suppression scope (rule key and/or finding scope, §7.5). */

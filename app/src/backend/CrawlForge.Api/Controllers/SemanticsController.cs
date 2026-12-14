@@ -2,7 +2,9 @@ using CrawlForge.Contracts.Common;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Intelligence;
 using CrawlForge.Contracts.Persistence;
+using CrawlForge.Intelligence.Embeddings;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CrawlForge.Api.Controllers;
 
@@ -15,8 +17,12 @@ namespace CrawlForge.Api.Controllers;
 [Route("api/audits")]
 public sealed class SemanticsController : ApiControllerBase
 {
-    private const double DefaultSimilarityThreshold = 0.5;
+    // WP-12-18 (D-053, G22): the specified opportunity band floor, not the
+    // stale 0.5 default (the pipeline clamps anyway; this keeps the caller
+    // consistent with FS-CRAWL-002 §12.5).
+    private static readonly double DefaultSimilarityThreshold = new SemanticPipelineOptions().OpportunityBandLow;
     private const int DefaultTopK = 10;
+    private const double MaxSimilarityExclusive = 1.0 + 1e-9;
 
     private readonly ISemanticLinkAnalyzer _analyzer;
     private readonly IReadRepository<SemanticLinkOpportunityDto> _opportunities;
@@ -57,8 +63,27 @@ public sealed class SemanticsController : ApiControllerBase
             return NotFoundError($"Audit '{id}' was not found.");
         }
 
-        await _analyzer.RunAsync(id, new SemanticAnalysisOptions(DefaultSimilarityThreshold, DefaultTopK), cancellationToken);
-        return OkEnvelope(new SemanticsRunResponse(id.ToString(), id.ToString(), "completed"));
+        // WP-12-18 (D-053): accept the job immediately and run it in the
+        // background; progress streams over the hub through the registered
+        // SemanticJobProgressRelay (embedding-progress <=1/s, then
+        // embedding-completed). The request token must not cancel the job.
+        // One semantic job per audit: keep the existing job-id contract
+        // (the audit id); only the state changes from completed to queued.
+        var jobId = id.ToString();
+        var options = new SemanticAnalysisOptions(DefaultSimilarityThreshold, DefaultTopK);
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await _analyzer.RunAsync(id, options, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // Failure-isolated: the audit and the API request never fail
+                // because of a background semantic job (FS-CRAWL-002 §12.2).
+            }
+        });
+        return OkEnvelope(new SemanticsRunResponse(id.ToString(), jobId, "queued"));
     }
 
     /// <summary>Returns top-K similar URLs by cosine similarity.</summary>
@@ -86,17 +111,51 @@ public sealed class SemanticsController : ApiControllerBase
             return ValidationError("A numeric urlId is required.", [new ApiFieldError("urlId", "Provide the reference URL identifier.")]);
         }
 
+        var floor = Math.Clamp(minSimilarity ?? 0.0, 0.0, 1.0);
+        var topK = Math.Clamp(k, 1, 100);
+        var urlMap = await LoadUrlMapAsync(id, cancellationToken);
+
+        // WP-12-18 (D-053): true top-K neighbours from the stored embeddings
+        // (the opportunity table only holds URLs already inside the band).
+        // Optional dependency: harnesses that do not compose the vector store
+        // fall back to the opportunity projection (failure-isolated).
+        var vectorStore = HttpContext?.RequestServices.GetService<IVectorSimilarityStore>();
+        if (vectorStore is not null)
+        {
+            var pairs = await vectorStore.LoadPairsAsync(id, floor, MaxSimilarityExclusive, cancellationToken);
+            var neighbours = new List<(long UrlId, double Similarity)>();
+            foreach (var pair in pairs)
+            {
+                if (pair.SourceUrlId == referenceId)
+                {
+                    neighbours.Add((pair.TargetUrlId, pair.Similarity));
+                }
+                else if (pair.TargetUrlId == referenceId)
+                {
+                    neighbours.Add((pair.SourceUrlId, pair.Similarity));
+                }
+            }
+
+            var ranked = neighbours
+                .OrderByDescending(neighbour => neighbour.Similarity)
+                .Take(topK)
+                .Select(neighbour => new SimilarUrlWire(
+                    neighbour.UrlId.ToString(),
+                    urlMap.GetValueOrDefault(neighbour.UrlId, string.Empty),
+                    neighbour.Similarity))
+                .ToList();
+            return OkEnvelope(ranked);
+        }
+
         var opportunities = await _opportunities.ListAsync(new ListQuery(0, 10_000, new Dictionary<string, string>
         {
             ["auditId"] = id.ToString(),
             ["sourceUrlId"] = referenceId.ToString(),
         }), cancellationToken);
-        var urlMap = await LoadUrlMapAsync(id, cancellationToken);
-        var floor = minSimilarity ?? 0.0;
         var items = opportunities.Items
             .Where(o => o.Similarity >= floor)
             .OrderByDescending(o => o.Similarity)
-            .Take(Math.Clamp(k, 1, 100))
+            .Take(topK)
             .Select(o => new SimilarUrlWire(o.TargetUrlId.ToString(), urlMap.GetValueOrDefault(o.TargetUrlId, string.Empty), o.Similarity))
             .ToList();
         return OkEnvelope(items);

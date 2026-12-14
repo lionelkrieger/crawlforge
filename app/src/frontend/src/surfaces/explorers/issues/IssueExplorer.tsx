@@ -290,7 +290,14 @@ export function IssueExplorer({
       }),
       enableSorting: false
     };
-    return [...base, statusColumn, actionColumn];
+    // Keep the suppression status/action columns at their historical
+    // positions (existing tests and keyboard flows address them by index);
+    // the typed-priority columns from the issue definition follow them
+    // (WP-12-A3/CR-020).
+    const priorityIds = new Set(['businessImportance', 'remediationEffort']);
+    const leading = base.filter((column) => !priorityIds.has(String(column.id)));
+    const priority = base.filter((column) => priorityIds.has(String(column.id)));
+    return [...leading, statusColumn, actionColumn, ...priority];
   }, [suppressions, busy, projectId, handleSuppress, handleUnsuppress]);
 
   const queryFields = useMemo(

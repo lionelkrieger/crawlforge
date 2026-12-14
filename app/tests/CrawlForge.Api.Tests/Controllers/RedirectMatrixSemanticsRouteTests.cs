@@ -90,7 +90,7 @@ public sealed class RedirectMatrixSemanticsRouteTests
     }
 
     [Fact]
-    public async Task Semantics_Run_ReturnsCompletedJob()
+    public async Task Semantics_Run_ReturnsQueuedJob_AndCompletesAgainstFake()
     {
         await using var host = await ControllerTestHost.CreateAsync();
         var auditId = await SeedAuditAsync(host);
@@ -100,7 +100,18 @@ public sealed class RedirectMatrixSemanticsRouteTests
         var result = await response.ReadDataAsync<SemanticsRunResponse>();
         Assert.Equal(auditId.ToString(), result.AuditId);
         Assert.Equal(auditId.ToString(), result.JobId);
-        Assert.Equal("completed", result.State);
+        // WP-12-18 (D-053): the endpoint accepts the job immediately (state queued)
+        // and runs it in the background; the request token must not cancel the job.
+        Assert.Equal("queued", result.State);
+
+        // Await the background job's completion against the fake analyzer.
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (host.Fakes.Semantics.Runs.IsEmpty)
+        {
+            Assert.True(DateTime.UtcNow < deadline, "The background semantic job did not run against the fake within 5 s.");
+            await Task.Delay(20);
+        }
+
         Assert.True(host.Fakes.Semantics.Runs.TryDequeue(out var run));
         Assert.Equal(auditId, run.AuditId);
     }

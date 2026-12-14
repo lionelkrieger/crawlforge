@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using CrawlForge.Api.Controllers;
 using CrawlForge.Api.Hubs;
 using CrawlForge.Audit.ContentQuality;
+using CrawlForge.Audit.Custom;
 using CrawlForge.Audit.Indexability;
 using CrawlForge.Audit.Indexability.SiteTypes;
 using CrawlForge.Audit.LinkGraph;
@@ -12,7 +13,9 @@ using CrawlForge.Audit.Performance;
 using CrawlForge.Audit.Pipeline;
 using CrawlForge.Audit.Scoring;
 using CrawlForge.Audit.Security;
+using CrawlForge.Audit.Segmentation;
 using CrawlForge.Audit.StructuredData;
+using CrawlForge.Audit.Templates;
 using CrawlForge.Contracts.Api;
 using CrawlForge.Contracts.Audit;
 using CrawlForge.Contracts.Common;
@@ -124,9 +127,10 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
     private readonly AiBotGovernanceMatrix _governance;
     private readonly GovernanceMatrixRecorder _governanceRecorder;
     private readonly GeoAggregateRecorder _geoRecorder;
-    private readonly ICustomContentExtractor _customExtractor;
-    private readonly ICustomContentSearch _customSearch;
-    private readonly IJsSnippetRunner _snippetRunner;
+    private readonly CustomContentPipeline _customPipeline;
+    private readonly TemplateSiteAnalyzer _templateSite;
+    private readonly SegmentSiteAnalyzer _segmentSite;
+    private readonly SavedViewSegmentStore _segmentStore;
     private readonly IWriteRepository<ExtractedContentDto> _extractedContentWrites;
     private readonly IWriteRepository<ContentSearchResultDto> _searchResultWrites;
     private readonly IWriteRepository<SnippetResultDto> _snippetResultWrites;
@@ -183,9 +187,10 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         AiBotGovernanceMatrix governance,
         GovernanceMatrixRecorder governanceRecorder,
         GeoAggregateRecorder geoRecorder,
-        ICustomContentExtractor customExtractor,
-        ICustomContentSearch customSearch,
-        IJsSnippetRunner snippetRunner,
+        CustomContentPipeline customPipeline,
+        TemplateSiteAnalyzer templateSite,
+        SegmentSiteAnalyzer segmentSite,
+        SavedViewSegmentStore segmentStore,
         IWriteRepository<ExtractedContentDto> extractedContentWrites,
         IWriteRepository<ContentSearchResultDto> searchResultWrites,
         IWriteRepository<SnippetResultDto> snippetResultWrites,
@@ -238,9 +243,10 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         _governance = governance;
         _governanceRecorder = governanceRecorder;
         _geoRecorder = geoRecorder;
-        _customExtractor = customExtractor;
-        _customSearch = customSearch;
-        _snippetRunner = snippetRunner;
+        _customPipeline = customPipeline;
+        _templateSite = templateSite;
+        _segmentSite = segmentSite;
+        _segmentStore = segmentStore;
         _extractedContentWrites = extractedContentWrites;
         _searchResultWrites = searchResultWrites;
         _snippetResultWrites = snippetResultWrites;
@@ -2335,7 +2341,8 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         await using var connection = await _provider.OpenConnectionAsync(ct);
         await using var command = connection.CreateCommand();
         command.CommandText =
-            "SELECT `category`, `severity`, `evidence_json`, `recommendation_key` FROM `findings` " +
+            "SELECT `category`, `severity`, `evidence_json`, `recommendation_key`, " +
+            "`business_importance`, `remediation_effort` FROM `findings` " +
             "WHERE `audit_id` = @source AND `rule_key` = @rule ORDER BY `id`";
         var sourceParameter = command.CreateParameter();
         sourceParameter.ParameterName = "@source";
@@ -2355,7 +2362,9 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                 null,
                 reader.GetString(2),
                 reader.IsDBNull(3) ? null : reader.GetString(3),
-                false));
+                false,
+                reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                reader.IsDBNull(5) ? null : (FindingRemediationEffort)reader.GetInt32(5)));
         }
 
         await RecordCrawlFindingsAsync(newAuditId, projectId, copied, ct);
@@ -2428,6 +2437,41 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogWarning(ex, "URL-structure pass failed for audit {AuditId}; the audit continues.", auditId);
+        }
+
+        // Template grouping (§7.20, WP-12-18 wiring of WP-12-05): template-level
+        // issue groups and performance aggregates from stored URL/finding rows.
+        try
+        {
+            var drafts = await _templateSite.AnalyzeSiteAsync(auditId, ct);
+            if (drafts.Count > 0)
+            {
+                await _findings.EmitAsync(auditId, projectId, drafts, ct);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Template site pass failed for audit {AuditId}; the audit continues.", auditId);
+        }
+
+        // Segment reporting (WP-12-18 wiring of WP-12-05): evaluate the
+        // configured segments against the audit's stored rows.
+        try
+        {
+            var persisted = await _segmentStore.ListAsync(ct);
+            if (persisted.Count > 0)
+            {
+                var segments = persisted.Select(segment => segment.Definition).ToList();
+                var drafts = await _segmentSite.AnalyzeSiteAsync(auditId, segments, cancellationToken: ct);
+                if (drafts.Count > 0)
+                {
+                    await _findings.EmitAsync(auditId, projectId, drafts, ct);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Segment site pass failed for audit {AuditId}; the audit continues.", auditId);
         }
 
         // Hreflang reciprocity (§7.13): the per-URL rule host collected each
@@ -2986,37 +3030,32 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
 
         try
         {
-            var (rules, items, snippets) = ParseCustomDefinitions(payload);
+            // WP-12-18 wiring (WP-12-07 handoff §4.1): the richer pipeline is
+            // the single codec + executor - it parses the full payload (rules,
+            // search items, snippets), applies path scopes/negative terms and
+            // per-snippet timeouts, and gates snippets on rendering itself.
+            var outcome = await _customPipeline.RunAsync(context, payload, ct);
             var auditId = context.Url.AuditId;
             var urlId = context.Url.Id;
 
-            if (rules.Count > 0)
+            foreach (var value in outcome.Values)
             {
-                foreach (var value in await _customExtractor.ExtractAsync(context, rules, ct))
-                {
-                    await _extractedContentWrites.CreateAsync(new ExtractedContentDto(
-                        0, auditId, urlId, value.RuleName, value.Ordinal, value.ValueJson,
-                        value.ValueType, value.IsInvalid, value.IsTruncated), ct);
-                }
+                await _extractedContentWrites.CreateAsync(new ExtractedContentDto(
+                    0, auditId, urlId, value.RuleName, value.Ordinal, value.ValueJson,
+                    value.ValueType, value.IsInvalid, value.IsTruncated), ct);
             }
 
-            if (items.Count > 0)
+            foreach (var match in outcome.Matches)
             {
-                foreach (var match in await _customSearch.SearchAsync(context, items, ct))
-                {
-                    await _searchResultWrites.CreateAsync(new ContentSearchResultDto(
-                        0, auditId, urlId, match.ItemKey, match.MatchCount,
-                        JsonSerializer.Serialize(match.Snippets)), ct);
-                }
+                await _searchResultWrites.CreateAsync(new ContentSearchResultDto(
+                    0, auditId, urlId, match.ItemKey, match.MatchCount,
+                    JsonSerializer.Serialize(match.Snippets)), ct);
             }
 
-            if (snippets.Count > 0 && context.Configuration.RenderingMode != RenderMode.None)
+            foreach (var draft in outcome.Snippets)
             {
-                foreach (var draft in await _snippetRunner.RunAsync(context, snippets, ct))
-                {
-                    await _snippetResultWrites.CreateAsync(new SnippetResultDto(
-                        0, auditId, urlId, draft.SnippetKey, draft.ColumnsJson, draft.RowsJson), ct);
-                }
+                await _snippetResultWrites.CreateAsync(new SnippetResultDto(
+                    0, auditId, urlId, draft.SnippetKey, draft.ColumnsJson, draft.RowsJson), ct);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -3024,51 +3063,6 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             _logger.LogWarning(ex, "Custom content persistence failed for URL {UrlId}; the page analysis continues.", context.Url.Id);
         }
     }
-
-    /// <summary>
-    /// Tolerantly parses the custom definition payload (array = rules only;
-    /// object = rules + searchItems + snippets). Malformed payloads yield no
-    /// definitions rather than failing the audit.
-    /// </summary>
-    private static (IReadOnlyList<CustomExtractionRule> Rules, IReadOnlyList<CustomSearchItem> Items, IReadOnlyList<JsSnippetDefinition> Snippets) ParseCustomDefinitions(string payload)
-    {
-        var rules = new List<CustomExtractionRule>();
-        var items = new List<CustomSearchItem>();
-        var snippets = new List<JsSnippetDefinition>();
-        try
-        {
-            using var document = JsonDocument.Parse(payload);
-            if (document.RootElement.ValueKind == JsonValueKind.Array)
-            {
-                rules.AddRange(document.RootElement.Deserialize<List<CustomExtractionRule>>(CustomJsonOptions) ?? []);
-            }
-            else if (document.RootElement.ValueKind == JsonValueKind.Object)
-            {
-                if (document.RootElement.TryGetProperty("rules", out var rulesElement) && rulesElement.ValueKind == JsonValueKind.Array)
-                {
-                    rules.AddRange(rulesElement.Deserialize<List<CustomExtractionRule>>(CustomJsonOptions) ?? []);
-                }
-
-                if (document.RootElement.TryGetProperty("searchItems", out var itemsElement) && itemsElement.ValueKind == JsonValueKind.Array)
-                {
-                    items.AddRange(itemsElement.Deserialize<List<CustomSearchItem>>(CustomJsonOptions) ?? []);
-                }
-
-                if (document.RootElement.TryGetProperty("snippets", out var snippetsElement) && snippetsElement.ValueKind == JsonValueKind.Array)
-                {
-                    snippets.AddRange(snippetsElement.Deserialize<List<JsSnippetDefinition>>(CustomJsonOptions) ?? []);
-                }
-            }
-        }
-        catch (JsonException)
-        {
-            // Malformed user payload: no custom definitions apply.
-        }
-
-        return (rules, items, snippets);
-    }
-
-    private static readonly JsonSerializerOptions CustomJsonOptions = new(JsonSerializerDefaults.Web);
 
     private async Task ScoreAndFinalizeAsync(long auditId, AuditRunState state, CancellationToken ct)
     {
@@ -4164,7 +4158,9 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         var findings = drafts.Select(draft => new FindingDto(
             0, auditId, draft.RuleKey, draft.Category, draft.Severity, draft.UrlId,
             draft.EvidenceJson, draft.RecommendationKey,
-            FindingEmitter.IsSuppressed(draft, suppressions))).ToList();
+            FindingEmitter.IsSuppressed(draft, suppressions),
+            draft.BusinessImportance,
+            draft.RemediationEffort)).ToList();
         await _crawl.CrawlFindings.RecordAsync(auditId, findings, ct);
     }
 
