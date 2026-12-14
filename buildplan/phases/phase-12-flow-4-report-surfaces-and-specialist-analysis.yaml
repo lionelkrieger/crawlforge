@@ -919,7 +919,9 @@ workpieces:
   - workpiece_id: "WP-12-07"
     title: "Custom Extraction, Search & JS Snippets — Configuration UI, Dynamic Columns, Tools"
     phase_id: "phase-12"
-    status: "pending"
+    status: "in_progress"
+    started_at: "2026-12-14T08:57:00Z"
+    assigned_agent: "cf-wp-12-07"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 3 (slot freed by 05)
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-10-04"]
