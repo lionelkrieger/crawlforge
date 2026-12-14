@@ -1044,8 +1044,25 @@ workpieces:
   - workpiece_id: "WP-12-09"
     title: "Comparisons, Audit History, Trends & Change Detection"
     phase_id: "phase-12"
-    status: "in_progress"
+    # Successor #2 (061d7e78) builder-verified + orchestrator-reviewed 2026-12-14:
+    # Scoring 96/0 (canonical re-run green), npm run build + typecheck exit 0, vitest
+    # comparison 28/0. Engine: AuditHistoryReader (history + chronological score trend,
+    # offline) + AuditChangeDetectionReader (issue trend new/resolved/remaining,
+    # structural added/removed URLs, disappearing indexable content, deteriorating
+    # health). Frontend surfaces/comparison: AuditComparisonSurface (UI-15) +
+    # AuditHistorySurface (UI-07) on LOCKED routes (audits/compare, compare/content,
+    # scores, list) — no contract mutation. D-054 Tier-2 accepted: compare wire narrower
+    # than payload description (remaining/structural/disappearing/health derived
+    # client-side; rich server payload = additive amendment, deferred); score-trend
+    # chartSeries has no producer (UI-07 builds trend from audits.scores); per-project
+    # retention policy editor is WP-12-10 (UI-07 reports §9.5 default last 10);
+    # ParseCounters mirrors AuditWireMapper (Audit references only Contracts). Wiring
+    # to WP-12-18 (DI AuditHistoryReader/AuditChangeDetectionReader; mount surfaces;
+    # do NOT add AuditCompareResponse fields — Tier-1). done_when fixture/UI proof at
+    # V2W gate. Completed at builder-verified + orchestrator-reviewed (V1 precedent).
+    status: "completed"
     started_at: "2026-12-14T09:15:00Z"
+    completed_at: "2026-12-14T10:07:00Z"
     assigned_agent: "cf-wp-12-09"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 4 (slot freed by 06)
     # Successor #2 (061d7e78) dispatched 2026-12-14 ~11:25Z after predecessor 09e420e6
     # died via network transport ~11:22Z with no closing message and no source work

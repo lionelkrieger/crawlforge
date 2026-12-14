@@ -92,13 +92,25 @@ public sealed class ScoringRealStack : IAsyncDisposable
     /// <summary>Adds a second audit to the same project (comparison/re-audit paths).</summary>
     /// <param name="snapshotJson">Optional configuration snapshot override (enabledCategories convention).</param>
     /// <returns>The new audit identifier.</returns>
-    public async Task<long> AddAuditAsync(string? snapshotJson = null)
+    public async Task<long> AddAuditAsync(string? snapshotJson = null) =>
+        await AddAuditAtAsync(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), snapshotJson);
+
+    /// <summary>
+    /// Adds an audit at an explicit start time (history/trend ordering paths).
+    /// </summary>
+    /// <param name="startedAt">Start timestamp (also the finish timestamp).</param>
+    /// <param name="snapshotJson">Optional configuration snapshot override.</param>
+    /// <param name="countersJson">Optional counters payload override.</param>
+    /// <returns>The new audit identifier.</returns>
+    public async Task<long> AddAuditAtAsync(
+        DateTimeOffset startedAt,
+        string? snapshotJson = null,
+        string? countersJson = null)
     {
-        var timestamp = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
         var snapshot = snapshotJson ?? "{}";
         var audit = await new SqlRepository<AuditDto>(Provider).CreateAsync(new AuditDto(
             0, ProjectId, ConfigurationId, snapshot, AuditStatus.Completed, AuditPhase.Finished,
-            timestamp, timestamp, "{}", "test", false));
+            startedAt, startedAt, countersJson ?? "{}", "test", false));
         return audit.Id;
     }
 

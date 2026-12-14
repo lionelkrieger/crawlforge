@@ -49,9 +49,9 @@ status_summary:
     unscheduled: 1
   workpieces:
     pending: 23
-    in_progress: 2
+    in_progress: 1
     verifying: 1
-    completed: 43
+    completed: 44
     blocked: 0
   acceptance_criteria:
     pending: 49
