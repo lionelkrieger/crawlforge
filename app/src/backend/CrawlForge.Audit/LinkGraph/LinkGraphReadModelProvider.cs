@@ -41,6 +41,7 @@ public sealed class LinkGraphReadModelProvider : ILinkGraphReadModel
         }
 
         var aggregate = await _analyzer.ComputeAggregateAsync(auditId, cancellationToken);
+        var clickDepths = await _analyzer.ComputeClickDepthsAsync(auditId, cancellationToken);
         var (weighted, unweighted) = await LoadEquityMapsAsync(auditId, cancellationToken);
 
         // Select the window: top nodes by weighted equity, id order as tie-break
@@ -122,7 +123,7 @@ public sealed class LinkGraphReadModelProvider : ILinkGraphReadModel
                     continue;
                 }
 
-                nodesById[id] = BuildNode(reader, id, inDegree, outDegree, weighted, unweighted);
+                nodesById[id] = BuildNode(reader, id, inDegree, outDegree, weighted, unweighted, clickDepths);
             }
         }
 
@@ -138,6 +139,7 @@ public sealed class LinkGraphReadModelProvider : ILinkGraphReadModel
     public async IAsyncEnumerable<LinkGraphNode> StreamNodesAsync(long auditId, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var (weighted, unweighted) = await LoadEquityMapsAsync(auditId, cancellationToken);
+        var clickDepths = await _analyzer.ComputeClickDepthsAsync(auditId, cancellationToken);
         var inDegree = new Dictionary<long, long>();
         var outDegree = new Dictionary<long, long>();
 
@@ -164,7 +166,7 @@ public sealed class LinkGraphReadModelProvider : ILinkGraphReadModel
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            yield return BuildNode(reader, reader.GetInt64(0), inDegree, outDegree, weighted, unweighted);
+            yield return BuildNode(reader, reader.GetInt64(0), inDegree, outDegree, weighted, unweighted, clickDepths);
         }
     }
 
@@ -192,7 +194,8 @@ public sealed class LinkGraphReadModelProvider : ILinkGraphReadModel
                 reader.IsDBNull(8) ? null : reader.GetString(8),
                 (LinkRelationFlags)reader.GetInt64(5),
                 reader.GetInt64(6) != 0,
-                reader.IsDBNull(9) ? null : reader.GetDouble(9));
+                reader.IsDBNull(9) ? null : reader.GetDouble(9),
+                reader.IsDBNull(4) ? null : reader.GetString(4));
         }
     }
 
@@ -233,7 +236,8 @@ public sealed class LinkGraphReadModelProvider : ILinkGraphReadModel
         Dictionary<long, long> inDegree,
         Dictionary<long, long> outDegree,
         Dictionary<long, double> weighted,
-        Dictionary<long, double> unweighted)
+        Dictionary<long, double> unweighted,
+        IReadOnlyDictionary<long, int> clickDepths)
     {
         var discoverySource = (DiscoverySource)reader.GetInt64(4);
         var inLinks = inDegree.GetValueOrDefault(id);
@@ -247,7 +251,8 @@ public sealed class LinkGraphReadModelProvider : ILinkGraphReadModel
             inLinks,
             outDegree.GetValueOrDefault(id),
             inLinks == 0,
-            discoverySource is DiscoverySource.Seed or DiscoverySource.List);
+            discoverySource is DiscoverySource.Seed or DiscoverySource.List,
+            clickDepths.TryGetValue(id, out var clickDepth) ? clickDepth : null);
     }
 
     private static void AddParameter(DbCommand command, string name, object value)

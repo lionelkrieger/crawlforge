@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Persistence;
 
@@ -73,23 +74,27 @@ public sealed class LinkGraphAnalyzer : ILinkGraphAnalyzer
             }
         }
 
-        // Pass 2: stream URLs — counts, orphans, isolated components.
+        // Pass 2: stream URLs — counts, orphans, isolated components, depth distribution.
         long urlCount = 0;
         long seedCount = 0;
         long orphanCount = 0;
         long maxInDegree = 0;
         long inDegreeSum = 0;
+        var maxDepth = 0;
+        long depthSum = 0;
+        var depthDistribution = new Dictionary<int, long>();
         await using (var connection = await _provider.OpenConnectionAsync(cancellationToken))
         await using (var command = connection.CreateCommand())
         {
             command.CommandText =
-                "SELECT id, discovery_source FROM url_records WHERE audit_id = @audit ORDER BY id";
+                "SELECT id, discovery_source, depth FROM url_records WHERE audit_id = @audit ORDER BY id";
             AddParameter(command, "@audit", auditId);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
                 var id = reader.GetInt64(0);
                 var source = (DiscoverySource)reader.GetInt64(1);
+                var depth = reader.GetInt32(2);
                 urlCount++;
                 if (source is DiscoverySource.Seed or DiscoverySource.List)
                 {
@@ -104,6 +109,9 @@ public sealed class LinkGraphAnalyzer : ILinkGraphAnalyzer
 
                 inDegreeSum += degree;
                 maxInDegree = Math.Max(maxInDegree, degree);
+                maxDepth = Math.Max(maxDepth, depth);
+                depthSum += depth;
+                depthDistribution[depth] = depthDistribution.GetValueOrDefault(depth) + 1;
                 components.Add(id);
             }
         }
@@ -118,7 +126,10 @@ public sealed class LinkGraphAnalyzer : ILinkGraphAnalyzer
             urlCount == 0 ? 0 : (double)inDegreeSum / urlCount,
             maxInDegree,
             components.CountRoots(),
-            zoneDistribution);
+            zoneDistribution,
+            maxDepth,
+            urlCount == 0 ? 0 : (double)depthSum / urlCount,
+            depthDistribution);
     }
 
     /// <inheritdoc />
@@ -173,6 +184,232 @@ public sealed class LinkGraphAnalyzer : ILinkGraphAnalyzer
                 discoverySource is DiscoverySource.Seed or DiscoverySource.List);
         }
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<long, int>> ComputeClickDepthsAsync(
+        long auditId,
+        CancellationToken cancellationToken = default)
+    {
+        // Index URL identifiers (compact, bounded memory).
+        var urlIds = new List<long>();
+        var indexById = new Dictionary<long, int>();
+        await using (var connection = await _provider.OpenConnectionAsync(cancellationToken))
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "SELECT id FROM url_records WHERE audit_id = @audit ORDER BY id";
+            AddParameter(command, "@audit", auditId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var id = reader.GetInt64(0);
+                indexById[id] = urlIds.Count;
+                urlIds.Add(id);
+            }
+        }
+
+        var nodeCount = urlIds.Count;
+        if (nodeCount == 0)
+        {
+            return new Dictionary<long, int>();
+        }
+
+        // Compact edge arrays (self-loops and unresolved references excluded).
+        var sources = new List<int>();
+        var targets = new List<int>();
+        await using (var connection = await _provider.OpenConnectionAsync(cancellationToken))
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText =
+                "SELECT source_url_id, target_url_id FROM link_edges " +
+                "WHERE audit_id = @audit AND is_internal = 1 AND target_url_id IS NOT NULL ORDER BY id";
+            AddParameter(command, "@audit", auditId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var sourceId = reader.GetInt64(0);
+                var targetId = reader.GetInt64(1);
+                if (sourceId == targetId ||
+                    !indexById.TryGetValue(sourceId, out var source) ||
+                    !indexById.TryGetValue(targetId, out var target))
+                {
+                    continue;
+                }
+
+                sources.Add(source);
+                targets.Add(target);
+            }
+        }
+
+        // CSR adjacency: three int arrays, no per-node object overhead.
+        var offsets = new int[nodeCount + 1];
+        for (var e = 0; e < sources.Count; e++)
+        {
+            offsets[sources[e] + 1]++;
+        }
+
+        for (var i = 0; i < nodeCount; i++)
+        {
+            offsets[i + 1] += offsets[i];
+        }
+
+        var adjacency = new int[offsets[nodeCount]];
+        var cursor = new int[nodeCount];
+        Array.Copy(offsets, 0, cursor, 0, nodeCount);
+        for (var e = 0; e < sources.Count; e++)
+        {
+            adjacency[cursor[sources[e]]++] = targets[e];
+        }
+
+        // Multi-source BFS from every seed/list entry point.
+        var depths = new int[nodeCount];
+        Array.Fill(depths, -1);
+        var queue = new Queue<int>();
+        await using (var connection = await _provider.OpenConnectionAsync(cancellationToken))
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText =
+                "SELECT id, discovery_source FROM url_records WHERE audit_id = @audit ORDER BY id";
+            AddParameter(command, "@audit", auditId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var id = reader.GetInt64(0);
+                if ((DiscoverySource)reader.GetInt64(1) is not (DiscoverySource.Seed or DiscoverySource.List))
+                {
+                    continue;
+                }
+
+                if (indexById.TryGetValue(id, out var index) && depths[index] < 0)
+                {
+                    depths[index] = 0;
+                    queue.Enqueue(index);
+                }
+            }
+        }
+
+        while (queue.Count > 0)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = queue.Dequeue();
+            var nextDepth = depths[node] + 1;
+            for (var i = offsets[node]; i < offsets[node + 1]; i++)
+            {
+                var neighbour = adjacency[i];
+                if (depths[neighbour] < 0)
+                {
+                    depths[neighbour] = nextDepth;
+                    queue.Enqueue(neighbour);
+                }
+            }
+        }
+
+        var result = new Dictionary<long, int>();
+        for (var i = 0; i < nodeCount; i++)
+        {
+            if (depths[i] >= 0)
+            {
+                result[urlIds[i]] = depths[i];
+            }
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc />
+    public async Task PersistAggregateAsync(
+        long auditId,
+        LinkGraphAggregate aggregate,
+        CancellationToken cancellationToken = default)
+    {
+        var rows = new List<MetricRow>
+        {
+            new(LinkGraphMetricKeys.UrlCount, "{}", aggregate.UrlCount),
+            new(LinkGraphMetricKeys.SeedCount, "{}", aggregate.SeedCount),
+            new(LinkGraphMetricKeys.OrphanCount, "{}", aggregate.OrphanCount),
+            new(LinkGraphMetricKeys.OrphanRate, "{}", aggregate.OrphanRate),
+            new(LinkGraphMetricKeys.InternalLinkCount, "{}", aggregate.InternalEdgeCount),
+            new(LinkGraphMetricKeys.ExternalLinkCount, "{}", aggregate.ExternalEdgeCount),
+            new(LinkGraphMetricKeys.AverageInDegree, "{}", aggregate.AverageInDegree),
+            new(LinkGraphMetricKeys.MaxInDegree, "{}", aggregate.MaxInDegree),
+            new(LinkGraphMetricKeys.ConnectedComponents, "{}", aggregate.ConnectedComponentCount),
+            new(LinkGraphMetricKeys.MaxDepth, "{}", aggregate.MaxDepth),
+            new(LinkGraphMetricKeys.AverageDepth, "{}", aggregate.AverageDepth),
+            new(
+                LinkGraphMetricKeys.DepthDistribution,
+                JsonSerializer.Serialize(aggregate.DepthDistribution.OrderBy(kvp => kvp.Key)
+                    .ToDictionary(kvp => kvp.Key.ToString(), kvp => kvp.Value)),
+                aggregate.UrlCount),
+            new(
+                LinkGraphMetricKeys.ZoneDistribution,
+                JsonSerializer.Serialize(aggregate.ZoneDistribution
+                    .ToDictionary(kvp => DomZoneWireKey(kvp.Key), kvp => kvp.Value)),
+                aggregate.ZoneDistribution.Values.Sum())
+        };
+
+        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        foreach (var key in AggregateMetricKeys)
+        {
+            await using var delete = connection.CreateCommand();
+            delete.Transaction = transaction;
+            delete.CommandText = "DELETE FROM metric_summaries WHERE audit_id = @audit AND metric_key = @key";
+            AddParameter(delete, "@audit", auditId);
+            AddParameter(delete, "@key", key);
+            await delete.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        foreach (var row in rows)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText =
+                "INSERT INTO metric_summaries (audit_id, metric_key, dimensions_json, metric_value) " +
+                "VALUES (@audit, @key, @dimensions, @value)";
+            AddParameter(command, "@audit", auditId);
+            AddParameter(command, "@key", row.MetricKey);
+            AddParameter(command, "@dimensions", row.DimensionsJson);
+            AddParameter(command, "@value", row.Value);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>Metric keys owned by <see cref="PersistAggregateAsync"/> (deleted before rewrite).</summary>
+    private static readonly string[] AggregateMetricKeys =
+    [
+        LinkGraphMetricKeys.UrlCount,
+        LinkGraphMetricKeys.SeedCount,
+        LinkGraphMetricKeys.OrphanCount,
+        LinkGraphMetricKeys.OrphanRate,
+        LinkGraphMetricKeys.InternalLinkCount,
+        LinkGraphMetricKeys.ExternalLinkCount,
+        LinkGraphMetricKeys.AverageInDegree,
+        LinkGraphMetricKeys.MaxInDegree,
+        LinkGraphMetricKeys.ConnectedComponents,
+        LinkGraphMetricKeys.MaxDepth,
+        LinkGraphMetricKeys.AverageDepth,
+        LinkGraphMetricKeys.DepthDistribution,
+        LinkGraphMetricKeys.ZoneDistribution
+    ];
+
+    /// <summary>
+    /// Stable zone key used by the persisted zone distribution; matches the REST
+    /// graph/link wire projection (additive, never repurposed).
+    /// </summary>
+    internal static string DomZoneWireKey(DomZone zone) => zone switch
+    {
+        DomZone.Header => "header",
+        DomZone.Navigation => "navigation",
+        DomZone.MainContent => "mainContent",
+        DomZone.Sidebar => "sidebar",
+        DomZone.Footer => "footer",
+        DomZone.Breadcrumb => "breadcrumb",
+        _ => "other"
+    };
+
+    private sealed record MetricRow(string MetricKey, string DimensionsJson, double Value);
 
     private static void AddParameter(DbCommand command, string name, object value)
     {

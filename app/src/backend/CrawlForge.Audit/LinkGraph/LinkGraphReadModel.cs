@@ -31,6 +31,64 @@ public static class LinkGraphMetricKeys
 
     /// <summary>Equity concentration: share of total weighted equity held by the top 1% of URLs (0–1).</summary>
     public const string EquityConcentration = "equity-concentration";
+
+    // ── WP-12-04 additive keys: whole-graph aggregate analytics payload ──────
+    // All keys are new; no existing metric_summaries key is repurposed
+    // (precedence rule 3, additive-only evolution).
+
+    /// <summary>Total url_records rows for the audit.</summary>
+    public const string UrlCount = "url-count";
+
+    /// <summary>URLs discovered as seeds or list inputs.</summary>
+    public const string SeedCount = "seed-count";
+
+    /// <summary>Mean internal in-degree over all URLs.</summary>
+    public const string AverageInDegree = "average-in-degree";
+
+    /// <summary>Maximum internal in-degree.</summary>
+    public const string MaxInDegree = "max-in-degree";
+
+    /// <summary>Maximum crawl depth.</summary>
+    public const string MaxDepth = "max-depth";
+
+    /// <summary>Mean crawl depth over all URLs.</summary>
+    public const string AverageDepth = "average-depth";
+
+    /// <summary>Crawl-depth distribution; dimensions_json maps depth → URL count.</summary>
+    public const string DepthDistribution = "depth-distribution";
+
+    /// <summary>DOM-zone edge distribution; dimensions_json maps zone key → edge count.</summary>
+    public const string ZoneDistribution = "zone-distribution";
+
+    /// <summary>Navigation-zone internal edge count.</summary>
+    public const string NavigationEdgeCount = "navigation-edge-count";
+
+    /// <summary>Navigation-zone share of internal edges (0–1).</summary>
+    public const string NavigationEdgeShare = "navigation-edge-share";
+
+    /// <summary>URLs whose only internal in-links are navigation-zone.</summary>
+    public const string NavigationOnlyTargetCount = "navigation-only-target-count";
+
+    /// <summary>Breadcrumb-zone internal edge count.</summary>
+    public const string BreadcrumbEdgeCount = "breadcrumb-edge-count";
+
+    /// <summary>Distinct URLs targeted by breadcrumb-zone edges.</summary>
+    public const string BreadcrumbTargetCount = "breadcrumb-target-count";
+
+    /// <summary>Share of link edges carrying non-empty anchor text (0–1).</summary>
+    public const string AnchorTextCoverage = "anchor-text-coverage";
+
+    /// <summary>Link edges with missing or empty anchor text.</summary>
+    public const string EmptyAnchorCount = "empty-anchor-count";
+
+    /// <summary>Distinct non-empty anchor texts.</summary>
+    public const string DistinctAnchorCount = "distinct-anchor-count";
+
+    /// <summary>Edges whose anchor text is a bundled generic phrase.</summary>
+    public const string GenericAnchorCount = "generic-anchor-count";
+
+    /// <summary>Edges whose anchor text targets at or above the over-optimization threshold.</summary>
+    public const string OverOptimizedAnchorCount = "over-optimized-anchor-count";
 }
 
 /// <summary>
@@ -49,6 +107,7 @@ public static class LinkGraphMetricKeys
 /// <param name="OutDegree">Internal out-links.</param>
 /// <param name="IsOrphan">True when the URL has no internal in-links.</param>
 /// <param name="IsSeed">True when the URL entered as a seed or list-mode input.</param>
+/// <param name="ClickDepth">Minimum internal-link hops from any seed/list entry point; null when unreachable (CAP-E-120).</param>
 public sealed record LinkGraphNode(
     long UrlId,
     string CanonicalUrl,
@@ -59,7 +118,8 @@ public sealed record LinkGraphNode(
     long InDegree,
     long OutDegree,
     bool IsOrphan,
-    bool IsSeed);
+    bool IsSeed,
+    int? ClickDepth);
 
 /// <summary>
 /// One edge of the link-graph read model. Internal edges reference both node
@@ -76,6 +136,7 @@ public sealed record LinkGraphNode(
 /// <param name="RelationFlags">Observed relation flags.</param>
 /// <param name="IsInternal">Whether the target is internal to the crawl scope.</param>
 /// <param name="WeightedEquity">Per-edge transferred equity, when computed.</param>
+/// <param name="AnchorText">Visible anchor text, when present (CAP-E-125).</param>
 public sealed record LinkGraphEdge(
     long EdgeId,
     long SourceUrlId,
@@ -85,7 +146,8 @@ public sealed record LinkGraphEdge(
     string? ZoneEvidence,
     LinkRelationFlags RelationFlags,
     bool IsInternal,
-    double? WeightedEquity);
+    double? WeightedEquity,
+    string? AnchorText);
 
 /// <summary>
 /// Site-wide link-graph aggregates computed by streaming over link_edges and
@@ -103,6 +165,9 @@ public sealed record LinkGraphEdge(
 /// <param name="MaxInDegree">Maximum internal in-degree.</param>
 /// <param name="ConnectedComponentCount">Undirected components of the internal graph (isolated URLs count).</param>
 /// <param name="ZoneDistribution">Edge counts per classified DOM zone.</param>
+/// <param name="MaxDepth">Maximum crawl depth over all URLs.</param>
+/// <param name="AverageDepth">Mean crawl depth over all URLs.</param>
+/// <param name="DepthDistribution">URL counts per crawl depth (deliverable 2: depth distribution).</param>
 public sealed record LinkGraphAggregate(
     long UrlCount,
     long InternalEdgeCount,
@@ -113,7 +178,10 @@ public sealed record LinkGraphAggregate(
     double AverageInDegree,
     long MaxInDegree,
     long ConnectedComponentCount,
-    IReadOnlyDictionary<DomZone, long> ZoneDistribution);
+    IReadOnlyDictionary<DomZone, long> ZoneDistribution,
+    int MaxDepth,
+    double AverageDepth,
+    IReadOnlyDictionary<int, long> DepthDistribution);
 
 /// <summary>
 /// One orphan URL surfaced by streaming orphan detection.
@@ -179,6 +247,26 @@ public interface ILinkGraphAnalyzer
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Orphan records in url_records id order.</returns>
     IAsyncEnumerable<OrphanUrlRecord> StreamOrphansAsync(long auditId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Computes click depth (CAP-E-120): the minimum number of internal-link hops
+    /// from any seed/list entry point. Self-loops are ignored; unreachable URLs are
+    /// absent from the returned map (consumers render them as null).
+    /// </summary>
+    /// <param name="auditId">Audit identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Click depth per reachable URL.</returns>
+    Task<IReadOnlyDictionary<long, int>> ComputeClickDepthsAsync(long auditId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Persists whole-graph aggregate analytics under <c>metric_summaries</c>
+    /// (deliverable 2). Idempotent: rows owned by this analyzer are replaced.
+    /// </summary>
+    /// <param name="auditId">Audit identifier.</param>
+    /// <param name="aggregate">The aggregate to persist.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that completes when the rows are durable.</returns>
+    Task PersistAggregateAsync(long auditId, LinkGraphAggregate aggregate, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

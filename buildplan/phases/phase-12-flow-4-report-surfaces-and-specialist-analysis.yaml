@@ -652,8 +652,18 @@ workpieces:
   - workpiece_id: "WP-12-04"
     title: "Link Graph, DOM-Zone Classification & Weighted Equity — Engine Completion"
     phase_id: "phase-12"
-    status: "in_progress"
+    # D-051 wave-12-V2 batch 1, LongCat builder cf-wp-12-04 (subagent ecf310ae).
+    # Builder-verified + orchestrator-reviewed 2026-12-14: engine gaps completed
+    # (click depth CAP-E-120, anchor text CAP-E-125, navigation/breadcrumb
+    # CAP-E-126/127, whole-graph aggregate persistence CAP-E-X03); 30 new tests,
+    # LinkGraph filter 105/0 (review re-run canonical CF_AGENT_ID=lead 105/0);
+    # governance 0 violations; writes only in owned_paths (git diff verified).
+    # Handoff WP-12-04-HANDOFF.md: DI + LinkGraphEnrichmentPass call sites for
+    # WP-12-18; Tier-2 notes (dead BatchedLinkEdgeWriter omits dom_zone; 2 WIRE-02
+    # pre-wiring findings cleared by 18). done_when fixture/UI proof at V2W gate.
+    status: "completed"
     started_at: "2026-12-14T07:58:00Z"
+    completed_at: "2026-12-14T08:38:00Z"
     assigned_agent: "cf-wp-12-04"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 1
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
@@ -754,7 +764,9 @@ workpieces:
   - workpiece_id: "WP-12-06"
     title: "Content Intelligence — N-Grams, Vector Semantics Bands, Content Metrics, Scoping Enforcement"
     phase_id: "phase-12"
-    status: "pending"
+    status: "in_progress"
+    started_at: "2026-12-14T08:38:00Z"
+    assigned_agent: "cf-wp-12-06"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 2 (slot freed by 04)
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-10-04"]

@@ -48,10 +48,10 @@ status_summary:
     blocked: 0
     unscheduled: 1
   workpieces:
-    pending: 25
+    pending: 24
     in_progress: 2
     verifying: 0
-    completed: 41
+    completed: 42
     blocked: 0
   acceptance_criteria:
     pending: 49

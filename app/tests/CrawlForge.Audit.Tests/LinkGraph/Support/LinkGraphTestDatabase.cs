@@ -91,6 +91,7 @@ public sealed class LinkGraphTestDatabase : IAsyncDisposable
     /// <param name="flags">Relation flags.</param>
     /// <param name="isInternal">Internal/external marker.</param>
     /// <param name="weightedEquity">Per-edge weighted equity, when present.</param>
+    /// <param name="anchorText">Anchor text; null persists a null anchor.</param>
     /// <returns>The new link_edges identifier.</returns>
     public async Task<long> InsertEdgeAsync(
         long auditId,
@@ -101,10 +102,11 @@ public sealed class LinkGraphTestDatabase : IAsyncDisposable
         string? zoneEvidence = null,
         LinkRelationFlags flags = LinkRelationFlags.None,
         bool isInternal = true,
-        double? weightedEquity = null)
+        double? weightedEquity = null,
+        string? anchorText = null)
     {
         var repository = new SqlRepository<LinkEdgeDto>(Provider);
-        var edge = new LinkEdgeDto(0, auditId, sourceUrlId, canonicalTargetUrl, targetUrlId, "anchor", flags, isInternal)
+        var edge = new LinkEdgeDto(0, auditId, sourceUrlId, canonicalTargetUrl, targetUrlId, anchorText, flags, isInternal)
         {
             DomZone = zone,
             ZoneEvidence = zoneEvidence,
