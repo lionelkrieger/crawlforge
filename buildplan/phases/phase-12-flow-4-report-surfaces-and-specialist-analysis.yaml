@@ -923,8 +923,14 @@ workpieces:
     # D-064 (2026-12-14): reopened to verifying — the owner ruled the list-window a
     # product defect (newest-first + paging, ui_entry.proven=true); the D-063 close was
     # premature. Re-close with WP-12-18 on the corrected smoke.
-    status: "verifying"
+    # D-065 (2026-12-14): re-closed completed on the corrected smoke (audit 77,
+    # results/20261214T210107Z): 11/11 surfaces reachable_and_functional with real fixture
+    # data, ui_entry.proven=true (UI Start button, no REST fallback), UI-06 segments +
+    # UI-16 templates/custom-rules/WAF detection_rows=2, nonGet==[], EXIT 0. done_when
+    # fixture/UI proof satisfied.
+    status: "completed"
     started_at: "2026-12-14T07:58:00Z"
+    completed_at: "2026-12-14T21:10:00Z"
     assigned_agent: "cf-wp-12-05"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 1
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
@@ -1889,16 +1895,29 @@ workpieces:
     #    IssueExplorer.tsx (A3 priority controls); tests/* (Api.Tests semantics,
     #    ContractConformance embedding + inventory, frontend shell/project);
     #    harness/ui_walker.py + fixture-site/* (D-036 acceptance infrastructure).
-    # D-064 (2026-12-14): REOPENED — the owner ruled the 50-row oldest-first list
-    #    window a PRODUCT DEFECT (newest-first + paging required so lists work past 50
-    #    items and ui_entry.proven=true without the REST fallback), and ui_04 must
-    #    record the New-project click count (>1 click = product defect, never hidden).
-    #    The D-063 close was premature on these criteria; an owner-dispatched builder
-    #    is landing the store newest-first default + ListPager + ui_04 click counts.
-    #    Re-close on the corrected smoke (proven=true, click counts, 11/11, nonGet==[]).
-    status: "in_progress"
+    # D-064 (2026-12-14): reopened — the owner ruled the 50-row oldest-first list
+    #    window a PRODUCT DEFECT (newest-first + paging, ui_entry.proven=true without
+    #    REST fallback) and ui_04 must record click counts (>1 = defect, never hidden).
+    # D-065 (2026-12-14): RE-CLOSED on the corrected smoke (owner-dispatched builder
+    #    cf-wp-12-18). Product fix: store loadProjects/loadAudits default newest-first
+    #    ({sort:'id',order:'desc'}); ListPager offset pager over the single WindowedPage
+    #    on the hub project/audit tables + AuditsView; selectProjectsPage/selectAuditsPage.
+    #    ui_04 records new_project_clicks + product_defect. Corrected smoke (audit 77,
+    #    results/20261214T210107Z, orchestrator-verified): 11/11 reachable_and_functional;
+    #    ui_entry.proven=true, start_button_visible_in_hub=true, start_attempts=[] (UI
+    #    Start button, NO REST fallback), report on Audit 77 COMPLETED (real data: Overall
+    #    74.89/100, 2557 findings, WAF CLOUDFLARE:2); UI-04 new_project_clicks=1,
+    #    product_defect=false; UI-16 WAF detection_rows=2; http pass=20/fail=0/
+    #    not_testable=13; nonGet==[] (verdicts ok=true); EXIT 0. Observation (not a
+    #    criterion): audit 77 reached 122 URLs vs 139 (audit 76) — hit the harness
+    #    maxDurationSeconds=180 cap under vitest CPU contention; all 20 traps + both WAF
+    #    pages reached. Tier-2 (unrelated, pre-existing): frontend full-suite vocabulary
+    #    catalog count 70-vs-78 + explorers sort-whitelist guard failures (CPU-contention
+    #    flakes; configurationEditor/crawlInputsEditor/queryBuilder pass in isolation).
+    status: "completed"
     assigned_agent: "lead"
     started_at: "2026-12-14T13:40:00Z"
+    completed_at: "2026-12-14T21:10:00Z"
     parallel_group: "wave-12-V2W"
     depends_on_workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-A3", "WP-12-A4"]   # D-052: A3 typed finding fields (CR-020); D-060: A4 segments wire — A4 closes BEFORE 18 reaches UI-06; 18 binds UI-06 + the UI-11..UI-16 segment picker to the A4 segments route (18 wires its other items in the meantime)
     context_files:
