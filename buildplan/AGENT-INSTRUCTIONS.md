@@ -334,7 +334,7 @@ orchestrator_gates:
 - Caps are ceilings: the orchestrator may stagger spawns or run fewer concurrent builders under rate-limit pressure; this requires no plan change.
 - **Agent failure ≠ workpiece failure:** if a builder dies or stalls, the orchestrator resets the workpiece to `pending` and re-dispatches to a fresh teammate. Partial files inside `owned_paths` are inherited by the replacement (ownership is unchanged); `assigned_agent` is updated; nothing else mutates.
 
-### 10.5 Builder model routing (D-037 as amended by D-042, D-043, D-044 and D-045, mandatory)
+### 10.5 Builder model routing (D-037 as amended by D-042, D-043, D-044, D-045 and D-067, mandatory)
 
 The orchestrator runs on `alibaba / qwen4-max` (D-037; D-043 keeps Qwen Max as orchestrator). Builders run on cheaper models chosen per workpiece, so that build volume does not consume the orchestrator's quota.
 
@@ -350,6 +350,16 @@ The orchestrator runs on `alibaba / qwen4-max` (D-037; D-043 keeps Qwen Max as o
 - **V1 gate report (D-042, kept by D-043):** at the wave-12-V1W gate, before any V2 dispatch, the orchestrator reports to the owner a per-model cost and review-round table for V1, Alibaba and Tencent plan usage so far this month, and an estimate for V2 on the measured rates. The owner then confirms the V2 roster and whether V2 runs this month.
 - **Off-peak billing (D-043):** when Tencent-hosted builders run (overflow/escalation from 2026-12-14, D-045), schedule builds insofar as the harness allows in off-peak Tencent billing windows: weekends all day; weekdays outside 09:00–12:00 and 14:00–18:00 Beijing time. The 2026-12-13 V1 roster (D-045) runs on LongCat and Savant, not Tencent.
 - All other rules in this manual (owned_paths, CF_AGENT_ID isolation, §5 state machine, §12 proof rules) apply unchanged to builders on every tier.
+- **Wave-12-V3 onward (D-067, owner 2026-12-14; amends D-044/D-045):**
+  - **Roles.** `alibaba / qwen4-max` orchestrates only: decides, approves briefs, dispatches, signs off gates from subagent summaries, and is the sole ledger writer. It does **no building, fixing or gate-running in its own session**; the rule against lead takeovers stands and is enforced.
+  - **Brief preparation (amends D-044).** Before every dispatch a `subq / subq-savant-1.4` subagent performs §5.1 item 6 steps a and b **read-only** and returns a draft brief. The subagent that prepared a workpiece's brief **never builds it**; the builder is always a fresh subagent working only from the approved brief.
+  - **Builders.** WP-12-10 and WP-12-13 on fresh Savant builders; WP-12-12 and WP-12-14 on `longcat / LongCat-2.5-Preview`. Two builders at a time; dispatch WP-12-10 and WP-12-12 first. This re-admits Savant for V3, superseding D-045's "not used after 2026-12-13".
+  - **Wiring (amends the orchestrator-tier wiring rule).** WP-12-16 is built by a fresh Savant builder; the orchestrator reviews and `tencent / hy4` gives the second review.
+  - **Gate and test runs** are executed by a subagent that reports a summary with the evidence paths; the orchestrator signs off on the summary.
+  - **Second review (`tencent / hy4`):** wiring, security-sensitive work (WP-12-13 plugin sandbox), and any workpiece that fails review once.
+  - **Fallbacks.** If Savant returns billing, quota or auth errors, `tencent / hy4` takes over brief preparation and wiring; if the Alibaba plan runs out, `tencent / hy4` orchestrates from the hand-over file.
+  - **Session rhythm.** The orchestrator writes a hand-over file at the end of every wave and every working day; the next session starts from it with no chat history.
+  - **D-066 product truth** (§5.3) governs every close. A new small standard-tier workpiece for the pre-existing frontend full-suite failures (vocabulary catalog count 70-vs-78; explorers sort-whitelist guard) is dispatched during V3 and must first establish whether the count gap is a product gap or a test defect. The phase-13 early track (D-067 (k)) runs during the V3 build wave.
 
 ---
 

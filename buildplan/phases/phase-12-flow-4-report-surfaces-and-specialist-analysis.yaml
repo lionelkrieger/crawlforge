@@ -1300,6 +1300,8 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V3"
+    # D-067: fresh Savant builder (subq / subq-savant-1.4); dispatch first (with WP-12-12).
+    # Brief prepared read-only by a separate Savant subagent (the preparer never builds).
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke; WP-12-10 stays in V3 (owner ruling D-040)
     depends_on_workpieces_cross_phase: ["WP-09-11"]
     context_files:
@@ -1449,6 +1451,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V3"
+    # D-067: longcat / LongCat-2.5-Preview builder; dispatch first (with WP-12-10).
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-11-05"]
     context_files:
@@ -1488,6 +1491,8 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V3"
+    # D-067: fresh Savant builder (subq / subq-savant-1.4); security-sensitive (plugin
+    # sandbox) -> tencent / hy4 second review.
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-09-11"]
     context_files:
@@ -1524,6 +1529,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V3"
+    # D-067: longcat / LongCat-2.5-Preview builder.
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-09-06"]
     context_files:
@@ -1666,6 +1672,8 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V3W"
+    # D-067: fresh Savant builder (wiring); orchestrator reviews + tencent / hy4 second
+    # review (amends the orchestrator-tier wiring rule for this workpiece).
     # D-025(b)/D-040: narrowed to slice V3 build workpieces; V1/V2 wiring already landed
     # in WP-12-17/WP-12-18. The full-surface fixture run below is retained as the flow-4 phase gate.
     depends_on_workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14"]
