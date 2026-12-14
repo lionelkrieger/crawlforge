@@ -66,7 +66,8 @@ internal sealed class FakeAuditExecutionService : IAuditExecutionService, CrawlF
         CrawlLimitOverrides? limitOverrides,
         string? urlListJson,
         bool isListMode,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool listBounded = false)
     {
         ListStarts.Enqueue((projectId, configurationId, urlListJson, isListMode, limitOverrides));
 

@@ -387,8 +387,9 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         CrawlLimitOverrides? limitOverrides,
         string? urlListJson,
         bool isListMode,
-        CancellationToken cancellationToken = default) =>
-        StartCoreAsync(projectId, configurationId, triggerType, limitOverrides, urlListJson, isListMode, cancellationToken);
+        CancellationToken cancellationToken = default,
+        bool listBounded = false) =>
+        StartCoreAsync(projectId, configurationId, triggerType, limitOverrides, urlListJson, isListMode, cancellationToken, listBounded);
 
     private async Task<long> StartCoreAsync(
         long projectId,
@@ -397,7 +398,8 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         CrawlLimitOverrides? limitOverrides,
         string? urlListJson,
         bool isListMode,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool listBounded = false)
     {
         var configuration = await _configReads.GetByIdAsync(configurationId, cancellationToken)
             ?? throw new InvalidOperationException($"Configuration {configurationId} does not exist.");
@@ -436,6 +438,16 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         if (configCategories is not null)
         {
             snapshotNode["enabledCategories"] = JsonSerializer.SerializeToNode(configCategories);
+        }
+
+        // WP-12-17 corrective (D-050, R2-1): persist the additive list-bounded
+        // selector into the START-TIME snapshot (before the engine loop observes
+        // it) so list-bounded discovery is race-free end to end (CAP-A-X05). The
+        // REST surface also re-writes it post-start (idempotent); absent/false =
+        // the list-only baseline (§10.2).
+        if (listBounded)
+        {
+            snapshotNode[AuditSnapshotDocument.ListBounded] = true;
         }
 
         var audit = new AuditDto(
@@ -738,6 +750,23 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             => cache.GetCrawlDelaySeconds(hostAuthorities.TryGetValue(host, out var authority) ? authority : host);
     }
 
+    /// <summary>
+    /// Reads the additive list-bounded discovery selector from the audit's
+    /// configuration snapshot (WP-12-17 corrective, D-050/R2-1; §10.2). The
+    /// audit-start wire persists <c>listBounded</c> via
+    /// <see cref="AuditSnapshotDocument.ListBounded"/>; absent/malformed/false
+    /// resolves to the list-only baseline so a stored row can never fail the
+    /// audit at start. Purely local read.
+    /// </summary>
+    private async Task<bool> ReadListBoundedMarkerAsync(long auditId, CancellationToken ct)
+    {
+        var audit = await _auditReads.GetByIdAsync(auditId, ct).ConfigureAwait(false);
+        var snapshot = ParseJsonObject(audit?.ConfigurationSnapshotJson);
+        return snapshot?[AuditSnapshotDocument.ListBounded] is JsonValue marker
+            && marker.TryGetValue<bool>(out var listBounded)
+            && listBounded;
+    }
+
     private async Task CrawlPhaseAsync(
         long auditId,
         long projectId,
@@ -988,11 +1017,15 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
 
         // List Mode (§10.2): the persisted list flag/URLs resolve through the
         // accepted resolver (G10 persist-before-start guarantees the row is
-        // complete). The locked start wire carries no list-only/list-bounded
-        // toggle; listMode=true wires LIST-ONLY (depth 0, discovery disabled —
-        // the §10.2 default). List-bounded remains available through
-        // IListModeIngestor.IngestAsync(allowDiscovery:true) for a future wire
-        // extension (recorded interpretation).
+        // complete). WP-12-17 corrective (D-050, R2-1): the additive start-wire
+        // listBounded selector is persisted into the START-TIME snapshot by
+        // StartCoreAsync (before the engine loop runs — race-free); the
+        // AuditsController rewrite is post-start and idempotent. Read it so
+        // list-bounded discovery is reachable end to end (CAP-A-X05).
+        // Absent/false => LIST-ONLY (depth 0, discovery disabled — the §10.2
+        // baseline); true => LIST-BOUNDED (discovery runs, only on-list URLs
+        // enqueue).
+        var listBounded = await ReadListBoundedMarkerAsync(auditId, ct).ConfigureAwait(false);
         var listResolution = await ListSeedResolver.ResolveForAuditAsync(_provider, auditId, ct);
         ListDiscoveryGate? listGate = null;
         if (listResolution.IsListMode && listResolution.Urls.Count > 0)
@@ -1015,15 +1048,15 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                 probeReport.ProbedCount), ct);
 
             var listOptions = new ListModeOptions(
-                Mode: ListDiscoveryMode.ListOnly,
+                Mode: listBounded ? ListDiscoveryMode.ListBounded : ListDiscoveryMode.ListOnly,
                 BoundedDepthCeiling: maxDepth == int.MaxValue ? 1 : maxDepth,
                 RewriteRules: ParseJsonList<UrlRewriteRule>(configuration.RewriteRulesJson),
                 HostMappings: ParseJsonList<HostMappingRule>(configuration.HostMappingJson),
                 RedirectHopLimit: 20);
             var listIngestor = new ListModeIngestor(_provider, canonicalizer, _crawl.RewriteEngine, frontier, listOptions);
-            var ingestion = await listIngestor.IngestAsync(auditId, listResolution.Urls, allowDiscovery: false, ct);
+            var ingestion = await listIngestor.IngestAsync(auditId, listResolution.Urls, allowDiscovery: listBounded, ct);
             state.Counters.Discovered += ingestion.IngestedCount;
-            var policy = await listIngestor.ResolvePolicyAsync(auditId, allowDiscovery: false, ct);
+            var policy = await listIngestor.ResolvePolicyAsync(auditId, allowDiscovery: listBounded, ct);
             listGate = new ListDiscoveryGate(policy);
             foreach (var url in policy.AllowedCanonicalUrls)
             {
@@ -1144,13 +1177,18 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             {
                 try
                 {
-                    var sitemapIngestor = new SitemapIngestor(fetcher, _robotsParser, canonicalizer);
                     // WP-12-17 (§5.1/§5.5, WP-12-19 handoff §2.4): the sitemap
                     // discoverer gets the resolved robots documents per host
                     // (last-good included) and the UI-04 configured seeds, so
                     // sitemap discovery still works when robots.txt is
                     // unreachable.
                     var robotsByHost = new Dictionary<string, RobotsDocument>(StringComparer.OrdinalIgnoreCase);
+                    // WP-12-17 corrective (D-050, R2-2): hosts the strict
+                    // skip-host policy blocks (unreachable robots, no usable
+                    // last-good) receive NO sitemap-phase fetch — default
+                    // probes, configured seeds and sitemap-document expansion
+                    // alike — until robots.txt recovers (§4.4.1).
+                    var blockedHosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     if (respectRobots)
                     {
                         foreach (var host in seedHosts)
@@ -1161,7 +1199,12 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                             try
                             {
                                 var hostOutcome = await robotsCache.GetOutcomeAsync(authority, auditId, ct);
-                                robotsByHost[host] = RobotsUnreachableDecision.Decide(hostOutcome, robotsPolicy).Rules;
+                                var decision = RobotsUnreachableDecision.Decide(hostOutcome, robotsPolicy);
+                                robotsByHost[host] = decision.Rules;
+                                if (!decision.MayCrawl)
+                                {
+                                    blockedHosts.Add(host);
+                                }
                             }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
@@ -1170,6 +1213,11 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
                             }
                         }
                     }
+
+                    IHttpFetcher sitemapFetcher = blockedHosts.Count > 0
+                        ? new SkipHostSitemapFetchGuard(fetcher, blockedHosts)
+                        : fetcher;
+                    var sitemapIngestor = new SitemapIngestor(sitemapFetcher, _robotsParser, canonicalizer);
 
                     var sitemaps = await sitemapIngestor.IngestAsync(
                         new SitemapIngestionRequest(auditId, seedUrls, configuredSitemapSeeds, robotsByHost), ct);

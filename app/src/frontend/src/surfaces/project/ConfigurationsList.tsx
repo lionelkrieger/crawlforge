@@ -17,6 +17,7 @@ import type { LoopbackApiClient } from '../../contracts/api/client';
 import type { ConfigurationSummary } from '../../contracts/api/projects';
 import { ConfigurationEditor } from './ConfigurationEditor';
 import type { ConfigurationFormValue } from './configurationModel';
+import { listModeStartErrors, type ListModeFormValue } from './listMode';
 import {
   configurationFormErrors,
   configurationFromWire,
@@ -31,6 +32,16 @@ export interface ConfigurationsListProps {
   readonly projectId: string;
   /** Typed loopback API client (null = backend offline). */
   readonly api: LoopbackApiClient | null;
+  /**
+   * WP-12-17 corrective (D-050, R2-1): start an audit from the editor with the
+   * LIVE List Mode form value (list-only/list-bounded + URL list), so the
+   * §10.2 list-bounded discovery selector is reachable end to end (CAP-A-X05).
+   * The shell owns the audits.start call and navigation; this surface stays
+   * shell-free and props-driven. Absent = no start affordance (baseline).
+   */
+  readonly onStartAudit?: (configurationId: string, listMode: ListModeFormValue) => void;
+  /** True while the shell's audits.start call is in flight. */
+  readonly startingAudit?: boolean;
 }
 
 type EditorState =
@@ -39,7 +50,7 @@ type EditorState =
   | { readonly kind: 'edit'; readonly id: string; readonly form: ConfigurationFormValue };
 
 /** The project configurations surface. */
-export function ConfigurationsList({ projectId, api }: ConfigurationsListProps) {
+export function ConfigurationsList({ projectId, api, onStartAudit, startingAudit }: ConfigurationsListProps) {
   const [configurations, setConfigurations] = useState<readonly ConfigurationSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -132,12 +143,13 @@ export function ConfigurationsList({ projectId, api }: ConfigurationsListProps) 
     }
   };
 
-  const save = async () => {
-    if (!api || editor.kind === 'list') return;
+  /** Persists the editor form; returns the saved configuration id (null on failure). */
+  const save = async (): Promise<string | null> => {
+    if (!api || editor.kind === 'list') return null;
     const problems = configurationFormErrors(editor.form);
     if (Object.keys(problems).length > 0) {
       setError(Object.values(problems).join(' '));
-      return;
+      return null;
     }
     setPending(true);
     setError(null);
@@ -147,15 +159,34 @@ export function ConfigurationsList({ projectId, api }: ConfigurationsListProps) 
         : await api.request('configurations.update', { params: { id: editor.id }, body: configurationToUpdateRequest(editor.form) });
       if (envelope.error) {
         setError(envelope.error.message);
-        return;
+        return null;
       }
+      const savedId = editor.kind === 'new' ? envelope.data?.id ?? null : editor.id;
       setEditor({ kind: 'list' });
       await reload();
+      return savedId;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Failed to save configuration.');
+      return null;
     } finally {
       setPending(false);
     }
+  };
+
+  // WP-12-17 corrective (D-050, R2-1): save, then start the audit carrying the
+  // LIVE List Mode form value so list-bounded discovery reaches the engine
+  // (CAP-A-X05). List-mode start errors (e.g. list-bounded with no valid URL)
+  // block the start before any write.
+  const saveAndStart = async () => {
+    if (editor.kind === 'list' || !onStartAudit) return;
+    const listErrors = listModeStartErrors(editor.form.listMode);
+    if (Object.keys(listErrors).length > 0) {
+      setError(Object.values(listErrors).join(' '));
+      return;
+    }
+    const listMode = editor.form.listMode;
+    const savedId = await save();
+    if (savedId) onStartAudit(savedId, listMode);
   };
 
   const visible = configurations.filter((configuration) =>
@@ -192,6 +223,11 @@ export function ConfigurationsList({ projectId, api }: ConfigurationsListProps) 
             <Button color="ember" onClick={() => void save()} loading={pending} data-testid="configuration-save">
               Save configuration
             </Button>
+            {onStartAudit ? (
+              <Button color="steel" onClick={() => void saveAndStart()} disabled={pending || startingAudit} data-testid="configuration-save-start">
+                {startingAudit ? 'Starting…' : 'Save & start audit'}
+              </Button>
+            ) : null}
             <Button variant="default" onClick={() => setEditor({ kind: 'list' })} disabled={pending} data-testid="configuration-cancel">
               Cancel
             </Button>

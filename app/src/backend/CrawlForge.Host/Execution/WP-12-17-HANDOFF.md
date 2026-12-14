@@ -107,3 +107,65 @@ not listed verbatim in WP-12-17's `owned_paths`, but the WP-12-A2 §3.4 handoff
 explicitly assigns the UI-13 mount to WP-12-17, and `frontend_shell` is a
 WP-12-17-owned shared seam for wave-12-V1W. The orchestrator should confirm the
 ledger paths.
+
+## 5. D-050 corrective (R2-1/R2-2, lead-built, owner-authorized 2026-12-13)
+
+hy4's second review returned CHANGES-REQUESTED (R2-1/R2-2 major). The owner
+authorized a narrow lead-built corrective (D-050). WP-12-17 was reopened to
+`in_progress`; it re-closes only when the corrective gate AND hy4's re-review
+pass.
+
+### R2-1 — list-bounded start wire consumed end to end (CAP-A-X05)
+
+- **Engine read** (`AuditExecutionEngine.cs`): new private
+  `ReadListBoundedMarkerAsync(auditId, ct)` reads
+  `AuditSnapshotDocument.ListBounded` from the audit's
+  `configuration_snapshot_json` (absent/malformed/false → list-only baseline).
+  The list-mode block now selects `Mode: listBounded ? ListBounded : ListOnly`
+  and passes `allowDiscovery: listBounded` to both `IngestAsync` and
+  `ResolvePolicyAsync` (previously hardcoded `ListOnly` / `allowDiscovery:false`).
+- **Race-free persist**: `IListAuditStartPort.StartListAuditAsync` gains an
+  additive optional `bool listBounded = false`; `StartCoreAsync` writes the
+  marker into the START-TIME snapshot before `Task.Run(RunAuditAsync)` so the
+  engine never observes a missing marker. `AuditsController` passes
+  `request.ListBounded == true`. The post-start snapshot rewrite stays
+  (idempotent). Test double `FakeAuditExecutionService` updated to match.
+- **Frontend live-form lift**: `ConfigurationsList.tsx` gains an optional
+  `onStartAudit(configurationId, listMode)` prop and a "Save & start audit"
+  editor affordance that saves then starts with the LIVE `ListModeFormValue`
+  (list-mode start errors block the start). `shell/ProjectViews.tsx`
+  `ConfigurationsView` supplies the callback, building the start wire via
+  `buildAuditStartRequest(configurationId, listMode)` and opening the audit.
+  The hub/overview quick-start call sites keep `DEFAULT_LIST_MODE` (baseline).
+- **Corrective tests** (`Host.Tests/Wp1217CorrectiveTests.cs`): the marker read
+  resolves true/false/absent/malformed; the start port persists the marker into
+  the start-time snapshot and a list-bounded audit crawls only on-list seeds
+  while recording off-list link edges (discovery enabled). Both pass.
+
+### R2-2 — skip-host blocks ALL host fetches, including the sitemap phase
+
+- New `Host/Execution/SkipHostSitemapFetchGuard.cs` (delegating `IHttpFetcher`):
+  refuses every fetch to a host the strict skip-host policy blocked
+  (`RobotsUnreachableDecision.MayCrawl == false`), throwing
+  `FetchFailureKind.RobotsBlocked` (a diagnostic, never an outbound request).
+- The sitemap block collects `blockedHosts` alongside `robotsByHost` and wraps
+  the sitemap ingestor's fetcher with the guard when any host is blocked. This
+  closes the default `/sitemap.xml` + `/sitemap_index.xml` probes, configured
+  seeds and sitemap-document expansion against a blocked host until robots.txt
+  recovers. The crawl loop already stopped page fetches; the robots-cache
+  recovery probe is unaffected (separate fetcher).
+
+### Ledger / ownership
+
+- `owned_paths` gains `shell/ProjectViews.tsx` and
+  `surfaces/project/ConfigurationsList.tsx` (D-050/R2-1 corrective grant,
+  recorded in the phase YAML). R2-3 (UrlDetailPanel seam) was corrected earlier.
+- R2-4..R2-7 remain tracked follow-ups (§3 + the final report §8), non-blocking.
+
+### Corrective gate
+
+`tests/fixture-acceptance/run_wp1217_corrective_gate.py` (real app + fixture):
+skip-host control (robots 503 → fetched == 0, sitemap phase blocked, Critical
+robots-unreachable finding, `nonGet == []`), a list-bounded run (only on-list
+seeds crawled, off-list link edges recorded, `nonGet == []`) and a list-only
+contrast. Result recorded in the final report §8a and `results/wp1217-*/`.

@@ -101,6 +101,7 @@ public interface IListAuditStartPort
     /// <param name="urlListJson">JSON array of list URLs; null when only the flag is set.</param>
     /// <param name="isListMode">Persisted list-mode flag.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="listBounded">Additive §10.2 list-bounded selector (D-050/R2-1): persisted into the start-time snapshot BEFORE the engine loop observes it, so list-bounded discovery is race-free end to end. False = list-only baseline.</param>
     /// <returns>The identifier of the newly created audit.</returns>
     Task<long> StartListAuditAsync(
         long projectId,
@@ -109,7 +110,8 @@ public interface IListAuditStartPort
         CrawlLimitOverrides? limitOverrides,
         string? urlListJson,
         bool isListMode,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool listBounded = false);
 }
 
 /// <summary>
@@ -277,7 +279,8 @@ public sealed class AuditsController : ApiControllerBase
             {
                 auditId = await _listStartPort.StartListAuditAsync(
                     configuration.ProjectId, configurationId, ScheduleTriggerType.Manual,
-                    overrides, urlListJson, isListMode, cancellationToken);
+                    overrides, urlListJson, isListMode, cancellationToken,
+                    listBounded: request.ListBounded == true);
             }
             else
             {

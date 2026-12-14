@@ -1344,8 +1344,29 @@ workpieces:
     # (metadata-only note); R2-7 LabVitalsSampleCache.Clear() has no call site (note).
     # Reopened to in_progress pending OWNER DECISION: narrow lead-built corrective
     # commit for R2-1/R2-2 (+ gate re-run) vs tracked follow-ups. NOT a V2 dispatch.
-    status: "in_progress"
+    # CORRECTIVE (D-050, lead-built, owner-authorized 2026-12-13; RE-CLOSED
+    # 2026-12-14): R2-1 — engine ReadListBoundedMarkerAsync reads the snapshot
+    # marker; StartListAuditAsync/StartCoreAsync persist listBounded into the
+    # START-TIME snapshot (race-free); ConfigurationsList "Save & start audit" +
+    # ConfigurationsView lift the live ListModeFormValue (CAP-A-X05 end to end).
+    # R2-2 — SkipHostSitemapFetchGuard blocks ALL sitemap-phase fetches to a
+    # MayCrawl==false host until robots.txt recovers (the robots-cache recovery
+    # probe uses a separate fetcher, unaffected). owned_paths granted
+    # ProjectViews.tsx + ConfigurationsList.tsx (D-050). Corrective Host tests 2/2;
+    # full regression green (Api 282, Host 48, Crawler 1232, Audit 1060,
+    # ContractConformance 149); governance PASS; check_buildplan PASS. Corrective
+    # gate EXIT 0 (skip-host fetched=0 + no sitemap-seeded URL row + Critical
+    # robots-unreachable finding; list-bounded only on-list '/' crawled + 28
+    # off-list link edges; list-only baseline; nonGet==[] on all): results
+    # wp1217-20261213-212416 / -20261214-094226 (hy4 fresh) / -20261214-095535
+    # (strengthened N-1 inventory assertion). hy4 RE-REVIEW (tencent/hy4,
+    # 22a3ef83, 2026-12-14): APPROVED — R2-1/R2-2 resolved end to end, no blocking
+    # findings. N-1 (gate sensitivity) + N-3 (comment) addressed; N-2 (behavioral
+    # mode assertion) + N-4 (start-error UX) tracked notes. R2-4..R2-7 remain
+    # tracked minor/note follow-ups. RE-CLOSED on gate + re-review (D-050).
+    status: "completed"
     started_at: "2026-12-13T17:11:00Z"
+    completed_at: "2026-12-14T07:55:35Z"
     assigned_agent: "lead"
     parallel_group: "wave-12-V1W"
     depends_on_workpieces: ["WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20", "WP-12-A2"]   # D-046: V1W waits on the TLS amendment + the WP-12-03 reopen
@@ -1400,6 +1421,8 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\index.ts"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\specialist\\index.ts"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\urls\\UrlDetailPanel.tsx"   # R2-3 correction: UI-13 tlsOutcome mount (WP-12-A2 deliverable + A2 handoff §3.4)
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\shell\\ProjectViews.tsx"   # D-050/R2-1 corrective grant: ConfigurationsView start-audit wiring carries the live List Mode form value
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\project\\ConfigurationsList.tsx"   # D-050/R2-1 corrective grant: UI-04 editor "Save & start audit" affordance (list-bounded reachable end to end, CAP-A-X05)
     deliverables:
       - "Slice V1 DI/pipeline registration only: lab CWV/performance probe, budgets and coverage/composition (WP-12-01), accessibility rule family (WP-12-02), security rule family (WP-12-03), robots resilience policy + last-good robots artifact reader + governance unreachable verdict + sitemap fallback call site (WP-12-19)"
       - "Slice V1 crawl-input wiring: configured sitemap seeds passed from the persisted configuration to the engine's sitemap ingestor, the list-bounded start-wire flag consumed by the engine, and the robots policy member reaching the robots cache (WP-12-20's UI feeds these through the amended contracts)"

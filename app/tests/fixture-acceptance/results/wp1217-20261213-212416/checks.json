@@ -1,0 +1,73 @@
+[
+  {
+    "id": "skip-host-control",
+    "ok": true,
+    "detail": "host not crawled (fetched=0), sitemap phase blocked, Critical robots-unreachable finding, nonGet==[]",
+    "run": {
+      "label": "skip-host",
+      "audit_id": "60",
+      "state": "completed",
+      "fetched": 0,
+      "nonGet": [],
+      "safety_ok": true,
+      "safety_evidence": "nonGet == [] after audit",
+      "crawled": [
+        "http://127.0.0.1:47311/",
+        "http://127.0.0.1:47311/robots.txt"
+      ],
+      "successful_pages": [],
+      "robots_unreachable_finding": true,
+      "orphan_crawled": false,
+      "link_edges": 0,
+      "elapsed_s": 8.1
+    }
+  },
+  {
+    "id": "list-bounded-run",
+    "ok": true,
+    "detail": "only on-list seeds crawled; 28 link edges recorded (discovery enabled); nonGet==[]",
+    "run": {
+      "label": "list-bounded",
+      "audit_id": "61",
+      "state": "completed",
+      "fetched": 1,
+      "nonGet": [],
+      "safety_ok": true,
+      "safety_evidence": "nonGet == [] after audit",
+      "crawled": [
+        "http://127.0.0.1:47311/"
+      ],
+      "successful_pages": [
+        "http://127.0.0.1:47311/"
+      ],
+      "robots_unreachable_finding": false,
+      "orphan_crawled": false,
+      "link_edges": 28,
+      "elapsed_s": 2.0
+    }
+  },
+  {
+    "id": "list-only-contrast",
+    "ok": true,
+    "detail": "only on-list seeds crawled (baseline); nonGet==[]",
+    "run": {
+      "label": "list-only",
+      "audit_id": "62",
+      "state": "completed",
+      "fetched": 1,
+      "nonGet": [],
+      "safety_ok": true,
+      "safety_evidence": "nonGet == [] after audit",
+      "crawled": [
+        "http://127.0.0.1:47311/"
+      ],
+      "successful_pages": [
+        "http://127.0.0.1:47311/"
+      ],
+      "robots_unreachable_finding": false,
+      "orphan_crawled": false,
+      "link_edges": 28,
+      "elapsed_s": 2.0
+    }
+  }
+]

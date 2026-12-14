@@ -13,12 +13,12 @@ the D-042(5) cost gate.
 | 12-V1 (builds) | A1, 01, 02, 03, 19, 20 | **6/6 closed** |
 | 12-V1A (serialized amendment) | A2 | **closed**, contracts re-locked (D-048) |
 | 12-03 reopen | CAP-D2-112/118 | **closed** (ece6684, D-046/D-048) |
-| 12-V1W (wiring gate) | 17 | gate-proven (22f4128) but **reopened `in_progress`** — hy4 second review CHANGES-REQUESTED, two major deliverable-edge gaps R2-1/R2-2 (§8/§8a); gate core stands |
+| 12-V1W (wiring gate) | 17 | gate-proven (22f4128); hy4 second review CHANGES-REQUESTED (R2-1/R2-2) → **D-050 lead-built corrective + gate EXIT 0 + hy4 APPROVED re-review → RE-CLOSED `completed` 2026-12-14** (§8/§8a/§8b) |
 
-Index: **40 completed / 27 pending / 1 in_progress / 0 blocked** (68 workpieces,
-`check_buildplan.py` PASS, no ownership overlaps). The 1 in_progress is WP-12-17
-pending the owner's corrective decision (§8a). No V2 workpiece dispatched — the
-D-042(5) owner cost gate below precedes any V2 dispatch.
+Index: **41 completed / 27 pending / 0 in_progress / 0 blocked** (68 workpieces,
+`check_buildplan.py` PASS, no ownership overlaps). WP-12-17 re-closed on the D-050
+corrective gate + hy4 APPROVED re-review (§8b). V2 dispatch (D-051 roster confirmed,
+`b3b08c6`) is unblocked; the D-042(5) owner cost gate is discharged.
 
 ## 2. Commit hashes (workpiece-ID messages, Co-Authored-By line)
 
@@ -33,7 +33,8 @@ D-042(5) owner cost gate below precedes any V2 dispatch.
 | WP-12-A2 (TLS outcome contract, migration v8) | `cb35775` | `35aa443` (D-048); D-049 `3ab179c` |
 | WP-12-03 reopen (CAP-D2-112/118 armed) | `ece6684` | `21b0a15` → corrected `88a9ff7` |
 | WP-12-17 (slice V1 wiring + gate) | `90f34e4` (wiring), `22f4128` (gate proof) | `88a9ff7` (correction restoring completed) → reopened by the hy4-review commit (§8) |
-| WP-12-17 hy4 second review + R2-3 plan correction + 17 reopen | (this report commit) | CHANGES-REQUESTED recorded; R2-1/R2-2 pending owner decision (§8a) |
+| WP-12-17 hy4 second review + R2-3 plan correction + 17 reopen | `a0626fd` | CHANGES-REQUESTED recorded; R2-1/R2-2 owner decision requested (§8a) |
+| WP-12-17 D-050 corrective (R2-1/R2-2) + gate + hy4 APPROVED re-review + re-close | (this re-close commit) | D-050/D-051 rulings `b3b08c6`; corrective gate EXIT 0; 17 `completed` (§8b) |
 | Savant-close report | `122402a` | — |
 | D-045 roster / dispatch ledger | `dc30156`, `8670d8c`, `e07af54`, `32a1c2b` | — |
 | D-046 TLS-gap ruling | `4ac106e` | — |
@@ -266,13 +267,81 @@ ledger (the gate-proven core stands; R2-1/R2-2 are blocking deliverable-edge gap
 Index now **40 completed / 27 pending / 1 in_progress**. R2-3 (orchestrator-owned
 plan correction) is **done**; R2-4…R2-7 are tracked minor/note follow-ups.
 
-**Owner decision requested:** authorize a **narrow lead-built corrective commit**
-for R2-1 (list-bounded start-wire end-to-end + UI-walk proof) and R2-2 (skip-host
-sitemap suppression + a skip-host `--robots-503` gate control), which requires a
-fixture-gate re-run (app launch + CDP walker) — **or** accept them as tracked
-follow-ups and re-close 17 on the standing gate evidence. The lead can build the
-corrective under the D-047 takeover authorization. **No V2 dispatch** either way
-until the roster (§10) is confirmed.
+**Owner decision (D-050, 2026-12-13):** the owner authorized the **narrow
+lead-built corrective** for R2-1 (engine reads `ListBounded`; CAP-A-X05 end to
+end) and R2-2 (skip-host blocks all fetches to the host, including sitemap-phase
+fetches, until robots.txt recovers). The fixture-gate re-run must include the
+skip-host control and a list-bounded run with `nonGet == []`; hy4 re-reviews the
+fix; R2-4…R2-7 stay tracked; 17 re-closes only when the gate AND the re-review
+pass. Recorded as a same-day ruling (`b3b08c6`).
+
+### 8b. Corrective built + gate evidence (D-050)
+
+The lead built the corrective (orchestrator-tier wiring, D-047 takeover
+authority). Changes (working tree, pending the re-close commit):
+
+- **R2-1 engine read** — `AuditExecutionEngine.ReadListBoundedMarkerAsync` reads
+  `AuditSnapshotDocument.ListBounded` from the audit snapshot; the list-mode
+  block selects `ListBounded`/`allowDiscovery:true` when set (was hardcoded
+  `ListOnly`/`false`). **Race-free persist**: `IListAuditStartPort.StartListAuditAsync`
+  gains an additive `listBounded` flag persisted into the START-TIME snapshot
+  before the engine loop runs (the REST post-start rewrite stays, idempotent).
+- **R2-1 frontend lift** — `ConfigurationsList` "Save & start audit" affordance
+  passes the LIVE `ListModeFormValue`; `ConfigurationsView` builds the start wire
+  from it (`buildAuditStartRequest`), so list-bounded is reachable end to end.
+  `owned_paths` granted `ProjectViews.tsx` + `ConfigurationsList.tsx` (D-050 note).
+- **R2-2** — `SkipHostSitemapFetchGuard` (delegating `IHttpFetcher`) refuses every
+  sitemap-phase fetch to a `MayCrawl==false` host (`RobotsBlocked` diagnostic, no
+  outbound request); the sitemap block wraps the ingestor fetcher when any host
+  is blocked. Closes the `/sitemap.xml` + `/sitemap_index.xml` probes, configured
+  seeds and sitemap-document expansion against a blocked host.
+
+**Verification (SDK 10.0.404 from `app/`):**
+
+- `dotnet build CrawlForge.sln`: 0 warnings / 0 errors.
+- `CrawlForge.Api.Tests`: 282 / 0. `CrawlForge.Host.Tests`: 46 / 0 **plus 2 new
+  corrective tests** (`Wp1217CorrectiveTests`): the marker read resolves
+  true/false/absent/malformed; the start port persists the marker into the
+  start-time snapshot and a list-bounded audit crawls only on-list seeds while
+  recording off-list link edges.
+- Frontend `npm run typecheck`: pass. (Two **pre-existing** vitest failures are
+  unrelated to this corrective — `vocabulary.test.ts` finding-key count 70→78
+  catalog drift and the `scroll.benchmark` real-browser suite; neither file nor
+  its dependencies are in the corrective diff.)
+- Governance analyzer `--fail-on-violation`: PASS (0 violations).
+  `check_buildplan.py`: PASS (68 workpieces, no ownership overlaps).
+- **Corrective fixture gate** `run_wp1217_corrective_gate.py` (real app + fixture,
+  `results/wp1217-20261213-212416/`), **EXIT 0**, all controls PASS, `nonGet == []`:
+
+| Control | Audit | Result |
+|---|---|---|
+| skip-host (robots 503) | 60 | **PASS** — `fetched == 0`, no successful page, `/pages/orphan.html` never crawled (sitemap phase blocked), Critical `indexability.robots-unreachable` finding, `nonGet == []` |
+| list-bounded (`listBounded:true`) | 61 | **PASS** — only on-list seed `/` crawled (`fetched == 1`), 28 off-list link edges recorded (discovery enabled), `nonGet == []` |
+| list-only contrast | 62 | **PASS** — only on-list seed `/` crawled, `nonGet == []` |
+
+**hy4 re-review (tencent/hy4, subagent 22a3ef83, 2026-12-14): APPROVED.** R2-1
+and R2-2 resolved end to end; **no blocking findings**. hy4 independently
+re-ran the full spot-check suite (build 0/0; Host 48/0 incl. the 2 corrective
+tests; Api 282/0; ContractConformance 149/0/8 skipped; governance PASS;
+check_buildplan PASS; typecheck exit 0) and a **fresh corrective gate** (EXIT 0,
+`results/wp1217-20261214-094226/`, audits 63/64/65) reproducing the captured
+results exactly. Non-blocking notes: **N-1** (skip-host control sensitivity —
+sitemap probes are GETs, so `fetched==0` alone would not catch a removed guard)
+and **N-3** (a doc-only comment crediting the controller for the race-free
+persist) were **addressed** in the re-close commit: the gate now also asserts the
+crawled inventory holds no sitemap-seeded URL row, and the engine comment credits
+`StartCoreAsync`. The strengthened gate re-ran EXIT 0
+(`results/wp1217-20261214-095535/`, audits 66/67/68). **N-2** (a future behavioral
+assertion persisting the gate skip reason/policy mode — link edges are
+unconditional so counts alone cannot distinguish ListBounded from ListOnly; the
+reflection marker test + race-free persist + code path are the definitive proof)
+and **N-4** (surface `audits.start` errors in the ConfigurationsView UX) are
+tracked notes. R2-4…R2-7 remain tracked minor/note follow-ups (§8), unchanged.
+
+**WP-12-17 RE-CLOSED** (`completed`, `completed_at 2026-12-14T07:55:35Z`) on the
+corrective gate + hy4 APPROVED re-review (D-050). Index restored to
+**41 completed / 27 pending / 0 in_progress**; check_buildplan + check_traceability
+PASS. V2 dispatch (D-051 roster confirmed, committed `b3b08c6`) is now unblocked.
 
 ## 9. Housekeeping (owner request)
 

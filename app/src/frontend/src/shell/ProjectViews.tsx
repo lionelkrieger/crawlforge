@@ -13,7 +13,7 @@ import { useShell, useStoreSelector } from './ShellContext';
 import { selectAudits, selectProjects } from '../store/selectors';
 import { ProjectOverview, type OverviewSection } from '../surfaces/project/ProjectOverview';
 import { ConfigurationsList } from '../surfaces/project/ConfigurationsList';
-import { buildAuditStartRequest, DEFAULT_LIST_MODE } from '../surfaces/project/listMode';
+import { buildAuditStartRequest, DEFAULT_LIST_MODE, type ListModeFormValue } from '../surfaces/project/listMode';
 import type { ConfigurationSummary } from '../contracts/api/projects';
 
 /** Loads the selected project's configuration summaries (local REST read). */
@@ -132,6 +132,31 @@ export function ProjectView() {
 export function ConfigurationsView() {
   const { services, navigation } = useShell();
   const projectId = navigation.selectedProjectId;
+  const [starting, setStarting] = useState(false);
+
+  // WP-12-17 corrective (D-050, R2-1): the editor's "Save & start audit"
+  // affordance hands us the LIVE List Mode form value; build the start wire
+  // from it so list-bounded discovery (§10.2, CAP-A-X05) reaches the engine.
+  const startAudit = useCallback(
+    async (configurationId: string, listMode: ListModeFormValue) => {
+      if (!services.api) return;
+      setStarting(true);
+      try {
+        const started = await services.api.request('audits.start', {
+          body: buildAuditStartRequest(configurationId, listMode)
+        });
+        if (!started.error && started.data) {
+          await services.actions.loadAudits();
+          navigation.openAudit(started.data.auditId);
+        }
+      } catch {
+        // Transport failure: the editor surface keeps its saved configuration.
+      } finally {
+        setStarting(false);
+      }
+    },
+    [services, navigation]
+  );
 
   if (!projectId) {
     return (
@@ -145,7 +170,12 @@ export function ConfigurationsView() {
   return (
     <Stack gap="sm" data-testid="configurations-view">
       <BackToHub />
-      <ConfigurationsList projectId={projectId} api={services.api} />
+      <ConfigurationsList
+        projectId={projectId}
+        api={services.api}
+        onStartAudit={(configurationId, listMode) => void startAudit(configurationId, listMode)}
+        startingAudit={starting}
+      />
     </Stack>
   );
 }
