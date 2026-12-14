@@ -52,6 +52,8 @@ parallel_waves:
     workpiece_ids: ["WP-12-17"]
   - wave_id: "wave-12-V2"
     workpiece_ids: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15"]
+  - wave_id: "wave-12-V2A"
+    workpiece_ids: ["WP-12-A3"]   # D-052: serialized finding-model amendment (CR-020), lead-built before V2W
   - wave_id: "wave-12-V2W"
     workpiece_ids: ["WP-12-18"]
   - wave_id: "wave-12-V3"
@@ -112,6 +114,17 @@ seam_owners:
     frontend_shell: "n/a"             # WP-12-18 owns it in wave-12-V2W
     contracts: "n/a"
     data_migrations: "n/a"
+    crawler_rendering: "n/a"
+    crawler_capture: "n/a"
+    surfaces_project: "n/a"
+    surfaces_url_detail_panel: "n/a"
+  wave-12-V2A:
+    host_execution: "n/a"
+    host_composition: "n/a"
+    audit_pipeline: "WP-12-A3"        # FindingEmitter typed-field stamping (CR-020)
+    frontend_shell: "n/a"
+    contracts: "WP-12-A3"             # serialized finding-model amendment (D-052)
+    data_migrations: "WP-12-A3"       # migration v9
     crawler_rendering: "n/a"
     crawler_capture: "n/a"
     surfaces_project: "n/a"
@@ -649,6 +662,65 @@ workpieces:
     done_when: "Contracts, conformance and fetch tests green including migration v8 on a fresh and an upgraded database; the orchestrator re-locks the contracts; WP-12-03 is reopened for the CAP-D2-112/118 rule checks; wave-12-V1W may dispatch after the reopen completes."
     acceptance_criteria_refs: []
 
+  - workpiece_id: "WP-12-A3"
+    title: "Finding Model Contract Amendment — Typed Business Importance & Remediation Effort (CR-020), Migration v9, Wire Exposure"
+    phase_id: "phase-12"
+    status: "pending"
+    parallel_group: "wave-12-V2A"
+    assigned_agent: "lead"   # orchestrator-tier serialized amendment (§10.5/§11); runs alone, lead-built (precedent WP-12-A2)
+    # Raised by D-052 (2026-12-14) from WP-12-05 discovery T2: architecture §7.5
+    # (CR-020, D-019) requires business importance + remediation effort as TYPED
+    # fields of the finding contract in storage/REST/hub/MCP (filterable/sortable,
+    # NOT free-form JSON). Locked FindingDto has neither; FindingEmitter currently
+    # stamps priority/remediationDifficulty into EvidenceJson (pre-existing
+    # deviation). WP-12-05's deliverable 3 pre-authorizes this amendment ("STOP and
+    # raise WP-12-A<n> ... do not mutate CrawlForge.Contracts"); the builder correctly
+    # did not mutate Contracts and delivered the derived FindingPriorityScorer engine.
+    # Migration v9 (persisted typed columns) disqualifies the D-025(c) fast track ->
+    # full serialized block (§11). Built lead-owned BEFORE wave-12-V2W wiring; the V2
+    # engine builders (05/06/07/09/11/08/15) do not mutate Contracts and proceed.
+    # WP-12-18 depends on this amendment (wiring stamps + exposes the typed fields).
+    depends_on_workpieces: ["WP-12-05"]
+    additive_only: true
+    schema_migration: true   # migration v9 — full serialized block (§11); no fast track
+    context_files:
+      - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\01-pipeline-and-content-scoping.md"
+    architecture_sections:
+      - file: "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\01-pipeline-and-content-scoping.md"
+        sections: ["7.5"]
+    capabilities:
+      - { id: "CAP-I-194", baseline_state: "missing_engine" }
+      - { id: "CAP-I-196", baseline_state: "missing_engine" }
+    ui_surfaces: ["UI-12", "UI-16"]
+    fixture_traps: ["duplicate-titles"]   # finding-producing trap; the typed priority/effort fields carry on its findings (conformance round-trip)
+    contract_tests:
+      - payload: "typed BusinessImportance + RemediationEffort on FindingDto -> findings storage columns -> REST/hub/MCP finding wire (filterable/sortable), real producer->consumer; null/default preserves baseline"
+        test: "FindingPriorityConformanceTests"
+    reopens: []
+    owned_paths:
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Contracts\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Data.Migrations\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Migrations.Tests\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Data.Repositories\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\Pipeline\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\"
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\api\\"
+    deliverables:
+      - "Additive FindingDto.BusinessImportance (int? local priority/importance ranking) + FindingDto.RemediationEffort (typed effort indicator) [AdditiveMember]; no parent-member change; null = baseline"
+      - "findings.business_importance + findings.remediation_effort nullable columns via migration v9 (new ledger version; null = baseline); repository read/write mapping"
+      - "FindingEmitter stamps the typed fields (replacing the EvidenceJson priority/remediationDifficulty stamping); REST/hub/MCP finding wire additive members + TypeScript mirror; filterable/sortable in the issue explorer + MCP queries"
+      - "FindingPriorityConformanceTests: real producer -> real persistence -> real wire consumer; absent/null preserves baseline; migration verified on a fresh and an upgraded database"
+    verification_commands:
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Migrations.Tests"
+      - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln -c Debug"
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
+    done_when: "Contracts, conformance and migration tests green including migration v9 on a fresh and an upgraded database; the orchestrator re-locks the contracts; WP-12-18 wiring may consume the typed finding fields."
+    acceptance_criteria_refs: []
+
   - workpiece_id: "WP-12-04"
     title: "Link Graph, DOM-Zone Classification & Weighted Equity — Engine Completion"
     phase_id: "phase-12"
@@ -710,7 +782,22 @@ workpieces:
   - workpiece_id: "WP-12-05"
     title: "Template Identification, Segments, Custom Issue Rules & Finding Prioritisation"
     phase_id: "phase-12"
-    status: "in_progress"
+    # D-051 wave-12-V2 batch 1, LongCat builder cf-wp-12-05 (subagent 9390f921).
+    # Builder-verified 2026-12-14: Templates 81/0, CustomRules 19/0 (both filters),
+    # engine build 0/0; all four families new (Templates/Segmentation/CustomRules/
+    # FindingPrioritizer). Orchestrator review: writes confined to owned_paths
+    # (CustomRules/FindingPrioritizer added by D-052/T3 amendment). D-052 rulings:
+    # T2 CR-020 typed finding fields (business importance/remediation effort) are
+    # absent from locked FindingDto (FindingEmitter stamps EvidenceJson) -> raised
+    # WP-12-A3 (serialized, migration v9, lead-built) before V2W wiring; the derived
+    # FindingPriorityScorer is the interim engine, no Contracts mutation. T3: the
+    # lead dispatch packet used a stale workpiece reading (wrong capability IDs/
+    # surfaces/filters); the phase YAML is authoritative and the builder implemented
+    # to it; owned_paths amended to cover deliverables 2/3. T1: no locked contract/
+    # store for segments/custom-rules/templates/priorities -> engine records +
+    # conformance tests; REST/hub/MCP + persistence is WP-12-18 (or A3). done_when
+    # fixture/UI proof at V2W gate (after A3 + 18). Status verifying pending V2W.
+    status: "verifying"
     started_at: "2026-12-14T07:58:00Z"
     assigned_agent: "cf-wp-12-05"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 1
     parallel_group: "wave-12-V2"
@@ -750,6 +837,8 @@ workpieces:
     owned_paths:
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\Templates\\"
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\Segmentation\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\CustomRules\\"        # D-052/T3: deliverable 2 (custom issue rules) location; orchestrator owned_paths amendment
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\FindingPrioritizer\\" # D-052/T3: deliverable 3 (prioritisation engine) location; orchestrator owned_paths amendment
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Audit.Tests\\Templates\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Audit.Tests\\Segmentation\\"
     deliverables:
@@ -1455,7 +1544,7 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V2W"
-    depends_on_workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15"]
+    depends_on_workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-A3"]   # D-052: A3 supplies the typed finding fields (CR-020) the wiring consumes
     context_files:
       - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
