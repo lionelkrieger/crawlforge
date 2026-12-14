@@ -29,6 +29,9 @@ public static class RepoPaths
     /// <summary>Frozen frontend REST route catalog (read-only reference).</summary>
     public static string FrontendRoutesTs => Path.Combine(AppRoot, "src", "frontend", "src", "contracts", "api", "routes.ts");
 
+    /// <summary>Frozen frontend saved-segment contract (read-only reference).</summary>
+    public static string FrontendSegmentsTs => Path.Combine(AppRoot, "src", "frontend", "src", "contracts", "api", "segments.ts");
+
     /// <summary>Frozen frontend hub event contract (read-only reference).</summary>
     public static string FrontendHubEventsTs => Path.Combine(AppRoot, "src", "frontend", "src", "contracts", "hub", "events.ts");
 

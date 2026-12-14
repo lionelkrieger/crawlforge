@@ -757,7 +757,24 @@ workpieces:
   - workpiece_id: "WP-12-A4"
     title: "Segments Contract Amendment — Saved-View-Backed SegmentWire + Segments Route + Engine Binding (UI-06)"
     phase_id: "phase-12"
-    status: "pending"
+    # CLOSED 2026-12-14 (D-061), standard-tier LongCat builder cf-wp-12-a4 (subagent
+    # 649ca391), orchestrator-reviewed. Additive SegmentWire + segments route (saved_views
+    # surface key "segments", NO migration) + SegmentsController CRUD + SavedViewSegmentStore
+    # engine binding + TS mirror + SegmentWireConformanceTests (real REST producer -> real
+    # frontend consumer; persisted /pages/*.html -> count 2 of 4). Canonical re-run
+    # (CF_AGENT_ID=lead): Contracts 94/0, Segment conformance 5/0, frontend contracts+segments
+    # 84/0; builder sln build 0/0, governance 0 violations. T1 resolved: orchestrator granted
+    # tests/frontend/contracts/routes.test.ts (precedent D-057) and moved the catalog-lock
+    # assertions with the additive entries (111->115 ops, 91->92 groups, 40->44 additive).
+    # Tier-2 noted: T2 SegmentCandidateFactory now projects the literal URL path (required for
+    # /pages/*.html to match; 05 engine tests still 81/0); T3 a segment always persists its
+    # materialized rule tree, savedQueryId is provenance (pure query-backed segments need a
+    # translator follow-up); T4 pre-existing MCP schedule no-overlap flake (passes in isolation).
+    # Contracts re-locked (parity + route catalog + payload inventory green). done_when's UI-06
+    # walk + picker binding is WP-12-18's at the V2W gate (A4 supplies the route/wire/binding).
+    status: "completed"
+    started_at: "2026-12-14T14:25:00Z"
+    completed_at: "2026-12-14T15:20:00Z"
     parallel_group: "wave-12-V2A4"
     assigned_agent: "cf-wp-12-a4"   # D-051 standard tier (LongCat primary, Tencent overflow); D-060 ruling — NOT lead-built
     # Raised by D-060 (owner Lionel, 2026-12-14, same-day ruling under D-025(e)) from the
@@ -805,6 +822,11 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\Segmentation\\"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\api\\"
       - "E:\\Crawlforge\\app\\tests\\frontend\\segments\\"
+      # Orchestrator grant 2026-12-14 (D-061; precedent D-057): the route-catalog lock
+      # test asserts the catalog totals A4's additive entries move (111->115 ops,
+      # 91->92 groups, 40->44 additive); the exact file is granted so the assertion
+      # moves with the behaviour instead of staying stale outside the boundary.
+      - "E:\\Crawlforge\\app\\tests\\frontend\\contracts\\routes.test.ts"
     deliverables:
       - "Additive SegmentWire DTO (id, name, source rule tree OR saved-query id, count) [AdditiveMember] + a segments route in the locked route catalog (C# + TS); no parent-member change"
       - "SegmentsController CRUD over the locked saved_views table under surface key 'segments' (FilterJson carries the segment rule tree; metadata sidecar section 'segments' via ApiSurfaceMetadataStore); NO migration"

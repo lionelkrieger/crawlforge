@@ -116,6 +116,13 @@ import type {
   SavedQueryUpdateRequest
 } from './queries';
 import type {
+  Segment,
+  SegmentCreateRequest,
+  SegmentDeleteRequest,
+  SegmentListQuery,
+  SegmentUpdateRequest
+} from './segments';
+import type {
   LlmsGenerateRequest,
   LlmsGenerateResponse,
   LlmsValidateRequest,
@@ -203,7 +210,7 @@ export interface RouteContract<
 /** Path parameters for routes addressing a single entity by id. */
 export type IdParams = { readonly id: string };
 
-/** Complete route-key -> DTO contract mapping (110 operations / 90 spec rows). */
+/** Complete route-key -> DTO contract mapping (115 operations / 92 spec rows). */
 export interface ApiRouteContracts {
   // Baseline — system
   'health.get': RouteContract<EmptyRequest, HealthResponse>;
@@ -287,6 +294,12 @@ export interface ApiRouteContracts {
   'queries.create': RouteContract<SavedQueryCreateRequest, SavedQuery>;
   'queries.update': RouteContract<SavedQueryUpdateRequest, SavedQuery>;
   'queries.delete': RouteContract<SavedQueryDeleteRequest, DeletionConfirmation>;
+
+  // Additive — saved segments (WP-12-A4 amendment, D-060, §8.7)
+  'segments.list': RouteContract<SegmentListQuery, readonly Segment[]>;
+  'segments.create': RouteContract<SegmentCreateRequest, Segment>;
+  'segments.update': RouteContract<SegmentUpdateRequest, Segment>;
+  'segments.delete': RouteContract<SegmentDeleteRequest, DeletionConfirmation>;
 
   // Additive — WAF (FS-CRAWL-002 §2.7)
   'waf.listBlocks': RouteContract<WafBlockListQuery, readonly WafBlock[], IdParams>;

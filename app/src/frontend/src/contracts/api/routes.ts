@@ -1,11 +1,11 @@
 /**
- * Frozen loopback REST route catalog — the contract lock for all 91 route
+ * Frozen loopback REST route catalog — the contract lock for all 92 route
  * groups of the REST contract (51 baseline rows of FS-CRAWL-001 §10.2 +
- * 37 additive rows of FS-CRAWL-002 Appendix B + 3 amendment rows:
+ * 37 additive rows of FS-CRAWL-002 Appendix B + 4 amendment rows:
  * settings.browser from WP-10-04, audits.getUrlArtifacts from WP-10-A2,
- * audits.getNavigationInventory from WP-11-A1).
+ * audits.getNavigationInventory from WP-11-A1, segments.* from WP-12-A4).
  * Multi-method spec rows expand to one entry per method+path operation
- * (111 operations total).
+ * (115 operations total).
  *
  * This catalog is declarative contract metadata (no behavior): it locks the
  * exact method/path surface and feeds the typed client contract map.
@@ -21,7 +21,7 @@ export interface ApiRouteDefinition {
   readonly method: HttpMethod;
   /** Path template; `{name}` segments are path parameters. */
   readonly path: string;
-  /** Spec row identifier (91 unique groups: 51 baseline + 40 additive). */
+  /** Spec row identifier (92 unique groups: 51 baseline + 41 additive). */
   readonly group: string;
   /** True for FS-CRAWL-002 Appendix B additive routes. */
   readonly additive: boolean;
@@ -149,7 +149,12 @@ export const API_ROUTES = {
   // Additive — per-URL render artifacts (WP-10-A2 amendment, §5.6.3/§5.6.2)
   'audits.getUrlArtifacts': { method: 'GET', path: '/api/audits/{id}/urls/{urlId}/artifacts', group: 'audits-url-artifacts', additive: true, enveloped: true },
   // Additive — non-crawlable navigation inventory (WP-11-A1 amendment, D-028 R3, §5.6.4/§7.19)
-  'audits.getNavigationInventory': { method: 'GET', path: '/api/audits/{id}/navigation-inventory', group: 'audits-navigation-inventory', additive: true, enveloped: true }
+  'audits.getNavigationInventory': { method: 'GET', path: '/api/audits/{id}/navigation-inventory', group: 'audits-navigation-inventory', additive: true, enveloped: true },
+  // Additive — saved segments (WP-12-A4 amendment, D-060, §8.7)
+  'segments.list': { method: 'GET', path: '/api/segments', group: 'segments', additive: true, enveloped: true },
+  'segments.create': { method: 'POST', path: '/api/segments', group: 'segments', additive: true, enveloped: true },
+  'segments.update': { method: 'PUT', path: '/api/segments', group: 'segments', additive: true, enveloped: true },
+  'segments.delete': { method: 'DELETE', path: '/api/segments', group: 'segments', additive: true, enveloped: true }
 } as const satisfies Record<string, ApiRouteDefinition>;
 
 /** Stable identifier of one method+path operation. */

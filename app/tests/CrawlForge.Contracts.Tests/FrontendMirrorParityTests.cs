@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
+using CrawlForge.Contracts.Audit;
 using CrawlForge.Contracts.Constants;
 using CrawlForge.Contracts.Enums;
 using Xunit;
@@ -394,6 +395,38 @@ public class FrontendMirrorParityTests
         Assert.True(end > start, "RemediationEffort union is not terminated.");
         string[] wire = Regex.Matches(audits[start..end], "'([^']*)'").Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(Enum.GetValues<FindingRemediationEffort>().Select(EnumWireNames.ToWireValue), wire);
+    }
+
+    [Fact]
+    public void SegmentWireMirrorMatchesTheLockedCatalog()
+    {
+        // WP-12-A4 (D-060): the saved-segment mirror declares every locked
+        // SegmentWire member and mirrors the source-kind / rule-kind catalogs.
+        string segments = File.ReadAllText(Path.Combine(ContractsDir, "segments.ts"));
+        foreach (string field in new[]
+        {
+            "readonly id: EntityId;",
+            "readonly name: string;",
+            "readonly sourceKind: SegmentSourceKindWire;",
+            "readonly ruleTree: SegmentRuleTree;",
+            "readonly savedQueryId?: string | null;",
+            "readonly count: number;",
+            "readonly createdAt: IsoTimestamp;",
+            "readonly updatedAt: IsoTimestamp;",
+        })
+        {
+            Assert.Contains(field, segments, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(
+            SegmentWireCatalog.SourceKinds,
+            ExtractConstArray(segments, "SEGMENT_SOURCE_KIND_WIRE_VALUES"));
+        Assert.Equal(
+            SegmentWireCatalog.RuleKinds,
+            ExtractConstArray(segments, "SEGMENT_RULE_KIND_WIRE_VALUES"));
+
+        // The runtime guard the segment picker consumes exists.
+        Assert.Contains("export function isSegment(value: unknown): value is Segment", segments, StringComparison.Ordinal);
     }
 
     /// <summary>Extracts the quoted strings of a frozen `export const NAME = [...] as const` array.</summary>

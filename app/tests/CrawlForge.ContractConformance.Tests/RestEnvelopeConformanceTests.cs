@@ -6,8 +6,8 @@ namespace CrawlForge.ContractConformance.Tests;
 
 /// <summary>
 /// REST uniform-envelope conformance (FS-CRAWL-001 §10.1/§10.4) against the
-/// LIVE loopback backend: every one of the 108 frozen catalog operations
-/// (88 route groups) is driven with real scratch entities and asserted for
+/// LIVE loopback backend: every one of the 115 frozen catalog operations
+/// (92 route groups) is driven with real scratch entities and asserted for
 /// envelope shape — data always present, pagination {offset,limit,total},
 /// error {code,message,fieldErrors?} with the stable code set, camelCase,
 /// lowercase enums. Binary/text routes (metrics, export file) carry the
@@ -33,8 +33,9 @@ public sealed class RestEnvelopeConformanceTests
         var catalog = RouteCatalog.ParseFrozenCatalog();
         // WP-10-04: +settings.browser; WP-10-A2: +audits.getUrlArtifacts
         // (GET /api/audits/{id}/urls/{urlId}/artifacts); WP-11-A1:
-        // +audits.getNavigationInventory (GET /api/audits/{id}/navigation-inventory).
-        Assert.Equal(111, catalog.Count);
+        // +audits.getNavigationInventory (GET /api/audits/{id}/navigation-inventory);
+        // WP-12-A4: +segments.list/create/update/delete (saved segments, D-060).
+        Assert.Equal(115, catalog.Count);
 
         // Disposable entities created BY this sweep (only these are deleted).
         var sweepProject = await Rest.PostDataAsync(_fixture.Http, "/api/projects", new
@@ -515,6 +516,7 @@ public sealed class RestEnvelopeConformanceTests
             case "destinations.list":
             case "dictionary.list":
             case "queries.list":
+            case "segments.list":
             case "waf.listBlocks":
             case "waf.blocksSummary":
             case "waf.listSignatures":

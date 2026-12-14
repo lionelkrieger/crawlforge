@@ -1,6 +1,6 @@
 {
-  "operations": 111,
-  "routeGroups": 91,
+  "operations": 115,
+  "routeGroups": 92,
   "violations": [],
   "results": [
     {
@@ -1004,6 +1004,36 @@
       "outcome": "conformant"
     },
     {
+      "key": "segments.list",
+      "method": "GET",
+      "path": "/api/segments",
+      "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "segments.create",
+      "method": "POST",
+      "path": "/api/segments",
+      "status": 400,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": false,
+      "outcome": "conformant"
+    },
+    {
+      "key": "segments.update",
+      "method": "PUT",
+      "path": "/api/segments",
+      "status": 400,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": false,
+      "outcome": "conformant"
+    },
+    {
       "key": "diagnostics.purgeArtifacts",
       "method": "DELETE",
       "path": "/api/diagnostics/artifacts",
@@ -1066,7 +1096,7 @@
     {
       "key": "queries.delete",
       "method": "DELETE",
-      "path": "/api/queries?id=2",
+      "path": "/api/queries?id=6",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1101,6 +1131,16 @@
       "contentType": "application/json",
       "enveloped": true,
       "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "segments.delete",
+      "method": "DELETE",
+      "path": "/api/segments",
+      "status": 400,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": false,
       "outcome": "conformant"
     },
     {

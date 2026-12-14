@@ -9,8 +9,8 @@
     "storage": "architecture/02-data-and-persistence/02-complete-schema-catalog.md §9.2 + Appendix A; app/src/backend/CrawlForge.Data.Repositories/SchemaNames.cs + EntityMapping.cs"
   },
   "rest": {
-    "expectedGroups": 91,
-    "expectedOperations": 111,
+    "expectedGroups": 92,
+    "expectedOperations": 115,
     "operations": [
       {
         "key": "health.get",
@@ -1281,6 +1281,56 @@
           "NavigationInventoryWireConformanceTests.PagedInventory_RespectsOffsetAndLimit",
           "NavigationInventoryWireConformanceTests.EmptyInventory_ReturnsEmptyPage",
           "NavigationInventoryWireConformanceTests.UnknownAudit_UsesSiblingNotFoundEnvelope"
+        ]
+      },
+      {
+        "key": "segments.list",
+        "method": "GET",
+        "path": "/api/segments",
+        "group": "segments",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": [
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "SegmentWireConformanceTests.PersistedSegment_ReachesTheRealRouteWire",
+          "SegmentWireConformanceTests.PersistedPagesRule_EvaluatesToMemberCount"
+        ]
+      },
+      {
+        "key": "segments.create",
+        "method": "POST",
+        "path": "/api/segments",
+        "group": "segments",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": [
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "SegmentWireConformanceTests.SegmentCrud_RoundTripsThroughRealRoutes",
+          "SegmentWireConformanceTests.Validation_RejectsBadRuleTrees"
+        ]
+      },
+      {
+        "key": "segments.update",
+        "method": "PUT",
+        "path": "/api/segments",
+        "group": "segments",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": [
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "SegmentWireConformanceTests.SegmentCrud_RoundTripsThroughRealRoutes"
+        ]
+      },
+      {
+        "key": "segments.delete",
+        "method": "DELETE",
+        "path": "/api/segments",
+        "group": "segments",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": [
+          "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope",
+          "SegmentWireConformanceTests.SegmentCrud_RoundTripsThroughRealRoutes"
         ]
       }
     ]

@@ -1,0 +1,20 @@
+{
+  "id": "5",
+  "name": "HTML pages",
+  "sourceKind": "rules",
+  "ruleTree": {
+    "include": [
+      {
+        "kind": "pathpattern",
+        "value": "/pages/*.html",
+        "negate": false,
+        "caseSensitive": false
+      }
+    ],
+    "exclude": []
+  },
+  "savedQueryId": null,
+  "count": 2,
+  "createdAt": "2026-12-14T15:21:26.745711\u002B00:00",
+  "updatedAt": "2026-12-14T15:21:26.745711\u002B00:00"
+}

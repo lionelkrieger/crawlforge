@@ -17,15 +17,15 @@ public sealed class PayloadInventoryTests
 {
     private static readonly PayloadInventory Inventory = PayloadInventory.Load();
 
-    /// <summary>REST inventory matches the frozen frontend catalog exactly (111 ops / 91 groups;
+    /// <summary>REST inventory matches the frozen frontend catalog exactly (115 ops / 92 groups;
     /// WP-10-04 added settings.browser, WP-10-A2 added audits.getUrlArtifacts,
-    /// WP-11-A1 added audits.getNavigationInventory).</summary>
+    /// WP-11-A1 added audits.getNavigationInventory, WP-12-A4 added segments.*).</summary>
     [Fact]
     public void RestCatalog_Has89GroupsAnd109Operations()
     {
         var frozen = RouteCatalog.ParseFrozenCatalog();
-        Assert.Equal(111, frozen.Count);
-        Assert.Equal(91, frozen.Select(o => o.Group).Distinct().Count());
+        Assert.Equal(115, frozen.Count);
+        Assert.Equal(92, frozen.Select(o => o.Group).Distinct().Count());
         Assert.Equal(Inventory.Rest.ExpectedOperations, frozen.Count);
         Assert.Equal(Inventory.Rest.ExpectedGroups, frozen.Select(o => o.Group).Distinct().Count());
 

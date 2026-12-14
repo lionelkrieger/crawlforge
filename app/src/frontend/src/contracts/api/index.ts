@@ -17,6 +17,7 @@ export * from './schedules';
 export * from './destinations';
 export * from './dictionary';
 export * from './queries';
+export * from './segments';
 export * from './tools';
 export * from './waf';
 export * from './hosts';

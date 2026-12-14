@@ -48,10 +48,10 @@ status_summary:
     blocked: 0
     unscheduled: 1
   workpieces:
-    pending: 19   # D-060: +WP-12-A4 (fast-track segments amendment, wave-12-V2A4)
+    pending: 18   # D-061: WP-12-A4 closed (completed)
     in_progress: 1
     verifying: 1
-    completed: 49
+    completed: 50
     blocked: 0
   acceptance_criteria:
     pending: 49

@@ -27,12 +27,32 @@ public static class SegmentCandidateFactory
             record.Id,
             record.CanonicalUrl,
             record.Host,
-            path.Pattern,
+            RawPath(record.CanonicalUrl),
             path.Depth,
             path.QueryParameterNames,
             query,
             record.StatusClass.ToString(),
             record.IsIndexable);
+    }
+
+    /// <summary>
+    /// The URL's literal absolute path. WP-12-A4 (D-060): segment path-pattern
+    /// clauses such as <c>/pages/*.html</c> must match the real path, not the
+    /// template pattern (<c>/pages/*</c>), otherwise every extension-qualified
+    /// path rule would silently never match. Non-http/unparseable URLs fall
+    /// back to the extracted template pattern.
+    /// </summary>
+    /// <param name="url">Absolute canonical URL.</param>
+    /// <returns>The literal absolute path (or the template pattern fallback).</returns>
+    public static string RawPath(string url)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            return uri.AbsolutePath;
+        }
+
+        return UrlPathPattern.Extract(url).Pattern;
     }
 
     /// <summary>
