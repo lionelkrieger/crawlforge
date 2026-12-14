@@ -1177,7 +1177,16 @@ workpieces:
   - workpiece_id: "WP-12-11"
     title: "Log File Analyzer & GEO Surfaces — Import, Bot Verification, Correlation, llms.txt"
     phase_id: "phase-12"
-    status: "pending"
+    # Ledger reconciliation 2026-12-14 ~12:10 SAST: a cf-wp-12-11 builder is ACTIVE
+    # (Intelligence/Geo/LlmsProbePlanner.cs + tests/Geo/GeoConformanceTests +
+    # LlmsProbePlannerTests + tests/LogAnalyzer/LogAnalyzerConformanceTests on disk;
+    # obj/cf-wp-12-11 ~11:59 SAST). Engine + conformance work in progress; no handoff
+    # yet. Marked in_progress to reflect the observed builder; full dispatch lineage
+    # reconciled on the builder report. Depends only on WP-12-17 (completed); within
+    # the 07/09/11 tier and the 2-builder cap (07 + 11 active after 09 completed).
+    status: "in_progress"
+    started_at: "2026-12-14T09:58:00Z"
+    assigned_agent: "cf-wp-12-11"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-09-11"]
