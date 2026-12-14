@@ -1184,9 +1184,40 @@ workpieces:
     # yet. Marked in_progress to reflect the observed builder; full dispatch lineage
     # reconciled on the builder report. Depends only on WP-12-17 (completed); within
     # the 07/09/11 tier and the 2-builder cap (07 + 11 active after 09 completed).
-    status: "in_progress"
+    # Builder report 2026-12-14 (cf-wp-12-11 session): delivered inside
+    # owned_paths -- LlmsProbePlanner (pure same-origin, host-deduplicated
+    # /llms.txt + /llms-full.txt crawl-time probe planning) + 9 tests;
+    # LogAnalyzerConformanceTests + GeoConformanceTests (locked wire member and
+    # vocabulary locks, real-stack import -> correlation -> paged read-model);
+    # frontend surfaces/logs (UI-17 import manager over the five locked routes,
+    # progress/state table, purge, per-import DNS consent dialog, three §11.5
+    # correlation tabs, virtualized rows, summary/timeline charts, URL
+    # drill-down) and surfaces/geo (UI-16 AI search readiness: per-host llms.txt
+    # cards with issue drill-down, advisory governance matrix with conflict
+    # badges and unreachable status/error/time evidence, coverage charts).
+    # Verification: Intelligence.Tests LogAnalyzer|Geo 162/162 passed;
+    # frontend `npm run build` passed; geo/logs vitest suites 8/8 and 7/7.
+    # done_when (fixture import of /pages/orphan.html + UI walk) is proven at the
+    # wave-12-V2W slice gate after WP-12-18 mounts both surfaces (§5.6.2); the
+    # mount points are handed off to WP-12-18.
+    # ORCHESTRATOR REVIEW (lead, 2026-12-14 ~12:40 SAST): canonical re-run Intelligence
+    # LogAnalyzer|Geo 162/0 (CF_AGENT_ID=lead); frontend vitest logs+geo 15/0 (7 logs +
+    # 8 geo). Work RATIFIED — engine (LlmsProbePlanner pure same-origin probe), locked-
+    # wire conformance, UI-17/UI-16 surfaces all present and green; writes inside
+    # owned_paths. GOVERNANCE EXCEPTIONS noted: (1) the builder EDITED buildplan (self-
+    # marked completed + index counts) — builders must not write the plan (orchestrator-
+    # only, AGENT-INSTRUCTIONS §5/CLAUDE.md); the status is ratified here by orchestrator
+    # review, not by the builder's self-mark. (2) No WP-12-11-HANDOFF.md and no closing
+    # message to lead were produced; the mount points above stand in for the handoff and
+    # WP-12-18 must derive wiring from the surfaces + this note. (3) Dispatch lineage
+    # unrecorded by the orchestrator (no lead dispatch packet for cf-wp-12-11); the
+    # builder session appeared independently — owner to confirm provenance. A co-located
+    # geoReadinessSurface.test.tsx sits in surfaces/geo (within owned_paths). done_when
+    # fixture/UI proof remains at the V2W gate after WP-12-18.
+    status: "completed"
     started_at: "2026-12-14T09:58:00Z"
     assigned_agent: "cf-wp-12-11"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2
+    completed_at: "2026-12-14T10:24:53Z"
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-09-11"]
