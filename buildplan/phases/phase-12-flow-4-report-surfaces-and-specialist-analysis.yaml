@@ -920,9 +920,11 @@ workpieces:
     # reachable_and_functional with real fixture data (UI-06 segments, UI-16 templates/
     # custom-rules/WAF detection_rows=2), nonGet==[], EXIT 0. done_when fixture/UI proof
     # satisfied; status completed.
-    status: "completed"
+    # D-064 (2026-12-14): reopened to verifying — the owner ruled the list-window a
+    # product defect (newest-first + paging, ui_entry.proven=true); the D-063 close was
+    # premature. Re-close with WP-12-18 on the corrected smoke.
+    status: "verifying"
     started_at: "2026-12-14T07:58:00Z"
-    completed_at: "2026-12-14T20:45:00Z"
     assigned_agent: "cf-wp-12-05"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 1
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
@@ -1887,12 +1889,16 @@ workpieces:
     #    IssueExplorer.tsx (A3 priority controls); tests/* (Api.Tests semantics,
     #    ContractConformance embedding + inventory, frontend shell/project);
     #    harness/ui_walker.py + fixture-site/* (D-036 acceptance infrastructure).
-    # Tier-2 follow-up (not blocking): hub project list still uses the ascending window
-    #    (ui_entry.proven=false, REST fallback) — same root cause as the audits fix.
-    status: "completed"
+    # D-064 (2026-12-14): REOPENED — the owner ruled the 50-row oldest-first list
+    #    window a PRODUCT DEFECT (newest-first + paging required so lists work past 50
+    #    items and ui_entry.proven=true without the REST fallback), and ui_04 must
+    #    record the New-project click count (>1 click = product defect, never hidden).
+    #    The D-063 close was premature on these criteria; an owner-dispatched builder
+    #    is landing the store newest-first default + ListPager + ui_04 click counts.
+    #    Re-close on the corrected smoke (proven=true, click counts, 11/11, nonGet==[]).
+    status: "in_progress"
     assigned_agent: "lead"
     started_at: "2026-12-14T13:40:00Z"
-    completed_at: "2026-12-14T20:45:00Z"
     parallel_group: "wave-12-V2W"
     depends_on_workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-A3", "WP-12-A4"]   # D-052: A3 typed finding fields (CR-020); D-060: A4 segments wire — A4 closes BEFORE 18 reaches UI-06; 18 binds UI-06 + the UI-11..UI-16 segment picker to the A4 segments route (18 wires its other items in the meantime)
     context_files:
