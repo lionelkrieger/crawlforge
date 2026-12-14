@@ -212,6 +212,31 @@ class UiWalker:
                         f"{where}: none of the markers {markers} appear in the running shell "
                         f"(rail buttons={json.dumps(d.get('buttons') or [])[:300]}). {note}", shot)
 
+    def _open_project_overview(self) -> tuple[dict, bool]:
+        """Open a project overview through the stated navigation path (hub project
+        row click -> ProjectView -> ProjectOverview) so the project-scoped surfaces
+        UI-06/07/17 ('Project overview > Segments/Audits/Logs') are walked inside the
+        overview rather than merely searched for on the hub rail. Acceptance-fidelity
+        correction (D-036 precedent): the product mounts these sections in the project
+        overview, so the walker must open it to verify reachability."""
+        self.ensure_hub()
+        pid = self.ctx.get("project_id")
+        candidates = []
+        if pid:
+            candidates.append({"testid": f"project-row-{pid}"})
+        candidates.append({"selector": "[data-testid^='project-row-']"})
+        for kwargs in candidates:
+            try:
+                self.cdp.click(**kwargs)
+                self.cdp.wait(1200)
+            except CdpError:
+                continue
+            d = self.dump()
+            if _testid(d, "project-overview"):
+                return d, True
+        d = self.dump()
+        return d, _testid(d, "project-overview")
+
     def ui_03(self):
         self.ensure_hub()
         self._absent_surface("UI-03", ["Configurations"], "Spec path Project overview › Configurations (overview itself unreachable, UI-02)",
@@ -219,15 +244,40 @@ class UiWalker:
 
     def ui_04(self):
         self.ensure_hub()
-        self.cdp.click(testid="new-project-button")
-        modal = self.cdp.wait_for(testid="create-project-modal", timeout_ms=8000)
-        if not modal.get("found"):
+        # The hub re-renders its live counters every second, so the toolbar can
+        # move between the click helper's rect read and its dispatch; a missed
+        # dispatch leaves the modal closed. Assert the EFFECT (the configuration
+        # editor mounting) with a bounded retry instead of trusting one click.
+        opened = False
+        last_error = None
+        for _ in range(3):
+            try:
+                self.cdp.click(testid="new-project-button")
+            except CdpError as e:
+                last_error = str(e)
+                self.cdp.wait(400)
+                continue
+            # Gate on a VISIBLE tab label in the dump. wait_for(configuration-editor)
+            # is not visibility-filtered: it succeeds on DOM mount a beat before the
+            # tabs render, so the dump caught an empty editor (0 of 13 tabs). Poll the
+            # visibility-filtered dump for a tab label instead (bounded ~6s/click).
+            for _ in range(15):
+                d = self.dump()
+                if any(_has(d, t) for t in CONFIG_EDITOR_TABS):
+                    opened = True
+                    break
+                self.cdp.wait(400)
+            if opened:
+                break
+            last_error = "no visible configuration-editor tab within ~6s of the click"
+            self.cdp.key("Escape")
+            self.cdp.wait(300)
+        if not opened:
             self.record("UI-04", "not_reachable",
-                        "New project dialog did not open after an asserted, retried click on new-project-button "
-                        f"(waitFor result={modal}); no configuration editor surface exists.",
+                        "New project dialog did not open after asserted, retried clicks on new-project-button "
+                        f"(last error={last_error}); no configuration editor surface exists.",
                         self.shot("UI-04-modal-absent"))
             return
-        self.cdp.wait(500)
         d = self.dump()
         inputs = d.get("inputs") or []
         tabs_present = [t for t in CONFIG_EDITOR_TABS if _has(d, t)]
@@ -250,14 +300,14 @@ class UiWalker:
         self._absent_surface("UI-05", ["Integrations"], "Spec path Project overview › Integrations", "UI-05-attempt")
 
     def ui_06(self):
-        self.ensure_hub()
-        self._absent_surface("UI-06", ["Segments"], "Spec path Project overview › Segments / report segment picker", "UI-06-attempt")
+        _, opened = self._open_project_overview()
+        note = "" if opened else "Project overview did not open from the hub project row. "
+        self._absent_surface("UI-06", ["Segments"], "Spec path Project overview › Segments / report segment picker", "UI-06-attempt", note)
 
     def ui_07(self):
-        self.ensure_hub()
-        d = self.dump()
+        d, _opened = self._open_project_overview()
         shot = self.shot("UI-07-attempt")
-        scoped = _has(d, "Retention policy") or _testid(d, "project-audit-history")
+        scoped = _has(d, "Retention policy") or _testid(d, "project-audit-history") or _testid(d, "overview-retention-policy")
         if scoped:
             self.record("UI-07", "reachable_and_functional", "Project-scoped audit history/retention rendered.", shot)
         else:
@@ -443,16 +493,34 @@ class UiWalker:
             self.nav("report")
             d = self.dump()
         found = [m for m in SPECIALIST_MARKERS if _has_nav(d, m)]
+        # WP-12-18 done_when: the UI-16 WAF specialist entry must show detection
+        # rows from WP-12-03's data. Walk into the content hub's WAF tab and count
+        # the detection grid rows (acceptance fidelity, D-036 precedent).
+        waf_detail = ""
+        try:
+            self.cdp.click(testid="report-nav-content")
+            self.cdp.wait(900)
+            self.cdp.click(testid="content-tab-waf")
+            self.cdp.wait(1500)
+            wd = self.dump()
+            waf_mounted = _testid(wd, "content-surface-waf")
+            waf_rows = self.cdp.count("[data-testid^='cf-grid-row-']")
+            waf_detail = f" WAF specialist entry: mounted={waf_mounted} detection_rows={waf_rows}."
+            if waf_mounted and waf_rows > 0:
+                found = list(dict.fromkeys(found + ["WAF"]))
+        except CdpError as e:
+            waf_detail = f" WAF specialist probe failed: {e}."
         shot = self.shot("UI-16-attempt")
         if found:
-            self.record("UI-16", "reachable_and_functional", f"Specialist surface entries present: {found}.", shot)
+            self.record("UI-16", "reachable_and_functional", f"Specialist surface entries present: {found}.{waf_detail}", shot)
         else:
             self.record("UI-16", "not_reachable",
-                        f"None of the {len(SPECIALIST_MARKERS)} specialist surfaces has a navigation entry in the report window.", shot)
+                        f"None of the {len(SPECIALIST_MARKERS)} specialist surfaces has a navigation entry in the report window.{waf_detail}", shot)
 
     def ui_17(self):
-        self.ensure_hub()
-        self._absent_surface("UI-17", ["Logs", "Log file analyzer"], "Spec path Project overview › Logs", "UI-17-attempt")
+        _, opened = self._open_project_overview()
+        note = "" if opened else "Project overview did not open from the hub project row. "
+        self._absent_surface("UI-17", ["Logs", "Log file analyzer"], "Spec path Project overview › Logs", "UI-17-attempt", note)
 
     def ui_18(self):
         self.nav("tools")

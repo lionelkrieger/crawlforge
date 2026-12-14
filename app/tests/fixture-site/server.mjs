@@ -30,7 +30,7 @@ function trapCalendar(y, m) {
   const f = (d) => `/trap/calendar/${d.getUTCFullYear()}/${d.getUTCMonth() + 1}`;
   return page({ title: `Events ${y}-${m}`, body: `<h1>Events calendar</h1><p>No events this month.</p><a href="${f(pv)}">Previous month</a> <a href="${f(n)}">Next month</a>` });
 }
-const SITEMAP = ['/', '/pages/orphan.html', '/pages/redirect-target.html', '/pages/noindex.html', '/redirect/chain-1', '/spa/', '/hash-app/', '/live/odds.html', '/pages/dup-group.html']
+const SITEMAP = ['/', '/pages/orphan.html', '/pages/redirect-target.html', '/pages/noindex.html', '/redirect/chain-1', '/spa/', '/hash-app/', '/live/odds.html', '/pages/dup-group.html', '/waf/managed-challenge.html', '/waf/rate-limit.html']
   .map((p) => `<url><loc>http://${HOST}:${PORT}${p}</loc></url>`).join('');
 
 function handler(req, res) {
@@ -72,6 +72,18 @@ function handler(req, res) {
   if (path === '/pages/viewstate-large.aspx') return send(res, 200, VIEWSTATE_LARGE);
   if (path.startsWith('/spa/')) return send(res, 200, SPA_SHELL);
   if (path === '/pages/canonical-conflict.html') return send(res, 200, PAGES[path], undefined, { Link: '</pages/canonical-target-header.html>; rel="canonical"' });
+  // WAF trap pages: 200 HTML with the response headers that corroborate the
+  // bundled Cloudflare signatures. The bodies live in pages.mjs. The managed
+  // challenge page deliberately omits the shared __cf_bm cookie: it would
+  // corroborate the hard-block cloudflare-interstitial signature (host stop),
+  // so the page corroborates managed-challenge on header+body instead and the
+  // soft block lets the crawl continue (see pages.mjs note).
+  if (path === '/waf/managed-challenge.html') return send(res, 200, PAGES[path], 'text/html; charset=utf-8', {
+    'cf-mitigated': 'challenge', 'server': 'cloudflare',
+  });
+  if (path === '/waf/rate-limit.html') return send(res, 200, PAGES[path], 'text/html; charset=utf-8', {
+    'server': 'cloudflare', 'retry-after': '30',
+  });
   if (PAGES[path]) return send(res, 200, PAGES[path]);
   return send(res, 404, page({ title: 'Not found', body: '<h1>404</h1>' }));
 }

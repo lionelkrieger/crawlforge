@@ -23,9 +23,10 @@ import {
   Title
 } from '@mantine/core';
 import { useShell, useStoreSelector } from './ShellContext';
+import { ListPager } from './ListPager';
 import { useLiveProgress } from '../store/liveProgress';
 import type { CaptureModeWire } from '../contracts/api/vocabulary';
-import { selectActiveAudit, selectAudits, selectHostStates } from '../store/selectors';
+import { selectActiveAudit, selectAudits, selectAuditsPage, selectHostStates } from '../store/selectors';
 import { STATE_COLORS } from './HubDashboard';
 import { formatMs } from './format';
 import {
@@ -121,8 +122,16 @@ function LifecycleControls({ auditId, state }: { auditId: string; state: string 
 
 /** The audits list view. */
 export function AuditsView() {
-  const { navigation } = useShell();
+  const { navigation, services } = useShell();
   const audits = useStoreSelector(selectAudits);
+
+  // The store keeps ONE list window and the API default is ascending id order,
+  // so once the history passes the page size the newest audits (including the
+  // one just run) fall outside it and the report for them cannot be opened
+  // from this view. Re-read the first page newest-first whenever it mounts.
+  useEffect(() => {
+    void services.actions.loadAudits({ sort: 'id', order: 'desc' });
+  }, [services]);
 
   return (
     <Stack gap="md" data-testid="audits-view">
@@ -162,7 +171,7 @@ export function AuditsView() {
                     <Table.Td className="cf-compact-delta">{formatCount(audit.counters.error)}</Table.Td>
                     <Table.Td><Text size="xs" c="dimmed">{formatDateTime(audit.startedAt)}</Text></Table.Td>
                     <Table.Td>
-                      <Button size="compact-xs" variant="subtle" color="signal" onClick={() => navigation.openAudit(audit.id)}>
+                      <Button size="compact-xs" variant="subtle" color="signal" onClick={() => navigation.openAudit(audit.id)} data-testid={`open-audit-${audit.id}`}>
                         Open report
                       </Button>
                     </Table.Td>

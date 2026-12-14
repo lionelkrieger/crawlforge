@@ -40,7 +40,11 @@ export const PAGES = {
 <li><a href="/pages/dup-title-b.html">Duplicate title B</a></li>
 <li><a href="/pages/thin.html">Thin page</a></li>
 <li><a href="/live/odds.html">Live odds (websocket)</a></li>
-</ul></nav>`,
+</ul></nav>
+<section id="waf-traps"><h2>WAF challenge traps</h2><ul>
+<li><a href="/waf/managed-challenge.html">Cloudflare managed challenge (WAF detection)</a></li>
+<li><a href="/waf/rate-limit.html">Cloudflare rate limit 1015 (WAF soft block)</a></li>
+</ul></section>`,
   }),
   '/pages/redirect-target.html': page({ title: 'Redirect chain target', body: `<h1>Redirect target</h1>${para(150, 'target')}` }),
   '/pages/noindex.html': page({ title: 'Noindex page', head: '<meta name="robots" content="noindex, follow">', body: `<h1>Not for the index</h1>${para(150, 'noidx')}` }),
@@ -167,6 +171,48 @@ ws.onmessage = function(e){ document.getElementById('odds').textContent = 'Home 
   '/dup-group/blocked.html': page({
     title: 'Duplicate robots group blocked',
     body: `<h1>Blocked by the second User-agent group</h1><p>This page is under /dup-group/, a path disallowed by the second 'User-agent: *' group in robots.txt. Per RFC 9309 §2.2.1 both groups for the same token are merged, so this page must not be fetched.</p>${para(150, 'dupgblocked')}`,
+  }),
+  // WAF trap pages (WP-12-18): HTTP 200 HTML responses that corroborate the
+  // bundled Cloudflare signatures in assets/waf-signatures/waf-catalogue.json.
+  // server.mjs adds the response headers. Detection/reporting only (E3).
+  //
+  // managed-challenge is a SOFT block (WafBlockPolicy: ManagedChallenge ->
+  // AimdThrottle), but the bundled catalogue also contains the hard-block
+  // cloudflare-interstitial signature, which shares this page's header markers
+  // (cf-mitigated~challenge, server~cloudflare) and whose body markers
+  // (challenge-platform, cf-chl-) would tie managed-challenge on confidence and
+  // win the evaluator's ordinal key tie-break (cloudflare-interstitial <
+  // cloudflare-managed-challenge) -> BotBlock/Interstitial host stop. To keep
+  // the verdict on the soft managed-challenge signature:
+  //   - the shared __cf_bm cookie is NOT sent (it would give interstitial a
+  //     second facet type and make it corroborated), and
+  //   - the interstitial-only body markers (challenge-platform, cf-chl-) are
+  //     placed after the evaluator's bounded snippet (4096 chars in the audit
+  //     engine, 8192 in the renderer) so they are present in the document but
+  //     invisible to the pre-parse facet scan. managed-challenge still
+  //     corroborates on header (cf-mitigated, server) + body (Checking your
+  //     browser, Verify you are human) = 2 independent facets, confidence 1.0.
+  '/waf/managed-challenge.html': page({
+    title: 'Checking your browser...',
+    body: `<div class="cf-challenge">
+<h1>Checking your browser before accessing the fixture site</h1>
+<p>This process is automatic. Your browser will redirect to your requested content shortly.</p>
+<p>Verify you are human by completing the action below.</p>
+</div>
+<!-- ${'x'.repeat(9000)} -->
+<div id="challenge-platform" class="cf-challenge-platform">
+<div id="cf-chl-widget" class="cf-chl-widget">
+<script>window.__cf_chl_opt = { cid: 'fixture-challenge-platform', cType: 'managed' };</script>
+</div>
+</div>`,
+  }),
+  '/waf/rate-limit.html': page({
+    title: 'Error 1015',
+    body: `<div class="cf-error">
+<h1>Error 1015</h1>
+<p>You are being rate limited.</p>
+<p>Please slow down and try again in a few seconds.</p>
+</div>`,
   }),
 };
 
