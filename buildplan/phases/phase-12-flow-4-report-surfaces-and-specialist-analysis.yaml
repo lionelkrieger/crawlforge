@@ -939,6 +939,11 @@ workpieces:
     status: "in_progress"
     started_at: "2026-12-14T08:57:00Z"
     assigned_agent: "cf-wp-12-07"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 3 (slot freed by 05)
+    # Successor #2 (e6a9edca) dispatched 2026-12-14 ~11:25Z after predecessor a3400aaf
+    # died via network transport ~11:22Z with no closing message (D-051 lead rescue;
+    # §10.4 inheritance). Predecessor partial engine work on disk: Custom/CustomContentExtractor.cs,
+    # CustomDiagnostics.cs, CustomExtractionOptions.cs modified; CustomDefinitionPayload.cs,
+    # CustomSelectorEncoding.cs new; no frontend/tests/handoff. Successor inspects + completes.
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-10-04"]
@@ -1042,6 +1047,10 @@ workpieces:
     status: "in_progress"
     started_at: "2026-12-14T09:15:00Z"
     assigned_agent: "cf-wp-12-09"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 4 (slot freed by 06)
+    # Successor #2 (061d7e78) dispatched 2026-12-14 ~11:25Z after predecessor 09e420e6
+    # died via network transport ~11:22Z with no closing message and no source work
+    # (D-051 lead rescue; §10.4 inheritance). Successor starts fresh on the existing
+    # Audit/Scoring baseline (AuditComparisonReader etc.).
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-09-11"]
