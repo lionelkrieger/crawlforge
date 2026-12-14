@@ -22,6 +22,14 @@ public sealed record CustomExtractionOptions
     public IReadOnlyDictionary<string, PathScope> PathScopes { get; init; } =
         new Dictionary<string, PathScope>();
 
+    /// <summary>
+    /// Optional per-rule document source keyed by rule name (CAP-G-157). Absent
+    /// rules use the selector's source token, then the audit baseline (rendered
+    /// when the audit rendered, otherwise raw).
+    /// </summary>
+    public IReadOnlyDictionary<string, CustomExtractionSource> RuleSources { get; init; } =
+        new Dictionary<string, CustomExtractionSource>();
+
     /// <summary>Validates the option values.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A bound is not positive.</exception>
     public void Validate()

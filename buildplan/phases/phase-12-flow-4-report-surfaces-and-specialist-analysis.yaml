@@ -936,8 +936,22 @@ workpieces:
   - workpiece_id: "WP-12-07"
     title: "Custom Extraction, Search & JS Snippets — Configuration UI, Dynamic Columns, Tools"
     phase_id: "phase-12"
-    status: "in_progress"
+    # Successor #2 (e6a9edca) builder-verified + orchestrator-reviewed 2026-12-14 (D-055):
+    # Audit.Tests Custom 109/0 (84 inherited + 25 new; canonical re-run green), vitest
+    # extraction 48/0, npm run build exit 0. Engine CustomContentPipeline (per-audit
+    # runner, §7.17 rendering gate, never throws) + CustomRulePreview (single-URL
+    # test-before-crawl); frontend surfaces/specialist/extraction ExtractionConfigPanel
+    # (UI-04), CustomExtractionExplorer/CustomSearchExplorer/SnippetResultsSurface (UI-16),
+    # SelectorRuleBuilder (UI-19) + extractionPayload TS codec; named contract tests
+    # CustomRuleConfigConformanceTests + DynamicColumnConformanceTests. Predecessor
+    # a3400aaf transport death reconciled (EncodeSelector → CustomSelectorEncoding.Encode).
+    # Tier-1 routed to 18: additive CustomExtraction (string?) wire member (no migration)
+    # + projects.ts mirror grant; Tier-2 export-reader Parse switch + engine call-site
+    # replacement + 18 owned_paths correction (D-055). done_when fixture/UI proof at V2W
+    # gate. Completed at builder-verified + orchestrator-reviewed (V1 precedent).
+    status: "completed"
     started_at: "2026-12-14T08:57:00Z"
+    completed_at: "2026-12-14T10:58:00Z"
     assigned_agent: "cf-wp-12-07"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 3 (slot freed by 05)
     # Successor #2 (e6a9edca) dispatched 2026-12-14 ~11:25Z after predecessor a3400aaf
     # died via network transport ~11:22Z with no closing message (D-051 lead rescue;
@@ -996,7 +1010,43 @@ workpieces:
   - workpiece_id: "WP-12-08"
     title: "Content & SEO Specialist Surfaces — N-Grams, Semantic, Structured Data, Technology, Scores, Suppressed, Equity, Matrix, WAF"
     phase_id: "phase-12"
-    status: "pending"
+    # Builder report 2026-12-14 (cf-wp-12-08 session, lead-built): delivered
+    # inside owned_paths (surfaces/specialist/content/, tests/frontend/
+    # specialist/):
+    #  - contentModel: n-gram rows + 4-zone totals, cannibalization flattening,
+    #    semantic similarity bands, structured-data template aggregation,
+    #    technology confidence ordering, score rows, zone-weighted link-equity
+    #    aggregation, the five redirect-matrix precedence tiers (+ unverifiable
+    #    annotation), WAF provider/challenge counts and block-rate formatting;
+    #  - contentData: bounded draining loaders for all nine surfaces (ngrams +
+    #    cannibalization + gaps, semantics opportunities + clusters, structured
+    #    findings + URLs, technologies, scores, links + URLs, matrix results,
+    #    WAF blocks + summary, segment options from the URL tree);
+    #  - contentViews: nine UI-16 surfaces, each on the virtualized grid with
+    #    summary chips and URL drill-down (suppression create/unsuppress uses
+    #    the real routes; scores has a real recompute reload);
+    #  - SpecialistContentHub: shared segment picker, nine tabs, no-audit
+    #    prompt, segment-not-applicable note.
+    # Verification: frontend `npm run build` PASS; specialist suites 36/36
+    # (contentModel, SpecialistSurfaceConformanceTests, hub jsdom).
+    # DISCOVERY (Tier 2): `cd app && npm run test -- --run tests/frontend/
+    # specialist` fails at the npm CLI with EUNKNOWNCONFIG (the root script
+    # forwards --workspaces, so --run is parsed as an npm flag). The equivalent
+    # `cd app/src/frontend && npx vitest run ../../tests/frontend/specialist`
+    # passed; command form left for an orchestrator plan correction.
+    # done_when (per-surface fixture UI walk, ≤50 DOM rows at fixture scale) is
+    # proven at the wave-12-V2W slice gate once WP-12-18 mounts the hub (§5.6.2).
+    # ORCHESTRATOR RATIFICATION (D-056, 2026-12-14): canonical re-run specialist
+    # 36/0 (contentModel + SpecialistSurfaceConformanceTests + hub jsdom), npm run
+    # build exit 0; writes confined to the two owned_paths. Ratified completed by
+    # orchestrator review (V1 precedent). GOVERNANCE EXCEPTION: this cf-wp-12-08
+    # session had no lead dispatch record and self-marked the build plan (forbidden
+    # for builders); assigned_agent corrected from the self-described "lead" to the
+    # session name; provenance pending owner confirmation (D-056).
+    status: "completed"
+    assigned_agent: "cf-wp-12-08"   # unaccounted session; self-described lead-built; provenance pending owner confirmation (D-056)
+    started_at: "2026-12-14T10:48:00Z"
+    completed_at: "2026-12-14T11:00:42Z"
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17", "WP-12-04", "WP-12-05", "WP-12-06"]   # WP-12-17: D-025(b)/D-040 slice wait
     context_files:
@@ -1037,7 +1087,7 @@ workpieces:
       - "Every surface drills down to URL detail; segment picker present"
     verification_commands:
       - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
-      - "cd E:\\Crawlforge\\app && npm run test -- --run tests/frontend/specialist"
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npx vitest run ../../tests/frontend/specialist"   # D-056 form correction: root npm test forwards --workspaces (EUNKNOWNCONFIG on --run)
     done_when: "Phase-gate UI walk: each listed UI-16 surface renders fixture data (structured-data errors on /pages/structured-data.html, duplicate-title group, thin-page, matrix verdicts from a list-mode run); grids keep <=50 DOM rows at fixture scale and scroll smoothly."
     acceptance_criteria_refs: [27, 29, 32, 35, 38, 40, 43, 45, 48]
 
@@ -1405,7 +1455,42 @@ workpieces:
   - workpiece_id: "WP-12-15"
     title: "Visualization Window — Link Graph, Relationship Graph, Taxonomy & Content Sections"
     phase_id: "phase-12"
-    status: "pending"
+    # Builder report 2026-12-14 (cf-wp-12-15 session, lead-built): delivered
+    # inside owned_paths (graphs/, charts/, tests/frontend/graphs/):
+    #  - graphModel: zone coloring (DOM-zone palette, dominant inbound zone),
+    #    orphan highlighting (explicit set or zero in-degree, ORPHAN_COLOR),
+    #    site relationship graph (pages + internal links + semantic-cluster
+    #    entity nodes + inferred URL-template nodes, bounded and deterministic),
+    #    templateKeyForUrl, and whole-graph aggregates (kinds, orphans, zones,
+    #    status mix, density, weakly connected components);
+    #  - taxonomyModel: path-prefix URL taxonomy tree, primary content
+    #    sections with mean depth/status mix, treemap projections;
+    #  - charts: treemapOption + healthTrendOption (ECharts canvas);
+    #  - RelationshipGraphSurface (worker layout, kind legend, drill-down) and
+    #    VisualizationWorkbench (link/relationship/taxonomy/sections/health
+    #    tabs + aggregate header) for the UI-14 window.
+    # Verification: frontend `npm run build` PASS; VisualizationPayload-
+    # ConformanceTests and the graphs suites 40/40; charts regression 133/133.
+    # DISCOVERY (Tier 2): the second verification command as written
+    # (`cd app && npm run test -- --run tests/frontend/graphs`) fails at the npm
+    # CLI with EUNKNOWNCONFIG because the root script forwards `--workspaces`
+    # and `--run` is parsed as an npm flag. The equivalent workspace invocation
+    # `cd app/src/frontend && npx vitest run ../../tests/frontend/graphs` passed
+    # 40/40; command form left for an orchestrator plan correction.
+    # done_when (Report window UI-14 walk over the fixture graph, orphan
+    # highlight, node->URL detail) is proven at the wave-12-V2W slice gate once
+    # WP-12-18 mounts the visualization window (§5.6.2).
+    # ORCHESTRATOR RATIFICATION (D-056, 2026-12-14): canonical re-run graphs 40/0
+    # (incl. VisualizationPayloadConformanceTests), charts regression 133/0, npm run
+    # build exit 0; writes confined to the three owned_paths. Ratified completed by
+    # orchestrator review (V1 precedent). GOVERNANCE EXCEPTION: this cf-wp-12-15
+    # session had no lead dispatch record and self-marked the build plan (forbidden
+    # for builders); assigned_agent corrected from the self-described "lead" to the
+    # session name; provenance pending owner confirmation (D-056).
+    status: "completed"
+    assigned_agent: "cf-wp-12-15"   # unaccounted session; self-described lead-built; provenance pending owner confirmation (D-056)
+    started_at: "2026-12-14T10:30:00Z"
+    completed_at: "2026-12-14T10:46:25Z"
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17", "WP-12-04"]   # WP-12-17: D-025(b)/D-040 slice wait
     context_files:
@@ -1440,7 +1525,7 @@ workpieces:
       - "Graph interactions: node click drills to URL detail; layout runs off the UI thread"
     verification_commands:
       - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
-      - "cd E:\\Crawlforge\\app && npm run test -- --run tests/frontend/graphs"
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npx vitest run ../../tests/frontend/graphs"   # D-056 form correction: root npm test forwards --workspaces (EUNKNOWNCONFIG on --run)
     done_when: "Phase-gate UI walk: Report window › Visualizations opens UI-14; the fixture link graph renders with /pages/orphan.html highlighted as orphan; clicking a node opens URL detail; taxonomy/sections views show fixture structure."
     acceptance_criteria_refs: [40, 48]
 
@@ -1661,10 +1746,17 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\explorerTypes.ts"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\index.ts"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\specialist\\index.ts"
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\project\\editorPanels.tsx"   # D-055: UI-04 extraction tab swap (specific-file grant inside WP-12-20's surfaces/project/; precedent D-050)
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\project\\configurationModel.ts"   # D-055: ConfigurationFormValue.customExtraction + wire codecs
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\tools\\QueryBuilderTool.tsx"   # D-055: UI-19 dynamic-column query fields
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\tools\\picker\\"   # D-055: UI-19 Finder send-to-extraction/scoping
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\urls\\UrlExplorer.tsx"   # D-055: UI-13 dynamic columns (07 handoff path corrected)
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\api\\projects.ts"   # D-055: additive CustomExtraction (string?) TS mirror (C# records + ProjectWireMapper already in Api/Controllers)
     deliverables:
       - "Slice V2 DI/pipeline registration only: link graph/equity (WP-12-04), templates/segments/custom issue rules (WP-12-05), n-grams/embeddings/scoping (WP-12-06), custom extraction/search/snippets (WP-12-07), scoring/comparison (WP-12-09), log analyzer/GEO (WP-12-11)"
       - "Slice V2 UI mounting only: content/SEO specialist surfaces (UI-16) including the WAF specialist entry built by WP-12-08 (UI walk shows WAF detection rows from WP-12-03's data), comparison (UI-15), audit history (UI-07), visualization window (UI-14), logs (UI-17), query builder/Finder and llms.txt tools (UI-19/UI-20), segments (UI-06) and extraction configuration tab (UI-04); no V3 surface is mounted here. The user-dictionary settings section (UI-21) is built by WP-12-10 (slice V3) and mounted at wave-12-V3W by WP-12-16"
       - "Slice V2 REST wire (D-053, WP-12-06 handoff §3): SemanticsController async job (state queued + SemanticJobProgress relayed to hub embedding-progress/embedding-completed, DefaultSimilarityThreshold 0.75, Similar via IVectorSimilarityStore.LoadPairsAsync); ConfigurationsController/ProjectsController content-scope validation at configuration time (ContentScopeValidator, uniform validation error); NgramsController/IntelligenceWireContracts additive cluster-evidence wire (zone/order/site DF/canonical targets, unrounded TF). Consume WP-12-A3 typed finding fields (BusinessImportance/RemediationEffort) in the finding wire + issue-explorer filter/sort."
+      - "Slice V2 custom-extraction wiring (D-055, WP-12-07 handoff §4): additive CustomExtraction (string?) member on AuditConfigurationWire/ConfigurationCreateRequest/ConfigurationUpdateRequest + projects.ts mirror, mapped in ProjectWireMapper to/from CrawlConfigurationDto.CustomExtractionRulesJson (no migration); replace AuditExecutionEngine.ParseCustomDefinitions + the three PersistCustomContentAsync calls with new CustomContentPipeline().RunAsync(context, payload, ct); switch ExportDatasetReader.LoadExtractionRulesAsync to CustomDefinitionPayload.Parse; swap the UI-04 ExtractionPanel placeholder for ExtractionConfigPanel + extend ConfigurationFormValue; mount the UI-16 extraction/search/snippet explorers, UI-19 SelectorRuleBuilder send-to-extraction/scoping and UI-13 dynamic columns; add the single-URL custom-rule-test REST route over CustomRulePreview."
     verification_commands:
       - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln"
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20"

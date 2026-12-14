@@ -20,14 +20,16 @@ namespace CrawlForge.Audit.Custom;
 /// <para>
 /// Selector encoding (locked <c>CustomExtractionRule.Selector</c> string):
 /// plain = CSS selector; <c>xpath:</c> prefix = XPath expression;
-/// <c>regex:</c> prefix = pattern over raw markup (first capture group when
-/// defined, else the whole match). Capture-target suffixes on selector rules:
-/// <c>@attribute</c> captures a named attribute, <c>::markup</c> captures inner
-/// markup; the default target is element text.
+/// <c>regex:</c> prefix = pattern over markup (first capture group when
+/// defined, else the whole match). A leading source token (<c>raw:</c>,
+/// <c>rendered:</c>, <c>both:</c>) selects the document source (CAP-G-157);
+/// capture-target suffixes <c>::markup</c> (inner markup), <c>::outer</c>
+/// (whole element) and <c>@attribute</c> select the capture target (CAP-G-156).
+/// The default target is element text. See <see cref="CustomSelectorEncoding"/>.
 /// </para>
 /// <para>
-/// Pure and offline: evaluates only the stored context documents (post-render
-/// DOM in rendering mode), so changed rules re-extract from stored bodies on
+/// Pure and offline: evaluates only the stored context documents (raw and/or
+/// post-render DOM), so changed rules re-extract from stored bodies on
 /// re-audit without network access.
 /// </para>
 /// </remarks>
@@ -38,7 +40,7 @@ public sealed class CustomContentExtractor : ICustomContentExtractor
     private readonly CustomExtractionOptions _options;
 
     /// <summary>Creates an extractor with optional local bounds configuration.</summary>
-    /// <param name="options">Bounds and path scoping; null uses documented defaults.</param>
+    /// <param name="options">Bounds, path scoping and per-rule source; null uses documented defaults.</param>
     /// <exception cref="ArgumentOutOfRangeException">An option bound is invalid.</exception>
     public CustomContentExtractor(CustomExtractionOptions? options = null)
     {
@@ -77,26 +79,14 @@ public sealed class CustomContentExtractor : ICustomContentExtractor
 
         var values = new List<ExtractedValueDraft>();
         var diagnostics = new List<CustomDiagnostic>();
-
-        DomDocument? effective = context.Configuration.RenderingMode != RenderMode.None && context.RenderedDocument is not null
-            ? context.RenderedDocument
-            : context.Document;
-        string html = DomHtmlSerializer.Serialize(effective);
         string baseUrl = context.Fetch?.FinalUrl ?? context.Url.CanonicalUrl;
-
-        IDocument? document = null;
-        if (effective is not null)
-        {
-            IBrowsingContext browsing = BrowsingContext.New(Configuration.Default);
-            document = await browsing.OpenAsync(request => request.Content(html), cancellationToken).ConfigureAwait(false);
-        }
 
         foreach (CustomExtractionRule rule in rules)
         {
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                ExtractRule(context, rule, document, html, baseUrl, values, diagnostics, cancellationToken);
+                await ExtractRuleAsync(context, rule, baseUrl, values, diagnostics, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
@@ -118,11 +108,9 @@ public sealed class CustomContentExtractor : ICustomContentExtractor
         return new CustomExtractionResult(values, diagnostics);
     }
 
-    private void ExtractRule(
+    private async Task ExtractRuleAsync(
         PageAuditContext context,
         CustomExtractionRule rule,
-        IDocument? document,
-        string html,
         string baseUrl,
         List<ExtractedValueDraft> values,
         List<CustomDiagnostic> diagnostics,
@@ -138,7 +126,20 @@ public sealed class CustomContentExtractor : ICustomContentExtractor
         ruleCts.CancelAfter(_options.RuleTimeout);
         CancellationToken token = ruleCts.Token;
 
-        List<string> captures = CaptureValues(rule, document, html, token);
+        var (decodedSource, target, attributeName, body) = CustomSelectorEncoding.Decode(rule.Selector);
+        CustomExtractionSource source = _options.RuleSources.TryGetValue(rule.Name, out CustomExtractionSource configured)
+            ? configured
+            : decodedSource;
+
+        List<(DomDocument? Document, string Html)> sources = ResolveSources(context, rule.Name, source, diagnostics);
+
+        var captures = new List<string>();
+        foreach ((DomDocument? document, string html) in sources)
+        {
+            token.ThrowIfCancellationRequested();
+            captures.AddRange(await CaptureValuesAsync(body, target, attributeName, document, html, token).ConfigureAwait(false));
+        }
+
         int cap = rule.AllowMultiple ? _options.MaxValuesPerPage : 1;
         int discarded = Math.Max(0, captures.Count - cap);
         if (discarded > 0)
@@ -166,10 +167,70 @@ public sealed class CustomContentExtractor : ICustomContentExtractor
         }
     }
 
-    private List<string> CaptureValues(CustomExtractionRule rule, IDocument? document, string html, CancellationToken token)
+    /// <summary>
+    /// Resolves the document source(s) a rule evaluates against (CAP-G-157).
+    /// The baseline (<see cref="CustomExtractionSource.Auto"/>) is rendered when
+    /// the audit rendered and a rendered document is stored, otherwise raw.
+    /// </summary>
+    private static List<(DomDocument? Document, string Html)> ResolveSources(
+        PageAuditContext context,
+        string ruleName,
+        CustomExtractionSource source,
+        List<CustomDiagnostic> diagnostics)
+    {
+        DomDocument? raw = context.Document;
+        DomDocument? rendered = context.RenderedDocument;
+        bool renderedAvailable = context.Configuration.RenderingMode != RenderMode.None && rendered is not null;
+
+        switch (source)
+        {
+            case CustomExtractionSource.Raw:
+                return [Source(raw)];
+
+            case CustomExtractionSource.Rendered:
+                if (rendered is null)
+                {
+                    diagnostics.Add(new CustomDiagnostic(ruleName, CustomDiagnosticKinds.SourceUnavailable,
+                        "Rendered source requested but the audit captured no rendered document; the raw document was used."));
+                    return [Source(raw)];
+                }
+
+                return [Source(rendered)];
+
+            case CustomExtractionSource.Both:
+            {
+                var both = new List<(DomDocument? Document, string Html)>();
+                if (raw is not null)
+                {
+                    both.Add(Source(raw));
+                }
+
+                if (rendered is not null)
+                {
+                    both.Add(Source(rendered));
+                }
+
+                return both;
+            }
+
+            default:
+                return [Source(renderedAvailable ? rendered : raw)];
+        }
+
+        static (DomDocument? Document, string Html) Source(DomDocument? document) =>
+            (document, DomHtmlSerializer.Serialize(document));
+    }
+
+    private async Task<List<string>> CaptureValuesAsync(
+        string body,
+        CustomExtractionTarget target,
+        string? attributeName,
+        DomDocument? contractDocument,
+        string html,
+        CancellationToken token)
     {
         var captures = new List<string>();
-        string selector = rule.Selector.Trim();
+        string selector = body.Trim();
 
         if (selector.StartsWith("regex:", StringComparison.OrdinalIgnoreCase))
         {
@@ -184,52 +245,62 @@ public sealed class CustomContentExtractor : ICustomContentExtractor
             return captures;
         }
 
-        if (document is null)
+        if (contractDocument is null || html.Length == 0)
         {
             return captures;
         }
+
+        using IBrowsingContext browsing = BrowsingContext.New(Configuration.Default);
+        IDocument document = await browsing.OpenAsync(request => request.Content(html), token).ConfigureAwait(false);
 
         if (selector.StartsWith("xpath:", StringComparison.OrdinalIgnoreCase))
         {
             foreach (INode node in document.DocumentElement.SelectNodes(selector.Substring("xpath:".Length)))
             {
                 token.ThrowIfCancellationRequested();
-                captures.Add(node.TextContent);
+                captures.Add(ReadTarget(node, target, attributeName));
             }
 
             return captures;
         }
 
-        (string css, string captureTarget) = SplitCaptureTarget(selector);
-        foreach (IElement element in document.QuerySelectorAll(css))
+        foreach (IElement element in document.QuerySelectorAll(selector))
         {
             token.ThrowIfCancellationRequested();
-            captures.Add(captureTarget switch
-            {
-                "markup" => element.InnerHtml,
-                string attribute when attribute.StartsWith('@') => element.GetAttribute(attribute.Substring(1)) ?? string.Empty,
-                _ => element.TextContent,
-            });
+            captures.Add(ReadTarget(element, target, attributeName));
         }
 
         return captures;
     }
 
-    private static (string Selector, string CaptureTarget) SplitCaptureTarget(string selector)
+    /// <summary>Reads the configured capture target from a matched node.</summary>
+    private static string ReadTarget(INode node, CustomExtractionTarget target, string? attributeName)
     {
-        int markupIndex = selector.LastIndexOf("::markup", StringComparison.OrdinalIgnoreCase);
-        if (markupIndex >= 0)
+        if (node is IAttr attribute && target != CustomExtractionTarget.Attribute)
         {
-            return (selector.Substring(0, markupIndex).Trim(), "markup");
+            return attribute.Value;
         }
 
-        int attributeIndex = selector.LastIndexOf(" @", StringComparison.Ordinal);
-        if (attributeIndex >= 0)
+        switch (target)
         {
-            return (selector.Substring(0, attributeIndex).Trim(), selector.Substring(attributeIndex + 1).Trim());
-        }
+            case CustomExtractionTarget.InnerMarkup:
+                return node is IElement inner ? inner.InnerHtml : node.TextContent;
 
-        return (selector, "text");
+            case CustomExtractionTarget.OuterMarkup:
+                return node is IElement outer ? outer.OuterHtml : node.TextContent;
+
+            case CustomExtractionTarget.Attribute:
+                if (node is IAttr named)
+                {
+                    return named.Value;
+                }
+
+                string name = attributeName ?? string.Empty;
+                return node is IElement element ? element.GetAttribute(name) ?? string.Empty : string.Empty;
+
+            default:
+                return node.TextContent;
+        }
     }
 
     private ExtractedValueDraft CoerceValue(

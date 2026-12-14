@@ -774,3 +774,78 @@ export function histogramOption(points: readonly ChartPoint[], title: string, va
     ]
   };
 }
+
+// Visualization window (UI-14)
+
+/** One treemap datum: name, area value, optional children (taxonomy/sections). */
+export interface TreemapDatum {
+  readonly name: string;
+  readonly value: number;
+  readonly children?: readonly TreemapDatum[];
+}
+
+/** Recursively converts readonly treemap data to ECharts' mutable shape. */
+function toTreemapSeriesData(data: readonly TreemapDatum[]): { name: string; value: number; children?: unknown[] }[] {
+  return data.map((datum) => ({
+    name: datum.name,
+    value: datum.value,
+    ...(datum.children && datum.children.length > 0 ? { children: toTreemapSeriesData(datum.children) } : {})
+  }));
+}
+
+/**
+ * Section treemap (FS-CRAWL-001 8.2: "section treemap by URL count or
+ * weight"). Area is the supplied value; nested groups drill by path.
+ */
+export function treemapOption(
+  data: readonly TreemapDatum[],
+  title: string,
+  subtitle: string,
+  valueName = 'URLs'
+): EChartsOption {
+  const option = base(title, subtitle);
+  return {
+    ...option,
+    tooltip: { ...chartBase.tooltip, formatter: (params: unknown) => {
+      const point = params as { name?: unknown; value?: unknown };
+      return `${String(point.name ?? '')}: ${String(point.value ?? '')} ${valueName}`;
+    } },
+    series: [
+      {
+        type: 'treemap',
+        roam: false,
+        nodeClick: false,
+        breadcrumb: { show: false },
+        label: { color: '#e9edf5', fontSize: 11 },
+        upperLabel: { show: false },
+        itemStyle: { borderColor: '#121722', borderWidth: 1, gapWidth: 1 },
+        levels: [
+          { itemStyle: { borderWidth: 0, gapWidth: 2 } },
+          { colorSaturation: [0.35, 0.6], itemStyle: { borderWidth: 2, gapWidth: 2 } }
+        ],
+        data: toTreemapSeriesData(data)
+      }
+    ]
+  } as EChartsOption;
+}
+
+/** Crawl-health trend line over audits (ECharts canvas, 8.1). */
+export function healthTrendOption(points: readonly ChartPoint[]): EChartsOption {
+  const option = base('Crawl health trend', 'health score across recent audits');
+  return {
+    ...option,
+    tooltip: { ...chartBase.tooltip, trigger: 'axis' },
+    xAxis: categoryAxis(points.map((point) => point.label), 12),
+    yAxis: valueAxis('health'),
+    series: [
+      {
+        type: 'line',
+        smooth: true,
+        symbolSize: 6,
+        areaStyle: { opacity: 0.18 },
+        itemStyle: { color: palette[0] },
+        data: points.map((point) => point.value)
+      }
+    ]
+  };
+}

@@ -27,6 +27,9 @@ public static class CustomDiagnosticKinds
     /// <summary>The item was skipped because its path scope did not match.</summary>
     public const string OutOfScope = "out-of-scope";
 
+    /// <summary>The requested document source (raw/rendered) was unavailable for this page.</summary>
+    public const string SourceUnavailable = "source-unavailable";
+
     /// <summary>A required rule captured no value.</summary>
     public const string Missing = "missing";
 }
