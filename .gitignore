@@ -51,3 +51,7 @@ runner-cf-wp-*/
 
 # Serena MCP tooling cache (regenerated; not part of the project)
 .serena/
+
+# Vendored tool dependencies in the audit evidence tree (kept on disk, never tracked; G-11)
+audit-work/reports/runtime-probe-2/tools/node_modules/
+audit-work/history/runtime-probe-1/tools/node_modules/
