@@ -11,6 +11,14 @@ public sealed record SemanticPipelineOptions
     /// <summary>Cosine similarity at/above which URLs form cannibalization clusters (default 0.88).</summary>
     public double CannibalizationThreshold { get; init; } = 0.88;
 
+    /// <summary>
+    /// Lower bound of the automated internal-link opportunity band (default 0.75;
+    /// FS-CRAWL-002 §12.5 specifies 0.75–0.87, with cannibalization at ≥ 0.88).
+    /// A caller-supplied minimum may raise this floor but never lower it below the
+    /// specified default, so a stale 0.5 default cannot widen the band (G22).
+    /// </summary>
+    public double OpportunityBandLow { get; init; } = 0.75;
+
     /// <summary>Similarity below which an existing internal link is low-relevance (default 0.35).</summary>
     public double RelevanceFloor { get; init; } = 0.35;
 

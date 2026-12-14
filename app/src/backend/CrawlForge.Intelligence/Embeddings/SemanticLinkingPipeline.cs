@@ -77,6 +77,7 @@ public sealed class SemanticLinkingPipeline : ISemanticLinkAnalyzer
     private readonly SemanticPersistence _persistence;
     private readonly SemanticPipelineOptions _options;
     private readonly IProgress<SemanticJobProgress>? _progress;
+    private readonly IVectorSimilarityStore? _vectorStore;
 
     /// <summary>Creates the pipeline with composition-time injection.</summary>
     /// <param name="provider">Active local embedding provider (ONNX or loopback daemon).</param>
@@ -86,6 +87,12 @@ public sealed class SemanticLinkingPipeline : ISemanticLinkAnalyzer
     /// <param name="persistence">Repository ports.</param>
     /// <param name="options">Local bounds and thresholds.</param>
     /// <param name="progress">Optional progress sink (Host relays to the loopback hub).</param>
+    /// <param name="vectorStore">
+    /// Optional vector-similarity store (FS-CRAWL-002 §12.4). When supplied, cosine
+    /// similarity is executed through the database provider's vector-similarity
+    /// capability instead of an in-memory cross product; a store failure is
+    /// isolated and the in-memory path is used, so embeddings never fail the audit.
+    /// </param>
     public SemanticLinkingPipeline(
         ILocalEmbeddingProvider provider,
         ITolerantDomParser parser,
@@ -93,7 +100,8 @@ public sealed class SemanticLinkingPipeline : ISemanticLinkAnalyzer
         IContentStore contentStore,
         SemanticPersistence persistence,
         SemanticPipelineOptions? options = null,
-        IProgress<SemanticJobProgress>? progress = null)
+        IProgress<SemanticJobProgress>? progress = null,
+        IVectorSimilarityStore? vectorStore = null)
     {
         _provider = provider;
         _parser = parser;
@@ -102,6 +110,7 @@ public sealed class SemanticLinkingPipeline : ISemanticLinkAnalyzer
         _persistence = persistence;
         _options = options ?? new SemanticPipelineOptions();
         _progress = progress;
+        _vectorStore = vectorStore;
     }
 
     /// <inheritdoc />
@@ -110,7 +119,14 @@ public sealed class SemanticLinkingPipeline : ISemanticLinkAnalyzer
         SemanticAnalysisOptions options,
         CancellationToken cancellationToken = default)
     {
-        var bandLow = Math.Clamp(options.SimilarityThreshold, 0, 1);
+        // Specified bands (FS-CRAWL-002 §12.5): cannibalization ≥ 0.88,
+        // opportunities 0.75–0.87 (upper edge exclusive of the cannibalization
+        // threshold), low-relevance existing links < 0.35. A caller-supplied
+        // minimum may raise the opportunity floor but never lower it below the
+        // specified default (G22: the former single 0.5 default widened the band).
+        var bandLow = Math.Max(_options.OpportunityBandLow, Math.Clamp(options.SimilarityThreshold, 0, 1));
+        var cannibalizationThreshold = Math.Clamp(_options.CannibalizationThreshold, 0, 1);
+        var relevanceFloor = Math.Clamp(_options.RelevanceFloor, 0, 1);
         var topK = Math.Max(1, options.TopK);
         var audit = await _persistence.Audits.GetByIdAsync(auditId, cancellationToken);
         if (audit is null)
@@ -226,45 +242,73 @@ public sealed class SemanticLinkingPipeline : ISemanticLinkAnalyzer
         await FlushEmbeddingsAsync(pendingRows, cancellationToken);
         Report(auditId, embedded, eligible.Count, "similarity");
 
-        // Similarity passes over the bounded vector set.
+        // Similarity passes over the bounded vector set (FS-CRAWL-002 §12.4:
+        // cosine through the database provider's vector-similarity capability;
+        // the in-memory path is the failure-isolated fallback).
         var orderedIds = vectors.Keys.OrderBy(id => id).ToArray();
-        var similarity = new Dictionary<(long, long), double>();
         var unionFind = new UnionFind(orderedIds);
         var opportunityCandidates = new Dictionary<long, List<(long Target, double Score)>>();
         var lowRelevance = new List<(LinkEdgeDto Edge, double Score)>();
 
-        for (var i = 0; i < orderedIds.Length; i++)
+        if (_vectorStore is not null)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var sourceId = orderedIds[i];
-            for (var j = i + 1; j < orderedIds.Length; j++)
+            try
             {
-                var targetId = orderedIds[j];
-                var score = VectorMath.CosineSimilarity(vectors[sourceId], vectors[targetId]);
-                similarity[(sourceId, targetId)] = score;
-                similarity[(targetId, sourceId)] = score;
+                var pairs = await _vectorStore.LoadPairsAsync(
+                    auditId, bandLow, 1.0 + 1e-9, cancellationToken).ConfigureAwait(false);
+                foreach (var pair in pairs)
+                {
+                    if (!vectors.ContainsKey(pair.SourceUrlId) || !vectors.ContainsKey(pair.TargetUrlId))
+                    {
+                        continue;
+                    }
 
-                if (score >= _options.CannibalizationThreshold)
-                {
-                    unionFind.Union(sourceId, targetId);
+                    if (pair.Similarity >= cannibalizationThreshold)
+                    {
+                        unionFind.Union(pair.SourceUrlId, pair.TargetUrlId);
+                    }
+                    else if (!existingLinks.Contains((pair.SourceUrlId, pair.TargetUrlId)))
+                    {
+                        AddOpportunity(opportunityCandidates, pair.SourceUrlId, pair.TargetUrlId, pair.Similarity);
+                        AddOpportunity(opportunityCandidates, pair.TargetUrlId, pair.SourceUrlId, pair.Similarity);
+                    }
                 }
-                else if (score >= bandLow && !existingLinks.Contains((sourceId, targetId)))
+
+                var edgePairs = existingLinks.Edges
+                    .Where(edge => edge.TargetUrlId is not null &&
+                        vectors.ContainsKey(edge.SourceUrlId) &&
+                        vectors.ContainsKey(edge.TargetUrlId.Value))
+                    .Select(edge => (edge.SourceUrlId, edge.TargetUrlId!.Value))
+                    .ToList();
+                var edgeScores = await _vectorStore.LoadEdgeSimilaritiesAsync(
+                    auditId, edgePairs, cancellationToken).ConfigureAwait(false);
+                foreach (var edge in existingLinks.Edges)
                 {
-                    (opportunityCandidates.TryGetValue(sourceId, out var list) ? list : opportunityCandidates[sourceId] = []).Add((targetId, score));
-                    (opportunityCandidates.TryGetValue(targetId, out var reverse) ? reverse : opportunityCandidates[targetId] = []).Add((sourceId, score));
+                    if (edge.TargetUrlId is { } targetId &&
+                        edgeScores.TryGetValue((edge.SourceUrlId, targetId), out var score) &&
+                        score < relevanceFloor)
+                    {
+                        lowRelevance.Add((edge, score));
+                    }
                 }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // §12.2/§12.6: a vector-store failure is isolated and counted;
+                // the in-memory path keeps the audit alive.
+                diagnostics.Add($"vector-store similarity failed: {ex.Message}");
+                opportunityCandidates.Clear();
+                lowRelevance.Clear();
+                ComputeSimilarityInMemory(
+                    vectors, orderedIds, existingLinks, bandLow, cannibalizationThreshold,
+                    relevanceFloor, unionFind, opportunityCandidates, lowRelevance);
             }
         }
-
-        foreach (var edge in existingLinks.Edges)
+        else
         {
-            if (edge.TargetUrlId is { } targetId &&
-                vectors.ContainsKey(edge.SourceUrlId) && vectors.ContainsKey(targetId) &&
-                similarity.TryGetValue((edge.SourceUrlId, targetId), out var score) &&
-                score < _options.RelevanceFloor)
-            {
-                lowRelevance.Add((edge, score));
-            }
+            ComputeSimilarityInMemory(
+                vectors, orderedIds, existingLinks, bandLow, cannibalizationThreshold,
+                relevanceFloor, unionFind, opportunityCandidates, lowRelevance);
         }
 
         // Opportunities — bounded top-K per source, suggestions only.
@@ -371,6 +415,67 @@ public sealed class SemanticLinkingPipeline : ISemanticLinkAnalyzer
 
         Report(auditId, embedded, eligible.Count, "completed", isFinal: true);
         return new SemanticAnalysisResult(opportunities, clusters);
+    }
+
+    private static void AddOpportunity(
+        Dictionary<long, List<(long Target, double Score)>> candidates,
+        long sourceId,
+        long targetId,
+        double score)
+    {
+        var list = candidates.TryGetValue(sourceId, out var existing) ? existing : candidates[sourceId] = [];
+        list.Add((targetId, score));
+    }
+
+    /// <summary>
+    /// In-memory cosine cross product (§12.4 fallback): used when no vector
+    /// store is composed or when the store fails. Same bands, same existing-link
+    /// exclusion, same low-relevance floor as the store path.
+    /// </summary>
+    private static void ComputeSimilarityInMemory(
+        Dictionary<long, float[]> vectors,
+        long[] orderedIds,
+        ExistingLinkSet existingLinks,
+        double bandLow,
+        double cannibalizationThreshold,
+        double relevanceFloor,
+        UnionFind unionFind,
+        Dictionary<long, List<(long Target, double Score)>> opportunityCandidates,
+        List<(LinkEdgeDto Edge, double Score)> lowRelevance)
+    {
+        var similarity = new Dictionary<(long, long), double>();
+        for (var i = 0; i < orderedIds.Length; i++)
+        {
+            var sourceId = orderedIds[i];
+            for (var j = i + 1; j < orderedIds.Length; j++)
+            {
+                var targetId = orderedIds[j];
+                var score = VectorMath.CosineSimilarity(vectors[sourceId], vectors[targetId]);
+                similarity[(sourceId, targetId)] = score;
+                similarity[(targetId, sourceId)] = score;
+
+                if (score >= cannibalizationThreshold)
+                {
+                    unionFind.Union(sourceId, targetId);
+                }
+                else if (score >= bandLow && !existingLinks.Contains((sourceId, targetId)))
+                {
+                    AddOpportunity(opportunityCandidates, sourceId, targetId, score);
+                    AddOpportunity(opportunityCandidates, targetId, sourceId, score);
+                }
+            }
+        }
+
+        foreach (var edge in existingLinks.Edges)
+        {
+            if (edge.TargetUrlId is { } targetId &&
+                vectors.ContainsKey(edge.SourceUrlId) && vectors.ContainsKey(targetId) &&
+                similarity.TryGetValue((edge.SourceUrlId, targetId), out var score) &&
+                score < relevanceFloor)
+            {
+                lowRelevance.Add((edge, score));
+            }
+        }
     }
 
     private async Task<UrlOutcome> ProcessUrlAsync(

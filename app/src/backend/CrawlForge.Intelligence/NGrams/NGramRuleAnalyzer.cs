@@ -139,6 +139,7 @@ public sealed class NGramRuleAnalyzer : IAuditRuleAnalyzer
                     zone = ZoneKey(cluster.Zone),
                     siteDf = cluster.SiteDocumentFrequency,
                     sameCanonicalTarget = cluster.SameCanonicalTarget,
+                    canonicalTarget = cluster.SharedCanonicalTarget,
                     members = cluster.Members.Select(m => new
                     {
                         urlId = m.UrlId,
@@ -225,7 +226,8 @@ public sealed class NGramRuleAnalyzer : IAuditRuleAnalyzer
                 key.Term,
                 ordered.Select(m => new NgramClusterMember(m.Url.UrlId, m.Url.CanonicalUrl, m.Term.TermFrequency, m.Url.DeclaredCanonicalTarget)).ToList(),
                 summaryDf.TryGetValue(key, out var df) ? df : 0,
-                sameCanonical));
+                sameCanonical,
+                sameCanonical ? targets[0] : null));
         }
 
         return clusters.OrderBy(c => c.Zone).ThenBy(c => c.Order).ThenBy(c => c.Term, StringComparer.Ordinal).ToList();

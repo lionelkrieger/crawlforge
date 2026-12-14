@@ -27,6 +27,8 @@ public sealed record ScopePreviewRegion(
 /// <param name="SampleScopedText">Bounded sample of the scoped text.</param>
 /// <param name="PerSelectorCounts">Per-entry match counts.</param>
 /// <param name="Diagnostics">Resolver diagnostics.</param>
+/// <param name="ValidationErrors">Selector validation errors (empty when the scope is valid).</param>
+/// <param name="IsValid">Whether the scope compiled; invalid scopes preview the baseline.</param>
 public sealed record ScopePreviewResult(
     IReadOnlyList<ScopePreviewRegion> Regions,
     int FullWordCount,
@@ -34,7 +36,9 @@ public sealed record ScopePreviewResult(
     int RemovedWordCount,
     string SampleScopedText,
     IReadOnlyList<SelectorMatchCount> PerSelectorCounts,
-    IReadOnlyList<string> Diagnostics);
+    IReadOnlyList<string> Diagnostics,
+    IReadOnlyList<string>? ValidationErrors = null,
+    bool IsValid = true);
 
 /// <summary>
 /// Stateless live scope preview against a sample document (FS-CRAWL-002 §4.2/§4.6):
@@ -89,7 +93,9 @@ public sealed class ScopePreviewService
             resolution.RemovedWordCount,
             Truncate(resolution.VisibleText.Text),
             resolution.PerSelectorCounts,
-            resolution.VisibleText.Diagnostics);
+            resolution.VisibleText.Diagnostics,
+            resolution.ValidationErrors,
+            resolution.IsValid);
     }
 
     private static string Truncate(string text) =>

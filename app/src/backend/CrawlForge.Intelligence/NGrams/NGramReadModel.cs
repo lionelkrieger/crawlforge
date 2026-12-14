@@ -97,7 +97,10 @@ public sealed class NGramReadModel
                 root.GetProperty("term").GetString() ?? string.Empty,
                 members,
                 root.GetProperty("siteDf").GetInt64(),
-                root.GetProperty("sameCanonicalTarget").GetBoolean()));
+                root.GetProperty("sameCanonicalTarget").GetBoolean(),
+                root.TryGetProperty("canonicalTarget", out var sharedTarget) && sharedTarget.ValueKind != JsonValueKind.Null
+                    ? sharedTarget.GetString()
+                    : null));
         }
 
         return clusters.Skip(Math.Max(0, offset)).Take(Math.Clamp(limit, 1, 1000)).ToList();

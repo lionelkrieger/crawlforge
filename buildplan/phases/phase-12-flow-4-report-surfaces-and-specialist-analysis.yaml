@@ -853,8 +853,25 @@ workpieces:
   - workpiece_id: "WP-12-06"
     title: "Content Intelligence — N-Grams, Vector Semantics Bands, Content Metrics, Scoping Enforcement"
     phase_id: "phase-12"
-    status: "in_progress"
+    # D-051 wave-12-V2 batch 2, LongCat builder cf-wp-12-06 (subagent 21faad5a).
+    # Builder-verified + orchestrator-reviewed 2026-12-14: Intelligence NGrams|Embeddings
+    # 166/0 (158 baseline + 4 NGramConformance + 4 SemanticBandConformance), Audit
+    # Scoping 5/0 (ScopingEnforcementConformance; filter previously matched 0); both
+    # canonical re-runs green; writes confined to the six owned_paths. Fixes: G22 bands
+    # (OpportunityBandLow=0.75, bandLow=max(0.75,caller) so 0.5 cannot widen), G22
+    # in-memory cosine -> DbVectorSimilarityStore (provider vec_cosine/JSON_TABLE,
+    # failure-isolated in-memory fallback), #38 cluster SharedCanonicalTarget evidence
+    # round-trip, G24 ContentScopeResolver rejects invalid scope (baseline fallback +
+    # scope-invalid diagnostic). D-053 routing: Api/Controllers seam granted to WP-12-18
+    # (G22 async endpoint + hub producers, G24 config-time validation, #38 additive wire);
+    # Tier-2 accepted: Intelligence.csproj MySQL cosine local mirror (no Data.MySql ref,
+    # SQLite branch live-tested), url_embeddings bounded similarity window (vector index
+    # is a future Tier-1 migration, not blocking), per-page selector compile cost noted.
+    # done_when fixture/UI proof at V2W gate (after 18). Completed at builder-verified +
+    # orchestrator-reviewed (V1 precedent WP-12-01/04); wiring handed to WP-12-18.
+    status: "completed"
     started_at: "2026-12-14T08:38:00Z"
+    completed_at: "2026-12-14T09:12:00Z"
     assigned_agent: "cf-wp-12-06"   # D-051: LongCat primary builder (longcat/LongCat-2.5-Preview), wave-12-V2 batch 2 (slot freed by 04)
     parallel_group: "wave-12-V2"
     depends_on_workpieces: ["WP-12-17"]   # D-025(b)/D-040: slice V2 starts only after V1 wiring + smoke
@@ -1569,6 +1586,7 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Host\\Execution\\"
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Host\\Composition\\"
       - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\Pipeline\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\"   # D-053: REST wire seam granted (G22 async endpoint + hub producers, G24 config-time validation, #38 n-gram wire); precedent WP-12-17 (V1)
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\App.tsx"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\store\\"
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\explorers\\ExplorerHost.tsx"
@@ -1578,6 +1596,7 @@ workpieces:
     deliverables:
       - "Slice V2 DI/pipeline registration only: link graph/equity (WP-12-04), templates/segments/custom issue rules (WP-12-05), n-grams/embeddings/scoping (WP-12-06), custom extraction/search/snippets (WP-12-07), scoring/comparison (WP-12-09), log analyzer/GEO (WP-12-11)"
       - "Slice V2 UI mounting only: content/SEO specialist surfaces (UI-16) including the WAF specialist entry built by WP-12-08 (UI walk shows WAF detection rows from WP-12-03's data), comparison (UI-15), audit history (UI-07), visualization window (UI-14), logs (UI-17), query builder/Finder and llms.txt tools (UI-19/UI-20), segments (UI-06) and extraction configuration tab (UI-04); no V3 surface is mounted here. The user-dictionary settings section (UI-21) is built by WP-12-10 (slice V3) and mounted at wave-12-V3W by WP-12-16"
+      - "Slice V2 REST wire (D-053, WP-12-06 handoff §3): SemanticsController async job (state queued + SemanticJobProgress relayed to hub embedding-progress/embedding-completed, DefaultSimilarityThreshold 0.75, Similar via IVectorSimilarityStore.LoadPairsAsync); ConfigurationsController/ProjectsController content-scope validation at configuration time (ContentScopeValidator, uniform validation error); NgramsController/IntelligenceWireContracts additive cluster-evidence wire (zone/order/site DF/canonical targets, unrounded TF). Consume WP-12-A3 typed finding fields (BusinessImportance/RemediationEffort) in the finding wire + issue-explorer filter/sort."
     verification_commands:
       - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln"
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20"

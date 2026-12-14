@@ -100,13 +100,19 @@ public sealed record NgramClusterMember(
 /// <param name="Members">Competing URLs (sorted by URL id).</param>
 /// <param name="SiteDocumentFrequency">Site-wide DF of the term in the zone/order.</param>
 /// <param name="SameCanonicalTarget">Whether every member declares the same canonical target.</param>
+/// <param name="SharedCanonicalTarget">
+/// The single declared canonical target when <paramref name="SameCanonicalTarget"/> is true;
+/// otherwise null. Completes the §5.5 evidence ("canonical targets") so a Notice downgrade is
+/// reproducible from the cluster record alone, not only from the per-member list.
+/// </param>
 public sealed record NgramCannibalizationCluster(
     TextZone Zone,
     int Order,
     string Term,
     IReadOnlyList<NgramClusterMember> Members,
     long SiteDocumentFrequency,
-    bool SameCanonicalTarget);
+    bool SameCanonicalTarget,
+    string? SharedCanonicalTarget = null);
 
 /// <summary>
 /// One topical gap (FS-CRAWL-002 §5.5): anchor demand without on-page supply —

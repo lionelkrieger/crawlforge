@@ -26,6 +26,12 @@ public sealed record SelectorMatchCount(string Expression, SelectorLanguage Lang
 /// <param name="ScopedWordCount">Visible word count after scoping.</param>
 /// <param name="RemovedWordCount">Words removed by scoping.</param>
 /// <param name="PerSelectorCounts">Per-entry match counts in list order.</param>
+/// <param name="ValidationErrors">
+/// Configuration-time selector validation errors (FS-CRAWL-002 §4.2). Non-empty
+/// means the scope was rejected: the resolver falls back to the baseline full
+/// visible text so an invalid selector can never silently strip content.
+/// </param>
+/// <param name="IsValid">Whether every scope entry compiled in its declared language.</param>
 public sealed record ScopeResolution(
     ScopedVisibleText VisibleText,
     int IncludeMatchCount,
@@ -33,7 +39,9 @@ public sealed record ScopeResolution(
     int FullWordCount,
     int ScopedWordCount,
     int RemovedWordCount,
-    IReadOnlyList<SelectorMatchCount> PerSelectorCounts);
+    IReadOnlyList<SelectorMatchCount> PerSelectorCounts,
+    IReadOnlyList<string>? ValidationErrors = null,
+    bool IsValid = true);
 
 /// <summary>
 /// Resolves the Scoped Visible Text Tree (FS-CRAWL-002 §4.3) from the contract
@@ -93,13 +101,26 @@ public sealed class ContentScopeResolver : IContentScopeResolver
         var fullText = ExtractText(nodes, parents, excluded: null, roots: [bodyIndex]);
         var fullWordCount = CountWords(fullText);
 
+        // Configuration-time validation is enforced here too (FS-CRAWL-002 §4.2,
+        // G24): an invalid selector is rejected with a descriptive local error
+        // and the baseline text is used, so a malformed scope can never silently
+        // strip content. Configuration surfaces validate before write as well.
+        if (scope is not null && !ContentScopeValidator.TryValidate(scope, out var validationErrors))
+        {
+            var validationDiagnostics = new List<string> { "scope-invalid: " + string.Join("; ", validationErrors) };
+            var baseline = new ScopedVisibleText(fullText, fullWordCount, validationDiagnostics);
+            return new ScopeResolution(
+                baseline, 0, 0, fullWordCount, fullWordCount, 0, [],
+                validationErrors, IsValid: false);
+        }
+
         if (scope is null || (scope.IncludeSelectors.Count == 0 && scope.ExcludeSelectors.Count == 0))
         {
             var baseline = new ScopedVisibleText(
                 fullText,
                 fullWordCount,
                 ["scope: none (baseline full visible text)"]);
-            return new ScopeResolution(baseline, 0, 0, fullWordCount, fullWordCount, 0, []);
+            return new ScopeResolution(baseline, 0, 0, fullWordCount, fullWordCount, 0, [], null, IsValid: true);
         }
 
         var stopwatch = Stopwatch.StartNew();
