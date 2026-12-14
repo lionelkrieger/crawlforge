@@ -110,3 +110,4 @@ Product decisions made by the owner (Lionel) during the post-build audit. These 
 | ID | Question | Notes |
 |---|---|---|
 | O-006 | Licence audit of dependencies and bundled assets | Before first public release, check every NuGet and npm dependency and every file under `app/assets` (Hunspell dictionaries, ONNX model, technology fingerprints, WAF signatures, bot CIDR lists, AI agent profiles, font metrics, stop-words) for redistribution terms and compatibility with the chosen licence. Also check Chrome for Testing redistribution terms for the bundled browser (D-003). |
+| O-007 | Retroactive `tencent/hy4` second review for the ui_04 walker change that turned a check from failing to passing in WP-12-18 (D-066(a))? | Owner has not ruled whether to commission the review retroactively or bind the rule from the next workpiece. Carried from `audit-work/handover/2026-12-14-orchestrator-handover.md`. |

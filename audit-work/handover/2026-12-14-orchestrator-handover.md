@@ -1,6 +1,6 @@
 # Orchestrator hand-over — 2026-12-14 (wave-12-V2W closed)
 
-Next session: start here, **no chat history**. Orchestrator = `alibaba / qwen4-max`, orchestrates only (D-067).
+Next session: start here, **no chat history**. Orchestrator = `alibaba / qwen4-max`, orchestrates only (D-067). Routing: `buildplan/ROSTER.md` is the single current source (D-068); where this file and the roster differ, the roster wins. Hand-over location: `audit-work/handover/` (canonical).
 
 ## Where we are
 - Phase-12 `in_progress`. V1 (WP-12-17) and V2 (WP-12-18 wiring + WP-12-05) **completed**. 18+05 re-closed on the corrected gate (D-065): audit 77, `results/20261214T210107Z`, 11/11 surfaces `reachable_and_functional`, `ui_entry.proven=true` via the UI Start button (no REST fallback), UI-04 `new_project_clicks=1`/no defect, UI-16 WAF rows=2, `nonGet==[]`, EXIT 0.
@@ -8,7 +8,7 @@ Next session: start here, **no chat history**. Orchestrator = `alibaba / qwen4-m
 - **Nothing in flight; no builders dispatched.** Session ending.
 
 ## V3 / V3W line-up (all `pending`; depend on WP-12-18 ✓)
-| WP | Scope | Wave | Depends | Builder (D-067) |
+| WP | Scope | Wave | Depends | Builder (D-067; current: ROSTER.md) |
 |---|---|---|---|---|
 | 12-10 | Schedules/Clients/Retention/Archive/Settings | V3 | 18 (+09-11) | fresh Savant — **dispatch first** |
 | 12-12 | MarTech & Analytics Explorer | V3 | 18 (+11-05) | LongCat — **dispatch first** |
@@ -19,6 +19,9 @@ Next session: start here, **no chat history**. Orchestrator = `alibaba / qwen4-m
 Dispatch order: **10 + 12 first** (two builders at a time), then 13 + 14 as slots free; 16 after all four. New small standard-tier workpiece for the frontend full-suite failures (catalog count 70-vs-78; explorers sort-whitelist) is dispatched during V3 and **must first establish product gap vs test defect** (D-067(j)); its YAML entry is not yet created — assign ID/scope at dispatch.
 
 ## Rules adopted since 2026-12-13
+
+Routing detail from these decisions is consolidated in `buildplan/ROSTER.md` (D-068).
+
 - **D-062** — brief preparation before dispatch (§5.1 item 6 a/b/c); §5.3 stop rule (3 failed attempts or 30 min → stop and report).
 - **D-065** — 18+05 re-closed on the corrected gate; every `done_when` clause orchestrator-verified against the evidence files.
 - **D-066 (product truth)** — objective is a **working application**; gates/tests/harness are instruments, never the goal. `done_when` = claims about what a user can do. Instrument-vs-product disagreement = a discovery to investigate (neither assumed right); never close on the orchestrator's own assessment; never suppress a symptom. Mechanisms (§5.3): (a) any harness/walker/verdict change that flips a check fail→pass is listed separately with justification and gets the hy4 2nd review before close; (b) classifying a user-visible defect as Tier-2/deferred/outside-criteria needs an owner ruling.
@@ -49,4 +52,4 @@ Dispatch order: **10 + 12 first** (two builders at a time), then 13 + 14 as slot
 - **LongCat 39.28M tokens left, expiring 2026-12-28** (standard-tier builders 12/14).
 
 ## Next session start
-1. Read this file. 2. Confirm plan usage / Savant availability. 3. Savant read-only subagent prepares WP-12-10 + WP-12-12 briefs (§5.1 item 6 a/b). 4. Approve briefs; dispatch fresh builders (10 Savant, 12 LongCat), two at a time. 5. Gate/test runs via subagent summaries + evidence paths. 6. During V3, run the phase-13 early-track merge + registration-only step. 7. Hand-over at wave end / day end.
+1. Read this file and `buildplan/ROSTER.md`. 2. Confirm plan usage / Savant availability. 3. Savant read-only subagent prepares WP-12-10 + WP-12-12 briefs (§5.1 item 6 a/b). 4. Approve briefs; dispatch fresh builders (10 Savant, 12 LongCat), two at a time. 5. Gate/test runs via subagent summaries + evidence paths. 6. During V3, run the phase-13 early-track merge + registration-only step. 7. Hand-over at wave end / day end.
