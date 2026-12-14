@@ -54,6 +54,8 @@ parallel_waves:
     workpiece_ids: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15"]
   - wave_id: "wave-12-V2A"
     workpiece_ids: ["WP-12-A3"]   # D-052: serialized finding-model amendment (CR-020), lead-built before V2W
+  - wave_id: "wave-12-V2A4"
+    workpiece_ids: ["WP-12-A4"]   # D-060: fast-track additive segments amendment (saved_views), standard-tier; closes before 18 reaches UI-06
   - wave_id: "wave-12-V2W"
     workpiece_ids: ["WP-12-18"]
   - wave_id: "wave-12-V3"
@@ -125,6 +127,17 @@ seam_owners:
     frontend_shell: "n/a"
     contracts: "WP-12-A3"             # serialized finding-model amendment (D-052)
     data_migrations: "WP-12-A3"       # migration v9
+    crawler_rendering: "n/a"
+    crawler_capture: "n/a"
+    surfaces_project: "n/a"
+    surfaces_url_detail_panel: "n/a"
+  wave-12-V2A4:
+    host_execution: "n/a"
+    host_composition: "n/a"
+    audit_pipeline: "n/a"             # A4 binds Audit/Segmentation/SegmentStore (exclusive owned_path, not the Pipeline seam)
+    frontend_shell: "n/a"             # UI-06 + picker binding runs in WP-12-18 (wave-12-V2W)
+    contracts: "WP-12-A4"             # D-060: additive SegmentWire + segments route (fast-track, no migration)
+    data_migrations: "n/a"            # additive_only:true, schema_migration:false (D-025(c)); saved_views reuse
     crawler_rendering: "n/a"
     crawler_capture: "n/a"
     surfaces_project: "n/a"
@@ -740,6 +753,69 @@ workpieces:
       - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
     done_when: "Contracts, conformance and migration tests green including migration v9 on a fresh and an upgraded database; the orchestrator re-locks the contracts; WP-12-18 wiring may consume the typed finding fields."
     acceptance_criteria_refs: []
+
+  - workpiece_id: "WP-12-A4"
+    title: "Segments Contract Amendment — Saved-View-Backed SegmentWire + Segments Route + Engine Binding (UI-06)"
+    phase_id: "phase-12"
+    status: "pending"
+    parallel_group: "wave-12-V2A4"
+    assigned_agent: "cf-wp-12-a4"   # D-051 standard tier (LongCat primary, Tencent overflow); D-060 ruling — NOT lead-built
+    # Raised by D-060 (owner Lionel, 2026-12-14, same-day ruling under D-025(e)) from the
+    # V2->V2W review (D-059) critical-path blocker: WP-12-05 delivered engine-only; UI-06
+    # segments CRUD + the report-surface segment picker have no persisted store, no locked
+    # contract, no REST route, no component. Architecture 06/02 §8.7 defines a segment as
+    # "a saved query applied as a named segment"; saved queries persist in the locked
+    # saved_views table (QueriesController, surface key "query-builder", metadata via
+    # ApiSurfaceMetadataStore). RULING: do NOT expose engine SegmentStore records directly
+    # (every cross-layer payload needs a locked contract + conformance test). Persist
+    # segments as saved_views rows under their OWN surface key "segments" (CHOSEN — fully
+    # additive: saved_views.target_surface/filter_json already exist; a new key value + a
+    # new "segments" metadata section need NO schema change). Fast-track additive-only
+    # (D-025(c)); NO migration. If any part needs a schema change, STOP and fold it into
+    # WP-12-A3's v9 migration rather than opening a second migration. Scheduling: A4 closes
+    # BEFORE WP-12-18 reaches UI-06; 18 wires its other items in the meantime (18 already in
+    # progress). 18 then binds UI-06 + the UI-11..UI-16 picker to the segments route.
+    # Concurrency: A4 adds a NEW SegmentsController + additive route-catalog entries; 18
+    # avoids the segments route/SegmentStore until A4 closes (cross-wave Api/Controllers +
+    # contracts/api sharing is additive; coordinate the shared routes.ts catalog).
+    depends_on_workpieces: ["WP-12-05"]   # SegmentEvaluator/SegmentStore/SegmentDefinition engine exists (05, completed)
+    additive_only: true
+    schema_migration: false   # fast-track (D-025(c)); saved_views reuse, no new table/column
+    context_files:
+      - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\02-virtualization-and-explorers.md"
+      - "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\01-pipeline-and-content-scoping.md"
+    architecture_sections:
+      - file: "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\02-virtualization-and-explorers.md"
+        sections: ["8.7"]
+      - file: "E:\\Crawlforge\\architecture\\04-audit-and-analysis-engine\\01-pipeline-and-content-scoping.md"
+        sections: ["7.6"]
+    capabilities:
+      - { id: "CAP-H-171", baseline_state: "missing_engine" }   # segments made reachable end to end (05 engine exists; A4 supplies the wire + binding)
+    ui_surfaces: ["UI-06"]
+    fixture_traps: ["duplicate-titles"]   # segment over fixture pages; conformance round-trip
+    contract_tests:
+      - payload: "segment definition CRUD via saved_views (surface key segments) -> SegmentWire (id/name/source rule tree or saved-query id/count) -> REST segments route -> real frontend consumer; engine SegmentStore evaluates persisted definitions"
+        test: "SegmentWireConformanceTests"
+    reopens: []
+    owned_paths:
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Contracts\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests\\"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Api\\Controllers\\"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Audit\\Segmentation\\"
+      - "E:\\Crawlforge\\app\\src\\frontend\\src\\contracts\\api\\"
+      - "E:\\Crawlforge\\app\\tests\\frontend\\segments\\"
+    deliverables:
+      - "Additive SegmentWire DTO (id, name, source rule tree OR saved-query id, count) [AdditiveMember] + a segments route in the locked route catalog (C# + TS); no parent-member change"
+      - "SegmentsController CRUD over the locked saved_views table under surface key 'segments' (FilterJson carries the segment rule tree; metadata sidecar section 'segments' via ApiSurfaceMetadataStore); NO migration"
+      - "TypeScript mirror (contracts/api/segments.ts) + route binding; FrontendMirrorParity lock"
+      - "Bind engine SegmentStore to load + evaluate persisted segment definitions (saved_views 'segments' rows -> SegmentDefinition -> SegmentEvaluator.Aggregate count); SegmentWireConformanceTests feeds the real REST producer into the real frontend consumer"
+    verification_commands:
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Contracts.Tests"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests --filter FullyQualifiedName~Segment"
+      - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
+    done_when: "Segments CRUD round-trips through the real REST route into the real frontend consumer (SegmentWireConformanceTests green); the engine evaluates a persisted segment containing /pages/*.html and returns the member count; WP-12-18 binds UI-06 + the report-surface picker to this route and the V2W gate walks UI-06 segments CRUD."
+    acceptance_criteria_refs: [32]
 
   - workpiece_id: "WP-12-04"
     title: "Link Graph, DOM-Zone Classification & Weighted Equity — Engine Completion"
@@ -1734,9 +1810,53 @@ workpieces:
   - workpiece_id: "WP-12-18"
     title: "Slice V2 Wiring — Content Intelligence/Graph/Report-Surface Registration & Mounting"
     phase_id: "phase-12"
-    status: "pending"
+    # IN PROGRESS 2026-12-14 (lead session). Landed in this session:
+    #  - DI (EngineServicesModule): IAnchorTextAnalyzer + ILinkStructureAnalyzer;
+    #    LinkGraphEnrichmentPass now persists whole-graph aggregates, anchor-text
+    #    analytics and navigation/breadcrumb structure (WP-12-04 §3.1/§3.2);
+    #    TemplateIdentifier/Aggregator/SiteAnalyzer, SegmentEvaluator/Store/
+    #    SiteAnalyzer, CustomRuleEvaluator/Host, CustomRuleSiteEvaluator and
+    #    FindingPriorityScorer (WP-12-05 §3.1); CustomContentPipeline
+    #    (WP-12-07 §4.1); IVectorSimilarityStore -> DbVectorSimilarityStore passed
+    #    to SemanticLinkingPipeline (WP-12-06 §3.2); AuditHistoryReader +
+    #    AuditChangeDetectionReader (WP-12-09 §3.1).
+    #  - Execution: typed finding members propagated in RecordCrawlDraftsAsync,
+    #    the external-broken-link re-audit copy (raw-SQL columns) and
+    #    SecurityFindingPersistence (A3 §2.1-2.3); PersistCustomContentAsync now
+    #    runs CustomContentPipeline and the legacy parser was removed (§4.1-4.2);
+    #    template and segment site passes run failure-isolated in
+    #    RunSitePassesAsync (WP-12-05 §3.2).
+    #  - UI mounts: report panes for the content/SEO specialist hub (UI-16,
+    #    includes the WAF entry), audit comparison (UI-15) and the visualization
+    #    window (UI-14); project-scoped Logs (UI-17) and audit history (UI-07)
+    #    views; LinkGraphSurface accepts the zone color mode (fixes the WP-12-15
+    #    typecheck defect noted by D-057).
+    #  - Verified: CrawlForge.sln build 0 warnings/0 errors (CF_AGENT_ID
+    #    cf-wp-12-18); frontend `npm run build` PASS; shell+report+project vitest
+    #    243/0.
+    # REMAINING (not done; the wave gate cannot run until these land):
+    #  - UI-04 extraction configuration tab + additive CustomExtraction wire
+    #    member/mirror (D-055) LANDED 2026-12-14: ProjectWireContracts/
+    #    ProjectWireMapper/ConfigurationsController, projects.ts mirror,
+    #    configurationModel codecs, ExtractionConfigPanel swap (project vitest
+    #    87/0). Remaining: UI-19 Finder send-to + dynamic query fields; UI-13
+    #    dynamic columns; UI-06 segments view (no persisted segment store or
+    #    REST route exists).
+    #  - REST wire D-053: async SemanticsController job + embedding-progress/
+    #    completed hub producers, configuration-time content-scope validation,
+    #    additive n-gram cluster-evidence wire; issue-explorer typed priority
+    #    columns/filters and MCP findings-query filters (A3 handoff §2.5-2.6).
+    #  - The fixture acceptance walk
+    #    (--surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20)
+    #    has NOT been run in this session.
+    # Seam exceptions used (recorded for the orchestrator): SecurityFindingPersistence
+    # (Audit/Security) for the A3 propagation, and graphs/LinkGraphSurface.tsx
+    # (WP-12-15's path) for the zone-mode prop.
+    status: "in_progress"
+    assigned_agent: "lead"
+    started_at: "2026-12-14T13:40:00Z"
     parallel_group: "wave-12-V2W"
-    depends_on_workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-A3"]   # D-052: A3 supplies the typed finding fields (CR-020) the wiring consumes
+    depends_on_workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-A3", "WP-12-A4"]   # D-052: A3 typed finding fields (CR-020); D-060: A4 segments wire — A4 closes BEFORE 18 reaches UI-06; 18 binds UI-06 + the UI-11..UI-16 segment picker to the A4 segments route (18 wires its other items in the meantime)
     context_files:
       - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
