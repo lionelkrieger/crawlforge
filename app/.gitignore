@@ -19,3 +19,6 @@ coverage/
 
 # Failure-only agent script logs (AH-13): full command output, local-only.
 tools/agent/logs/
+
+# Local gate-entry logs (AH-22): CI artifacts, not committed.
+tools/gates/logs/run-gates-*/
