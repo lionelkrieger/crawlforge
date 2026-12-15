@@ -12,7 +12,12 @@
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "agent:dotnet:build": "pwsh -NoProfile -File tools/agent/run-agent-script.ps1 -Task dotnet-build",
+    "agent:dotnet:test": "pwsh -NoProfile -File tools/agent/run-agent-script.ps1 -Task dotnet-test",
+    "agent:typecheck": "pwsh -NoProfile -File tools/agent/run-agent-script.ps1 -Task typecheck",
+    "agent:test:frontend": "pwsh -NoProfile -File tools/agent/run-agent-script.ps1 -Task test-frontend",
+    "agent:test:electron": "pwsh -NoProfile -File tools/agent/run-agent-script.ps1 -Task test-electron"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

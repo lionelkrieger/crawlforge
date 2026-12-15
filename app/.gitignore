@@ -16,3 +16,6 @@ coverage/
 
 # Local logs / diagnostics (local-only by design; never committed)
 *.log
+
+# Failure-only agent script logs (AH-13): full command output, local-only.
+tools/agent/logs/
