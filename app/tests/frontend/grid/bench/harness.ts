@@ -90,21 +90,81 @@ export function ensureBenchBuild(): void {
   }
 }
 
-/** Resolves the Host binary (agent-scoped build; env override for CI). */
-function resolveHostDll(): string {
-  const override = process.env.CF_BENCH_HOST_DLL;
-  if (override) return override;
-  return path.join(
-    appRoot,
-    'src',
-    'backend',
-    'CrawlForge.Host',
-    'bin',
-    'cf-wp-00-03',
-    'Debug',
-    'net10.0',
-    'CrawlForge.Host.dll'
-  );
+/**
+ * Host project directory and its canonical build output.
+ *
+ * `app/Directory.Build.props` redirects MSBuild output to `bin/<CF_AGENT_ID>/`
+ * whenever `CF_AGENT_ID` is set (buildplan/AGENT-INSTRUCTIONS.md §10.2), so an
+ * agent-scoped path is only valid for the agent that produced it. The canonical
+ * output (`CF_AGENT_ID` unset) is the one stable location every agent shares.
+ */
+const hostProjectDirectory = path.join(appRoot, 'src', 'backend', 'CrawlForge.Host');
+const canonicalHostDll = path.join(hostProjectDirectory, 'bin', 'Debug', 'net10.0', 'CrawlForge.Host.dll');
+
+/** Exact failure text required by AH-23; do not append details to it. */
+export const HOST_DLL_STALE_MESSAGE = 'Host DLL stale or missing - run agent:dotnet:build';
+
+/** Source extensions whose timestamp makes a Host build stale. */
+const HOST_SOURCE_EXTENSIONS = new Set(['.cs', '.csproj']);
+
+/**
+ * Newest mtime (ms) of the Host project's own sources. `bin`/`obj` are skipped:
+ * generated files there are build output, not inputs, and would otherwise keep
+ * a stale DLL looking fresh.
+ */
+function newestHostSourceTimeMs(directory: string): number {
+  let newest = 0;
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.name === 'bin' || entry.name === 'obj') continue;
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      newest = Math.max(newest, newestHostSourceTimeMs(full));
+    } else if (entry.isFile() && HOST_SOURCE_EXTENSIONS.has(path.extname(entry.name))) {
+      newest = Math.max(newest, fs.statSync(full).mtimeMs);
+    }
+  }
+  return newest;
+}
+
+/**
+ * Fails unless the DLL exists and is at least as new as the newest Host source
+ * file. Deliberately does NOT build: a test harness should fail clearly instead
+ * of silently running a build (slow, hides build errors, and under a set
+ * `CF_AGENT_ID` it would write agent-scoped output that this stable path never
+ * sees). See `resolveHostDll`.
+ */
+function assertHostDllFresh(dllPath: string): string {
+  let stats: fs.Stats;
+  try {
+    stats = fs.statSync(dllPath);
+  } catch {
+    throw new Error(HOST_DLL_STALE_MESSAGE);
+  }
+  if (!stats.isFile() || stats.mtimeMs < newestHostSourceTimeMs(hostProjectDirectory)) {
+    throw new Error(HOST_DLL_STALE_MESSAGE);
+  }
+  return dllPath;
+}
+
+/**
+ * Resolves the Host binary from the stable canonical output path.
+ *
+ * Produce the DLL with a canonical build (`CF_AGENT_ID` unset):
+ *   dotnet build src/backend/CrawlForge.Host/CrawlForge.Host.csproj -c Debug
+ * The proposed `agent:dotnet:build` npm script should run exactly that (canonical,
+ * not agent-scoped) so the path is populated for every agent. No companion bench
+ * build script is needed: `ensureBenchBuild()` always rebuilds the bench Vite
+ * entry, and the seeded data comes from the dotnet ScaleSeed suite.
+ *
+ * `CF_BENCH_HOST_DLL` overrides only WHERE the DLL is read from (CI artifacts);
+ * it does NOT bypass the freshness check - a stale Host is the defect AH-23
+ * exists to prevent, and an override must not reopen it. A CI-provided DLL is
+ * built after checkout, so it passes; an old override is rejected like an old
+ * canonical build.
+ */
+export function resolveHostDll(): string {
+  const override = process.env.CF_BENCH_HOST_DLL?.trim();
+  return assertHostDllFresh(override ? override : canonicalHostDll);
 }
 
 /**
@@ -134,9 +194,6 @@ interface HandshakeFile {
 /** Spawns the real Host and waits for the loopback handshake + health. */
 async function startHost(): Promise<{ host: ChildProcess; port: number; token: string; logPath: string }> {
   const hostDll = resolveHostDll();
-  if (!fs.existsSync(hostDll)) {
-    throw new Error(`Host binary missing at ${hostDll}. Build CrawlForge.Host first.`);
-  }
   fs.mkdirSync(seededDataDirectory, { recursive: true });
   const logPath = path.join(scaleArtifacts, 'host-bench.log');
   const logStream = fs.createWriteStream(logPath, { flags: 'a' });
