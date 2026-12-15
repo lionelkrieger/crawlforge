@@ -33,7 +33,7 @@ public sealed class ConsentStateMigrationTests : IAsyncLifetime
     [Fact]
     public void Catalog_Version7_AddsNullableConsentStatesJsonToBothParents()
     {
-        Assert.Equal(9, SchemaCatalog.LatestVersion);
+        SchemaVersionRatchet.AssertNotBelowBaseline();
         var v7 = SchemaCatalog.Migrations.Single(m => m.Version == 7);
         Assert.Equal("consent-state-columns", v7.Name);
 

@@ -30,7 +30,7 @@ public sealed class FindingPriorityMigrationTests : IAsyncLifetime
     [Fact]
     public void Catalog_Version9_AddsNullableFindingPriorityColumns()
     {
-        Assert.Equal(9, SchemaCatalog.LatestVersion);
+        SchemaVersionRatchet.AssertNotBelowBaseline();
         var v9 = SchemaCatalog.Migrations.Single(m => m.Version == 9);
         Assert.Equal("finding-priority-columns", v9.Name);
 

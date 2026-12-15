@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { HUB_SERVER_EVENT_NAMES } from '../../../src/frontend/src/contracts/hub/events';
+import { HUB_EVENT_CATALOG, HUB_SERVER_EVENT_NAMES } from '../../../src/frontend/src/contracts/hub/events';
 import type { AuditSummary } from '../../../src/frontend/src/contracts/api/audits';
 import { upsertEntity } from '../../../src/frontend/src/store/entityTable';
 import { demuxGraph } from './helpers';
@@ -34,13 +34,17 @@ const health = {
 };
 
 describe('event coverage', () => {
-  it('registers a handler for every one of the 20 server events', async () => {
+  it('registers a handler for every server event in the catalog', async () => {
     const graph = demuxGraph();
     await graph.facade.start();
     for (const name of HUB_SERVER_EVENT_NAMES) {
       expect(graph.connection.handlerCount(name)).toBe(1);
     }
-    expect(HUB_SERVER_EVENT_NAMES).toHaveLength(20);
+    // AH-25: derive the server-name list from the catalog instead of a magic count.
+    const serverEvents = Object.entries(HUB_EVENT_CATALOG)
+      .filter(([, definition]) => definition.direction === 'server')
+      .map(([name]) => name);
+    expect([...HUB_SERVER_EVENT_NAMES]).toEqual(serverEvents);
   });
 });
 

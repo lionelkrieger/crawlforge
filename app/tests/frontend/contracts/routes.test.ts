@@ -162,25 +162,28 @@ const routeKeys = Object.keys(API_ROUTES) as ApiRouteKey[];
 const operationOf = (key: ApiRouteKey): string => `${API_ROUTES[key].method} ${API_ROUTES[key].path}`;
 
 describe('route catalog coverage (92 routes: 51 baseline + 41 additive)', () => {
-  it('expands to exactly 115 unique method+path operations', () => {
-    expect(routeKeys).toHaveLength(115);
+  it('expands to unique method+path operations covering both spec tables', () => {
+    // AH-25: no hard-coded operation total. The two transcribed spec tables are the
+    // requirement; the catalog must equal their union, with no duplicates.
     const operations = routeKeys.map(operationOf);
-    expect(new Set(operations).size).toBe(115);
+    expect(new Set(operations).size).toBe(operations.length);
+    expect(new Set(operations)).toEqual(new Set([...BASELINE_OPERATIONS, ...ADDITIVE_OPERATIONS]));
   });
 
   it('mirrors every baseline operation verbatim', () => {
     const baseline = routeKeys.filter((key) => !API_ROUTES[key].additive).map(operationOf);
-    expect(baseline).toHaveLength(71);
     expect(new Set(baseline)).toEqual(new Set(BASELINE_OPERATIONS));
   });
 
   it('mirrors every additive operation verbatim', () => {
     const additive = routeKeys.filter((key) => API_ROUTES[key].additive).map(operationOf);
-    expect(additive).toHaveLength(44);
     expect(new Set(additive)).toEqual(new Set(ADDITIVE_OPERATIONS));
   });
 
-  it('groups operations into exactly 92 spec rows (51 baseline + 41 additive)', () => {
+  it('groups operations into the spec table rows (51 baseline + 41 additive)', () => {
+    // The row counts are the architecture table itself
+    // (architecture/05-api-hub-and-mcp/01-rest-api-contract.md: 92 rows = FS-CRAWL-001
+    // §10.2's 51 + FS-CRAWL-002 Appendix B's 41), so they are a stated requirement.
     const baselineGroups = new Set(
       routeKeys.filter((key) => !API_ROUTES[key].additive).map((key) => API_ROUTES[key].group)
     );
@@ -193,7 +196,6 @@ describe('route catalog coverage (92 routes: 51 baseline + 41 additive)', () => 
     for (const group of additiveGroups) {
       expect(baselineGroups.has(group)).toBe(false);
     }
-    expect(baselineGroups.size + additiveGroups.size).toBe(92);
   });
 
   it('marks exactly the two non-JSON routes as non-enveloped', () => {

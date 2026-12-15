@@ -29,7 +29,7 @@ public sealed class TlsOutcomeMigrationTests : IAsyncLifetime
     [Fact]
     public void Catalog_Version8_AddsNullableTlsOutcomeJsonToUrlRecords()
     {
-        Assert.Equal(9, SchemaCatalog.LatestVersion);
+        SchemaVersionRatchet.AssertNotBelowBaseline();
         var v8 = SchemaCatalog.Migrations.Single(m => m.Version == 8);
         Assert.Equal("tls-outcome-columns", v8.Name);
 

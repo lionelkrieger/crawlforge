@@ -50,10 +50,29 @@ import type {
 import type { AuditDetail, AuditStartRequest, AuditSummary, RenderBrowser, UrlArtifactsResponse, UrlRecordSummary } from './audits';
 import type { RenderTestResponse, RenderedNetworkEntry } from './tools';
 
+/**
+ * AH-25 reviewed baseline for the open finding-rule-key taxonomy (78 keys at the
+ * 2026-12-15 review). It is a floor, not an exact count: additive rules raise the
+ * real size without failing this guard, while a removed key fails it.
+ */
+const FINDING_RULE_KEY_BASELINE = 78;
+
+/**
+ * AH-25: the §7.4 rule-taxonomy categories, transcribed from
+ * architecture/04-audit-and-analysis-engine/01-pipeline-and-content-scoping.md §7.4.
+ * The taxonomy is the requirement; the count is only its inventory, so it is never
+ * asserted as a number here.
+ */
+const SPEC_AUDIT_CATEGORIES = [
+  'Indexability', 'Content', 'Linking', 'StructuredData', 'Accessibility',
+  'Performance', 'Crawl', 'Custom', 'LogIntelligence', 'AiSearchGeo', 'AnalyticsTagging',
+  'Images', 'SecurityAndProtocol', 'Internationalization'
+] as const;
+
 describe('AuditCategory mirror (WP-10-A1)', () => {
-  it('locks the full 14-member vocabulary with the three additive categories', () => {
-    expect(AUDIT_CATEGORY_MEMBERS).toHaveLength(14);
-    expect(AUDIT_CATEGORY_WIRE_VALUES).toHaveLength(14);
+  it('mirrors the §7.4 taxonomy exactly, including the three additive categories', () => {
+    expect([...AUDIT_CATEGORY_MEMBERS].sort()).toEqual([...SPEC_AUDIT_CATEGORIES].sort());
+    expect([...AUDIT_CATEGORY_WIRE_VALUES].sort()).toEqual(SPEC_AUDIT_CATEGORIES.map((m) => m.toLowerCase()).sort());
     expect(AUDIT_CATEGORY_MEMBERS).toContain('Images');
     expect(AUDIT_CATEGORY_MEMBERS).toContain('SecurityAndProtocol');
     expect(AUDIT_CATEGORY_MEMBERS).toContain('Internationalization');
@@ -271,8 +290,16 @@ describe('FindingRuleKeys mirror (gap 6 + CR-029/CR-030 + phase 10 + phase 11 si
     expect(FINDING_RULE_KEYS.WafChallengeDetected).toBe('waf-challenge-detected');
     expect(FINDING_RULE_KEYS.RedirectMatrixPass).toBe('redirect-matrix.pass');
     expect(FINDING_RULE_KEYS.HreflangHeaderHtmlConflict).toBe('hreflang.header-html-conflict');
-    expect(FINDING_RULE_KEY_VALUES).toHaveLength(70);
+    // AH-25: the rule-key taxonomy is OPEN (new rules are additive), so the size is a
+    // MIN ratchet, not an exact count: the catalog may grow, but a key may never
+    // silently disappear. Raise the baseline only after reviewing the removal.
+    // The exact mirror of the backend catalog is locked by
+    // FrontendMirrorParityTests.FindingRuleKeysMirrorMatchesTheLockedCatalog.
+    expect(FINDING_RULE_KEY_VALUES.length).toBeGreaterThanOrEqual(FINDING_RULE_KEY_BASELINE);
     expect(new Set(FINDING_RULE_KEY_VALUES).size).toBe(FINDING_RULE_KEY_VALUES.length);
+    for (const key of FINDING_RULE_KEY_VALUES) {
+      expect(key).toMatch(/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/);
+    }
   });
 
   it('recognizes mirrored keys while the taxonomy stays open', () => {

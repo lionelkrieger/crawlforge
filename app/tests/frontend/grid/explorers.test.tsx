@@ -145,13 +145,14 @@ beforeEach(() => {
 });
 
 describe('explorer registry', () => {
-  it('registers all eleven explorers with unique ids and nav metadata', () => {
-    expect(EXPLORERS).toHaveLength(11);
+  it('registers the frozen explorer registry with unique ids and nav metadata', () => {
+    // AH-25: the registry IS the inventory - pin its membership exactly and derive
+    // every count from it instead of asserting a magic total.
     const ids = EXPLORERS.map((definition) => definition.id);
-    expect(new Set(ids).size).toBe(11);
     expect(ids).toEqual(['urls', 'issues', 'links', 'extraction', 'ngrams', 'logs', 'semantics', 'geo', 'analytics', 'redirect-matrix', 'waf']);
+    expect(new Set(ids).size).toBe(ids.length);
     expect(EXPLORER_BY_ID.get('urls')?.title).toBe('URL Explorer');
-    expect(EXPLORER_NAV).toHaveLength(11);
+    expect(EXPLORER_NAV.map((entry) => entry.id).sort()).toEqual([...ids].sort());
   });
 });
 
@@ -204,12 +205,18 @@ describe('sort affordance audit (WP-06-03 reopen — cross-layer whitelist guard
   // field the backend route's TryBindSort whitelist accepts; routes that bind
   // no sort parameter offer no sort buttons at all. Whitelists:
   //   urls [id, canonicalUrl, depth, statusCode] · findings [id, ruleKey,
-  //   severity, category] · links [id, sourceUrlId, targetUrlId] · ngrams
-  //   [df, tf, count] · waf [detectedAt, provider, confidence]; extraction,
-  //   logs, semantics, geo, analytics, redirect-matrix bind no sort.
+  //   severity, category, businessImportance, remediationEffort] · links
+  //   [id, sourceUrlId, targetUrlId] · ngrams [df, tf, count] · waf
+  //   [detectedAt, provider, confidence]; extraction, logs, semantics, geo,
+  //   analytics, redirect-matrix bind no sort.
+  // AH-25: the findings list above is AuditExplorerController's TryBindSort
+  // whitelist verbatim (app/src/backend/CrawlForge.Api/Controllers/
+  // AuditExplorerController.cs, findings route) - WP-12-A3 added the two
+  // priority fields to both the backend whitelist and the explorer, but this
+  // guard kept the pre-amendment list.
   const EXPECTED_SORTABLE: Record<string, string[]> = {
     urls: ['canonicalUrl', 'depth', 'statusCode'],
-    issues: ['category', 'ruleKey', 'severity'],
+    issues: ['category', 'ruleKey', 'severity', 'businessImportance', 'remediationEffort'],
     links: ['sourceUrl', 'targetUrl'],
     extraction: [],
     ngrams: ['count'],
