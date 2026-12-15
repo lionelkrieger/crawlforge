@@ -47,7 +47,13 @@ public static class CaptureNormalizer
         // MCP evidence embeds live audit results (varying lists and event samples).
         "mcp-prompt-ngram-topical-briefing.json",
         "mcp-prompt-semantic-topical-briefing.json",
-        "mcp-resource-audits-1-host-throttle.json"
+        "mcp-resource-audits-1-host-throttle.json",
+        // The audit list and the schedule status embed the state of the audit that is
+        // running while they are read: list length, status/phase, countersJson key
+        // presence and recentRuns[].finishedAt presence all depend on when the capture
+        // happens, not on the contract.
+        "mcp-resource-audits.json",
+        "mcp-resource-schedules.json"
     };
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
