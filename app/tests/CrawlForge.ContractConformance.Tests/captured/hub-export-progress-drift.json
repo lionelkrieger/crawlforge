@@ -1,40 +1,21 @@
 [
   {
-    "receivedAt": "2026-12-13T16:18:24.3703478\u002B00:00",
+    "receivedAt": "\u003Ctimestamp\u003E",
     "payload": {
-      "exportId": "1",
-      "auditId": "1",
+      "exportId": "\u003Cid\u003E",
+      "auditId": "\u003Cid\u003E",
       "format": "csv",
       "state": "queued"
     }
   },
   {
-    "receivedAt": "2026-12-13T16:18:24.6384926\u002B00:00",
+    "receivedAt": "\u003Ctimestamp\u003E",
     "payload": {
-      "exportId": "1",
-      "auditId": "1",
+      "exportId": "\u003Cid\u003E",
+      "auditId": "\u003Cid\u003E",
       "format": "csv",
       "state": "completed",
-      "filePath": "C:\\Users\\lione\\AppData\\Local\\CrawlForge-conformance-wp0803\\run-20261213-161739-38e945b3\\exports\\export-1.zip"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:19:23.9163502\u002B00:00",
-    "payload": {
-      "exportId": "2",
-      "auditId": "1",
-      "format": "csv",
-      "state": "queued"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:19:24.2147458\u002B00:00",
-    "payload": {
-      "exportId": "2",
-      "auditId": "1",
-      "format": "csv",
-      "state": "completed",
-      "filePath": "C:\\Users\\lione\\AppData\\Local\\CrawlForge-conformance-wp0803\\run-20261213-161739-38e945b3\\exports\\export-2.zip"
+      "filePath": "\u003Cpath\u003E"
     }
   }
 ]

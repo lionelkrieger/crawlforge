@@ -27,7 +27,8 @@ public sealed class McpWireConformanceTests
     [Fact]
     public async Task Initialize_CapabilitiesAndServerInfo()
     {
-        var capture = await File.ReadAllTextAsync(Path.Combine(RepoPaths.CapturedDir, "mcp-initialize.json"));
+        // AH-24: read THIS run's capture, not the committed baseline.
+        var capture = await File.ReadAllTextAsync(Path.Combine(RepoPaths.RuntimeCapturedDir, "mcp-initialize.json"));
         using var document = JsonDocument.Parse(capture);
         var root = document.RootElement;
         Assert.Equal("2.0", root.GetProperty("jsonrpc").GetString());

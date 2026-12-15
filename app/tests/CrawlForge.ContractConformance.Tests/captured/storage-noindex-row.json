@@ -1,5 +1,5 @@
 {
-  "CanonicalUrl": "http://127.0.0.1:47312/pages/noindex.html",
+  "CanonicalUrl": "http://127.0.0.1:\u003Cport\u003E/pages/noindex.html",
   "FinalStatusCode": 200,
   "IsIndexable": 0,
   "IndexabilityFlags": 1

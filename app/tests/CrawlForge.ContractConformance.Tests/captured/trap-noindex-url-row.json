@@ -1,6 +1,6 @@
 {
-  "id": "2",
-  "canonicalUrl": "http://127.0.0.1:47312/pages/noindex.html",
+  "id": "\u003Cid\u003E",
+  "canonicalUrl": "http://127.0.0.1:\u003Cport\u003E/pages/noindex.html",
   "statusCode": 200,
   "statusClass": "2xx",
   "contentType": "text/html; charset=utf-8",

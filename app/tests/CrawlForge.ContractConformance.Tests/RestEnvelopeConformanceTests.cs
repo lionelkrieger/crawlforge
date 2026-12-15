@@ -31,11 +31,9 @@ public sealed class RestEnvelopeConformanceTests
     public async Task EveryCatalogOperation_ConformsToUniformEnvelope()
     {
         var catalog = RouteCatalog.ParseFrozenCatalog();
-        // WP-10-04: +settings.browser; WP-10-A2: +audits.getUrlArtifacts
-        // (GET /api/audits/{id}/urls/{urlId}/artifacts); WP-11-A1:
-        // +audits.getNavigationInventory (GET /api/audits/{id}/navigation-inventory);
-        // WP-12-A4: +segments.list/create/update/delete (saved segments, D-060).
-        Assert.Equal(115, catalog.Count);
+        // AH-25: no hard-coded operation total here. The sweep iterates the frozen
+        // catalog, and PayloadInventoryTests owns the exact catalog-count check
+        // against the generated inventory.
 
         // Disposable entities created BY this sweep (only these are deleted).
         var sweepProject = await Rest.PostDataAsync(_fixture.Http, "/api/projects", new

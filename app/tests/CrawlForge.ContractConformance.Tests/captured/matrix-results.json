@@ -1,27 +1,27 @@
 [
   {
-    "urlId": "3",
-    "sourceUrl": "http://127.0.0.1:47312/redirect/chain-1",
-    "expectedTargetUrl": "http://127.0.0.1:47312/pages/redirect-target.html",
+    "urlId": "\u003Cid\u003E",
+    "sourceUrl": "http://127.0.0.1:\u003Cport\u003E/redirect/chain-1",
+    "expectedTargetUrl": "http://127.0.0.1:\u003Cport\u003E/pages/redirect-target.html",
     "verdict": "pass",
     "hopChain": [
       {
-        "url": "http://127.0.0.1:47312/redirect/chain-1",
+        "url": "http://127.0.0.1:\u003Cport\u003E/redirect/chain-1",
         "statusCode": 301,
-        "location": "http://127.0.0.1:47312/redirect/chain-2"
+        "location": "http://127.0.0.1:\u003Cport\u003E/redirect/chain-2"
       },
       {
-        "url": "http://127.0.0.1:47312/redirect/chain-2",
+        "url": "http://127.0.0.1:\u003Cport\u003E/redirect/chain-2",
         "statusCode": 302,
-        "location": "http://127.0.0.1:47312/redirect/chain-3"
+        "location": "http://127.0.0.1:\u003Cport\u003E/redirect/chain-3"
       },
       {
-        "url": "http://127.0.0.1:47312/redirect/chain-3",
+        "url": "http://127.0.0.1:\u003Cport\u003E/redirect/chain-3",
         "statusCode": 301,
-        "location": "http://127.0.0.1:47312/pages/redirect-target.html"
+        "location": "http://127.0.0.1:\u003Cport\u003E/pages/redirect-target.html"
       }
     ],
     "canonicalUrl": null,
-    "evidence": "http://127.0.0.1:47312/pages/redirect-target.html"
+    "evidence": "http://127.0.0.1:\u003Cport\u003E/pages/redirect-target.html"
   }
 ]

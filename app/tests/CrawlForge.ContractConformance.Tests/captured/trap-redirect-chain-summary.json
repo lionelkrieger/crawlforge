@@ -1,39 +1,50 @@
 {
   "countsByStatus": {
-    "2xx": 131,
+    "2xx": 133,
     "3xx": 2,
     "1xx": 2,
     "4xx": 1
   },
   "countsBySeverity": {
-    "warning": 379,
-    "error": 6,
-    "notice": 1273,
-    "pass": 132
+    "notice": 1967,
+    "warning": 800,
+    "error": 10,
+    "pass": 137
   },
   "countsByCategory": {
-    "indexability": 276,
-    "crawl": 1,
-    "linking": 2,
-    "accessibility": 653,
-    "content": 454,
-    "structureddata": 265,
-    "analyticstagging": 131,
-    "performance": 1,
-    "images": 5,
-    "internationalization": 2
+    "indexability": 293,
+    "crawl": 2,
+    "linking": 3,
+    "accessibility": 668,
+    "content": 592,
+    "structureddata": 274,
+    "securityandprotocol": 269,
+    "performance": 668,
+    "analyticstagging": 134,
+    "images": 8,
+    "internationalization": 3
   },
   "crawlHealth": {
-    "totalUrls": 136,
-    "fetched": 133,
-    "errorCount": 1,
+    "totalUrls": 138,
+    "fetched": 0,
+    "errorCount": 0,
     "blockedCount": 0,
-    "averageTtfbMs": 0.532
+    "averageTtfbMs": 0
   },
-  "waf": null,
+  "waf": {
+    "totalBlocked": 2,
+    "blockRate": 0,
+    "byProvider": {
+      "cloudflare": 2
+    },
+    "byChallengeClass": {
+      "managed-challenge": 1,
+      "rate-limit-soft-block": 0
+    }
+  },
   "throttle": {
-    "throttledHostCount": 1,
-    "meanEffectiveRate": 6.25,
-    "adjustmentCount": 16
+    "throttledHostCount": 0,
+    "meanEffectiveRate": 0,
+    "adjustmentCount": 0
   }
 }

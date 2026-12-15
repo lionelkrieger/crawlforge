@@ -1,152 +1,32 @@
 [
   {
-    "receivedAt": "2026-12-13T16:17:48.4365389\u002B00:00",
+    "receivedAt": "\u003Ctimestamp\u003E",
     "payload": {
-      "auditId": "1",
+      "auditId": "\u003Cid\u003E",
       "host": "127.0.0.1",
       "trigger": "additive-increase",
-      "rateBefore": 2,
-      "rateAfter": 2.5,
+      "rateBefore": 0,
+      "rateAfter": 0,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.7772,
-      "rollingBaselineRate": 8.444835686400005,
-      "timestamp": "2026-12-13T16:17:48.429194\u002B00:00"
+      "ttfbSampleMs": 0,
+      "rollingBaselineRate": 0,
+      "timestamp": "\u003Ctimestamp\u003E"
     }
   },
   {
-    "receivedAt": "2026-12-13T16:17:50.5319183\u002B00:00",
+    "receivedAt": "\u003Ctimestamp\u003E",
     "payload": {
-      "auditId": "1",
+      "auditId": "\u003Cid\u003E",
       "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 2.5,
-      "rateAfter": 3,
+      "trigger": "cooldown-expiry",
+      "rateBefore": 0,
+      "rateAfter": 0,
       "concurrencyBefore": 1,
       "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.4942,
-      "rollingBaselineRate": 3.1666980937195537,
-      "timestamp": "2026-12-13T16:17:50.5314345\u002B00:00"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:52.9267182\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 3,
-      "rateAfter": 3.5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.596,
-      "rollingBaselineRate": 1.4086209433500234,
-      "timestamp": "2026-12-13T16:17:52.9263173\u002B00:00"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:54.409815\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 3.5,
-      "rateAfter": 4,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 1.0253,
-      "rollingBaselineRate": 0.943099630716936,
-      "timestamp": "2026-12-13T16:17:54.4093978\u002B00:00"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:55.6862644\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 4,
-      "rateAfter": 4.5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.5352,
-      "rollingBaselineRate": 0.7093687109933258,
-      "timestamp": "2026-12-13T16:17:55.6859122\u002B00:00"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:56.8250667\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 4.5,
-      "rateAfter": 5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.4928,
-      "rollingBaselineRate": 0.5657101952182931,
-      "timestamp": "2026-12-13T16:17:56.8246067\u002B00:00"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:58.6583388\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 5,
-      "rateAfter": 5.5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.4758,
-      "rollingBaselineRate": 0.5422548740922436,
-      "timestamp": "2026-12-13T16:17:58.6580585\u002B00:00"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:18:00.4340194\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 6,
-      "rateAfter": 6.5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.5895,
-      "rollingBaselineRate": 0.5294692313862297,
-      "timestamp": "2026-12-13T16:18:00.4335924\u002B00:00"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:18:01.9315768\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 7,
-      "rateAfter": 7.5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 1.0132,
-      "rollingBaselineRate": 0.613514068251653,
-      "timestamp": "2026-12-13T16:18:01.9312831\u002B00:00"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:18:03.2509357\u002B00:00",
-    "payload": {
-      "auditId": "1",
-      "host": "127.0.0.1",
-      "trigger": "additive-increase",
-      "rateBefore": 8,
-      "rateAfter": 8.5,
-      "concurrencyBefore": 1,
-      "concurrencyAfter": 1,
-      "ttfbSampleMs": 0.6098,
-      "rollingBaselineRate": 0.5156025206201391,
-      "timestamp": "2026-12-13T16:18:03.2506401\u002B00:00"
+      "ttfbSampleMs": null,
+      "rollingBaselineRate": 0,
+      "timestamp": "\u003Ctimestamp\u003E"
     }
   }
 ]

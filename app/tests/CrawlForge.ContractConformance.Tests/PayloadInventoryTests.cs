@@ -21,11 +21,9 @@ public sealed class PayloadInventoryTests
     /// WP-10-04 added settings.browser, WP-10-A2 added audits.getUrlArtifacts,
     /// WP-11-A1 added audits.getNavigationInventory, WP-12-A4 added segments.*).</summary>
     [Fact]
-    public void RestCatalog_Has89GroupsAnd109Operations()
+    public void RestCatalog_MatchesTheFrozenFrontendCatalog()
     {
         var frozen = RouteCatalog.ParseFrozenCatalog();
-        Assert.Equal(115, frozen.Count);
-        Assert.Equal(92, frozen.Select(o => o.Group).Distinct().Count());
         Assert.Equal(Inventory.Rest.ExpectedOperations, frozen.Count);
         Assert.Equal(Inventory.Rest.ExpectedGroups, frozen.Select(o => o.Group).Distinct().Count());
 
@@ -69,9 +67,6 @@ public sealed class PayloadInventoryTests
         Assert.True(arrayMatch.Success, "HUB_SERVER_EVENT_NAMES not found in events.ts");
         var frontendNames = Regex.Matches(arrayMatch.Groups["body"].Value, "'([^']+)'")
             .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
-        // CR-027 + G-I (WP-09-11): local-notification and export-progress joined
-        // the frozen frontend contract (18 → 20 server events).
-        Assert.Equal(20, frontendNames.Count);
 
         // Backend catalog constants minus the two client→server channel methods.
         var catalogNames = typeof(HubEventCatalog)
@@ -80,8 +75,6 @@ public sealed class PayloadInventoryTests
             .Select(f => (string)f.GetRawConstantValue()!)
             .Where(name => name is not ("subscribe" or "unsubscribe"))
             .ToHashSet(StringComparer.Ordinal);
-        // G-I (WP-09-11 5ad460f): ExportProgress cataloged (19 → 20).
-        Assert.Equal(20, catalogNames.Count);
 
         Assert.Equal(Inventory.Hub.SpecEvents, frontendNames.Count);
         Assert.Equal(Inventory.Hub.CatalogEvents, catalogNames.Count);
@@ -114,7 +107,6 @@ public sealed class PayloadInventoryTests
         Assert.True(blockMatch.Success, "IPC_CHANNELS block not found in bridge.ts");
         var bridgeChannels = Regex.Matches(blockMatch.Groups["body"].Value, "'(crawlforge:[^']+)'")
             .Select(m => m.Groups[1].Value).ToArray();
-        Assert.Equal(9, bridgeChannels.Length);
 
         var preloadTs = File.ReadAllText(RepoPaths.ElectronPreloadTs);
         Assert.Contains("'crawlforge:get-bridge'", preloadTs, StringComparison.Ordinal);
@@ -123,7 +115,6 @@ public sealed class PayloadInventoryTests
         Assert.Equal(Inventory.Ipc.ExpectedBridgeChannels, bridgeChannels.Length);
         Assert.Equal(Inventory.Ipc.ExpectedTotalChannels, Inventory.Ipc.Channels.Count);
         var inventoried = Inventory.Ipc.Channels.Select(c => c.Channel).ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(11, inventoried.Count);
         foreach (var channel in bridgeChannels)
         {
             Assert.Contains(channel, inventoried);
@@ -139,7 +130,6 @@ public sealed class PayloadInventoryTests
     public void StorageCatalog_MatchesSchemaNames()
     {
         var entities = SchemaNames.AllEntities;
-        Assert.Equal(40, entities.Count);
         Assert.Equal(Inventory.Storage.ExpectedEntities, entities.Count);
         Assert.Equal(entities.Count, Inventory.Storage.Entities.Count);
         foreach (var (type, entry) in entities.Zip(Inventory.Storage.Entities))

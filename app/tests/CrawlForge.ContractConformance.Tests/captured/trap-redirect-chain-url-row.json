@@ -1,6 +1,6 @@
 {
-  "id": "3",
-  "canonicalUrl": "http://127.0.0.1:47312/redirect/chain-1",
+  "id": "\u003Cid\u003E",
+  "canonicalUrl": "http://127.0.0.1:\u003Cport\u003E/redirect/chain-1",
   "statusCode": 301,
   "statusClass": "3xx",
   "contentType": "text/html; charset=utf-8",

@@ -1,17 +1,17 @@
 [
   {
-    "receivedAt": "2026-12-13T16:18:10.1944727\u002B00:00",
+    "receivedAt": "\u003Ctimestamp\u003E",
     "payload": {
-      "auditId": "1",
+      "auditId": "\u003Cid\u003E",
       "previousState": "running",
       "newState": "running",
       "phase": "analyzing"
     }
   },
   {
-    "receivedAt": "2026-12-13T16:18:23.7452871\u002B00:00",
+    "receivedAt": "\u003Ctimestamp\u003E",
     "payload": {
-      "auditId": "1",
+      "auditId": "\u003Cid\u003E",
       "previousState": "running",
       "newState": "completed",
       "phase": "finalizing"

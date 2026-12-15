@@ -1,9 +1,9 @@
 [
   {
-    "receivedAt": "2026-12-13T16:18:24.7027794\u002B00:00",
+    "receivedAt": "\u003Ctimestamp\u003E",
     "payload": {
-      "exportId": "1",
-      "destinationId": "1",
+      "exportId": "\u003Cid\u003E",
+      "destinationId": "\u003Cid\u003E",
       "state": "delivered"
     }
   }

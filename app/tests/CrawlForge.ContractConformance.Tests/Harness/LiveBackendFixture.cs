@@ -29,8 +29,6 @@ namespace CrawlForge.ContractConformance.Tests.Harness;
 /// </summary>
 public sealed class LiveBackendFixture : IAsyncLifetime
 {
-    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
-
     private readonly StringBuilder _backendConsole = new();
     private readonly object _consoleGate = new();
     private Process? _backendProcess;
@@ -277,13 +275,86 @@ public sealed class LiveBackendFixture : IAsyncLifetime
         throw new TimeoutException($"Audit {auditId} did not reach a terminal state in time.");
     }
 
-    /// <summary>Saves a captured payload under the project's captured/ directory.</summary>
+    /// <summary>
+    /// Saves a captured payload. AH-24: the payload is normalised (run-volatile
+    /// values masked, shape untouched) and written to the per-run runtime capture
+    /// directory. The committed captured/ baseline is COMPARED on a normal run and
+    /// only REWRITTEN when CF_UPDATE_SNAPSHOTS=1; a mismatch fails the test with the
+    /// first differing line instead of silently dirtying the working tree.
+    /// </summary>
     /// <param name="fileName">File name (relative to captured/).</param>
     /// <param name="payload">JSON payload.</param>
     public async Task SaveCaptureAsync(string fileName, JsonElement payload)
     {
-        var path = Path.Combine(RepoPaths.CapturedDir, fileName);
-        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(payload, Indented));
+        var normalised = CaptureNormalizer.Normalize(fileName, payload);
+        var text = CaptureNormalizer.Serialize(normalised);
+
+        Directory.CreateDirectory(RepoPaths.RuntimeCapturedDir);
+        await File.WriteAllTextAsync(Path.Combine(RepoPaths.RuntimeCapturedDir, fileName), text);
+
+        var committedPath = Path.Combine(RepoPaths.CapturedDir, fileName);
+        if (CaptureNormalizer.RuntimeOnlyCaptures.Contains(fileName))
+        {
+            // One-time tokens; gitignored runtime artifacts, never a baseline.
+            await File.WriteAllTextAsync(committedPath, text);
+            return;
+        }
+
+        if (CaptureNormalizer.RegenerateOnlyCaptures.Contains(fileName))
+        {
+            // Live event stream / embedded live results: no stable baseline. Only the
+            // explicit update mode refreshes the committed evidence.
+            if (CaptureNormalizer.UpdateMode)
+            {
+                Directory.CreateDirectory(RepoPaths.CapturedDir);
+                await File.WriteAllTextAsync(committedPath, text);
+                Console.WriteLine($"[capture] updated (regenerate-only) {fileName}");
+            }
+
+            return;
+        }
+
+        if (CaptureNormalizer.UpdateMode)
+        {
+            Directory.CreateDirectory(RepoPaths.CapturedDir);
+            await File.WriteAllTextAsync(committedPath, text);
+            Console.WriteLine($"[capture] updated {fileName}");
+            return;
+        }
+
+        if (!File.Exists(committedPath))
+        {
+            throw new InvalidOperationException(
+                $"Capture baseline missing: {fileName}. Run with {CaptureNormalizer.UpdateVariable}=1 to create it, then review and commit it.");
+        }
+
+        var committedText = await File.ReadAllTextAsync(committedPath);
+        var committedNormalised = CaptureNormalizer.Serialize(
+            CaptureNormalizer.Normalize(fileName, JsonDocument.Parse(committedText).RootElement));
+        if (!string.Equals(committedText.TrimEnd(), committedNormalised.TrimEnd(), StringComparison.Ordinal))
+        {
+            // The committed file predates the normaliser: compare normalised forms.
+            committedText = committedNormalised;
+        }
+
+        if (!string.Equals(committedText.TrimEnd(), text.TrimEnd(), StringComparison.Ordinal))
+        {
+            var expectedLines = committedText.Replace("\r\n", "\n").Split('\n');
+            var actualLines = text.Replace("\r\n", "\n").Split('\n');
+            var firstDiff = "payload differs";
+            for (var i = 0; i < Math.Min(expectedLines.Length, actualLines.Length); i++)
+            {
+                if (!string.Equals(expectedLines[i], actualLines[i], StringComparison.Ordinal))
+                {
+                    firstDiff = $"line {i + 1}: baseline '{expectedLines[i].Trim()}' vs actual '{actualLines[i].Trim()}'";
+                    break;
+                }
+            }
+
+            throw new InvalidOperationException(
+                $"Capture baseline mismatch for {fileName} ({firstDiff}). " +
+                $"The committed baseline is the contract shape; inspect the diff, then re-run with {CaptureNormalizer.UpdateVariable}=1 to accept it.");
+        }
     }
 
     private async Task BuildBackendAsync()

@@ -1,6 +1,6 @@
 {
-  "id": "2",
-  "canonicalUrl": "http://127.0.0.1:47312/pages/noindex.html",
+  "id": "\u003Cid\u003E",
+  "canonicalUrl": "http://127.0.0.1:\u003Cport\u003E/pages/noindex.html",
   "statusCode": 200,
   "statusClass": "2xx",
   "contentType": "text/html; charset=utf-8",
@@ -29,18 +29,18 @@
   },
   "findings": [
     {
-      "id": "9",
+      "id": "\u003Cid\u003E",
       "ruleKey": "sitemap.non-indexable",
       "severity": "warning",
       "category": "indexability",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "sitemap non indexable",
       "evidence": {
         "snippet": null,
         "selector": null,
         "details": {
-          "url": "http://127.0.0.1:47312/pages/noindex.html",
-          "urlId": 2,
+          "url": "http://127.0.0.1:\u003Cport\u003E/pages/noindex.html",
+          "urlId": 0,
           "reasons": [
             "noindex"
           ],
@@ -48,14 +48,16 @@
           "robotsState": "Allowed",
           "indexabilityFlags": 1
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "28",
+      "id": "\u003Cid\u003E",
       "ruleKey": "accessibility.color-contrast",
       "severity": "notice",
       "category": "accessibility",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "Check \u0027accessibility.color-contrast\u0027 requires rendering (layout/computed style) and was not evaluated: rendering mode is disabled for this audit.",
       "evidence": {
         "snippet": null,
@@ -71,16 +73,18 @@
             "renderingEnabled": "false"
           },
           "machineDetectable": true,
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "29",
+      "id": "\u003Cid\u003E",
       "ruleKey": "accessibility.mobile-tap-target",
       "severity": "notice",
       "category": "accessibility",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "Check \u0027accessibility.mobile-tap-target\u0027 requires rendering (layout/computed style) and was not evaluated: rendering mode is disabled for this audit.",
       "evidence": {
         "snippet": null,
@@ -96,16 +100,18 @@
             "renderingEnabled": "false"
           },
           "machineDetectable": true,
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "30",
+      "id": "\u003Cid\u003E",
       "ruleKey": "accessibility.mobile-content-fit",
       "severity": "notice",
       "category": "accessibility",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "Check \u0027accessibility.mobile-content-fit\u0027 requires rendering (layout/computed style) and was not evaluated: rendering mode is disabled for this audit.",
       "evidence": {
         "snippet": null,
@@ -121,16 +127,18 @@
             "renderingEnabled": "false"
           },
           "machineDetectable": true,
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "31",
+      "id": "\u003Cid\u003E",
       "ruleKey": "accessibility.landmark-main",
       "severity": "warning",
       "category": "accessibility",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "The page has no main landmark (main element or role=\u0022main\u0022).",
       "evidence": {
         "snippet": null,
@@ -142,16 +150,18 @@
           "remediation": "Wrap the primary content in a main element or an element with role=\u0022main\u0022.",
           "requiresRendering": false,
           "machineDetectable": true,
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "32",
+      "id": "\u003Cid\u003E",
       "ruleKey": "accessibility.mobile-responsive",
       "severity": "notice",
       "category": "accessibility",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "No responsive-design signal was found (no media query, responsive image, or linked media attribute).",
       "evidence": {
         "snippet": null,
@@ -167,22 +177,24 @@
           },
           "machineDetectable": false,
           "humanAssessment": "Confirm the layout adapts at common mobile widths; a media query or responsive image alone is only a signal.",
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "33",
+      "id": "\u003Cid\u003E",
       "ruleKey": "content.thin-text",
       "severity": "notice",
       "category": "content",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "content thin text",
       "evidence": {
         "snippet": null,
         "selector": null,
         "details": {
-          "wordCount": 154,
+          "wordCount": 0,
           "wordThreshold": 200,
           "textToHtmlRatio": 0.8232286340394448,
           "ratioThreshold": 0.1,
@@ -194,16 +206,18 @@
           "reasons": [
             "word-count"
           ],
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "34",
+      "id": "\u003Cid\u003E",
       "ruleKey": "content.metrics",
       "severity": "notice",
       "category": "content",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "content metrics",
       "evidence": {
         "snippet": null,
@@ -211,9 +225,9 @@
         "details": {
           "fleschReadingEase": -34.62435064935062,
           "fleschKincaidGradeLevel": 56.34662337662337,
-          "wordCount": 154,
-          "sentenceCount": 1,
-          "syllableCount": 155,
+          "wordCount": 0,
+          "sentenceCount": 0,
+          "syllableCount": 0,
           "readingTimeMinutes": 0.77,
           "textToHtmlRatio": 0.8232286340394448,
           "scoped": true,
@@ -230,32 +244,36 @@
               "truncatedText": null
             }
           ],
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "35",
+      "id": "\u003Cid\u003E",
       "ruleKey": "mobile.responsive-signals-missing",
       "severity": "notice",
       "category": "structureddata",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "mobile responsive signals missing",
       "evidence": {
         "snippet": null,
         "selector": null,
         "details": {
           "reason": "no media queries, srcset/sizes, or picture elements found in the document",
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "36",
+      "id": "\u003Cid\u003E",
       "ruleKey": "mobile.render-required",
       "severity": "notice",
       "category": "structureddata",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "mobile render required",
       "evidence": {
         "snippet": null,
@@ -268,16 +286,185 @@
             "content-to-viewport-fit"
           ],
           "reason": "render-dependent mobile checks require a rendered document; enable rendering to evaluate them",
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "37",
+      "id": "\u003Cid\u003E",
+      "ruleKey": "security.https",
+      "severity": "warning",
+      "category": "securityandprotocol",
+      "urlId": "\u003Cid\u003E",
+      "message": "security https",
+      "evidence": {
+        "snippet": null,
+        "selector": null,
+        "details": {
+          "check": "https-usage",
+          "url": "http://127.0.0.1:\u003Cport\u003E/pages/noindex.html",
+          "scheme": "http",
+          "recommendation": "Serve the page over HTTPS and redirect HTTP to HTTPS.",
+          "firstSeenAuditId": 0
+        }
+      },
+      "businessImportance": 0,
+      "remediationEffort": "low"
+    },
+    {
+      "id": "\u003Cid\u003E",
+      "ruleKey": "security.headers",
+      "severity": "warning",
+      "category": "securityandprotocol",
+      "urlId": "\u003Cid\u003E",
+      "message": "security headers",
+      "evidence": {
+        "snippet": null,
+        "selector": null,
+        "details": {
+          "check": "security-headers",
+          "url": "http://127.0.0.1:\u003Cport\u003E/pages/noindex.html",
+          "missing": [
+            "content-security-policy",
+            "x-content-type-options",
+            "x-frame-options",
+            "referrer-policy",
+            "permissions-policy"
+          ],
+          "weak": [],
+          "recommendation": "Deploy the missing security headers with secure baseline values.",
+          "firstSeenAuditId": 0
+        }
+      },
+      "businessImportance": 0,
+      "remediationEffort": "low"
+    },
+    {
+      "id": "\u003Cid\u003E",
+      "ruleKey": "performance.requires-rendering",
+      "severity": "notice",
+      "category": "performance",
+      "urlId": "\u003Cid\u003E",
+      "message": "Measurement \u0027core-web-vitals\u0027 requires rendering and was not evaluated: rendering mode is disabled for this audit.",
+      "evidence": {
+        "snippet": null,
+        "selector": null,
+        "details": {
+          "ruleKey": "performance.requires-rendering",
+          "details": {
+            "measurement": "core-web-vitals",
+            "requiresRendering": "true",
+            "renderingEnabled": "false"
+          },
+          "firstSeenAuditId": 0
+        }
+      },
+      "businessImportance": 0,
+      "remediationEffort": "low"
+    },
+    {
+      "id": "\u003Cid\u003E",
+      "ruleKey": "performance.requires-rendering",
+      "severity": "notice",
+      "category": "performance",
+      "urlId": "\u003Cid\u003E",
+      "message": "Measurement \u0027code-coverage\u0027 requires rendering and was not evaluated: rendering mode is disabled for this audit.",
+      "evidence": {
+        "snippet": null,
+        "selector": null,
+        "details": {
+          "ruleKey": "performance.requires-rendering",
+          "details": {
+            "measurement": "code-coverage",
+            "requiresRendering": "true",
+            "renderingEnabled": "false"
+          },
+          "firstSeenAuditId": 0
+        }
+      },
+      "businessImportance": 0,
+      "remediationEffort": "low"
+    },
+    {
+      "id": "\u003Cid\u003E",
+      "ruleKey": "performance.compression-missing",
+      "severity": "warning",
+      "category": "performance",
+      "urlId": "\u003Cid\u003E",
+      "message": "The text response (text/html; charset=utf-8) was served without compression.",
+      "evidence": {
+        "snippet": null,
+        "selector": null,
+        "details": {
+          "ruleKey": "performance.compression-missing",
+          "metric": "performance.uncompressed-text-bytes",
+          "value": 1369,
+          "details": {
+            "contentType": "text/html; charset=utf-8",
+            "contentEncoding": "none",
+            "bytes": "1369"
+          },
+          "firstSeenAuditId": 0
+        }
+      },
+      "businessImportance": 0,
+      "remediationEffort": "low"
+    },
+    {
+      "id": "\u003Cid\u003E",
+      "ruleKey": "performance.caching-missing",
+      "severity": "notice",
+      "category": "performance",
+      "urlId": "\u003Cid\u003E",
+      "message": "The document response carries no caching policy (Cache-Control, Expires, ETag or Last-Modified).",
+      "evidence": {
+        "snippet": null,
+        "selector": null,
+        "details": {
+          "ruleKey": "performance.caching-missing",
+          "details": {
+            "cacheControl": "none",
+            "expires": "\u003Ctimestamp\u003E",
+            "etag": "none",
+            "lastModified": "none"
+          },
+          "firstSeenAuditId": 0
+        }
+      },
+      "businessImportance": 0,
+      "remediationEffort": "low"
+    },
+    {
+      "id": "\u003Cid\u003E",
+      "ruleKey": "performance.requires-rendering",
+      "severity": "notice",
+      "category": "performance",
+      "urlId": "\u003Cid\u003E",
+      "message": "Measurement \u0027resource-waterfall\u0027 requires rendering and was not evaluated: rendering mode is disabled for this audit.",
+      "evidence": {
+        "snippet": null,
+        "selector": null,
+        "details": {
+          "ruleKey": "performance.requires-rendering",
+          "details": {
+            "measurement": "resource-waterfall",
+            "requiresRendering": "true",
+            "renderingEnabled": "false"
+          },
+          "firstSeenAuditId": 0
+        }
+      },
+      "businessImportance": 0,
+      "remediationEffort": "low"
+    },
+    {
+      "id": "\u003Cid\u003E",
       "ruleKey": "indexability.noindex",
       "severity": "notice",
       "category": "indexability",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "indexability noindex",
       "evidence": {
         "snippet": null,
@@ -290,16 +477,18 @@
             "follow"
           ],
           "raw": "noindex, follow",
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     },
     {
-      "id": "38",
+      "id": "\u003Cid\u003E",
       "ruleKey": "analytics.requires-rendering",
       "severity": "notice",
       "category": "analyticstagging",
-      "urlId": "2",
+      "urlId": "\u003Cid\u003E",
       "message": "The \u0027consent-timeline\u0027 pass requires rendering mode and was not evaluated: rendering mode is disabled for this audit; static consent signals and capture timestamps were used where available. Static inventory signals remain available.",
       "evidence": {
         "snippet": null,
@@ -310,22 +499,44 @@
             "pass": "consent-timeline",
             "requiresRendering": "true"
           },
-          "firstSeenAuditId": 1
+          "firstSeenAuditId": 0
         }
-      }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
+    },
+    {
+      "id": "\u003Cid\u003E",
+      "ruleKey": "template.assignment",
+      "severity": "notice",
+      "category": "content",
+      "urlId": "\u003Cid\u003E",
+      "message": "template assignment",
+      "evidence": {
+        "snippet": null,
+        "selector": null,
+        "details": {
+          "templateKey": "/pages/*",
+          "templateName": "/pages/*",
+          "signature": "path:/pages/*",
+          "firstSeenAuditId": 0
+        }
+      },
+      "businessImportance": null,
+      "remediationEffort": null
     }
   ],
   "inboundLinks": [
     {
-      "sourceUrlId": "1",
-      "targetUrlId": "2",
-      "sourceUrl": "http://127.0.0.1:47312/",
-      "targetUrl": "http://127.0.0.1:47312/pages/noindex.html",
+      "sourceUrlId": "\u003Cid\u003E",
+      "targetUrlId": "\u003Cid\u003E",
+      "sourceUrl": "http://127.0.0.1:\u003Cport\u003E/",
+      "targetUrl": "http://127.0.0.1:\u003Cport\u003E/pages/noindex.html",
       "internal": true,
       "anchorText": "Noindex page",
       "domZone": "navigation",
       "equityWeight": null,
-      "weightedEquity": 5.002837442636217E-05
+      "weightedEquity": 4.029948607856493E-05
     }
   ],
   "outboundLinks": [],
@@ -335,89 +546,89 @@
     "included": true,
     "matchedIncludeSelectors": [],
     "matchedExcludeSelectors": [],
-    "scopedWordCount": 154,
-    "totalWordCount": 154
+    "scopedWordCount": 0,
+    "totalWordCount": 0
   },
   "topNgrams": [
     {
       "ngram": "noidx0",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx1",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx10",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx11",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx12",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx13",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx2",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx3",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx4",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     },
     {
       "ngram": "noidx5",
       "n": 1,
       "zone": "body",
-      "count": 9,
+      "count": 0,
       "density": 0.06,
-      "urlId": "2"
+      "urlId": "\u003Cid\u003E"
     }
   ],
   "serpMetrics": null,

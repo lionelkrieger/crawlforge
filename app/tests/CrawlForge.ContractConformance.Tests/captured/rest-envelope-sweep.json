@@ -6,7 +6,7 @@
     {
       "key": "health.get",
       "method": "GET",
-      "path": "/api/health",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -16,7 +16,7 @@
     {
       "key": "version.get",
       "method": "GET",
-      "path": "/api/version",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -26,7 +26,7 @@
     {
       "key": "metrics.get",
       "method": "GET",
-      "path": "/metrics",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "text/plain",
       "enveloped": false,
@@ -36,7 +36,7 @@
     {
       "key": "settings.get",
       "method": "GET",
-      "path": "/api/settings",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -46,7 +46,7 @@
     {
       "key": "settings.update",
       "method": "PUT",
-      "path": "/api/settings",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -56,7 +56,7 @@
     {
       "key": "settings.databaseTest",
       "method": "POST",
-      "path": "/api/settings/database/test",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -66,7 +66,7 @@
     {
       "key": "diagnostics.listArtifacts",
       "method": "GET",
-      "path": "/api/diagnostics/artifacts",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -76,7 +76,7 @@
     {
       "key": "projects.list",
       "method": "GET",
-      "path": "/api/projects",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -86,7 +86,7 @@
     {
       "key": "projects.create",
       "method": "POST",
-      "path": "/api/projects",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -96,7 +96,7 @@
     {
       "key": "projects.get",
       "method": "GET",
-      "path": "/api/projects/1",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -106,7 +106,7 @@
     {
       "key": "projects.update",
       "method": "PUT",
-      "path": "/api/projects/11",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -116,7 +116,7 @@
     {
       "key": "configurations.list",
       "method": "GET",
-      "path": "/api/projects/11/configurations",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -126,7 +126,7 @@
     {
       "key": "configurations.create",
       "method": "POST",
-      "path": "/api/projects/11/configurations",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -136,7 +136,7 @@
     {
       "key": "configurations.get",
       "method": "GET",
-      "path": "/api/configurations/12",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -146,7 +146,7 @@
     {
       "key": "configurations.update",
       "method": "PUT",
-      "path": "/api/configurations/12",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -156,7 +156,7 @@
     {
       "key": "audits.start",
       "method": "POST",
-      "path": "/api/audits",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -166,7 +166,7 @@
     {
       "key": "audits.list",
       "method": "GET",
-      "path": "/api/audits",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -176,7 +176,7 @@
     {
       "key": "audits.get",
       "method": "GET",
-      "path": "/api/audits/1",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -186,7 +186,7 @@
     {
       "key": "audits.pause",
       "method": "POST",
-      "path": "/api/audits/1/pause",
+      "path": "\u003Cpath\u003E",
       "status": 409,
       "contentType": "application/json",
       "enveloped": true,
@@ -196,7 +196,7 @@
     {
       "key": "audits.resume",
       "method": "POST",
-      "path": "/api/audits/1/resume",
+      "path": "\u003Cpath\u003E",
       "status": 409,
       "contentType": "application/json",
       "enveloped": true,
@@ -206,7 +206,7 @@
     {
       "key": "audits.cancel",
       "method": "POST",
-      "path": "/api/audits/1/cancel",
+      "path": "\u003Cpath\u003E",
       "status": 409,
       "contentType": "application/json",
       "enveloped": true,
@@ -216,7 +216,7 @@
     {
       "key": "audits.reaudit",
       "method": "POST",
-      "path": "/api/audits/2/reaudit",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -226,7 +226,7 @@
     {
       "key": "audits.listUrls",
       "method": "GET",
-      "path": "/api/audits/1/urls",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -236,7 +236,7 @@
     {
       "key": "audits.getUrl",
       "method": "GET",
-      "path": "/api/audits/1/urls/2",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -246,7 +246,7 @@
     {
       "key": "audits.listLinks",
       "method": "GET",
-      "path": "/api/audits/1/links",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -256,7 +256,7 @@
     {
       "key": "audits.listFindings",
       "method": "GET",
-      "path": "/api/audits/1/findings",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -266,7 +266,7 @@
     {
       "key": "audits.summary",
       "method": "GET",
-      "path": "/api/audits/1/summary",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -276,7 +276,7 @@
     {
       "key": "audits.chartSeries",
       "method": "GET",
-      "path": "/api/audits/1/charts/status-classes",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -286,7 +286,7 @@
     {
       "key": "audits.graph",
       "method": "GET",
-      "path": "/api/audits/1/graph?type=link-network",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -296,7 +296,7 @@
     {
       "key": "audits.compare",
       "method": "GET",
-      "path": "/api/audits/compare?auditIdA=1\u0026auditIdB=4",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -306,7 +306,7 @@
     {
       "key": "analysis.singlePage",
       "method": "POST",
-      "path": "/api/analysis/single-page",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -316,7 +316,7 @@
     {
       "key": "exports.create",
       "method": "POST",
-      "path": "/api/exports",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -326,7 +326,7 @@
     {
       "key": "exports.download",
       "method": "GET",
-      "path": "/api/exports/1/file",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/zip",
       "enveloped": false,
@@ -336,7 +336,7 @@
     {
       "key": "schedules.list",
       "method": "GET",
-      "path": "/api/projects/11/schedules",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -346,7 +346,7 @@
     {
       "key": "schedules.create",
       "method": "POST",
-      "path": "/api/projects/11/schedules",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -356,7 +356,7 @@
     {
       "key": "schedules.get",
       "method": "GET",
-      "path": "/api/schedules/2",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -366,7 +366,7 @@
     {
       "key": "schedules.update",
       "method": "PUT",
-      "path": "/api/schedules/2",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -376,7 +376,7 @@
     {
       "key": "schedules.enable",
       "method": "POST",
-      "path": "/api/schedules/1/enable",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -386,7 +386,7 @@
     {
       "key": "schedules.disable",
       "method": "POST",
-      "path": "/api/schedules/1/disable",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -396,7 +396,7 @@
     {
       "key": "schedules.runNow",
       "method": "POST",
-      "path": "/api/schedules/1/run-now",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -406,7 +406,7 @@
     {
       "key": "schedules.listRuns",
       "method": "GET",
-      "path": "/api/schedules/2/runs",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -416,7 +416,7 @@
     {
       "key": "destinations.list",
       "method": "GET",
-      "path": "/api/destinations",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -426,7 +426,7 @@
     {
       "key": "destinations.create",
       "method": "POST",
-      "path": "/api/destinations",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -436,7 +436,7 @@
     {
       "key": "destinations.update",
       "method": "PUT",
-      "path": "/api/destinations/2",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -446,7 +446,7 @@
     {
       "key": "destinations.test",
       "method": "POST",
-      "path": "/api/destinations/2/test",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -456,7 +456,7 @@
     {
       "key": "dictionary.list",
       "method": "GET",
-      "path": "/api/dictionary",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -466,7 +466,7 @@
     {
       "key": "dictionary.add",
       "method": "POST",
-      "path": "/api/dictionary",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -476,7 +476,7 @@
     {
       "key": "audits.compareContent",
       "method": "GET",
-      "path": "/api/audits/compare/content?auditIdA=1\u0026auditIdB=4\u0026canonicalUrl=http%3A%2F%2F127.0.0.1%3A47312%2F",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -486,7 +486,7 @@
     {
       "key": "audits.listExtractedContent",
       "method": "GET",
-      "path": "/api/audits/1/extracted-content",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -496,7 +496,7 @@
     {
       "key": "audits.extractionSummary",
       "method": "GET",
-      "path": "/api/audits/1/extracted-content/summary",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -506,7 +506,7 @@
     {
       "key": "audits.listSearchResults",
       "method": "GET",
-      "path": "/api/audits/1/search-results",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -516,7 +516,7 @@
     {
       "key": "audits.listSnippetResults",
       "method": "GET",
-      "path": "/api/audits/1/snippet-results",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -526,7 +526,7 @@
     {
       "key": "audits.listTechnologies",
       "method": "GET",
-      "path": "/api/audits/1/technologies",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -536,7 +536,7 @@
     {
       "key": "audits.scores",
       "method": "GET",
-      "path": "/api/audits/1/scores",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -546,7 +546,7 @@
     {
       "key": "suppressions.create",
       "method": "POST",
-      "path": "/api/projects/11/suppressions",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -556,7 +556,7 @@
     {
       "key": "tools.robotsTest",
       "method": "POST",
-      "path": "/api/tools/robots-test",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -566,7 +566,7 @@
     {
       "key": "tools.urlCheck",
       "method": "POST",
-      "path": "/api/tools/url-check",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -576,7 +576,7 @@
     {
       "key": "tools.structuredDataCheck",
       "method": "POST",
-      "path": "/api/tools/structured-data-check",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -586,7 +586,7 @@
     {
       "key": "tools.renderTest",
       "method": "POST",
-      "path": "/api/tools/render-test",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -596,7 +596,7 @@
     {
       "key": "tools.sitemapGenerate",
       "method": "POST",
-      "path": "/api/tools/sitemap-generate",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -606,7 +606,7 @@
     {
       "key": "queries.list",
       "method": "GET",
-      "path": "/api/queries",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -616,7 +616,7 @@
     {
       "key": "queries.create",
       "method": "POST",
-      "path": "/api/queries",
+      "path": "\u003Cpath\u003E",
       "status": 201,
       "contentType": "application/json",
       "enveloped": true,
@@ -626,7 +626,7 @@
     {
       "key": "queries.update",
       "method": "PUT",
-      "path": "/api/queries",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -636,7 +636,7 @@
     {
       "key": "waf.listBlocks",
       "method": "GET",
-      "path": "/api/audits/1/waf-blocks",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -646,7 +646,7 @@
     {
       "key": "waf.blocksSummary",
       "method": "GET",
-      "path": "/api/audits/1/waf-blocks/summary",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -656,7 +656,7 @@
     {
       "key": "waf.listSignatures",
       "method": "GET",
-      "path": "/api/waf-signatures",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -666,7 +666,7 @@
     {
       "key": "waf.createSignature",
       "method": "POST",
-      "path": "/api/waf-signatures",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -676,7 +676,7 @@
     {
       "key": "waf.updateSignature",
       "method": "PUT",
-      "path": "/api/waf-signatures/conformance-missing-key",
+      "path": "\u003Cpath\u003E",
       "status": 404,
       "contentType": "application/json",
       "enveloped": true,
@@ -686,7 +686,7 @@
     {
       "key": "hosts.list",
       "method": "GET",
-      "path": "/api/audits/1/hosts",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -696,7 +696,7 @@
     {
       "key": "hosts.override",
       "method": "POST",
-      "path": "/api/audits/1/hosts/127.0.0.1%3A47312/override",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -706,7 +706,7 @@
     {
       "key": "ngrams.list",
       "method": "GET",
-      "path": "/api/audits/1/ngrams",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -716,7 +716,7 @@
     {
       "key": "ngrams.cannibalization",
       "method": "GET",
-      "path": "/api/audits/1/ngrams/cannibalization",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -726,7 +726,7 @@
     {
       "key": "ngrams.gaps",
       "method": "GET",
-      "path": "/api/audits/1/ngrams/gaps",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -736,7 +736,7 @@
     {
       "key": "tools.scopePreview",
       "method": "POST",
-      "path": "/api/tools/scope-preview",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -746,7 +746,7 @@
     {
       "key": "plugins.list",
       "method": "GET",
-      "path": "/api/plugins",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -756,7 +756,7 @@
     {
       "key": "plugins.update",
       "method": "PUT",
-      "path": "/api/plugins/999999",
+      "path": "\u003Cpath\u003E",
       "status": 404,
       "contentType": "application/json",
       "enveloped": true,
@@ -766,7 +766,7 @@
     {
       "key": "plugins.rescan",
       "method": "POST",
-      "path": "/api/plugins/rescan",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -776,7 +776,7 @@
     {
       "key": "system.health",
       "method": "GET",
-      "path": "/api/system/health",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -786,7 +786,7 @@
     {
       "key": "system.compact",
       "method": "POST",
-      "path": "/api/system/compact",
+      "path": "\u003Cpath\u003E",
       "status": 409,
       "contentType": "application/json",
       "enveloped": true,
@@ -796,7 +796,7 @@
     {
       "key": "matrix.upload",
       "method": "POST",
-      "path": "/api/audits/1/redirect-matrix",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -806,7 +806,7 @@
     {
       "key": "matrix.results",
       "method": "GET",
-      "path": "/api/audits/1/redirect-matrix/results",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -816,7 +816,7 @@
     {
       "key": "tools.rewritePreview",
       "method": "POST",
-      "path": "/api/tools/rewrite-preview",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -826,7 +826,7 @@
     {
       "key": "logs.import",
       "method": "POST",
-      "path": "/api/projects/11/logs/import",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -836,7 +836,7 @@
     {
       "key": "logs.list",
       "method": "GET",
-      "path": "/api/projects/11/logs",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -846,7 +846,7 @@
     {
       "key": "logs.correlation",
       "method": "GET",
-      "path": "/api/audits/1/logs/correlation?importId=1",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -856,7 +856,7 @@
     {
       "key": "logs.verifyDns",
       "method": "POST",
-      "path": "/api/logs/2/verify-dns",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -866,7 +866,7 @@
     {
       "key": "semantics.run",
       "method": "POST",
-      "path": "/api/audits/1/semantics/run",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -876,7 +876,7 @@
     {
       "key": "semantics.similar",
       "method": "GET",
-      "path": "/api/audits/1/semantics/similar?urlId=2",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -886,7 +886,7 @@
     {
       "key": "semantics.linkOpportunities",
       "method": "GET",
-      "path": "/api/audits/1/semantics/link-opportunities",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -896,7 +896,7 @@
     {
       "key": "semantics.clusters",
       "method": "GET",
-      "path": "/api/audits/1/semantics/clusters",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -906,7 +906,7 @@
     {
       "key": "settings.embeddingTest",
       "method": "POST",
-      "path": "/api/settings/embedding/test",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -916,7 +916,7 @@
     {
       "key": "settings.browser",
       "method": "GET",
-      "path": "/api/settings/browser",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -926,7 +926,7 @@
     {
       "key": "geo.llmsTxt",
       "method": "GET",
-      "path": "/api/audits/1/geo/llms-txt",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -936,7 +936,7 @@
     {
       "key": "geo.governance",
       "method": "GET",
-      "path": "/api/audits/1/geo/governance",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -946,7 +946,7 @@
     {
       "key": "tools.llmsGenerate",
       "method": "POST",
-      "path": "/api/tools/llms-generate",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -956,7 +956,7 @@
     {
       "key": "tools.llmsValidate",
       "method": "POST",
-      "path": "/api/tools/llms-validate",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -966,7 +966,7 @@
     {
       "key": "analytics.list",
       "method": "GET",
-      "path": "/api/audits/1/analytics",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -976,7 +976,7 @@
     {
       "key": "analytics.coverage",
       "method": "GET",
-      "path": "/api/audits/1/analytics/coverage",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -986,7 +986,7 @@
     {
       "key": "audits.getUrlArtifacts",
       "method": "GET",
-      "path": "/api/audits/1/urls/2/artifacts",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -996,7 +996,7 @@
     {
       "key": "audits.getNavigationInventory",
       "method": "GET",
-      "path": "/api/audits/1/navigation-inventory",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1006,7 +1006,7 @@
     {
       "key": "segments.list",
       "method": "GET",
-      "path": "/api/segments",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1016,7 +1016,7 @@
     {
       "key": "segments.create",
       "method": "POST",
-      "path": "/api/segments",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -1026,7 +1026,7 @@
     {
       "key": "segments.update",
       "method": "PUT",
-      "path": "/api/segments",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -1036,7 +1036,7 @@
     {
       "key": "diagnostics.purgeArtifacts",
       "method": "DELETE",
-      "path": "/api/diagnostics/artifacts",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1046,7 +1046,7 @@
     {
       "key": "configurations.delete",
       "method": "DELETE",
-      "path": "/api/configurations/12",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1056,7 +1056,7 @@
     {
       "key": "schedules.delete",
       "method": "DELETE",
-      "path": "/api/schedules/2",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1066,7 +1066,7 @@
     {
       "key": "destinations.delete",
       "method": "DELETE",
-      "path": "/api/destinations/2",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1076,7 +1076,7 @@
     {
       "key": "dictionary.remove",
       "method": "DELETE",
-      "path": "/api/dictionary",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1086,7 +1086,7 @@
     {
       "key": "suppressions.delete",
       "method": "DELETE",
-      "path": "/api/projects/11/suppressions/conformance-missing-key",
+      "path": "\u003Cpath\u003E",
       "status": 404,
       "contentType": "application/json",
       "enveloped": true,
@@ -1096,7 +1096,7 @@
     {
       "key": "queries.delete",
       "method": "DELETE",
-      "path": "/api/queries?id=6",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1106,7 +1106,7 @@
     {
       "key": "waf.deleteSignature",
       "method": "DELETE",
-      "path": "/api/waf-signatures/conformance-missing-key",
+      "path": "\u003Cpath\u003E",
       "status": 404,
       "contentType": "application/json",
       "enveloped": true,
@@ -1116,7 +1116,7 @@
     {
       "key": "plugins.delete",
       "method": "DELETE",
-      "path": "/api/plugins/999999",
+      "path": "\u003Cpath\u003E",
       "status": 404,
       "contentType": "application/json",
       "enveloped": true,
@@ -1126,7 +1126,7 @@
     {
       "key": "logs.delete",
       "method": "DELETE",
-      "path": "/api/logs/2",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,
@@ -1136,7 +1136,7 @@
     {
       "key": "segments.delete",
       "method": "DELETE",
-      "path": "/api/segments",
+      "path": "\u003Cpath\u003E",
       "status": 400,
       "contentType": "application/json",
       "enveloped": true,
@@ -1146,7 +1146,7 @@
     {
       "key": "projects.delete",
       "method": "DELETE",
-      "path": "/api/projects/11",
+      "path": "\u003Cpath\u003E",
       "status": 200,
       "contentType": "application/json",
       "enveloped": true,

@@ -1,5 +1,5 @@
 {
-  "id": "5",
+  "id": "\u003Cid\u003E",
   "name": "HTML pages",
   "sourceKind": "rules",
   "ruleTree": {
@@ -14,7 +14,7 @@
     "exclude": []
   },
   "savedQueryId": null,
-  "count": 2,
-  "createdAt": "2026-12-14T15:21:26.745711\u002B00:00",
-  "updatedAt": "2026-12-14T15:21:26.745711\u002B00:00"
+  "count": 0,
+  "createdAt": "\u003Ctimestamp\u003E",
+  "updatedAt": "\u003Ctimestamp\u003E"
 }

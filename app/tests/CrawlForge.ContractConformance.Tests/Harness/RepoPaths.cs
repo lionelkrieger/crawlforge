@@ -23,6 +23,13 @@ public static class RepoPaths
     /// <summary>Captured wire payloads directory (committed evidence).</summary>
     public static string CapturedDir => Path.Combine(ProjectDir, "captured");
 
+    /// <summary>
+    /// Per-run capture directory outside the repository (AH-24): every live capture
+    /// is written here so tests can read this run's payload, while the committed
+    /// captured/ files stay untouched unless CF_UPDATE_SNAPSHOTS=1.
+    /// </summary>
+    public static string RuntimeCapturedDir => Path.Combine(Path.GetTempPath(), "crawlforge-conformance-captured");
+
     /// <summary>Committed payload inventory file.</summary>
     public static string InventoryFile => Path.Combine(ProjectDir, "inventory", "payload-inventory.json");
 

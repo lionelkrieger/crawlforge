@@ -1,5 +1,5 @@
 {
-  "importId": "1",
+  "importId": "\u003Cid\u003E",
   "finalCounters": {
     "linesParsed": 5,
     "linesAccepted": 5,
@@ -8,20 +8,20 @@
   "correlation": {
     "orphanCount": 0,
     "budgetWasteCount": 0,
-    "uncrawledIndexableCount": 129
+    "uncrawledIndexableCount": 0
   },
   "status": "completed",
   "counters": {
-    "linesParsed": 5,
-    "linesAccepted": 5,
+    "linesParsed": 0,
+    "linesAccepted": 0,
     "linesRejected": 0,
     "linesOutOfWindow": 0,
     "errorSamples": [],
     "firstSeen": "2026-11-17T22:00:00\u002B00:00",
     "lastSeen": "2026-11-17T22:00:00\u002B00:00",
-    "bytesServed": 2560,
+    "bytesServed": 0,
     "queryVariantTotal": 0,
-    "uniqueUrls": 5,
+    "uniqueUrls": 0,
     "botIpSamples": [],
     "catalogueVersion": "2026.1",
     "catalogueRevision": "r1"

@@ -1,12 +1,12 @@
 [
   {
-    "CanonicalUrl": "http://127.0.0.1:47312/pages/redirect-target.html",
+    "CanonicalUrl": "http://127.0.0.1:\u003Cport\u003E/pages/redirect-target.html",
     "RedirectTargetUrl": null,
     "FinalStatusCode": 200
   },
   {
-    "CanonicalUrl": "http://127.0.0.1:47312/redirect/chain-1",
-    "RedirectTargetUrl": "http://127.0.0.1:47312/pages/redirect-target.html",
+    "CanonicalUrl": "http://127.0.0.1:\u003Cport\u003E/redirect/chain-1",
+    "RedirectTargetUrl": "http://127.0.0.1:\u003Cport\u003E/pages/redirect-target.html",
     "FinalStatusCode": 301
   }
 ]

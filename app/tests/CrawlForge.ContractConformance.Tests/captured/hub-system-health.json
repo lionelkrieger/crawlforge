@@ -1,67 +1,15 @@
 [
   {
-    "receivedAt": "2026-12-13T16:17:48.436208\u002B00:00",
+    "receivedAt": "\u003Ctimestamp\u003E",
     "payload": {
-      "timestamp": "2026-12-13T16:17:48.435269\u002B00:00",
-      "backendWorkingSetBytes": 145485824,
-      "managedHeapBytes": 12084928,
-      "gcGen0Count": 4,
-      "gcGen1Count": 1,
+      "timestamp": "\u003Ctimestamp\u003E",
+      "backendWorkingSetBytes": 0,
+      "managedHeapBytes": 0,
+      "gcGen0Count": 0,
+      "gcGen1Count": 0,
       "gcGen2Count": 0,
-      "sqliteWalBytes": 1487352,
-      "auditId": "1"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:50.4310526\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-13T16:17:50.4303909\u002B00:00",
-      "backendWorkingSetBytes": 154214400,
-      "managedHeapBytes": 12084928,
-      "gcGen0Count": 4,
-      "gcGen1Count": 1,
-      "gcGen2Count": 0,
-      "sqliteWalBytes": 1755152,
-      "auditId": "1"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:52.4306249\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-13T16:17:52.4302141\u002B00:00",
-      "backendWorkingSetBytes": 160227328,
-      "managedHeapBytes": 12084928,
-      "gcGen0Count": 4,
-      "gcGen1Count": 1,
-      "gcGen2Count": 0,
-      "sqliteWalBytes": 2130072,
-      "auditId": "1"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:54.4418171\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-13T16:17:54.4412603\u002B00:00",
-      "backendWorkingSetBytes": 180498432,
-      "managedHeapBytes": 17602232,
-      "gcGen0Count": 5,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 2715112,
-      "auditId": "1"
-    }
-  },
-  {
-    "receivedAt": "2026-12-13T16:17:56.4319642\u002B00:00",
-    "payload": {
-      "timestamp": "2026-12-13T16:17:56.4315395\u002B00:00",
-      "backendWorkingSetBytes": 182853632,
-      "managedHeapBytes": 17602232,
-      "gcGen0Count": 5,
-      "gcGen1Count": 2,
-      "gcGen2Count": 1,
-      "sqliteWalBytes": 3242472,
-      "auditId": "1"
+      "sqliteWalBytes": 0,
+      "auditId": "\u003Cid\u003E"
     }
   }
 ]
