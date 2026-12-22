@@ -119,6 +119,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
     private readonly AuditScoreRecorder _scoreRecorder;
     private readonly FindingEmitter _findings;
     private readonly IMarTechAuditor _martech;
+    private readonly IDataLayerInspector _dataLayer;
     private readonly IConsentModeAnalyzer _consentMode;
     private readonly ITechnologyDetector _technologies;
     private readonly IHostThrottleEventStore _throttleStore;
@@ -179,6 +180,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         AuditScoreRecorder scoreRecorder,
         FindingEmitter findings,
         IMarTechAuditor martech,
+        IDataLayerInspector dataLayer,
         IConsentModeAnalyzer consentMode,
         ITechnologyDetector technologies,
         IHostThrottleEventStore throttleStore,
@@ -235,6 +237,7 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
         _scoreRecorder = scoreRecorder;
         _findings = findings;
         _martech = martech;
+        _dataLayer = dataLayer;
         _consentMode = consentMode;
         _technologies = technologies;
         _throttleStore = throttleStore;
@@ -2856,10 +2859,34 @@ public sealed class AuditExecutionEngine : IAuditExecutionService, IAuditLifecyc
             _logger.LogWarning(ex, "TLS/certificate analysis failed for URL {UrlId}; the page analysis continues.", urlId);
         }
 
+        DataLayerInspectionResult? dataLayer = null;
+        if (result.Inventory.Any(item => item.Group == ElementGroups.DataLayerSnapshot))
+        {
+            try
+            {
+                dataLayer = await _dataLayer.InspectAsync(context, ct);
+                if (dataLayer.Findings.Count > 0)
+                {
+                    await _findings.EmitAsync(auditId, projectId, dataLayer.Findings, ct);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Data layer inspection failed for URL {UrlId}; the page analysis continues.", urlId);
+            }
+        }
+
         foreach (var item in result.Inventory)
         {
-            await _elementWrites.CreateAsync(
-                new UrlElementDto(0, urlId, item.Group, item.PayloadJson, item.Ordinal), ct);
+            var payload = item.PayloadJson;
+            if (item.Group == ElementGroups.DataLayerSnapshot && dataLayer?.SnapshotJson is { } inspection
+                && ParseJsonObject(payload) is { } inventory && ParseJsonObject(inspection) is { } observations)
+            {
+                inventory["inspection"] = observations;
+                payload = inventory.ToJsonString();
+            }
+
+            await _elementWrites.CreateAsync(new UrlElementDto(0, urlId, item.Group, payload, item.Ordinal), ct);
         }
 
         foreach (var metric in result.Metrics)

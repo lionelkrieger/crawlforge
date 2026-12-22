@@ -607,6 +607,8 @@ public sealed class EngineServicesModule : IHostModule
             p.GetRequiredService<IDbProvider>(),
             p.GetRequiredService<IBotVerifier>()));
         services.AddSingleton<IMarTechAuditor>(_ => new MarTechAuditor());
+        services.AddSingleton<IDataLayerInspector>(p => new DataLayerInspector(
+            p.GetRequiredService<IElementInventoryExtractor>()));
         // D1/D-026 (WP-10-04 finish): the Consent Mode v2 analyzer was accepted
         // but never registered or invoked (dead code). Register it beside the
         // MarTech auditor; the engine invokes it per page over the same context

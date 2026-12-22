@@ -40,6 +40,7 @@ export interface AnalyticsConsentSummary {
 export interface AnalyticsQuery extends ListQuery {
   readonly view?: AnalyticsView;
   readonly containerId?: string;
+  readonly urlId?: EntityId;
 }
 
 /** Tag inventory, consent rollup, and analytics findings. */
@@ -47,6 +48,22 @@ export interface AnalyticsResponse {
   readonly tags: readonly AnalyticsTag[];
   readonly consent: AnalyticsConsentSummary;
   readonly findings: readonly Finding[];
+  readonly dataLayer?: AnalyticsDataLayer | null;
+}
+
+export interface AnalyticsDataLayer {
+  readonly urlId: EntityId;
+  readonly url: string;
+  readonly source: string;
+  readonly truncated: boolean;
+  readonly events: readonly AnalyticsDataLayerEvent[];
+}
+
+export interface AnalyticsDataLayerEvent {
+  readonly sequence: number;
+  readonly event: string | null;
+  readonly excerpt: string;
+  readonly wellFormed: boolean;
 }
 
 /** Per-container coverage across indexable pages. */

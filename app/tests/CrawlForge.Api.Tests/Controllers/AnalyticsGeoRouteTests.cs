@@ -1,5 +1,6 @@
 using System.Net;
 using CrawlForge.Api.Controllers;
+using CrawlForge.Contracts.Constants;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Intelligence;
@@ -43,6 +44,29 @@ public sealed class AnalyticsGeoRouteTests
         Assert.True(result.Consent.BeaconPresent);
         Assert.Equal(1, result.Consent.PagesWithConsent);
         Assert.Single(result.Findings);
+    }
+
+    [Fact]
+    public async Task Analytics_ProjectsStoredDataLayerForOwnedUrlOnly()
+    {
+        await using var host = await ControllerTestHost.CreateAsync();
+        var (auditId, url) = await SeedAuditWithUrlAsync(host);
+        var (otherAuditId, _) = await SeedAuditWithUrlAsync(host);
+        await host.Get<IWriteRepository<UrlElementDto>>().CreateAsync(new UrlElementDto(
+            0, url.Id, ElementGroups.DataLayerSnapshot,
+            """{"pushCount":1,"inspection":{"source":"rendered","truncated":false,"events":[{"sequence":0,"event":"page_view","excerpt":"bounded","wellFormed":true}]}}""", 0));
+
+        var response = await host.Client.GetAsync($"/api/audits/{auditId}/analytics?urlId={url.Id}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var report = await response.ReadDataAsync<AnalyticsResponseWire>();
+        var dataLayer = Assert.IsType<AnalyticsDataLayerWire>(report.DataLayer);
+        Assert.Equal(url.Id.ToString(), dataLayer.UrlId);
+        Assert.Equal(url.CanonicalUrl, dataLayer.Url);
+        Assert.Equal("rendered", dataLayer.Source);
+        Assert.Equal("page_view", Assert.Single(dataLayer.Events).Event);
+
+        var foreign = await host.Client.GetAsync($"/api/audits/{otherAuditId}/analytics?urlId={url.Id}");
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
     }
 
     [Fact]

@@ -160,7 +160,17 @@ public sealed record AnalyticsConsentSummaryWire(bool ConsentModeV2Present, bool
 /// <param name="Tags">Detected tags.</param>
 /// <param name="Consent">Consent rollup.</param>
 /// <param name="Findings">Analytics findings.</param>
-public sealed record AnalyticsResponseWire(IReadOnlyList<AnalyticsTagWire> Tags, AnalyticsConsentSummaryWire Consent, IReadOnlyList<FindingWire> Findings);
+public sealed record AnalyticsResponseWire(IReadOnlyList<AnalyticsTagWire> Tags, AnalyticsConsentSummaryWire Consent, IReadOnlyList<FindingWire> Findings)
+{
+    /// <summary>Stored dataLayer observations for the requested audit URL, if available.</summary>
+    public AnalyticsDataLayerWire? DataLayer { get; init; }
+}
+
+/// <summary>Bounded dataLayer evidence attributed to a single audited URL.</summary>
+public sealed record AnalyticsDataLayerWire(string UrlId, string Url, string Source, bool Truncated, IReadOnlyList<AnalyticsDataLayerEventWire> Events);
+
+/// <summary>One observed dataLayer push, with a bounded payload excerpt.</summary>
+public sealed record AnalyticsDataLayerEventWire(int Sequence, string? Event, string Excerpt, bool WellFormed);
 
 /// <summary>Per-container coverage across indexable pages.</summary>
 /// <param name="ContainerId">Container identifier.</param>

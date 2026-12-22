@@ -1,4 +1,7 @@
+using System.Globalization;
+using System.Text.Json;
 using CrawlForge.Contracts.Common;
+using CrawlForge.Contracts.Constants;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Persistence;
@@ -18,28 +21,34 @@ public sealed class AnalyticsController : ApiControllerBase
     private readonly IReadRepository<FindingDto> _findings;
     private readonly IReadRepository<UrlRecordDto> _urls;
     private readonly IReadRepository<AuditDto> _audits;
+    private readonly IReadRepository<UrlElementDto> _elements;
+    private static readonly JsonSerializerOptions InspectionJson = new(JsonSerializerDefaults.Web);
 
     /// <summary>Creates the controller.</summary>
     /// <param name="detections">Analytics detection read repository.</param>
     /// <param name="findings">Finding read repository.</param>
     /// <param name="urls">URL read repository.</param>
     /// <param name="audits">Audit read repository.</param>
+    /// <param name="elements">Persisted per-URL element inventory.</param>
     public AnalyticsController(
         IReadRepository<AnalyticsDetectionDto> detections,
         IReadRepository<FindingDto> findings,
         IReadRepository<UrlRecordDto> urls,
-        IReadRepository<AuditDto> audits)
+        IReadRepository<AuditDto> audits,
+        IReadRepository<UrlElementDto> elements)
     {
         _detections = detections;
         _findings = findings;
         _urls = urls;
         _audits = audits;
+        _elements = elements;
     }
 
     /// <summary>Returns the tag inventory, consent rollup, and analytics findings.</summary>
     /// <param name="id">Audit identifier.</param>
     /// <param name="view">View selector (tags/consent/findings); advisory.</param>
     /// <param name="containerId">Container filter.</param>
+    /// <param name="urlId">Optional URL to read recorded dataLayer events for.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The analytics response.</returns>
     [HttpGet("{id:long}/analytics")]
@@ -47,6 +56,7 @@ public sealed class AnalyticsController : ApiControllerBase
         long id,
         [FromQuery] string? view = null,
         [FromQuery] string? containerId = null,
+        [FromQuery] long? urlId = null,
         CancellationToken cancellationToken = default)
     {
         if (await _audits.GetByIdAsync(id, cancellationToken) is null)
@@ -57,6 +67,18 @@ public sealed class AnalyticsController : ApiControllerBase
         if (view is not null && view is not ("tags" or "consent" or "findings"))
         {
             return ValidationError($"Unknown view '{view}'.", [new ApiFieldError("view", "Use tags, consent, or findings.")]);
+        }
+
+        AnalyticsDataLayerWire? dataLayer = null;
+        if (urlId is { } requestedUrlId)
+        {
+            var url = await _urls.GetByIdAsync(requestedUrlId, cancellationToken);
+            if (url is null || url.AuditId != id)
+            {
+                return NotFoundError($"URL '{requestedUrlId}' was not found in audit '{id}'.");
+            }
+
+            dataLayer = await ReadDataLayerAsync(url, cancellationToken);
         }
 
         var detections = await _detections.ListAsync(new ListQuery(0, 10_000, new Dictionary<string, string> { ["auditId"] = id.ToString() }), cancellationToken);
@@ -83,8 +105,45 @@ public sealed class AnalyticsController : ApiControllerBase
         }), cancellationToken);
         var findings = findingsPage.Items.Select(AuditWireMapper.ToFinding).ToList();
 
-        return OkEnvelope(new AnalyticsResponseWire(tags, consent, findings));
+        return OkEnvelope(new AnalyticsResponseWire(tags, consent, findings) { DataLayer = dataLayer });
     }
+
+    private async Task<AnalyticsDataLayerWire?> ReadDataLayerAsync(UrlRecordDto url, CancellationToken cancellationToken)
+    {
+        var urlId = url.Id.ToString(CultureInfo.InvariantCulture);
+        var rows = await _elements.ListAsync(new ListQuery(0, 1, new Dictionary<string, string>
+        {
+            ["urlId"] = urlId,
+            ["elementGroup"] = ElementGroups.DataLayerSnapshot,
+        }), cancellationToken);
+        var row = rows.Items.FirstOrDefault();
+        if (row is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var payload = JsonDocument.Parse(row.PayloadJson);
+            if (payload.RootElement.ValueKind != JsonValueKind.Object
+                || !payload.RootElement.TryGetProperty("inspection", out var evidence))
+            {
+                return null;
+            }
+
+            var inspection = evidence.Deserialize<DataLayerInspectionWire>(InspectionJson);
+            return inspection is { Source: not null, Events: not null }
+                ? new AnalyticsDataLayerWire(urlId, url.CanonicalUrl, inspection.Source, inspection.Truncated, inspection.Events)
+                : null;
+        }
+        catch (JsonException)
+        {
+            // Older or unreadable local evidence is unavailable, never an invented empty snapshot.
+            return null;
+        }
+    }
+
+    private sealed record DataLayerInspectionWire(string Source, bool Truncated, IReadOnlyList<AnalyticsDataLayerEventWire> Events);
 
     /// <summary>Returns per-container coverage across indexable pages.</summary>
     /// <param name="id">Audit identifier.</param>

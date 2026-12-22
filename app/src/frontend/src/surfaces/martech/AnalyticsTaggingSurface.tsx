@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { AnalyticsResponse } from '../../contracts/api/analytics';
+import type { AnalyticsDataLayer, AnalyticsResponse } from '../../contracts/api/analytics';
+import type { UrlRecordSummary } from '../../contracts/api/audits';
 import type { LoopbackApiClient } from '../../contracts/api/client';
 import type { EntityId } from '../../contracts/common/primitives';
 
@@ -8,7 +9,7 @@ export interface AnalyticsTaggingSurfaceProps {
   readonly auditId: EntityId;
 }
 
-const VIEWS = ['Tag inventory', 'Consent', 'Findings'] as const;
+const VIEWS = ['Tag inventory', 'Consent', 'Findings', 'Data layer'] as const;
 type View = (typeof VIEWS)[number];
 type LoadState = { readonly kind: 'loading' } | { readonly kind: 'error'; readonly message: string }
   | { readonly kind: 'ready'; readonly data: AnalyticsResponse };
@@ -57,13 +58,86 @@ function AuditAnalytics({ api, auditId }: AnalyticsTaggingSurfaceProps) {
       <label>Container ID <input name="container" defaultValue={containerId} /></label>{' '}
       <button type="submit">Filter tags</button>
     </form>}
-    {state.kind === 'loading' && <p role="status">Loading analytics…</p>}
-    {state.kind === 'error' && <p role="alert">{state.message}</p>}
-    {state.kind === 'ready' && <AnalyticsReport view={view} data={state.data} />}
+    {view === 'Data layer' ? <DataLayerReport api={api} auditId={auditId} /> : <>
+      {state.kind === 'loading' && <p role="status">Loading analytics…</p>}
+      {state.kind === 'error' && <p role="alert">{state.message}</p>}
+      {state.kind === 'ready' && <AnalyticsReport view={view} data={state.data} />}
+    </>}
   </section>;
 }
 
-function AnalyticsReport({ view, data }: { readonly view: View; readonly data: AnalyticsResponse }) {
+function DataLayerReport({ api, auditId }: AnalyticsTaggingSurfaceProps) {
+  const [search, setSearch] = useState('');
+  const [urlId, setUrlId] = useState<EntityId>();
+  const [urls, setUrls] = useState<readonly UrlRecordSummary[]>();
+  const [truncated, setTruncated] = useState(false);
+  const [evidence, setEvidence] = useState<AnalyticsDataLayer | null>();
+  const [listError, setListError] = useState<string>();
+  const [evidenceError, setEvidenceError] = useState<string>();
+  const limit = 25;
+
+  useEffect(() => {
+    let current = true;
+    setUrls(undefined);
+    setListError(undefined);
+    void api.request('audits.listUrls', { params: { id: auditId }, query: { search, offset: 0, limit } }).then(result => {
+      if (!current) return;
+      if (!result.data || result.error) throw new Error(result.error?.message ?? 'No page list returned.');
+      setUrls(result.data);
+      setTruncated((result.pagination?.total ?? result.data.length) > result.data.length);
+    }).catch((error: unknown) => {
+      if (current) setListError(error instanceof Error ? error.message : 'Could not load audited pages.');
+    });
+    return () => { current = false; };
+  }, [api, auditId, search]);
+
+  useEffect(() => {
+    let current = true;
+    setEvidence(undefined);
+    setEvidenceError(undefined);
+    if (!urlId) return;
+    void api.request('analytics.list', { params: { id: auditId }, query: { urlId } }).then(result => {
+      if (!current) return;
+      if (!result.data || result.error) throw new Error(result.error?.message ?? 'No analytics report returned.');
+      setEvidence(result.data.dataLayer ?? null);
+    }).catch((error: unknown) => {
+      if (current) setEvidenceError(error instanceof Error ? error.message : 'Could not load data layer evidence.');
+    });
+    return () => { current = false; };
+  }, [api, auditId, urlId]);
+
+  return <section aria-label="Data layer evidence">
+    <form onSubmit={event => {
+      event.preventDefault();
+      const next = String(new FormData(event.currentTarget).get('page') ?? '').trim();
+      if (next !== search) { setUrlId(undefined); setSearch(next); }
+    }}>
+      <label>Find an audited page <input name="page" placeholder="/pages/consent.html" /></label>{' '}
+      <button type="submit">Find pages</button>
+    </form>
+    {listError ? <p role="alert">{listError}</p> : !urls ? <p role="status">Loading audited pages…</p> :
+      urls.length === 0 ? <p>No matching pages.</p> : <>
+        <label>Audited page <select value={urlId ?? ''} onChange={event => setUrlId(event.target.value || undefined)}>
+          <option value="">Choose a page</option>
+          {urls.map(url => <option key={url.id} value={url.id}>{url.canonicalUrl}</option>)}
+        </select></label>
+        {truncated && <p>Showing the first {limit} pages. Refine your search to see other matches.</p>}
+      </>}
+    {urlId && (evidenceError ? <p role="alert">{evidenceError}</p> : evidence === undefined ? <p role="status">Loading data layer evidence…</p> :
+      evidence === null ? <p>No data layer snapshot was recorded for this page.</p> : <>
+        <p>Source: {evidence.source}{evidence.truncated && ' (event limit reached)'}</p>
+        {evidence.events.length === 0 ? <p>No events in this snapshot.</p> : <table>
+          <caption>Recorded dataLayer events</caption>
+          <thead><tr><th scope="col">Sequence</th><th scope="col">Event</th><th scope="col">Status</th><th scope="col">Excerpt</th></tr></thead>
+          <tbody>{evidence.events.map(event => <tr key={event.sequence}>
+            <td>{event.sequence}</td><td>{event.event ?? 'Unnamed'}</td><td>{event.wellFormed ? 'Valid' : 'Malformed'}</td><td><code>{event.excerpt}</code></td>
+          </tr>)}</tbody>
+        </table>}
+      </>)}
+  </section>;
+}
+
+function AnalyticsReport({ view, data }: { readonly view: Exclude<View, 'Data layer'>; readonly data: AnalyticsResponse }) {
   if (view === 'Tag inventory') {
     return data.tags.length === 0 ? <p>No tags were recorded for this selection.</p> : <table>
       <caption>Observed tags</caption>
