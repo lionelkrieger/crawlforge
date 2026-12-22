@@ -90,6 +90,8 @@ public sealed class CoreServicesModule : IHostModule
     private static void RegisterRepositories(IServiceCollection services)
     {
         AddRepository<ProjectDto>(services);
+        AddRepository<ClientContextDto>(services);
+        AddRepository<ProjectClientContextDto>(services);
         AddRepository<CrawlConfigurationDto>(services);
         AddRepository<AuditDto>(services);
         AddRepository<UrlRecordDto>(services);

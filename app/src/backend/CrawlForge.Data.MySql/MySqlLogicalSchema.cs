@@ -100,6 +100,8 @@ public static class MySqlLogicalSchema
         new("semantic_clusters", LogicalObjectKind.Table),
         new("governance_matrix", LogicalObjectKind.Table),
         new("analytics_detections", LogicalObjectKind.Table),
+        new("client_contexts", LogicalObjectKind.Table),
+        new("project_client_contexts", LogicalObjectKind.Table),
     ];
 
     /// <summary>
@@ -122,6 +124,10 @@ public static class MySqlLogicalSchema
         new("ix_extracted_content_audit_rule", "extracted_content", [new("audit_id"), new("rule_name")], IsUnique: false),
         new("ix_extracted_content_audit_url", "extracted_content", [new("audit_id"), new("url_id")], IsUnique: false),
         new("ix_automation_action_log_timestamp", "automation_action_log", [new("created_at")], IsUnique: false),
+
+        // CR-012 client-context indexes.
+        new("ux_project_client_contexts_project_id", "project_client_contexts", [new("project_id")], IsUnique: true),
+        new("ix_project_client_contexts_client_context_id", "project_client_contexts", [new("client_context_id")], IsUnique: false),
 
         // Appendix A additive indexes.
         new("ix_waf_detections_audit_provider", "waf_detections", [new("audit_id"), new("provider")], IsUnique: false),

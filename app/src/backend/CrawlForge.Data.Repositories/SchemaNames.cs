@@ -16,6 +16,8 @@ public static class SchemaNames
         {
             [typeof(ApplicationSettingsDto)] = "application_settings",
             [typeof(ProjectDto)] = "projects",
+            [typeof(ClientContextDto)] = "client_contexts",
+            [typeof(ProjectClientContextDto)] = "project_client_contexts",
             [typeof(CrawlConfigurationDto)] = "crawl_configurations",
             [typeof(AuditDto)] = "audits",
             [typeof(SchemaMigrationDto)] = "schema_migrations",

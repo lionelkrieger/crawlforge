@@ -13,8 +13,8 @@ public sealed class LogicalSchemaTests
     [Fact]
     public void Catalog_Has_Forty_Distinct_Objects()
     {
-        Assert.Equal(40, MySqlLogicalSchema.Objects.Count);
-        Assert.Equal(40, MySqlLogicalSchema.Objects.Select(o => o.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(42, MySqlLogicalSchema.Objects.Count);
+        Assert.Equal(42, MySqlLogicalSchema.Objects.Select(o => o.Name).Distinct(StringComparer.Ordinal).Count());
     }
 
     /// <summary>Every base table from §9.2 is present.</summary>
@@ -88,8 +88,8 @@ public sealed class LogicalSchemaTests
     [Fact]
     public void Required_Indexes_Are_Complete()
     {
-        Assert.Equal(35, MySqlLogicalSchema.RequiredIndexes.Count);
-        Assert.Equal(35, MySqlLogicalSchema.RequiredIndexes.Select(i => i.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(37, MySqlLogicalSchema.RequiredIndexes.Count);
+        Assert.Equal(37, MySqlLogicalSchema.RequiredIndexes.Select(i => i.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(
             MySqlLogicalSchema.RequiredIndexes,
             i => Assert.Contains(MySqlLogicalSchema.Objects, o => o.Name == i.Table));

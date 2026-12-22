@@ -63,7 +63,7 @@ public sealed class FindingPriorityMigrationTests : IAsyncLifetime
     public async Task Sqlite_Migrate_CreatesNullableFindingPriorityColumns()
     {
         await _db.MigrateAsync();
-        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(SchemaCatalog.LatestVersion, await _db.Migrator.GetCurrentVersionAsync());
 
         await using var connection = await _db.OpenAsync();
         var columns = await SchemaInspector.GetColumnsAsync(connection, "findings");
@@ -81,7 +81,7 @@ public sealed class FindingPriorityMigrationTests : IAsyncLifetime
         await _db.MigrateAsync();
 
         Assert.Equal(before, await CaptureSchemaAsync());
-        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(SchemaCatalog.LatestVersion, await _db.Migrator.GetCurrentVersionAsync());
         await using var connection = await _db.OpenAsync();
         var columns = await SchemaInspector.GetColumnsAsync(connection, "findings");
         Assert.Single(columns, c => c.Name == "business_importance");
@@ -104,9 +104,9 @@ public sealed class FindingPriorityMigrationTests : IAsyncLifetime
             Assert.DoesNotContain(columns, c => c.Name == "remediation_effort");
         }
 
-        // The full catalog run applies only version 9 and adds the columns.
+        // The full catalog run includes version 9 and adds the columns.
         await _db.MigrateAsync();
-        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(SchemaCatalog.LatestVersion, await _db.Migrator.GetCurrentVersionAsync());
         await using (var connection = await _db.OpenAsync())
         {
             var columns = await SchemaInspector.GetColumnsAsync(connection, "findings");

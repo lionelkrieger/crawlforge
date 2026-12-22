@@ -64,7 +64,7 @@ public sealed class ConsentStateMigrationTests : IAsyncLifetime
     public async Task Sqlite_Migrate_CreatesNullableConsentStatesJsonOnBothTables()
     {
         await _db.MigrateAsync();
-        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(SchemaCatalog.LatestVersion, await _db.Migrator.GetCurrentVersionAsync());
 
         await using var connection = await _db.OpenAsync();
         foreach (var table in new[] { "projects", "crawl_configurations" })
@@ -85,7 +85,7 @@ public sealed class ConsentStateMigrationTests : IAsyncLifetime
         await _db.MigrateAsync();
 
         Assert.Equal(before, await CaptureSchemaAsync());
-        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(SchemaCatalog.LatestVersion, await _db.Migrator.GetCurrentVersionAsync());
         await using var connection = await _db.OpenAsync();
         foreach (var table in new[] { "projects", "crawl_configurations" })
         {
@@ -112,9 +112,9 @@ public sealed class ConsentStateMigrationTests : IAsyncLifetime
             }
         }
 
-        // The full catalog run applies only version 7 and adds the column.
+        // The full catalog run includes version 7 and adds the column.
         await _db.MigrateAsync();
-        Assert.Equal(9, await _db.Migrator.GetCurrentVersionAsync());
+        Assert.Equal(SchemaCatalog.LatestVersion, await _db.Migrator.GetCurrentVersionAsync());
         await using (var connection = await _db.OpenAsync())
         {
             foreach (var table in new[] { "projects", "crawl_configurations" })

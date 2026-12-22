@@ -72,7 +72,7 @@ public sealed class LiveMySqlMigrationTests
             var tableCount = await ScalarAsync(
                 provider,
                 "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE';");
-            Assert.Equal(40, (int)tableCount);
+            Assert.Equal(SchemaCatalog.AllTables.Count, (int)tableCount);
             _output.WriteLine($"Physical tables: {tableCount}");
 
             // The two D6 indexes exist under the exact MySQL logical-schema short names.
@@ -110,7 +110,7 @@ public sealed class LiveMySqlMigrationTests
 
             _output.WriteLine("Idempotent re-run: version, ledger, tables, and seed row unchanged (no-op).");
             _output.WriteLine($"D6 LIVE PROOF PASS — MySQL {serverVersion}, scratch {settings.Database}, "
-                + $"version {version}, 40 tables, both short indexes present, 0 over-long identifiers.");
+                + $"version {version}, {tableCount} tables, both short indexes present, 0 over-long identifiers.");
         }
         finally
         {

@@ -27,15 +27,16 @@ public class SchemaCoverageTests : IAsyncLifetime
     /// <returns>A task that completes when teardown finished.</returns>
     public Task DisposeAsync() => _db.DisposeAsync();
 
-    /// <summary>The live schema contains exactly the 40 catalog objects and no views or extras.</summary>
+    /// <summary>The live schema contains exactly the current catalog objects and no views or extras.</summary>
     [Fact]
-    public async Task SchemaContainsExactlyFortyCatalogObjects()
+    public async Task SchemaContainsExactlyTheCatalogObjects()
     {
         await using var connection = await _db.OpenAsync();
         var tables = await SchemaInspector.GetTableNamesAsync(connection);
         var expected = SchemaCatalog.AllTables.Select(t => t.Name).OrderBy(n => n, StringComparer.Ordinal).ToList();
 
-        Assert.Equal(40, tables.Count);
+        Assert.Equal(42, tables.Count);
+        Assert.Equal(2, SchemaCatalog.ClientContextTables.Count);
         Assert.Equal(25, SchemaCatalog.BaselineTables.Count);
         Assert.Equal(14, SchemaCatalog.AdditiveTables.Count);
         Assert.Single(SchemaCatalog.ReadModelTables);

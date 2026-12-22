@@ -153,6 +153,8 @@ public static partial class SchemaCatalog
             }
         }
 
+        var clientContextOperations = ClientContextTables.Select(table => new CreateTableOperation(table)).ToArray();
+
         return
         [
             new MigrationDefinition(1, "baseline-schema", baselineOperations),
@@ -164,6 +166,7 @@ public static partial class SchemaCatalog
             new MigrationDefinition(7, "consent-state-columns", consentStateOperations),
             new MigrationDefinition(8, "tls-outcome-columns", tlsOutcomeOperations),
             new MigrationDefinition(9, "finding-priority-columns", findingPriorityOperations),
+            new MigrationDefinition(10, "client-context", clientContextOperations),
         ];
     }
 }

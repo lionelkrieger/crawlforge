@@ -31,7 +31,7 @@ public class MySqlDialectStructureTests
             Assert.Contains($"{prefix}`{table.Name}`", ddl, StringComparison.Ordinal);
         }
 
-        Assert.Equal(40, SchemaCatalog.AllTables.Count);
+        Assert.Equal(42, SchemaCatalog.AllTables.Count);
     }
 
     /// <summary>The MySQL rendering uses MySQL physical types and engine options, never SQLite syntax.</summary>

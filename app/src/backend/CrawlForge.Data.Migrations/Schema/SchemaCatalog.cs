@@ -3,8 +3,8 @@ namespace CrawlForge.Data.Migrations.Schema;
 /// <summary>
 /// The complete provider-agnostic schema catalog (FS-CRAWL-001 §9.2/§9.3 plus
 /// FS-CRAWL-002 Appendix A): 25 baseline tables, 14 additive tables, and the
-/// <c>ngram_site_summaries</c> aggregate read model — 40 logical schema objects
-/// in total. The catalog is the single authority consumed by the dialect
+/// <c>ngram_site_summaries</c> aggregate read model, plus later versioned
+/// additions such as CR-012 client-context tables. The catalog is the single authority consumed by the dialect
 /// renderers, the migrator, and the coverage tests.
 /// </summary>
 /// <remarks>
@@ -114,9 +114,7 @@ public static partial class SchemaCatalog
         FindingPriorityColumnsLazy.Value;
 
     /// <summary>
-    /// All 40 logical schema objects in their final shape: baseline tables with
-    /// additive columns merged, followed by the additive tables and the
-    /// materialized read model.
+    /// All logical schema objects in their final shape, including amendments.
     /// </summary>
     public static IReadOnlyList<TableDefinition> AllTables => AllTablesLazy.Value;
 
@@ -256,6 +254,7 @@ public static partial class SchemaCatalog
 
         result.AddRange(AdditiveTables);
         result.AddRange(ReadModelTables);
+        result.AddRange(ClientContextTables);
         return result;
     }
 

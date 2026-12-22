@@ -11,8 +11,8 @@ namespace CrawlForge.Data.Migrations.Tests.Support;
 /// </summary>
 public static class SchemaVersionRatchet
 {
-    /// <summary>Highest reviewed schema version (2026-12-15: version 9, finding priority columns).</summary>
-    public const int Baseline = 9;
+    /// <summary>Highest reviewed schema version (10, CR-012 client context).</summary>
+    public const int Baseline = 10;
 
     /// <summary>Asserts the catalog has not regressed below the reviewed baseline.</summary>
     public static void AssertNotBelowBaseline()
