@@ -10,6 +10,7 @@
  */
 import { app, BrowserWindow, dialog, ipcMain, Notification, shell } from 'electron';
 import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { PortDiscovery, joinPath } from './handshake/port-discovery';
@@ -165,9 +166,20 @@ const httpProbe: HttpProbePort = {
 // Paths and backend launch configuration
 // ---------------------------------------------------------------------------
 
-const dataDirectory =
-  process.env.CRAWLFORGE_DATA_DIRECTORY ??
+const dataDirectoryOverride = process.env.CRAWLFORGE_DATA_DIRECTORY;
+const dataDirectory = dataDirectoryOverride ??
   joinPath(process.env.APPDATA ?? app.getPath('appData'), 'CrawlForge');
+
+// Set the profile before requesting the single-instance lock so isolated
+// launches do not share Chromium storage or hand off to the normal instance.
+if (dataDirectoryOverride !== undefined) {
+  if (!path.isAbsolute(dataDirectoryOverride)) {
+    throw new Error('CRAWLFORGE_DATA_DIRECTORY must be an absolute path');
+  }
+  const userDataDirectory = path.join(dataDirectoryOverride, 'electron-user-data');
+  mkdirSync(userDataDirectory, { recursive: true });
+  app.setPath('userData', userDataDirectory);
+}
 
 /** Resolves the backend launch command (dev tree or packaged resources). */
 function resolveBackendLaunch(): { command: string; args: string[] } {

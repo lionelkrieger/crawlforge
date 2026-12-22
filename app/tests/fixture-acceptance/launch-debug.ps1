@@ -43,7 +43,11 @@ $ErrorActionPreference = 'Stop'
 # Paths
 # ---------------------------------------------------------------------------
 
-$AppRoot       = 'E:\Crawlforge\app'
+$AppRoot       = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$DataDirectory = $env:CRAWLFORGE_DATA_DIRECTORY
+if (-not $DataDirectory -or -not [System.IO.Path]::IsPathFullyQualified($DataDirectory)) {
+  throw 'Fixture launcher requires an absolute CRAWLFORGE_DATA_DIRECTORY.'
+}
 $FrontendDir   = Join-Path $AppRoot 'src\frontend'
 $ElectronDir   = Join-Path $AppRoot 'src\electron'
 $BackendDir    = Join-Path $AppRoot 'src\backend\CrawlForge.Host'
@@ -63,7 +67,7 @@ $ElectronMain  = Join-Path $ElectronDist 'main.js'
 # Logging
 # ---------------------------------------------------------------------------
 
-$LogDir = Join-Path $env:LOCALAPPDATA 'CrawlForge\logs'
+$LogDir = Join-Path $DataDirectory 'logs'
 if (-not (Test-Path $LogDir)) {
   New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 }
@@ -394,7 +398,8 @@ Run 'node node_modules\electron\install.js' from $AppRoot first, then re-run thi
   Remove-Item Env:\http_proxy,Env:\https_proxy,Env:\no_proxy -ErrorAction SilentlyContinue
 
   # WP-08-04 copy: Start-Process (non-blocking) + CDP port + evidence redirects.
-  $LaunchArgs = @("--remote-debugging-port=$CdpPort", $ElectronMain)
+  $ProfileName = Split-Path $DataDirectory -Leaf
+  $LaunchArgs = @("--remote-debugging-port=$CdpPort", "--crawlforge-fixture-profile=$ProfileName", ('"{0}"' -f $ElectronMain))
   if ($StdOutLog -ne '' -and $StdErrLog -ne '') {
     Start-Process -FilePath $LaunchExe -ArgumentList $LaunchArgs -RedirectStandardOutput $StdOutLog -RedirectStandardError $StdErrLog
   } else {

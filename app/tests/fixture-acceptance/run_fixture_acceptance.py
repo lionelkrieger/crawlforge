@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import time
@@ -58,7 +59,7 @@ from harness.cdp import CdpSession, CdpError  # noqa: E402
 from harness.evidence import ResultsDir, build_summary  # noqa: E402
 from harness.fixture import FixtureServer, assert_no_non_get, inspect_tag_hits  # noqa: E402
 from harness.launch import (check_sdk, launch_and_wait, pick_cdp_port, shutdown_app,  # noqa: E402
-                            cdp_targets, _cdp_responds, CDP_PORTS)
+                            cdp_targets, find_app_pids, _cdp_responds, CDP_PORTS)
 from harness.mcp import mcp_call, McpError  # noqa: E402
 from harness.rest import RestClient, read_handshake, wait_backend  # noqa: E402
 from harness.ui_walker import UiWalker, SURFACE_CATALOGUE  # noqa: E402
@@ -1094,10 +1095,21 @@ def main() -> int:
     ap.add_argument("--rest-start", action="store_true", help="start the http bulk audit via REST instead of the UI (debug)")
     ap.add_argument("--ui-edit-56", action="store_true",
                     help="phase-10 step 0: criterion #56 proof — two UI-started audits whose configs are edited through UI-04 controls only (cookie jar + max URLs); no REST writes")
-    ap.add_argument("--reuse-app", action="store_true", help="reuse an already-running harness app on 9222/9223 (debug; not shut down)")
+    ap.add_argument("--fixture-port", type=int, default=47311, help="loopback fixture port; use a different port for concurrent worktrees")
+    ap.add_argument("--cdp-port", type=int, help="dedicated Electron debug port; disables automatic 9222/9223 selection")
+    ap.add_argument("--reuse-app", action="store_true", help="reuse an already-running isolated harness app (debug; not shut down)")
     ap.add_argument("--keep-app", action="store_true", help="leave the app running after the run (debug)")
     ap.add_argument("--results-root", default=str(HARNESS_DIR / "results"), help="evidence root directory")
     args = ap.parse_args()
+    for port in (args.fixture_port, args.cdp_port):
+        if port is not None and not 1 <= port <= 65535:
+            ap.error('ports must be between 1 and 65535')
+    if args.fixture_port == args.cdp_port:
+        ap.error('--fixture-port and --cdp-port must differ')
+    if args.reuse_app:
+        data_dir = os.environ.get('CRAWLFORGE_DATA_DIRECTORY')
+        if not data_dir or not Path(data_dir).is_absolute():
+            ap.error('--reuse-app requires the absolute CRAWLFORGE_DATA_DIRECTORY of the retained fixture run')
 
     modes = [m.strip().lower() for m in args.mode.split(",") if m.strip()]
     bad = [m for m in modes if m not in VALID_MODES]
@@ -1134,7 +1146,7 @@ def main() -> int:
     surfaces: dict | None = None
     ui_entry_evidence: dict | None = None
     bulk_datas: dict[str, dict] = {}
-    fixture = FixtureServer(tls_cert=args.tls_cert, tls_key=args.tls_key)
+    fixture = FixtureServer(port=args.fixture_port, tls_cert=args.tls_cert, tls_key=args.tls_key)
     cdp: CdpSession | None = None
     launched = False
     cdp_port = 0
@@ -1155,8 +1167,9 @@ def main() -> int:
         port_notes: list[str] = []
         reuse = False
         if args.reuse_app:
-            for p in (9222, 9223):
-                if _cdp_responds(p) and any("index.html" in (t.get("url") or "") for t in cdp_targets(p)):
+            for p in ((args.cdp_port,) if args.cdp_port else CDP_PORTS):
+                if (_cdp_responds(p) and find_app_pids(p)['electron']
+                        and any("index.html" in (t.get("url") or "") for t in cdp_targets(p))):
                     try:
                         rest = wait_backend(timeout_s=15)
                         cdp_port = p
@@ -1165,13 +1178,15 @@ def main() -> int:
                     except TimeoutError:
                         continue
         if not reuse:
-            cdp_port, port_notes = pick_cdp_port()
-            for n in port_notes:
-                log("CDP port note: " + n)
-            candidates = [cdp_port] + [p for p in CDP_PORTS if p != cdp_port]
-            launched = True
-            log(f"launcher finished; waiting for app readiness (candidates {candidates})")
+            if args.cdp_port is None:
+                cdp_port, port_notes = pick_cdp_port()
+                candidates = [cdp_port] + [p for p in CDP_PORTS if p != cdp_port]
+            else:
+                candidates = [args.cdp_port]
+            log(f"launching app and waiting for readiness (candidates {candidates})")
             rest, page, cdp_port, retry_notes = launch_and_wait(results.root, candidates)
+            launched = True
+            log(f"isolated data: {os.environ['CRAWLFORGE_DATA_DIRECTORY']}")
             port_notes.extend(retry_notes)
             for n in retry_notes:
                 log("launch retry note: " + n)

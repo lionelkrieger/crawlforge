@@ -1,6 +1,6 @@
 """REST client for the CrawlForge loopback backend (normal entry point).
 
-Discovery is the same as the shell's: %APPDATA%/CrawlForge/loopback-handshake.json
+Discovery uses the fixture run's isolated CrawlForge data directory.
 {port, sessionToken}; every /api/* call except /api/health carries
 X-CrawlForge-Session. Envelope shape {data, pagination, error}.
 """
@@ -23,7 +23,7 @@ class RestError(RuntimeError):
 
 
 def handshake_path() -> Path:
-    return Path(os.environ["APPDATA"]) / "CrawlForge" / "loopback-handshake.json"
+    return Path(os.environ["CRAWLFORGE_DATA_DIRECTORY"]) / "loopback-handshake.json"
 
 
 def read_handshake() -> dict | None:

@@ -20,7 +20,11 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
 const ADAPTER = 'E:/Crawlforge/app/src/mcp-stdio-adapter/dist/index.js';
-const descriptorPath = path.join(process.env.APPDATA, 'CrawlForge', 'mcp-endpoint.json');
+const dataDirectory = process.env.CRAWLFORGE_DATA_DIRECTORY;
+if (!dataDirectory || !path.isAbsolute(dataDirectory)) {
+  throw new Error('Fixture MCP discovery requires an absolute CRAWLFORGE_DATA_DIRECTORY');
+}
+const descriptorPath = path.join(dataDirectory, 'mcp-endpoint.json');
 
 async function connect() {
   if (!fs.existsSync(descriptorPath)) throw new Error('mcp-endpoint.json not found — is the backend running? ' + descriptorPath);

@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -20,8 +21,8 @@ from pathlib import Path
 
 from .rest import wait_backend
 
-APP_ROOT = Path("E:/Crawlforge/app")
 HARNESS_DIR = Path(__file__).resolve().parents[1]
+APP_ROOT = HARNESS_DIR.parents[1]
 CDP_PORTS = (9222, 9223)
 
 
@@ -156,14 +157,20 @@ def wait_app_ready(cdp_port: int, timeout_s: float = 240.0, stderr_log: Path | N
 def launch_and_wait(results_dir: Path, ports: list[int], launch_timeout_s: float = 1500.0):
     """Cold-start with port fallback: if the devtools bind fails on one port,
     shut down ONLY the tree we launched and retry on the next candidate port."""
+    # Every cold run owns freshly allocated data. Never adopt a caller's
+    # profile, even if the caller accidentally points at the owner's data.
+    os.environ['CRAWLFORGE_DATA_DIRECTORY'] = tempfile.mkdtemp(prefix='crawlforge-fixture-')
     notes: list[str] = []
     last_err: Exception | None = None
     for i, port in enumerate(ports):
+        if _netstat_listening(port) or _port_listening(port):
+            notes.append(f'CDP port {port} is already occupied; not launching or shutting down anything on it')
+            continue
         stderr_log = results_dir / "electron-stderr.log"
         if i > 0 and stderr_log.exists():
             stderr_log.rename(results_dir / f"electron-stderr-attempt{i}.log")
-        launch_app(results_dir, port, timeout_s=launch_timeout_s)
         try:
+            launch_app(results_dir, port, timeout_s=launch_timeout_s)
             client, page = wait_app_ready(port, stderr_log=stderr_log)
             return client, page, port, notes
         except LaunchError as e:
@@ -197,7 +204,11 @@ def find_app_pids(cdp_port: int) -> dict:
     owner's other work."""
     procs = _process_snapshot()
     needle = f"--remote-debugging-port={cdp_port}"
-    electrons = [p for p in procs if (p.get("Name") or "").lower() == "electron.exe" and needle in (p.get("CommandLine") or "")]
+    profile = Path(os.environ['CRAWLFORGE_DATA_DIRECTORY']).name
+    marker = f'--crawlforge-fixture-profile={profile}'
+    electrons = [p for p in procs if (p.get('Name') or '').lower() == 'electron.exe'
+                 and needle in (p.get('CommandLine') or '').split()
+                 and marker in (p.get('CommandLine') or '').split()]
     electron_ids = {p["ProcessId"] for p in electrons}
     backends = [
         p for p in procs

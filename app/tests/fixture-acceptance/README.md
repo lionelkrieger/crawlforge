@@ -18,6 +18,12 @@ This README (WP-08-05) documents usage, modes and the evidence layout.
 - Python 3.14 stdlib only (no pip installs).
 - Ports: fixture **47311**, Electron CDP **9222** (falls back to **9223** when
   9222 is held — selection is netstat-truth based, with bind-failure retry).
+  For concurrent worktrees, assign a distinct `--fixture-port` and `--cdp-port`
+  to each. Each cold launch allocates a fresh `crawlforge-fixture-*` directory
+  under the OS temporary directory, and logs its path. The backend handshake,
+  database, MCP descriptor, launcher logs, and Electron profile are isolated
+  there, not in the owner's app data. These directories are retained for
+  diagnosis; remove only the specific run directory after its app has stopped.
 - The harness builds and launches the product itself via `launch-debug.ps1`
   (a sanctioned **copy** of `app/launch-crawlforge.ps1`; the original is never
   modified). It runs with `CF_AGENT_ID` **unset** (canonical surface — the
@@ -50,7 +56,7 @@ python -m unittest discover -s tests
 | `--tls` | off | TLS variant convenience switch; needs `--tls-cert`/`--tls-key` material |
 | `--tls-cert` / `--tls-key` | none | PEM material for the fixture HTTPS variant (mixed-content trap) |
 | `--rest-start` | off | start the http bulk audit via REST instead of the UI (debug; CR-023 UI start is the default) |
-| `--reuse-app` | off | reuse an already-running harness app on 9222/9223 (debug; not shut down) |
+| `--reuse-app` | off | reuse a retained fixture app with matching `CRAWLFORGE_DATA_DIRECTORY` and CDP port (debug; not shut down) |
 | `--keep-app` | off | leave the app running after the run (debug) |
 | `--results-root` | `results/` | evidence root directory |
 
