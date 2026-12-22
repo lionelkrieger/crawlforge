@@ -93,6 +93,8 @@ public sealed class RestEnvelopeConformanceTests
         var createdScheduleIds = new List<long>();
         var createdDestinationIds = new List<long>();
         var createdQueryIds = new List<long>();
+        var createdClientIds = new List<long>();
+        var sweepClientId = IdOf(await Rest.PostDataAsync(_fixture.Http, "/api/clients", new { name = "Conformance sweep client" }));
         // Drive reads/mutations before deletes: catalog order places
         // projects.delete before configuration/schedule/log reads that need
         // the sweep project. Deletes run last, children before parents
@@ -106,7 +108,7 @@ public sealed class RestEnvelopeConformanceTests
             return isDelete ? (op.Key == "projects.delete" ? 2 : 1) : 0;
         }))
         {
-            var plan = DrivePlan(operation, sweepProjectId, sweepConfigId, sweepScheduleId, sweepDestinationId, sweepQueryId, sweepImportId, sweepDestinationDir);
+            var plan = DrivePlan(operation, sweepProjectId, sweepConfigId, sweepScheduleId, sweepDestinationId, sweepQueryId, sweepImportId, sweepClientId, sweepDestinationDir);
 
             // FK hygiene before parent deletes: the case-created schedule
             // references the sweep configuration (RESTRICT — a dangling
@@ -130,6 +132,11 @@ public sealed class RestEnvelopeConformanceTests
                 }
             }
 
+            if (operation.Key == "clients.delete")
+            {
+                await Rest.SendAsync(_fixture.Http, "PUT", $"/api/projects/{sweepProjectId}/client-context", new { });
+            }
+
             var exchange = await Rest.SendAsync(_fixture.Http, operation.Method, plan.Path, plan.Body);
 
             // Track sweep-created entities so cleanup deletes only our own rows.
@@ -138,6 +145,9 @@ public sealed class RestEnvelopeConformanceTests
             {
                 switch (operation.Key)
                 {
+                    case "clients.create":
+                        createdClientIds.Add(IdOf(created));
+                        break;
                     case "projects.create" when created.TryGetProperty("id", out var pid):
                         createdProjectIds.Add(long.Parse(pid.GetString()!, System.Globalization.CultureInfo.InvariantCulture));
                         break;
@@ -217,6 +227,10 @@ public sealed class RestEnvelopeConformanceTests
         }));
 
         // Cleanup: delete ONLY the sweep's own disposable entities.
+        foreach (var id in createdClientIds)
+        {
+            await Rest.SendAsync(_fixture.Http, "DELETE", $"/api/clients/{id}");
+        }
         await Rest.SendAsync(_fixture.Http, "DELETE", $"/api/logs/{sweepImportId}");
         await Rest.SendAsync(_fixture.Http, "DELETE", $"/api/queries?id={sweepQueryId}");
         foreach (var id in createdQueryIds)
@@ -452,6 +466,7 @@ public sealed class RestEnvelopeConformanceTests
         long sweepDestinationId,
         long sweepQueryId,
         long sweepImportId,
+        long sweepClientId,
         string sweepDestinationDir)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -463,6 +478,7 @@ public sealed class RestEnvelopeConformanceTests
         // Context-sensitive {id} resolution by route family.
         string ResolveId(string path)
         {
+            if (path.StartsWith("/api/clients/", StringComparison.Ordinal)) return sweepClientId.ToString(inv);
             if (path.StartsWith("/api/projects/", StringComparison.Ordinal)) return sweepProjectId.ToString(inv);
             if (path.StartsWith("/api/configurations/", StringComparison.Ordinal)) return sweepConfigId.ToString(inv);
             if (path.StartsWith("/api/schedules/", StringComparison.Ordinal)) return sweepScheduleId.ToString(inv);
@@ -485,9 +501,19 @@ public sealed class RestEnvelopeConformanceTests
         // shape on whichever (success | error) outcome the live backend returns.
         switch (operation.Key)
         {
+            case "clients.create":
+            case "clients.update":
+                return new RouteDrivePlan(concrete, new { name = "Conformance client", defaults = new { targetLocale = "en-US" } }, ExpectSuccess: true);
+            case "clients.delete":
+                return new RouteDrivePlan(concrete, null, ExpectSuccess: true);
+            case "projects.setClientContext":
+                return new RouteDrivePlan(concrete, new { clientContextId = sweepClientId.ToString(inv), overrides = new { targetLocale = "en-GB" } }, ExpectSuccess: true);
             case "health.get":
             case "version.get":
             case "settings.get":
+            case "clients.list":
+            case "clients.get":
+            case "projects.getClientContext":
             case "settings.browser":
             case "diagnostics.listArtifacts":
             case "projects.list":

@@ -14,6 +14,7 @@ export * from './audits';
 export * from './content';
 export * from './exports';
 export * from './schedules';
+export * from './client-contexts';
 export * from './destinations';
 export * from './dictionary';
 export * from './queries';

@@ -9,8 +9,8 @@
     "storage": "architecture/02-data-and-persistence/02-complete-schema-catalog.md §9.2 + Appendix A; app/src/backend/CrawlForge.Data.Repositories/SchemaNames.cs + EntityMapping.cs"
   },
   "rest": {
-    "expectedGroups": 92,
-    "expectedOperations": 115,
+    "expectedGroups": 94,
+    "expectedOperations": 122,
     "operations": [
       {
         "key": "health.get",
@@ -102,6 +102,69 @@
         "coveredBy": [
           "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"
         ]
+      },
+      {
+        "key": "clients.list",
+        "method": "GET",
+        "path": "/api/clients",
+        "group": "clients",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
+      },
+      {
+        "key": "clients.get",
+        "method": "GET",
+        "path": "/api/clients/{id}",
+        "group": "clients",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
+      },
+      {
+        "key": "clients.create",
+        "method": "POST",
+        "path": "/api/clients",
+        "group": "clients",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
+      },
+      {
+        "key": "clients.update",
+        "method": "PUT",
+        "path": "/api/clients/{id}",
+        "group": "clients",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
+      },
+      {
+        "key": "clients.delete",
+        "method": "DELETE",
+        "path": "/api/clients/{id}",
+        "group": "clients",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
+      },
+      {
+        "key": "projects.getClientContext",
+        "method": "GET",
+        "path": "/api/projects/{id}/client-context",
+        "group": "client-context",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
+      },
+      {
+        "key": "projects.setClientContext",
+        "method": "PUT",
+        "path": "/api/projects/{id}/client-context",
+        "group": "client-context",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
       },
       {
         "key": "projects.list",

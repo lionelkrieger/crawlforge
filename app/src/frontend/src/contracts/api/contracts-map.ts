@@ -85,6 +85,7 @@ import type {
   TechnologyListQuery
 } from './content';
 import type { ExportCreateRequest, ExportCreateResponse, ExportFileResponse } from './exports';
+import type { ClientContext, ClientContextWriteRequest, ProjectClientContext, ProjectClientContextWriteRequest } from './client-contexts';
 import type {
   Schedule,
   ScheduleCreateRequest,
@@ -222,6 +223,13 @@ export interface ApiRouteContracts {
   'diagnostics.listArtifacts': RouteContract<DiagnosticArtifactListQuery, readonly DiagnosticArtifact[]>;
   'diagnostics.purgeArtifacts': RouteContract<DiagnosticPurgeRequest, DiagnosticPurgeResponse>;
   // Baseline — projects & configurations
+  'clients.list': RouteContract<ListQuery, readonly ClientContext[]>;
+  'clients.get': RouteContract<EmptyRequest, ClientContext, IdParams>;
+  'clients.create': RouteContract<ClientContextWriteRequest, ClientContext>;
+  'clients.update': RouteContract<ClientContextWriteRequest, ClientContext, IdParams>;
+  'clients.delete': RouteContract<EmptyRequest, DeletionConfirmation, IdParams>;
+  'projects.getClientContext': RouteContract<EmptyRequest, ProjectClientContext, IdParams>;
+  'projects.setClientContext': RouteContract<ProjectClientContextWriteRequest, ProjectClientContext, IdParams>;
   'projects.list': RouteContract<ProjectListQuery, readonly ProjectSummary[]>;
   'projects.create': RouteContract<ProjectCreateRequest, Project>;
   'projects.get': RouteContract<EmptyRequest, Project, IdParams>;

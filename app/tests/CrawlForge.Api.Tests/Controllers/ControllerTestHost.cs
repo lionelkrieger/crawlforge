@@ -119,6 +119,8 @@ internal sealed class ControllerTestHost : IAsyncDisposable
         services.AddSingleton<ISchemaMigrator>(migrator);
 
         AddRepository<ProjectDto>(services);
+        AddRepository<ClientContextDto>(services);
+        AddRepository<ProjectClientContextDto>(services);
         AddRepository<CrawlConfigurationDto>(services);
         AddRepository<AuditDto>(services);
         AddRepository<UrlRecordDto>(services);
