@@ -434,6 +434,7 @@ public sealed class CdpPageSession : IAsyncDisposable, IClickDiscoveryPage
 
         var html = await EvaluateStringAsync(DomHtmlExpression, cancellationToken);
         var finalUrl = await EvaluateStringAsync("location.href", cancellationToken);
+        var dataLayer = await CaptureDataLayerAsync(cancellationToken);
 
         byte[] screenshot;
         var screenshotResult = await SendAsync("Page.captureScreenshot", new Dictionary<string, object?>
@@ -444,7 +445,7 @@ public sealed class CdpPageSession : IAsyncDisposable, IClickDiscoveryPage
         screenshot = string.IsNullOrEmpty(base64) ? [] : Convert.FromBase64String(base64);
 
         await MergeServiceWorkerRegistrationsAsync(cancellationToken);
-        var capture = new PageCapture(finalUrl, html, screenshot);
+        var capture = new PageCapture(finalUrl, html, screenshot) { DataLayer = dataLayer };
 
         // §5.6.4 click discovery (WP-11-02, D-028 R5/R6): the ambient invocation
         // flows from the engine call site (WP-11-05 wraps the capture call). Run
@@ -464,6 +465,67 @@ public sealed class CdpPageSession : IAsyncDisposable, IClickDiscoveryPage
         }
 
         return capture;
+    }
+
+    private async Task<RenderedDataLayerSnapshot?> CaptureDataLayerAsync(CancellationToken cancellationToken)
+    {
+        // Inspect own data descriptors rather than accessing getters directly.
+        // Treat the page result as untrusted; retain only bounded names and positions.
+        const string expression = """
+            (() => {
+              const own = Object.getOwnPropertyDescriptor;
+              const layer = own(window, 'dataLayer')?.value;
+              if (!Array.isArray(layer)) return null;
+              const length = own(layer, 'length')?.value;
+              if (!Number.isSafeInteger(length) || length < 0) return null;
+              const events = [];
+              for (let i = 0; i < length && i < 100; i++) {
+                const entry = own(layer, i)?.value;
+                if (!entry || typeof entry !== 'object') continue;
+                const name = own(entry, 'event')?.value;
+                if (typeof name === 'string' && name.length) events.push({ sequence: i, name: name.slice(0, 128) });
+              }
+              return { truncated: length > 100, events };
+            })()
+            """;
+        try
+        {
+            var result = await SendAsync("Runtime.evaluate", new Dictionary<string, object?>
+            {
+                ["expression"] = expression,
+                ["returnByValue"] = true,
+                ["timeout"] = 500,
+            }, cancellationToken);
+            if (!result.TryGetProperty("result", out var remote) || !remote.TryGetProperty("value", out var value)
+                || value.ValueKind != JsonValueKind.Object || !value.TryGetProperty("events", out var events)
+                || events.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
+
+            var observed = new List<RenderedDataLayerEvent>();
+            foreach (var item in events.EnumerateArray().Take(100))
+            {
+                if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("sequence", out var sequence)
+                    || sequence.ValueKind != JsonValueKind.Number || !sequence.TryGetInt32(out var index) || index is < 0 or >= 100
+                    || !item.TryGetProperty("name", out var name) || name.ValueKind != JsonValueKind.String
+                    || name.GetString() is not { Length: > 0 and <= 128 } text)
+                {
+                    continue;
+                }
+
+                observed.Add(new RenderedDataLayerEvent(index, text));
+            }
+
+            return new RenderedDataLayerSnapshot(
+                value.TryGetProperty("truncated", out var truncated) && truncated.ValueKind == JsonValueKind.True,
+                observed.DistinctBy(item => item.Sequence).OrderBy(item => item.Sequence).ToArray());
+        }
+        catch (Exception ex) when (ex is CdpCommandException or IOException or InvalidOperationException)
+        {
+            _logger?.LogDebug(ex, "Data layer runtime capture was unavailable; render capture preserved.");
+            return null;
+        }
     }
 
     /// <summary>Count of non-GET/HEAD requests blocked by the §5.6.4 safety gate this session.</summary>

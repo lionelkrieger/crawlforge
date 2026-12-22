@@ -16,7 +16,11 @@ public sealed record ServiceWorkerRegistrationFact(string ScopeUrl, string? Scri
 /// <param name="FinalUrl">Final URL after navigation (client redirects included).</param>
 /// <param name="Html">Post-render DOM HTML.</param>
 /// <param name="Screenshot">PNG screenshot bytes.</param>
-public sealed record PageCapture(string FinalUrl, string Html, byte[] Screenshot);
+public sealed record PageCapture(string FinalUrl, string Html, byte[] Screenshot)
+{
+    /// <summary>Bounded events observed before post-snapshot navigation.</summary>
+    public RenderedDataLayerSnapshot? DataLayer { get; init; }
+}
 
 /// <summary>
 /// The detailed result of one render through the direct-CDP pool: the locked

@@ -53,7 +53,7 @@ function handler(req, res) {
   }
   if (path === '/sitemap.xml') return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${SITEMAP}</urlset>`, 'application/xml');
   if (path === '/static/pixel.png') return send(res, 200, PIXEL, 'image/png');
-  if (path === '/static/fake-tag.js') return send(res, 200, "(new Image()).src='/collect?ev=page_view&consent='+(document.cookie.indexOf('fixture_consent=granted')>-1?'granted':'none');", 'application/javascript');
+  if (path === '/static/fake-tag.js') return send(res, 200, "(window.dataLayer ||= []).push({event:'fixture_page_view'});(new Image()).src='/collect?ev=page_view&consent='+(document.cookie.indexOf('fixture_consent=granted')>-1?'granted':'none');", 'application/javascript');
   if (path === '/collect') { log.tagHits.push({ at: new Date().toISOString(), query: url.search }); return send(res, 204, ''); }
   if (path === '/sw-app/sw.js') return send(res, 200, "self.addEventListener('fetch', function(){});", 'application/javascript');
   if (path === '/redirect/chain-1') return redirect(res, 301, '/redirect/chain-2');

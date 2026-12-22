@@ -405,7 +405,9 @@ public class AdditivePolicyTests
         // GovernanceVerdict.Unreachable and the indexability.robots-unreachable
         // rule key are appends: no parent member is renamed, repurposed or
         // renumbered, and the new members are the highest values.
-        Assert.Equal((int)Enums.ContentArtifactKind.RobotsTxt, Enum.GetValues<Enums.ContentArtifactKind>().Select(kind => (int)kind).Max());
+        Assert.Equal(6, (int)Enums.ContentArtifactKind.RobotsTxt);
+        Assert.Equal(7, (int)Enums.ContentArtifactKind.RenderedDataLayer);
+        Assert.Equal((int)Enums.ContentArtifactKind.RenderedDataLayer, Enum.GetValues<Enums.ContentArtifactKind>().Select(kind => (int)kind).Max());
         Assert.Equal((int)Enums.GovernanceVerdict.Unreachable, Enum.GetValues<Enums.GovernanceVerdict>().Select(verdict => (int)verdict).Max());
         Assert.Single(Enum.GetValues<Enums.ContentArtifactKind>(), kind => (int)kind == (int)Enums.ContentArtifactKind.RobotsTxt);
         Assert.Single(Enum.GetValues<Enums.GovernanceVerdict>(), verdict => (int)verdict == (int)Enums.GovernanceVerdict.Unreachable);

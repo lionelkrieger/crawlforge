@@ -273,7 +273,6 @@ public class EnumVocabularyTests
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
         // Later additive members (ConsoleLog, NavigationInventory, RobotsTxt)
         // append; the parent numbers above stay frozen.
-        Assert.Equal(7, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("networkwaterfall", EnumWireNames.ToWireValue(ContentArtifactKind.NetworkWaterfall));
     }
 
@@ -289,8 +288,6 @@ public class EnumVocabularyTests
         Assert.Equal(2, (int)ContentArtifactKind.RenderedDom);
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
         Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
-        // Later additive members (NavigationInventory, RobotsTxt) append.
-        Assert.Equal(7, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("consolelog", EnumWireNames.ToWireValue(ContentArtifactKind.ConsoleLog));
         Assert.Equal("body", EnumWireNames.ToWireValue(ContentArtifactKind.Body));
         Assert.Equal("screenshot", EnumWireNames.ToWireValue(ContentArtifactKind.Screenshot));
@@ -316,8 +313,6 @@ public class EnumVocabularyTests
         Assert.Equal(3, (int)ContentArtifactKind.NetworkWaterfall);
         Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
         Assert.Equal(5, (int)ContentArtifactKind.NavigationInventory);
-        // WP-12-A1 appends RobotsTxt = 6; the values above stay frozen.
-        Assert.Equal(7, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("navigationinventory", EnumWireNames.ToWireValue(ContentArtifactKind.NavigationInventory));
         Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("navigationinventory", out var inventory));
         Assert.Equal(ContentArtifactKind.NavigationInventory, inventory);
@@ -516,7 +511,9 @@ public class EnumVocabularyTests
         Assert.Equal(4, (int)ContentArtifactKind.ConsoleLog);
         Assert.Equal(5, (int)ContentArtifactKind.NavigationInventory);
         Assert.Equal(6, (int)ContentArtifactKind.RobotsTxt);
-        Assert.Equal(7, Enum.GetValues<ContentArtifactKind>().Length);
+        Assert.Equal(7, (int)ContentArtifactKind.RenderedDataLayer);
+        Assert.Equal("rendereddatalayer", EnumWireNames.ToWireValue(ContentArtifactKind.RenderedDataLayer));
+        Assert.Equal(8, Enum.GetValues<ContentArtifactKind>().Length);
         Assert.Equal("robotstxt", EnumWireNames.ToWireValue(ContentArtifactKind.RobotsTxt));
         Assert.True(EnumWireNames.TryParse<ContentArtifactKind>("robotstxt", out var robots));
         Assert.Equal(ContentArtifactKind.RobotsTxt, robots);

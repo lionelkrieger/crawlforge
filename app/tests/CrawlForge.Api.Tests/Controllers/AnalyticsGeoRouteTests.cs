@@ -70,6 +70,26 @@ public sealed class AnalyticsGeoRouteTests
     }
 
     [Fact]
+    public async Task Analytics_ProjectsRuntimeArtifactInPreferenceToScriptInspection()
+    {
+        await using var host = await ControllerTestHost.CreateAsync();
+        var (auditId, url) = await SeedAuditWithUrlAsync(host);
+        await host.Get<IWriteRepository<UrlElementDto>>().CreateAsync(new UrlElementDto(
+            0, url.Id, ElementGroups.DataLayerSnapshot,
+            """{"inspection":{"source":"rendered","events":[{"sequence":0,"event":"not_executed","excerpt":"","wellFormed":true}]}}""", 0));
+        using var payload = new MemoryStream("""{"truncated":true,"events":[{"sequence":2,"name":"actual_event"}]}"""u8.ToArray());
+        var artifact = await host.Get<IContentStore>().PutAsync(auditId, url.Id, ContentArtifactKind.RenderedDataLayer, payload);
+        // The controller test double stores bytes but does not write the index.
+        await host.Get<IWriteRepository<ContentArtifactDto>>().CreateAsync(artifact with { Id = 0 });
+
+        var response = await host.Client.GetAsync($"/api/audits/{auditId}/analytics?urlId={url.Id}");
+        var dataLayer = Assert.IsType<AnalyticsDataLayerWire>((await response.ReadDataAsync<AnalyticsResponseWire>()).DataLayer);
+        Assert.Equal("runtime", dataLayer.Source);
+        Assert.True(dataLayer.Truncated);
+        Assert.Equal("actual_event", Assert.Single(dataLayer.Events).Event);
+    }
+
+    [Fact]
     public async Task Analytics_Coverage_ComputesPerContainerRatio()
     {
         await using var host = await ControllerTestHost.CreateAsync();

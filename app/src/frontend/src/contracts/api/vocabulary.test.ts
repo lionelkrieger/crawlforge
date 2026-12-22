@@ -169,7 +169,7 @@ describe('capture-mode vocabularies (§5.6.1)', () => {
 
   it('appends the network-waterfall, console-log and navigation-inventory artifact kinds without moving baseline kinds', () => {
     expect(CONTENT_ARTIFACT_KIND_WIRE_VALUES).toEqual([
-      'body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory', 'robotstxt'
+      'body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory', 'robotstxt', 'rendereddatalayer'
     ]);
     expect(isContentArtifactKindWire('networkwaterfall')).toBe(true);
     expect(isContentArtifactKindWire('rendereddom')).toBe(true);

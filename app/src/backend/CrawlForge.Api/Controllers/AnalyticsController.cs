@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using CrawlForge.Contracts.Common;
 using CrawlForge.Contracts.Constants;
+using CrawlForge.Contracts.Crawl;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Persistence;
@@ -22,6 +23,8 @@ public sealed class AnalyticsController : ApiControllerBase
     private readonly IReadRepository<UrlRecordDto> _urls;
     private readonly IReadRepository<AuditDto> _audits;
     private readonly IReadRepository<UrlElementDto> _elements;
+    private readonly IReadRepository<ContentArtifactDto> _artifacts;
+    private readonly IContentStore _contentStore;
     private static readonly JsonSerializerOptions InspectionJson = new(JsonSerializerDefaults.Web);
 
     /// <summary>Creates the controller.</summary>
@@ -30,18 +33,24 @@ public sealed class AnalyticsController : ApiControllerBase
     /// <param name="urls">URL read repository.</param>
     /// <param name="audits">Audit read repository.</param>
     /// <param name="elements">Persisted per-URL element inventory.</param>
+    /// <param name="artifacts">Persisted per-URL artifact index.</param>
+    /// <param name="contentStore">Read access to capture artifacts.</param>
     public AnalyticsController(
         IReadRepository<AnalyticsDetectionDto> detections,
         IReadRepository<FindingDto> findings,
         IReadRepository<UrlRecordDto> urls,
         IReadRepository<AuditDto> audits,
-        IReadRepository<UrlElementDto> elements)
+        IReadRepository<UrlElementDto> elements,
+        IReadRepository<ContentArtifactDto> artifacts,
+        IContentStore contentStore)
     {
         _detections = detections;
         _findings = findings;
         _urls = urls;
         _audits = audits;
         _elements = elements;
+        _artifacts = artifacts;
+        _contentStore = contentStore;
     }
 
     /// <summary>Returns the tag inventory, consent rollup, and analytics findings.</summary>
@@ -111,6 +120,12 @@ public sealed class AnalyticsController : ApiControllerBase
     private async Task<AnalyticsDataLayerWire?> ReadDataLayerAsync(UrlRecordDto url, CancellationToken cancellationToken)
     {
         var urlId = url.Id.ToString(CultureInfo.InvariantCulture);
+        var runtime = await ReadRuntimeDataLayerAsync(url, urlId, cancellationToken);
+        if (runtime is not null)
+        {
+            return runtime;
+        }
+
         var rows = await _elements.ListAsync(new ListQuery(0, 1, new Dictionary<string, string>
         {
             ["urlId"] = urlId,
@@ -139,6 +154,36 @@ public sealed class AnalyticsController : ApiControllerBase
         catch (JsonException)
         {
             // Older or unreadable local evidence is unavailable, never an invented empty snapshot.
+            return null;
+        }
+    }
+
+    private async Task<AnalyticsDataLayerWire?> ReadRuntimeDataLayerAsync(UrlRecordDto url, string urlId, CancellationToken cancellationToken)
+    {
+        var artifacts = await _artifacts.ListAsync(new ListQuery(0, 1, new Dictionary<string, string>
+        {
+            ["auditId"] = url.AuditId.ToString(CultureInfo.InvariantCulture),
+            ["urlId"] = urlId,
+            ["kind"] = ((int)ContentArtifactKind.RenderedDataLayer).ToString(CultureInfo.InvariantCulture),
+        }), cancellationToken);
+        if (artifacts.Items.FirstOrDefault(item => item.Kind == ContentArtifactKind.RenderedDataLayer)
+            is not { SizeBytes: > 0 and <= 128 * 1024 } artifact)
+        {
+            return null;
+        }
+
+        try
+        {
+            await using var stream = await _contentStore.OpenReadAsync(artifact.StorageKey, cancellationToken);
+            if (stream is null) return null;
+            var data = await JsonSerializer.DeserializeAsync<RenderedDataLayerSnapshot>(stream, InspectionJson, cancellationToken);
+            if (data?.Events is null) return null;
+            var events = data.Events.Where(item => item is { Sequence: >= 0 and < 100, Name.Length: > 0 and <= 128 })
+                .Take(100).Select(item => new AnalyticsDataLayerEventWire(item.Sequence, item.Name, string.Empty, true)).ToArray();
+            return new AnalyticsDataLayerWire(urlId, url.CanonicalUrl, "runtime", data.Truncated, events);
+        }
+        catch (Exception ex) when (ex is IOException or JsonException)
+        {
             return null;
         }
     }

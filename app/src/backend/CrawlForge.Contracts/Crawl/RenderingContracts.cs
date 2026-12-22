@@ -72,7 +72,17 @@ public sealed record RenderedPage(
     /// means a capture ran and observed no requests.</summary>
     [AdditiveMember]
     public IReadOnlyList<RenderedNetworkEntry>? NetworkWaterfall { get; init; }
+
+    /// <summary>The bounded runtime dataLayer snapshot, when observed.</summary>
+    [AdditiveMember]
+    public RenderedDataLayerSnapshot? DataLayer { get; init; }
 }
+
+/// <summary>Runtime dataLayer evidence; only event names and positions are retained.</summary>
+public sealed record RenderedDataLayerSnapshot(bool Truncated, IReadOnlyList<RenderedDataLayerEvent> Events);
+
+/// <summary>One named event at its position in the live array.</summary>
+public sealed record RenderedDataLayerEvent(int Sequence, string Name);
 
 /// <summary>
 /// One request/response entry of a rendered-capture network waterfall

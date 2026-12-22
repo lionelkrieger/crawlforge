@@ -53,6 +53,9 @@ public enum ContentArtifactKind
     /// introduced). The producer is the robots resilience workpiece (WP-12-19);
     /// the consumer is the last-good robots lookup (30-day window).</summary>
     RobotsTxt = 6,
+
+    /// <summary>Bounded names and positions from the live rendered dataLayer.</summary>
+    RenderedDataLayer = 7,
 }
 
 /// <summary>

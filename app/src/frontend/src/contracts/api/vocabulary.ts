@@ -198,8 +198,9 @@ export function isDiscoverySourceWire(value: unknown): value is DiscoverySourceW
  * inventory, one JSON array of rows per URL (§5.6.4/§7.19; CAP-A-X17).
  * WP-12-A1 (D-041/CR-032) appends robotstxt: the fetched robots.txt body
  * attached to a materialized /robots.txt URL record (§4.4.1).
+ * rendereddatalayer stores bounded event names and positions from a render.
  */
-export const CONTENT_ARTIFACT_KIND_WIRE_VALUES = ['body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory', 'robotstxt'] as const;
+export const CONTENT_ARTIFACT_KIND_WIRE_VALUES = ['body', 'screenshot', 'rendereddom', 'networkwaterfall', 'consolelog', 'navigationinventory', 'robotstxt', 'rendereddatalayer'] as const;
 
 /** Content-store artifact kind wire value. */
 export type ContentArtifactKindWire = (typeof CONTENT_ARTIFACT_KIND_WIRE_VALUES)[number];

@@ -359,6 +359,14 @@ public sealed class CaptureModeCoordinator : ICaptureModeCoordinator, IAsyncDisp
             bytes += row.SizeBytes;
         }
 
+        if (page.DataLayer is { } dataLayer)
+        {
+            using var dataLayerStream = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(dataLayer, JsonOptions));
+            ContentArtifactDto row = await _contentStore.PutAsync(request.AuditId, request.UrlId,
+                ContentArtifactKind.RenderedDataLayer, dataLayerStream, ct).ConfigureAwait(false);
+            bytes += row.SizeBytes;
+        }
+
         if (page.Screenshot.Length > 0)
         {
             using var screenshotStream = new MemoryStream(page.Screenshot.ToArray());

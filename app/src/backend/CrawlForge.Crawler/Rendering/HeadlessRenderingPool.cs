@@ -405,6 +405,7 @@ public sealed class HeadlessRenderingPool : IRenderingPool, IAsyncDisposable
             verdict)
         {
             NetworkWaterfall = waterfall,
+            DataLayer = capture.DataLayer,
         };
 
         await PersistArtifactsAsync(artifactContext, capture, waterfall, cancellationToken);
