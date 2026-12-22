@@ -81,7 +81,7 @@ public sealed record ScheduleCompletionActionWire(string Kind, IReadOnlyDictiona
 /// <param name="ConfigurationId">Configuration reference.</param>
 /// <param name="Name">Display name (API-surface metadata).</param>
 /// <param name="Enabled">Whether the schedule is enabled.</param>
-/// <param name="Cron">Local recurrence expression (wire name cron).</param>
+/// <param name="Recurrence">Local recurrence expression.</param>
 /// <param name="NextDueAt">Next-due timestamp, when enabled.</param>
 /// <param name="LastRunAt">Latest firing start, when any.</param>
 /// <param name="CompletionActions">Configured completion actions.</param>
@@ -93,7 +93,7 @@ public sealed record ScheduleWire(
     string ConfigurationId,
     string Name,
     bool Enabled,
-    string? Cron,
+    string? Recurrence,
     DateTimeOffset? NextDueAt,
     DateTimeOffset? LastRunAt,
     IReadOnlyList<ScheduleCompletionActionWire> CompletionActions,
@@ -104,17 +104,17 @@ public sealed record ScheduleWire(
 /// <param name="ConfigurationId">Configuration reference.</param>
 /// <param name="Name">Display name.</param>
 /// <param name="Enabled">Initial enablement; default true.</param>
-/// <param name="Cron">Local recurrence expression; null/empty = manual only.</param>
+/// <param name="Recurrence">Local recurrence expression; null/empty = manual only.</param>
 /// <param name="CompletionActions">Optional completion actions.</param>
-public sealed record ScheduleCreateRequest(string ConfigurationId, string Name, bool? Enabled, string? Cron, IReadOnlyList<ScheduleCompletionActionWire>? CompletionActions);
+public sealed record ScheduleCreateRequest(string ConfigurationId, string Name, bool? Enabled, string? Recurrence, IReadOnlyList<ScheduleCompletionActionWire>? CompletionActions);
 
 /// <summary>Wire schedule update request.</summary>
 /// <param name="ConfigurationId">Optional configuration reference.</param>
 /// <param name="Name">Optional display name.</param>
 /// <param name="Enabled">Optional enablement.</param>
-/// <param name="Cron">Optional recurrence expression; empty clears.</param>
+/// <param name="Recurrence">Optional recurrence expression; empty clears.</param>
 /// <param name="CompletionActions">Optional replacement actions.</param>
-public sealed record ScheduleUpdateRequest(string? ConfigurationId, string? Name, bool? Enabled, string? Cron, IReadOnlyList<ScheduleCompletionActionWire>? CompletionActions);
+public sealed record ScheduleUpdateRequest(string? ConfigurationId, string? Name, bool? Enabled, string? Recurrence, IReadOnlyList<ScheduleCompletionActionWire>? CompletionActions);
 
 /// <summary>Wire schedule enable/disable verdict.</summary>
 /// <param name="ScheduleId">Schedule identifier.</param>

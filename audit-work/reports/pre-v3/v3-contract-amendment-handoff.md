@@ -1,0 +1,16 @@
+# Phase 12 serialized contract and wiring handoff
+
+The owner authorized preparation and implementation of the amendments below. This report is a handoff, not a ledger update or gate sign-off. Keep the contract changes serialized; the orchestrator owns the ledger and re-locks contracts after verification.
+
+## WP-12-10: schedule wire and client context
+
+- CR-026 already specifies `recurrence` instead of `cron`. Implemented the REST create/update/response and field-validation rename, TypeScript mirror, and fixture/conformance inputs. The current MCP schedule tool (`run-schedule-now`) only accepts `scheduleId`; there is no recurrence field to rename there. Schedule route tests (7) and frontend typecheck passed. Filtered REST conformance was started but did not finish within the three-minute command limit; no conformance pass is claimed.
+- A separate schema-bearing amendment is required for the shared client record, optional project association, and project-local overrides (CR-012). Cover the persistence interface, SQLite migration and provider schema policy, REST CRUD and association, and the frontend wire mirror. Verify migration on both existing and fresh local data, CRUD, and isolation of overrides between projects sharing a client. Do not re-enable external DB provider selection or add new remote calls.
+
+## WP-12-12: analytics evidence
+
+- The existing `AnalyticsResponseWire` and TS mirror expose aggregate tags and consent plus findings. Preserve those fields; add explicit per-page event and tag-hit evidence, bounded and paged, carrying the existing URL identity, observed event/tag and consent state. Use persisted capture evidence; no frontend inference from aggregate counts. REST and MCP must use the same vocabulary and source projection. Prove the fixture `/collect` hit with `consent=none`, the corresponding finding, and the recorded dataLayer events for `/pages/consent.html`.
+
+## WP-12-13 / WP-12-16: Electron plugin binding ownership
+
+- Assign `app/src/electron/src/main.ts` to serial V3 wiring. Bind the scanner/startup and hydration paths there only after the plugin components are ready. Retain no-network default, sandbox isolation, and per-plugin failure isolation; prove the normal UI path and lifecycle. The owner waived independent review for this work; label any author review as self-review.

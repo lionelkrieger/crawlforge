@@ -13,7 +13,7 @@ namespace CrawlForge.Api.Controllers;
 /// <summary>
 /// Scheduled audits (FS-CRAWL-001 §10.2, §6). Recurrence expressions use the
 /// locked local grammar (interval:/calendar:) carried under the wire field
-/// name <c>cron</c>; validation and next-due computation delegate to the locked
+/// name <c>recurrence</c>; validation and next-due computation delegate to the locked
 /// <see cref="RecurrenceRule"/>. Display names and timestamps live in the
 /// API-surface metadata sidecar (the locked schema has no such columns).
 /// Run-now delegates to the locked scheduler; history rows come from
@@ -131,9 +131,9 @@ public sealed class SchedulesController : ApiControllerBase
             return NotFoundError($"Configuration {request.ConfigurationId} does not exist in project {id}.");
         }
 
-        if (!TryValidateCron(request.Cron, out var recurrence, out var cronError))
+        if (!TryValidateRecurrence(request.Recurrence, out var recurrence, out var recurrenceError))
         {
-            return ValidationError(cronError!, [new ApiFieldError("cron", "Use interval:<timespan> or calendar:HH:mm[;days=...].")]);
+            return ValidationError(recurrenceError!, [new ApiFieldError("recurrence", "Use interval:<timespan> or calendar:HH:mm[;days=...].")]);
         }
 
         if (!TryBuildActions(request.CompletionActions, out var actionsJson, out var actionsError))
@@ -197,11 +197,11 @@ public sealed class SchedulesController : ApiControllerBase
         }
 
         var recurrence = existing.RecurrenceRule;
-        if (request.Cron is not null)
+        if (request.Recurrence is not null)
         {
-            if (!TryValidateCron(request.Cron, out recurrence, out var cronError))
+            if (!TryValidateRecurrence(request.Recurrence, out recurrence, out var recurrenceError))
             {
-                return ValidationError(cronError!, [new ApiFieldError("cron", "Use interval:<timespan> or calendar:HH:mm[;days=...].")]);
+                return ValidationError(recurrenceError!, [new ApiFieldError("recurrence", "Use interval:<timespan> or calendar:HH:mm[;days=...].")]);
             }
         }
 
@@ -366,22 +366,22 @@ public sealed class SchedulesController : ApiControllerBase
         return rule.GetNextOccurrence(DateTimeOffset.UtcNow, TimeZoneInfo.Local);
     }
 
-    private static bool TryValidateCron(string? cron, out string recurrence, out string? error)
+    private static bool TryValidateRecurrence(string? expression, out string recurrence, out string? error)
     {
         recurrence = string.Empty;
         error = null;
-        if (string.IsNullOrWhiteSpace(cron))
+        if (string.IsNullOrWhiteSpace(expression))
         {
             return true;
         }
 
-        if (!RecurrenceRule.TryParse(cron, out _, out var parseError))
+        if (!RecurrenceRule.TryParse(expression, out _, out var parseError))
         {
             error = parseError ?? "The recurrence expression is invalid.";
             return false;
         }
 
-        recurrence = cron.Trim();
+        recurrence = expression.Trim();
         return true;
     }
 

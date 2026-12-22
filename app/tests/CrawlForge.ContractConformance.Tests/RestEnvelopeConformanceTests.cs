@@ -55,7 +55,7 @@ public sealed class RestEnvelopeConformanceTests
             configurationId = _fixture.BoundedConfigurationId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             name = "Conformance sweep schedule",
             enabled = false,
-            cron = "interval:1.00:00:00",
+            recurrence = "interval:1.00:00:00",
             completionActions = Array.Empty<object>()
         });
         var sweepScheduleId = IdOf(sweepSchedule);
@@ -608,7 +608,7 @@ public sealed class RestEnvelopeConformanceTests
                     configurationId = sweepConfigId.ToString(inv),
                     name = "Conformance sweep schedule create",
                     enabled = false,
-                    cron = "interval:1.00:00:00",
+                    recurrence = "interval:1.00:00:00",
                     completionActions = Array.Empty<object>()
                 }, ExpectSuccess: true);
             case "schedules.update":

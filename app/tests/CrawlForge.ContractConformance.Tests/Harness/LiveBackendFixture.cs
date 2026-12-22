@@ -661,7 +661,7 @@ public sealed class LiveBackendFixture : IAsyncLifetime
     private async Task SeedOperationsAsync()
     {
         // Schedule (bounded configuration so run-now stays small). The wire
-        // "cron" field carries a RecurrenceRule expression (interval:/calendar:,
+        // "recurrence" field carries a RecurrenceRule expression (interval:/calendar:,
         // FS-CRAWL-001 §6.1); a daily interval keeps the next due far future so
         // only manual run-now fires during the suite.
         var schedule = await Rest.PostDataAsync(Http, $"/api/projects/{ProjectId}/schedules", new
@@ -669,7 +669,7 @@ public sealed class LiveBackendFixture : IAsyncLifetime
             configurationId = BoundedConfigurationId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             name = "Conformance harness schedule",
             enabled = true,
-            cron = "interval:1.00:00:00",
+            recurrence = "interval:1.00:00:00",
             completionActions = Array.Empty<object>()
         });
         ScheduleId = long.Parse(schedule.GetProperty("id").GetString()!, System.Globalization.CultureInfo.InvariantCulture);

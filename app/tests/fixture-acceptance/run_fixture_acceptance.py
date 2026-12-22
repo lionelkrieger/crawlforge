@@ -739,7 +739,7 @@ def scheduled_flow_run(rest: RestClient, fixture: FixtureServer, results: Result
     cid = config["id"]
     schedule = rest.data("POST", f"/api/projects/{pid}/schedules", {
         "name": f"Fixture harness schedule {ts}", "configurationId": str(cid),
-        "cron": "interval:365.00:00:00", "enabled": True,
+        "recurrence": "interval:365.00:00:00", "enabled": True,
     })
     sid = schedule["id"]
     audit_id, polled, attempts = start_with_retry(

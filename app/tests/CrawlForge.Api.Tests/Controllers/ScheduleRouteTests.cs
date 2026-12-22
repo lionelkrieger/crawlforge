@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using CrawlForge.Api.Controllers;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
@@ -16,7 +17,7 @@ namespace CrawlForge.Api.Tests.Controllers;
 public sealed class ScheduleRouteTests
 {
     [Fact]
-    public async Task Schedules_Create_PersistsNameCronAndActions()
+    public async Task Schedules_Create_PersistsNameRecurrenceAndActions()
     {
         await using var host = await ControllerTestHost.CreateAsync();
         var (project, configuration) = await host.SeedProjectAsync();
@@ -25,7 +26,7 @@ public sealed class ScheduleRouteTests
         {
             configurationId = configuration.Id.ToString(),
             name = "Nightly crawl",
-            cron = "calendar:02:30",
+            recurrence = "calendar:02:30",
             completionActions = new object[]
             {
                 new { kind = "local-notification", parameters = new { title = "Done" } },
@@ -33,12 +34,16 @@ public sealed class ScheduleRouteTests
         });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var data = body.RootElement.GetProperty("data");
+        Assert.Equal("calendar:02:30", data.GetProperty("recurrence").GetString());
+        Assert.False(data.TryGetProperty("cron", out _));
         var wire = await response.ReadDataAsync<ScheduleWire>();
         Assert.Equal("Nightly crawl", wire.Name);
         Assert.Equal(project.Id.ToString(), wire.ProjectId);
         Assert.Equal(configuration.Id.ToString(), wire.ConfigurationId);
         Assert.True(wire.Enabled);
-        Assert.Equal("calendar:02:30", wire.Cron);
+        Assert.Equal("calendar:02:30", wire.Recurrence);
         Assert.NotNull(wire.NextDueAt);
         Assert.True(wire.NextDueAt > DateTimeOffset.UtcNow);
         Assert.Single(wire.CompletionActions);
@@ -66,7 +71,7 @@ public sealed class ScheduleRouteTests
         var missingName = await host.Client.PostAsJsonAsync($"/api/projects/{project.Id}/schedules", new { configurationId = configuration.Id.ToString(), name = "" });
         Assert.Equal(HttpStatusCode.BadRequest, missingName.StatusCode);
 
-        var badCron = await host.Client.PostAsJsonAsync($"/api/projects/{project.Id}/schedules", new { configurationId = configuration.Id.ToString(), name = "X", cron = "0 2 * * *" });
+        var badCron = await host.Client.PostAsJsonAsync($"/api/projects/{project.Id}/schedules", new { configurationId = configuration.Id.ToString(), name = "X", recurrence = "0 2 * * *" });
         Assert.Equal(HttpStatusCode.BadRequest, badCron.StatusCode);
         await ControllerTestHelpers.AssertErrorShape(badCron, "validation");
 
@@ -103,12 +108,12 @@ public sealed class ScheduleRouteTests
     {
         await using var host = await ControllerTestHost.CreateAsync();
         var (project, configuration) = await host.SeedProjectAsync();
-        var created = await CreateScheduleAsync(host, project.Id, configuration.Id, "Initial", cron: "interval:01:00:00");
+        var created = await CreateScheduleAsync(host, project.Id, configuration.Id, "Initial", recurrence: "interval:01:00:00");
 
-        var updated = await (await host.Client.PutAsJsonAsync($"/api/schedules/{created.Id}", new { name = "Renamed", cron = "interval:02:00:00" }))
+        var updated = await (await host.Client.PutAsJsonAsync($"/api/schedules/{created.Id}", new { name = "Renamed", recurrence = "interval:02:00:00" }))
             .ReadDataAsync<ScheduleWire>();
         Assert.Equal("Renamed", updated.Name);
-        Assert.Equal("interval:02:00:00", updated.Cron);
+        Assert.Equal("interval:02:00:00", updated.Recurrence);
         Assert.True(updated.UpdatedAt >= updated.CreatedAt);
         Assert.Equal(created.CreatedAt, updated.CreatedAt);
 
@@ -125,7 +130,7 @@ public sealed class ScheduleRouteTests
     {
         await using var host = await ControllerTestHost.CreateAsync();
         var (project, configuration) = await host.SeedProjectAsync();
-        var created = await CreateScheduleAsync(host, project.Id, configuration.Id, "Manual", cron: "interval:00:30:00");
+        var created = await CreateScheduleAsync(host, project.Id, configuration.Id, "Manual", recurrence: "interval:00:30:00");
 
         var disabled = await (await host.Client.PostAsync($"/api/schedules/{created.Id}/disable", null)).ReadDataAsync<ScheduleStateResponse>();
         Assert.False(disabled.Enabled);
@@ -216,13 +221,13 @@ public sealed class ScheduleRouteTests
         long projectId,
         long configurationId,
         string name,
-        string? cron = null)
+        string? recurrence = null)
     {
         var response = await host.Client.PostAsJsonAsync($"/api/projects/{projectId}/schedules", new
         {
             configurationId = configurationId.ToString(),
             name,
-            cron,
+            recurrence,
         });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return await response.ReadDataAsync<ScheduleWire>();

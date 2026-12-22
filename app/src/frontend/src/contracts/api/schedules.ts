@@ -44,8 +44,8 @@ export interface Schedule {
   readonly configurationId: EntityId;
   readonly name: string;
   readonly enabled: boolean;
-  /** Cron-style recurrence expression (local scheduler). */
-  readonly cron: string | null;
+  /** Local scheduler expression: interval:<timespan> or calendar:HH:mm[;days=...]. */
+  readonly recurrence: string | null;
   readonly nextDueAt: IsoTimestamp | null;
   readonly lastRunAt: IsoTimestamp | null;
   readonly completionActions: readonly ScheduleCompletionAction[];
@@ -58,7 +58,7 @@ export interface ScheduleCreateRequest {
   readonly configurationId: EntityId;
   readonly name: string;
   readonly enabled?: boolean;
-  readonly cron?: string | null;
+  readonly recurrence?: string | null;
   readonly completionActions?: readonly ScheduleCompletionAction[];
 }
 
@@ -67,7 +67,7 @@ export interface ScheduleUpdateRequest {
   readonly configurationId?: EntityId;
   readonly name?: string;
   readonly enabled?: boolean;
-  readonly cron?: string | null;
+  readonly recurrence?: string | null;
   readonly completionActions?: readonly ScheduleCompletionAction[];
 }
 
