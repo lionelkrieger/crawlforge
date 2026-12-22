@@ -5,6 +5,7 @@ using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Intelligence;
 using CrawlForge.Contracts.Persistence;
+using CrawlForge.Intelligence.MarTech;
 using CrawlForge.Intelligence.NGrams;
 
 namespace CrawlForge.Mcp;
@@ -34,6 +35,7 @@ namespace CrawlForge.Mcp;
 /// <param name="NgramFrequencies">Per-URL n-gram frequencies.</param>
 /// <param name="Artifacts">Content artifact index rows.</param>
 /// <param name="ContentStore">Stored content artifacts.</param>
+/// <param name="Elements">Per-URL element inventory.</param>
 /// <param name="Ngrams">Accepted n-gram read model.</param>
 /// <param name="Geo">Accepted GEO readiness analyzer (pure, local).</param>
 /// <param name="LogCorrelation">Accepted log correlation engine (pure, local).</param>
@@ -59,6 +61,7 @@ public sealed record McpResourcePorts(
     IReadRepository<NgramFrequencyDto> NgramFrequencies,
     IReadRepository<ContentArtifactDto> Artifacts,
     IContentStore ContentStore,
+    IReadRepository<UrlElementDto> Elements,
     NGramReadModel Ngrams,
     IGeoReadinessAnalyzer Geo,
     ILogCorrelationEngine LogCorrelation,
@@ -96,12 +99,14 @@ public sealed class McpResourceSurface : IMcpResourceSurface
 
     private const string JsonMime = "application/json";
     private readonly McpResourcePorts _ports;
+    private readonly AnalyticsDataLayerReadModel _dataLayer;
 
     /// <summary>Creates the resource surface.</summary>
     /// <param name="ports">Read-only data ports.</param>
     public McpResourceSurface(McpResourcePorts ports)
     {
         _ports = ports ?? throw new ArgumentNullException(nameof(ports));
+        _dataLayer = new AnalyticsDataLayerReadModel(ports.Elements, ports.Artifacts, ports.ContentStore);
     }
 
     /// <inheritdoc/>
@@ -288,6 +293,7 @@ public sealed class McpResourceSurface : IMcpResourceSurface
             .Where(m => m.MetricKey.StartsWith("serp", StringComparison.OrdinalIgnoreCase)).ToArray();
         var headerConflicts = findings
             .Where(f => f.RuleKey.StartsWith("header.", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var dataLayer = await _dataLayer.ReadAsync(url, cancellationToken).ConfigureAwait(false);
 
         return new
         {
@@ -298,6 +304,7 @@ public sealed class McpResourceSurface : IMcpResourceSurface
             topNgrams = ngrams,
             serpMetrics,
             headerConflicts,
+            dataLayer,
             semanticRelations = new { opportunities, clusters },
         };
     }

@@ -181,7 +181,7 @@ public sealed class McpSqliteStackFixture : IAsyncLifetime
         Audits, Findings, Urls, Metrics, Scores, Schedules, ScheduleRuns,
         WafDetections, ThrottleEvents, RedirectMappings, LogImports, LogAggregates,
         Opportunities, Clusters, AnalyticsDetections, ExtractedContent, GovernanceRows,
-        NgramFrequencies, Artifacts, ContentStore, Ngrams, Geo, LogCorrelation, Lifecycle);
+        NgramFrequencies, Artifacts, ContentStore, new SqlRepository<UrlElementDto>(Provider), Ngrams, Geo, LogCorrelation, Lifecycle);
 
     /// <summary>Creates the project → configuration → audit chain.</summary>
     /// <returns>Audit, project, and configuration identifiers.</returns>

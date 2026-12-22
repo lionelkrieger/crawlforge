@@ -1,5 +1,6 @@
 using System.Net;
 using CrawlForge.Api.Controllers;
+using CrawlForge.Contracts.Api;
 using CrawlForge.Contracts.Constants;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;

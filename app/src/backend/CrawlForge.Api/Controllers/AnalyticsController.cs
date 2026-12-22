@@ -1,11 +1,9 @@
-using System.Globalization;
-using System.Text.Json;
+using CrawlForge.Contracts.Api;
 using CrawlForge.Contracts.Common;
-using CrawlForge.Contracts.Constants;
-using CrawlForge.Contracts.Crawl;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Persistence;
+using CrawlForge.Intelligence.MarTech;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CrawlForge.Api.Controllers;
@@ -22,10 +20,7 @@ public sealed class AnalyticsController : ApiControllerBase
     private readonly IReadRepository<FindingDto> _findings;
     private readonly IReadRepository<UrlRecordDto> _urls;
     private readonly IReadRepository<AuditDto> _audits;
-    private readonly IReadRepository<UrlElementDto> _elements;
-    private readonly IReadRepository<ContentArtifactDto> _artifacts;
-    private readonly IContentStore _contentStore;
-    private static readonly JsonSerializerOptions InspectionJson = new(JsonSerializerDefaults.Web);
+    private readonly AnalyticsDataLayerReadModel _dataLayer;
 
     /// <summary>Creates the controller.</summary>
     /// <param name="detections">Analytics detection read repository.</param>
@@ -48,9 +43,7 @@ public sealed class AnalyticsController : ApiControllerBase
         _findings = findings;
         _urls = urls;
         _audits = audits;
-        _elements = elements;
-        _artifacts = artifacts;
-        _contentStore = contentStore;
+        _dataLayer = new AnalyticsDataLayerReadModel(elements, artifacts, contentStore);
     }
 
     /// <summary>Returns the tag inventory, consent rollup, and analytics findings.</summary>
@@ -87,7 +80,7 @@ public sealed class AnalyticsController : ApiControllerBase
                 return NotFoundError($"URL '{requestedUrlId}' was not found in audit '{id}'.");
             }
 
-            dataLayer = await ReadDataLayerAsync(url, cancellationToken);
+            dataLayer = await _dataLayer.ReadAsync(url, cancellationToken);
         }
 
         var detections = await _detections.ListAsync(new ListQuery(0, 10_000, new Dictionary<string, string> { ["auditId"] = id.ToString() }), cancellationToken);
@@ -116,79 +109,6 @@ public sealed class AnalyticsController : ApiControllerBase
 
         return OkEnvelope(new AnalyticsResponseWire(tags, consent, findings) { DataLayer = dataLayer });
     }
-
-    private async Task<AnalyticsDataLayerWire?> ReadDataLayerAsync(UrlRecordDto url, CancellationToken cancellationToken)
-    {
-        var urlId = url.Id.ToString(CultureInfo.InvariantCulture);
-        var runtime = await ReadRuntimeDataLayerAsync(url, urlId, cancellationToken);
-        if (runtime is not null)
-        {
-            return runtime;
-        }
-
-        var rows = await _elements.ListAsync(new ListQuery(0, 1, new Dictionary<string, string>
-        {
-            ["urlId"] = urlId,
-            ["elementGroup"] = ElementGroups.DataLayerSnapshot,
-        }), cancellationToken);
-        var row = rows.Items.FirstOrDefault();
-        if (row is null)
-        {
-            return null;
-        }
-
-        try
-        {
-            using var payload = JsonDocument.Parse(row.PayloadJson);
-            if (payload.RootElement.ValueKind != JsonValueKind.Object
-                || !payload.RootElement.TryGetProperty("inspection", out var evidence))
-            {
-                return null;
-            }
-
-            var inspection = evidence.Deserialize<DataLayerInspectionWire>(InspectionJson);
-            return inspection is { Source: not null, Events: not null }
-                ? new AnalyticsDataLayerWire(urlId, url.CanonicalUrl, inspection.Source, inspection.Truncated, inspection.Events)
-                : null;
-        }
-        catch (JsonException)
-        {
-            // Older or unreadable local evidence is unavailable, never an invented empty snapshot.
-            return null;
-        }
-    }
-
-    private async Task<AnalyticsDataLayerWire?> ReadRuntimeDataLayerAsync(UrlRecordDto url, string urlId, CancellationToken cancellationToken)
-    {
-        var artifacts = await _artifacts.ListAsync(new ListQuery(0, 1, new Dictionary<string, string>
-        {
-            ["auditId"] = url.AuditId.ToString(CultureInfo.InvariantCulture),
-            ["urlId"] = urlId,
-            ["kind"] = ((int)ContentArtifactKind.RenderedDataLayer).ToString(CultureInfo.InvariantCulture),
-        }), cancellationToken);
-        if (artifacts.Items.FirstOrDefault(item => item.Kind == ContentArtifactKind.RenderedDataLayer)
-            is not { SizeBytes: > 0 and <= 128 * 1024 } artifact)
-        {
-            return null;
-        }
-
-        try
-        {
-            await using var stream = await _contentStore.OpenReadAsync(artifact.StorageKey, cancellationToken);
-            if (stream is null) return null;
-            var data = await JsonSerializer.DeserializeAsync<RenderedDataLayerSnapshot>(stream, InspectionJson, cancellationToken);
-            if (data?.Events is null) return null;
-            var events = data.Events.Where(item => item is { Sequence: >= 0 and < 100, Name.Length: > 0 and <= 128 })
-                .Take(100).Select(item => new AnalyticsDataLayerEventWire(item.Sequence, item.Name, string.Empty, true)).ToArray();
-            return new AnalyticsDataLayerWire(urlId, url.CanonicalUrl, "runtime", data.Truncated, events);
-        }
-        catch (Exception ex) when (ex is IOException or JsonException)
-        {
-            return null;
-        }
-    }
-
-    private sealed record DataLayerInspectionWire(string Source, bool Truncated, IReadOnlyList<AnalyticsDataLayerEventWire> Events);
 
     /// <summary>Returns per-container coverage across indexable pages.</summary>
     /// <param name="id">Audit identifier.</param>

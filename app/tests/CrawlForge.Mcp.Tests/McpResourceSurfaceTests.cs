@@ -120,6 +120,26 @@ public class McpResourceSurfaceTests : IClassFixture<McpSqliteStackFixture>
     }
 
     [Fact]
+    public async Task UrlDetailIncludesSharedRuntimeDataLayerEvidence()
+    {
+        var (auditId, urlId, _) = await SeedAsync();
+        using var content = new MemoryStream("""{"truncated":false,"events":[{"sequence":2,"name":"page_view"}]}"""u8.ToArray());
+        await _stack.ContentStore.PutAsync(auditId, urlId, ContentArtifactKind.RenderedDataLayer, content);
+
+        var payload = await ReadAsync($"crawlforge://audits/{auditId}/urls/{urlId}");
+        var evidence = payload.GetProperty("dataLayer");
+        Assert.Equal(urlId.ToString(), evidence.GetProperty("urlId").GetString());
+        Assert.Equal(payload.GetProperty("url").GetProperty("canonicalUrl").GetString(), evidence.GetProperty("url").GetString());
+        Assert.Equal("runtime", evidence.GetProperty("source").GetString());
+        Assert.False(evidence.GetProperty("truncated").GetBoolean());
+        var observed = Assert.Single(evidence.GetProperty("events").EnumerateArray());
+        Assert.Equal(2, observed.GetProperty("sequence").GetInt32());
+        Assert.Equal("page_view", observed.GetProperty("event").GetString());
+        Assert.Equal(string.Empty, observed.GetProperty("excerpt").GetString());
+        Assert.True(observed.GetProperty("wellFormed").GetBoolean());
+    }
+
+    [Fact]
     public async Task AuditListReturnsAudits()
     {
         var (auditId, _, _) = await SeedAsync();

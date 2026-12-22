@@ -70,6 +70,7 @@ public sealed class McpModule : IHostModule
             p.GetRequiredService<IReadRepository<NgramFrequencyDto>>(),
             p.GetRequiredService<IReadRepository<ContentArtifactDto>>(),
             p.GetRequiredService<IContentStore>(),
+            p.GetRequiredService<IReadRepository<UrlElementDto>>(),
             p.GetRequiredService<NGramReadModel>(),
             p.GetRequiredService<IGeoReadinessAnalyzer>(),
             p.GetRequiredService<ILogCorrelationEngine>(),

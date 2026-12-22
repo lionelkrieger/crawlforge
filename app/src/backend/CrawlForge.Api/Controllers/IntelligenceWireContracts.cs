@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CrawlForge.Contracts.Api;
 
 namespace CrawlForge.Api.Controllers;
 
@@ -165,12 +166,6 @@ public sealed record AnalyticsResponseWire(IReadOnlyList<AnalyticsTagWire> Tags,
     /// <summary>Stored dataLayer observations for the requested audit URL, if available.</summary>
     public AnalyticsDataLayerWire? DataLayer { get; init; }
 }
-
-/// <summary>Bounded dataLayer evidence attributed to a single audited URL.</summary>
-public sealed record AnalyticsDataLayerWire(string UrlId, string Url, string Source, bool Truncated, IReadOnlyList<AnalyticsDataLayerEventWire> Events);
-
-/// <summary>One observed dataLayer push, with a bounded payload excerpt.</summary>
-public sealed record AnalyticsDataLayerEventWire(int Sequence, string? Event, string Excerpt, bool WellFormed);
 
 /// <summary>Per-container coverage across indexable pages.</summary>
 /// <param name="ContainerId">Container identifier.</param>
