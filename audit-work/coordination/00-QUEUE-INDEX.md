@@ -32,9 +32,23 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [33](prompt-33-consent-source.md) **returned** | flash-consent-source / read only | Timing sources disagree; see below. Not sufficient to invoke comparator. |
 | [34](prompt-34-recovery-types.md) **returned** | flash-recovery-types / read only | DiagnosticArtifact has fileName, id and minidump, not local path or crash-dump. Preserve IPC handling; never fabricate paths. |
 | [35](prompt-35-preview-isolation.md) **returned** | flash-preview-isolation / read only | Scout reports editorPanels:1000–1007 missing callback; ExtractionConfigPanel:460–540 needs stale-result and validity guards. Verify both hosts and scoped credentials before grants. |
-| [36](prompt-36-clients.md) | Flash / read only | Identify client selection and persistence gaps |
-| [37](prompt-37-recovery-artifacts.md) | 2.5 cf-recovery-artifacts / frontend | Typed REST fallback without fabricated paths |
+| [36](prompt-36-clients.md) **transport failure** | flash-client-links / read only | No result; replace with independent review of client flow |
+| [37](prompt-37-recovery-artifacts.md) **assigned** | 2.5 cf-recovery-artifacts / frontend | Typed REST fallback without fabricated paths |
 | [38](prompt-38-retention-regression.md) | 2.5 cf-retention-proof / backend after archive fixture checkpoint | Reproduce suppression FK on temporary data only |
+| [39](prompt-39-scheduler-default.md) | 2.5 cf-scheduler-default / backend before 38 | Check survival of manual audits without schedules |
+| [40](prompt-40-sweep-isolation.md) | 2.5 cf-sweep-isolation / backend | Interleave a committed write with the orphan sweep; prove file and index survive together |
+
+### Dispatch check — 37 and independent reviews
+
+- Roster, phase WP-12-14, 4a7be95 test grants validated, RecoveryView clean since 8987f04. DiagnosticsController:46–54 vs RecoveryView:93,227–243. Check IPC precedence, pathless REST display; stop at wire change or shared cause. No plugin changes.
+- Supersedes line 8: 72a3f04 verified SDK 10.0.404 cf-astra-archive-link 149 passed, 1 MySQL skipped. Clients timed out, recovered e66d671 coordinator 25/25 settings + Vite pass. Independent WP-12-10 review holds repository slot, settings tests only. 5dbd780 builder reports 109 MarTech passed, 5 focused; separate review pending.
+- **Data-loss risk; no live scheduler:** EngineServicesModule:655–682 → SchedulingOptions:27 → ScheduledAuditService:506 applies global 90-day OlderThan → RetentionPruner:147–198 selects whole audits without last-ten protection (02/03:20–21). Reproduce separately on disposable data; do not simply unblock FK deletes. No project-data changes.
+
+### Dispatch check — 36
+
+- Roster and WP-12-10 at 4a7be95. Read production only; concurrent client test changes are not proof. No builds or edits.
+- ClientsSurface:145–247 component boundary vs project-level persistence: verify transitions, reload, isolation and actual UI-08 reachability. Stop on missing authority.
+- Prior scout returned static evidence: SuppressionsController:61 passes URL pattern into FindingScope, SuppressionMatcher:44–46 compares URL IDs and compares scope to rule key. Test two audits with distinct IDs, active and reversed, plus separate pattern case before any fix. Prune risk only when an affected URL is selected, not necessarily every prune. No production grant.
 
 ### Dispatch check — first-hit tests and suppression trace
 
