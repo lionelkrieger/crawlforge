@@ -89,6 +89,16 @@
 | Generate sitemap | POST /api/tools/sitemap-generate | Audit reference; filters; change-frequency/priority options | Sitemap file (or index) (section 8.7) |
 | Saved queries | GET, POST, PUT, DELETE /api/queries | Query rule tree; name | Saved query-builder definitions (section 8.7) |
 
+#### Live rule preview and score recomputation [Added by CR-036, D-074]
+
+Both POSTs use the authenticated loopback API, standard envelope, field validation and error conventions. [CR-036 A and B](../changes/CR-036.md) define the mirrored client and server contracts. Existing GET, re-audit and single-page analysis operations are unchanged.
+
+**POST `/api/tools/custom-rule-preview`** (§§7.9, 7.16–17). Require `kind` (`rule`, `search`, `snippet`), `url` (absolute HTTP(S), no embedded credentials), `definition` (existing codec string, exactly one matching item), `render` (boolean) and `settings` (draft overrides). Optional `configurationId` resolves an authorized local base; otherwise use new defaults, never the last active project. Allow only configuration-update types for `limits`, `rendering`, `respectRobotsTxt`, `robotsPolicy`, `virtualRobotsTxt`, `scopeRules`, `rewrite`, `contentScope`, `consent` and `hashRouteMode`. Omission inherits; explicit clears follow save semantics. Reject malformed/mixed definitions, raw credentials, executable extras, unsafe or unsupported contexts before network access.
+
+Return `{mode:'raw'|'rendered', values:string[], diagnostics:{itemKey:string,kind:string,message:string,count:integer}[], truncated:boolean}`. Keep producer order, whole entries, item limits and at most 64 KiB combined encoded result; mark omissions. Rule errors, unavailable source and evaluation timeout are diagnostics. Transport, validation, blocked destination, failed fetch/status, rendering failure and overall deadline use distinct safe errors, never response bodies, secrets or empty success.
+
+**POST `/api/audits/{id}/scores/recompute`** (§8.1), no body. Unknown audit → 404; running, incomplete, unusable inputs, deletion in progress or competing recompute → 409 with reason. Zero findings alone do not invalidate a complete audit. Return committed `AuditScoresWire` as for GET. UI-16 explains in-place replacement using current suppressions before execution, disables duplicate submissions, displays pending state, renders the POST result and invalidates findings/summary views. Ignore stale responses for other audits. Keep prior scores and offer retry on confirmed failure. Use GET for initial load and to reconcile uncertain outcomes after lost responses before retrying, not to execute recomputation.
+
 #### Analytics and consent [Added by CR-035, D-073]
 
 The [CR-035 §§1–3 wire definitions, limits and validation](../changes/CR-035.md) are normative for both C# and TypeScript. On GET `/api/audits/{id}/analytics` add nullable `placement` to each tag from its stored detection. Only for `urlId` add `consentTimeline` (absent/null if unavailable). Accept older responses. Version 1 carries `visits`, at most one per `none`, `accepted`, `rejected`, with independent interaction outcome, capture status, truncation, commands, hits, first times, platform hints and verdict. Use UTC RFC 3339 or null; missing, tied, incomparable or incomplete timing means `insufficient-capture`. Per visit cap commands at 100 per source, hits at 100 and known platforms at 16, subject to tighter limits. Keep the first hit and subsequent gcs or gcd markers; invalid or over-128-character ASCII tokens become null. No raw addresses, paths, queries, identities, cookies, headers, scripts or free-form arguments in this new payload. Do not rewrite legacy evidence.
@@ -156,6 +166,8 @@ All routes follow §10.1 conventions (JSON envelope, offset/limit pagination, fi
 | GET `/api/audits/{id}/analytics` | §14.5 | Tag inventory / consent / findings views |
 | GET `/api/audits/{id}/analytics/coverage` | §14.5 | Per-container coverage across indexable pages |
 | GET `/api/audits/{id}/analytics/coverage/directories` | §§10.2, 14.5 (CR-035) | Paged per-origin and directory coverage |
+| POST `/api/tools/custom-rule-preview` | §§10.2, 7.9, 7.16–17 (CR-036) | Live preview of one draft definition; values and diagnostics |
+| POST `/api/audits/{id}/scores/recompute` | §§10.2, 8.1 (CR-036) | Atomic recomputation; committed scores |
 
 **[Added by CR-035, D-073]** Existing analytics and project/configuration routes gain the §10.2 visit, placement and consent settings fields.
 

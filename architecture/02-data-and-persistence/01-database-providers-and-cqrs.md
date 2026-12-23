@@ -43,6 +43,10 @@
   - **Audit scoring:** a per-category score and an overall score derived from finding counts and severities weighted by indexable-URL coverage; a disabled category contributes no score; suppressed findings are excluded (section 7.5). Scores are stored per audit so they are comparable across audits and drive a score-trend surface.
 - Aggregates are keyed by audit and metric with a dimension payload, so dashboard reads are constant-cost lookups rather than full scans.
 
+**[Added by CR-036, D-074] Atomic score recomputation (CAP-I-X02).** For one completed audit use a consistent snapshot of stored findings, URLs and current owning-project suppression rules. Serialize same-audit writers; detect conflicting input changes before commit or serialize them after it. In one provider transaction or equivalent atomic publication, apply suppression and unsuppression, score using those proposed flags and the existing formula, replace this audit’s `audit_scores` and update only scoring-owned `metric_summaries`. Preserve all other metrics, evidence and audits. No crawl, network, new artifacts or second score version.
+
+Readers see the old or new consistent state. Conflict, failure or cancellation before commit leaves all three stores unchanged. Identical inputs are idempotent. Apply [CR-036 B and its verification cases](../changes/CR-036.md): test real provider rollback at each write stage, concurrent readers and writers, zero findings, and lost response after commit. A recorder-only test is insufficient.
+
 ---
 
 > **Verbatim source — FS-CRAWL-002 v1.1: §1.4 rule 6 — verbatim excerpt (the complete §1.4 invariant set lives in 01-foundation-and-governance/01-clean-room-and-exclusions.md)**

@@ -115,6 +115,8 @@ Product decisions made by the owner (Lionel) during the post-build audit. These 
 
 | D-073 | 2026-12-23 | **Lionel approved CR-035 at `47db34a` for implementation.** Supersedes D-071’s drafting-only limit. | Label and isolate consent visits; restrict timeline fields without hiding original request evidence. Apply directory coverage, placement and settings; retain D-072 counting and review gates. |
 
+| D-074 | 2026-12-23 | **Lionel approved CR-036 for implementation** (text from `4743264`). | Live unsaved single-rule preview and atomic completed-audit score recomputation stay together under D-070. Independent review, conformance and fixture proof remain mandatory. |
+
 ## Open decisions
 
 | ID | Question | Notes |
