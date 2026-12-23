@@ -25,11 +25,17 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [26](prompt-26-visit-labels.md) | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
 | [27](prompt-27-directory-keys.md) **assigned** | 2.5 cf-wp-12-12-keys / backend | Normalized audited URL → origin and direct directory |
 | [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; builder MarTech 57 → 72 pass, 15 focused. Independent Astra approved pure comparison only. Pin ordered literal tokens and rerun after backend release. No first-hit selection proof. |
-| [29](prompt-29-recompute-scout.md) **reassigned** | flash-recompute-map / read only | First attempt transport failure; fresh scout at 8d2bb9e |
+| [29](prompt-29-recompute-scout.md) **returned** | flash-recompute-map / read only | [Atomicity checks](cr036-recompute-checks.md); no build grant |
 | [30](prompt-30-coverage-cell.md) | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
 | [31](prompt-31-schedule-scout.md) **returned** | flash-schedules / read only | [Schedule findings and gates](wp12-10-schedule-checks.md) |
-| [32](prompt-32-retention-scout.md) | Flash / read only | Check project storage and retention evidence |
+| [32](prompt-32-retention-scout.md) **assigned** | flash-retention-map / read only | Check project storage and retention evidence |
 | [33](prompt-33-consent-source.md) | Flash / read only | Map the evidence needed before invoking the sequencing comparator |
+
+### Dispatch check — 32
+
+- Roster, queue and phase:1345 at 4d4bf08: 29 returned, WP-12-10 writer restricted to dictionary tests, WP-12-16 mounting held.
+- Trace UI-07 per-project totals; 29 also questioned URL-scoped suppression references during RetentionPruner deletes. Hypothesis only.
+- Verify actual FK migrations and isolation boundaries statically. Stop before execution or edits; report missing contracts rather than designing a cleanup policy.
 
 ### Dispatch check — 27 and independent review of 28
 
