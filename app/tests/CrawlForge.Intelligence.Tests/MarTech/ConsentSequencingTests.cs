@@ -136,14 +136,11 @@ public sealed class ConsentSequencingTests
     // ── Scope limits ──────────────────────────────────────────────────────
 
     [Fact]
-    public void FirstHitWithoutGcsOrGcd_StillSequences()
+    public void PlatformLoadWithMissingTimingSentinel_IsNotAnObservation()
     {
-        // CR-035 §1: take the first analytics request over all recognized
-        // requests BEFORE filtering for gcs/gcd. The evidence carries only the
-        // observed instant, so an unparameterized first hit still sequences.
-        var verdict = ConsentSequencing.Compare(Evidence(HitAt, PlatformAt));
+        var verdict = ConsentSequencing.Compare(Evidence(HitAt, DateTimeOffset.MinValue));
 
-        Assert.Equal(ConsentSequencing.HitBeforePlatform, verdict);
+        Assert.Equal("insufficient-capture", verdict);
     }
 
     [Fact]
@@ -179,11 +176,11 @@ public sealed class ConsentSequencingTests
             ConsentSequencing.Compare(Evidence(null, null)),
         };
 
-        Assert.All(verdicts, verdict => Assert.Contains(verdict, new[]
+        Assert.Equal(new[]
         {
-            ConsentSequencing.HitBeforePlatform,
-            ConsentSequencing.PlatformBeforeHit,
-            ConsentSequencing.InsufficientCapture,
-        }));
+            "hit-before-platform",
+            "platform-before-hit",
+            "insufficient-capture",
+        }, verdicts);
     }
 }
