@@ -1289,11 +1289,11 @@ workpieces:
   - workpiece_id: "WP-12-10"
     title: "Schedules, Clients, Retention, Archive & Settings Surfaces"
     phase_id: "phase-12"
-    status: "in_progress"   # 2026-12-23 state check: dictionary DELETE + archive API on disk (uncommitted); schedule wire not started; nothing closed
-    assigned_agent: "unknown"   # builder not recorded; roster assigns fresh Savant (available 2026-12-24)
+    status: "in_progress"   # 2026-12-23 state check: dictionary DELETE + archive API on disk (checkpoint cae3039); schedule wire not started; nothing closed
+    assigned_agent: "unknown"   # builder not recorded; routing per buildplan/ROSTER.md
     parallel_group: "wave-12-V3"
-    # D-067: fresh Savant builder (subq / subq-savant-1.4); dispatch first (with WP-12-12).
-    # Brief prepared read-only by a separate Savant subagent (the preparer never builds).
+    # Builder routing: see buildplan/ROSTER.md (temporary line-up 2026-12-23, review 2026-12-28; supersedes the D-067 Savant note).
+    # Brief prepared read-only by a separate scout subagent (the preparer never builds).
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke; WP-12-10 stays in V3 (owner ruling D-040)
     depends_on_workpieces_cross_phase: ["WP-09-11"]
     context_files:
@@ -1442,7 +1442,8 @@ workpieces:
     title: "MarTech & Analytics Explorer — Tag Inventory, dataLayer, Consent Mode v2"
     phase_id: "phase-12"
     status: "in_progress"   # 2026-12-23 state check: four-view MarTech surface on disk; required 14.6 visuals not started
-    assigned_agent: "unknown"   # builder not recorded; roster assigns tencent / minimax-m4
+    assigned_agent: "tencent / minimax-m4"   # dispatched 2026-12-23 per coordination/prompt-12-minimax-wp-12-12.md
+    started_at: "2026-12-23"
     parallel_group: "wave-12-V3"
     # ROSTER.md 2026-12-23: tencent / minimax-m4 builder (was LongCat, D-067).
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke
@@ -1482,11 +1483,11 @@ workpieces:
   - workpiece_id: "WP-12-13"
     title: "Plugin System Activation — Scanner, Manifest Validation, Sandboxed Bridge, Lifecycle Hooks"
     phase_id: "phase-12"
-    status: "blocked"   # 2026-12-23 state check: main.ts null delegate outside V3 owned_paths; UI/lifecycle proof unfinished; awaits Savant (2026-12-24) + WP-12-16 amendment
-    assigned_agent: "unknown"   # builder not recorded; roster assigns fresh Savant (available 2026-12-24)
+    status: "in_progress"   # owner 2026-12-23: NOT blocked — main.ts connection stays with WP-12-16; build within own owned_paths; not closed until that wiring is proven
+    assigned_agent: "unknown"   # builder not recorded; routing per buildplan/ROSTER.md
     parallel_group: "wave-12-V3"
-    # D-067: fresh Savant builder (subq / subq-savant-1.4); security-sensitive (plugin
-    # sandbox) -> review per ROSTER.md (2026-12-23: chatgpt / gpt-6.3-astra).
+    # Builder routing: see buildplan/ROSTER.md (temporary line-up 2026-12-23, review 2026-12-28; supersedes the D-067 Savant note).
+    # Security-sensitive (plugin sandbox) -> review per ROSTER.md (chatgpt / gpt-6.3-astra).
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-09-11"]
     context_files:
@@ -1522,7 +1523,8 @@ workpieces:
     title: "Hub Events, Metrics Families, Shell Windows, Recovery Screen & Diagnostics Completion"
     phase_id: "phase-12"
     status: "in_progress"   # 2026-12-23 state check: hub-event/metrics/renderer-security work landing uncommitted; completion proof not recorded
-    assigned_agent: "unknown"   # builder not recorded; roster assigns longcat / LongCat-2.5-Preview
+    assigned_agent: "longcat / LongCat-2.5-Preview"   # dispatched 2026-12-23 per coordination/prompt-13-longcat-wp-12-14.md (narrow grants G1-G6)
+    started_at: "2026-12-23"
     parallel_group: "wave-12-V3"
     # D-067: longcat / LongCat-2.5-Preview builder.
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke
@@ -1667,8 +1669,8 @@ workpieces:
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V3W"
-    # D-067: fresh Savant builder (wiring); review per
-    # ROSTER.md (2026-12-23: chatgpt / gpt-6.3-astra) (amends the orchestrator-tier wiring rule for this workpiece).
+    # Builder routing: see buildplan/ROSTER.md (temporary line-up 2026-12-23, review 2026-12-28; supersedes the D-067 Savant wiring note).
+    # Review per ROSTER.md (chatgpt / gpt-6.3-astra). Build only after WP-12-10/12/13/14 are done AND CR-034 is owner-approved.
     # D-025(b)/D-040: narrowed to slice V3 build workpieces; V1/V2 wiring already landed
     # in WP-12-17/WP-12-18. The full-surface fixture run below is retained as the flow-4 phase gate.
     depends_on_workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14"]

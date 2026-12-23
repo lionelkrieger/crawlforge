@@ -1,63 +1,69 @@
-# Orchestrator hand-over: 2026-12-23 (wave-12-V3 in progress)
+# Orchestrator hand-over: 2026-12-23 (wave-12-V3) — updated ~11:55 local, owner rulings D-070/D-071 + interruption recovery
 
-Start here, with no chat history. Orchestrator: `alibaba / qwen4-max`. Routing: `buildplan/ROSTER.md` (changed today). This file replaces `2026-12-14-orchestrator-handover.md` for current state; that file's "Known traps" section still applies.
+Start here, no chat history. Orchestrator `alibaba / qwen4-max`; when credits run out `tencent / kimi-k3.1-pro` takes over (change harness default model; scout fallback then `tencent / glm-5.4`). **`buildplan/ROSTER.md` wins over this file.** Replaces `2026-12-14-orchestrator-handover.md` for state; its "Known traps" still apply.
 
-**Budget: about 3,440 Alibaba credits are left and the plan ends on 2026-12-28. When they run out, `tencent / kimi-k3.1-pro` takes over from this file.** Work from this page and subagent summaries. Do not read long files, build, test, review diffs or run gates in this session.
+**Budget: Alibaba credits nearly finished; plan ends 2026-12-28.** Work from this page + subagent summaries. No building/testing/gates/diff-review/long reads in the lead session. Every dispatch passes explicit provider/model. **SubQ/Savant NOT used.** Cap **3** builders; run together only when files don't overlap; contract changes serialized. Temporary line-up to use expiring plans; **review 2026-12-28** (ask owner for next line-up before any new workpiece on/after that date; until answered only continue open jobs on active plans). LongCat+Alibaba end 2026-12-28; Tencent 2027-01-01. Don't rush/close early.
 
-**How every task runs:** dispatch a scout to get the lay of the land, analyse its report, write the brief, assign the builder, send the finished work to the reviewer (`chatgpt / gpt-6.3-astra`), record the result. Details are in `ROSTER.md`.
+## OWNER RULINGS — recorded as D-070 + D-071 (decisions-log.md)
 
-## Where we are
+- **CR-034 APPROVED** with mods: (a) Search performance is **phase-14** (CAP-H-181/182, CAP-C-081): walker opens/proves the other **18** UI-16 surfaces, reports Search performance "not yet delivered, phase 14", NEVER a pass; phase 14 adds it. (b) **Templates = new build, AFTER the corrective workpiece's template fix.** (c) §8.1 rule-test Run button **moved to the corrective workpiece**. CR-034.md updated to approved (uncommitted).
+- **Annex:** INCLUDE NgramTopicalPanel + AnalyticsCoveragePanel; EXCLUDE ExplorerHost + QueryBuilderPanel from 16 (corrective WP may use QueryBuilderPanel for the Issues filter).
+- **Corrective workpiece (D-070):** the 6 product defects + moved rule-test Run button → ONE workpiece, completed **before** WP-12-16; **16 now depends on it**. Split into small builder sessions, NO overlapping files: LongCat single-layer, minimax-m4 cross backend/API/UI. Saved segments: corrective makes each report surface ACCEPT the segment; 16 connects it in the shell. Preview route + real score recompute need new API contracts → **one CR (CR-036)**, owner approval before building.
+- **CR-035 authorized for drafting** (owner approval before building): consent timeline (persist ConsentStateJson + capture-time source; consentTimeline wire), directory-coverage aggregate route/member, tag placement on AnalyticsTagWire, **+ §14.6 settings**: custom beacon patterns form, primary container override, dataLayer JSON schema.
+- **CR-033 APPROVED** (CR-033.md updated; commit with the re-lock when green).
+- **Re-lock rule 6:** brief allowed one file; before committing the four-capture re-lock, LIST what changed in EACH file and WHY; commit ONLY if every difference is explained by approved work; else revert + report.
+- **WP-12-16** starts after WP-12-10/12/13/14 **and the corrective workpiece** are done; January completion fine. Builder minimax-m4 (fallback kimi).
 
-- HEAD `fa06a85`. WP-12-10, 12, 13 and 14 have substantial work on disk, but the ledger still shows all four, and WP-12-16, as `pending`.
-- About 30 modified files and a similar number of untracked paths are uncommitted. This includes `reports/pre-v3/gates-and-judges.md`, which D-068 required in git before V3.
-- Full state by item, with evidence: `reports/pre-v3/phase-12-state-check.md`. Read only the section you need.
-- The live REST sweep passed in regeneration mode (124 operations, 0 violations). A normal comparison still stops on a stale `captured/trap-noindex-url-detail.json` baseline.
-- None of the five new V3 surfaces are mounted. That is WP-12-16's job and is expected.
+## Done
 
-## New finding: completed V2 work that users cannot reach
+- Ledger: WP-12-10/12/13/14 `in_progress` (13 un-blocked; main.ts wiring stays with 16, close only when proven). index counts 14/4/0/52/0. Nothing closed. Claims: 12-12 minimax, 12-14 LongCat (started 2026-12-23).
+- D-069 (V2 mounts→16), D-070, D-071 recorded.
+- Checkpoints: `f08d5f3` pre-V3/coordination/ledger; `cae3039` WP-12-10; `296a8b5` WP-12-12; `8d16797` WP-12-13; `6496dbb` WP-12-14; `711ee15` WP-12-12 container inventory. HEAD `711ee15`. Fixture `results/` (11 folders) left untracked.
+- V2 wiring review (Astra) CHANGES-REQUESTED; **key SOUND**; extras all 10 scout-confirmed (`coordination/2026-12-23-astra-extras-confirmed.md`); folded into CR-034 §8 / corrective WP.
 
-Found on 2026-12-23 by reading the source. The app was not run. WP-12-18 is closed, but nothing mounts these:
+## Interruption recovery (~11:4x session dropped; verify disk before repeating)
 
-| Surface | Evidence |
-|---|---|
-| UI-16 AI search readiness | `surfaces/geo/GeoReadinessSurface.tsx` is imported only by its own barrel |
-| UI-16 Custom extraction, Custom search, Snippet results | `surfaces/specialist/extraction/*` result screens are only re-exported; the WP-12-18 deliverable says to mount them |
-| UI-16 Templates | No screen or navigation entry found |
-| UI-14 relationship graph, URL taxonomy, content sections, health trend | `graphs/VisualizationWorkbench.tsx` is imported by nothing; the mounted `VisualizationSurface` has the link and semantic graphs only |
+- **build-wp12-14 (LongCat)** — work LANDED on disk, comprehensive (HubEventMetricRecorder.cs, SemanticJobProgressRelay fix + SemanticJobProgressRelayTests, MinidumpCrashHandler/NativeMethods + NativeFaultHandlerTests, recursive recovery-service, RecoveryView.tsx UI-24, CommandPalette/CompactAction, windowedCache≤20, main.ts CSP, bridge IPC, App.tsx recovery route; grants G1–G6 used). **Report LOST, uncommitted.** Agent inactive → WAKE to re-send report + confirm completion (no new backend edits unless a priority item is genuinely unfinished). Then checkpoint commit (exclude stray `app/tests/CrawlForge.Host.Tests/.HubEventMetricConformanceTests.cs.*.tmpdir/`), Astra review, then LongCat → frontend-failures.
+- **build-wp12-12 fix** — Astra CHANGES-REQUESTED (3 UI findings below); fix message lost (martech files clean). Agent inactive → WAKE with fix instructions.
+- **scout-wp13 (kimi)** — report LOST. Inactive → WAKE to re-send one-page report. Then brief → build-wp13 on kimi NEW session.
+- **contract-relock (minimax)** — reverted clean; CR-033 approved+uncommitted. Backend sources now stable (12-14 done editing) → quiet window available. Inactive → WAKE to re-run with rule 6 + retry-on-truncation.
+- **draft-contract-crs + scout-corrective** — DIED (unavailable). RE-DISPATCHED fresh (minimax CRs; kimi corrective scout). CR-035.md/CR-036.md do NOT exist yet.
 
-Why the gate passed:
+## WP-12-12 — Astra CHANGES-REQUESTED (review: reviews/2026-12-23-wp-12-12-review.md)
 
-- `harness/ui_walker.py` `ui_16` passes when any one of 19 entries is found (the closing run found 4). `ui_14` and `ui_15` pass when a navigation label exists, without opening the surface.
-- `wiring-baseline.json` accepts the GEO surface as phase-14 work and the graph surfaces as absent from the surface map. `04-ui-surface-map.md` binds them to UI-16 and UI-14 (CAP-J-X01, CAP-J-X02, CAP-E-130, CAP-E-137, CAP-E-138). Under D-066(b) this deferral needs an owner ruling.
-- WIRE-05 works per file, so a reachable barrel hides unmounted components.
+Built scope = container inventory (711ee15). 3 UI/test fixes within martech owned_paths: (1 HIGH) coverage cell ContainerInventory.tsx:193-203 claims "X of Y indexable pages" but AnalyticsController.cs:133-155 counts detected vs indexable over separate capped inputs (false 100%/"2 of 1") — qualify, separate counts, disclose, flag contradictions; (2 MED) vendor join :114-125 drops all but alphabetically-first vendor — keep all; (3 MED) filter miss :284-286 claims whole audit empty — distinguish no-match vs empty. Blocked views (timeline/directory) stay omitted pending **CR-035**. Omission justified. Fix → Astra checks fix only.
 
-## Do these, in order
+## Next, in order
 
-1. **Ledger.** Set the true status of WP-12-10, 12, 13 and 14 from the state check. Record the builder as unknown where it is not recorded. Close nothing.
-2. **Commits.** Have a subagent list the uncommitted files by workpiece, then make one checkpoint commit per workpiece. A checkpoint is not a review; Astra reviews each workpiece when it is finished. Leave the fixture `results/` folders out.
-3. **Contract re-lock.** A subagent reviews the stale capture and runs a normal conformance comparison (no `CF_UPDATE_SNAPSHOTS`). Re-lock only if it passes. Record a change record for the dictionary query and archive routes; none exists.
-4. **V2 wiring review.** Dispatch `coordination/prompt-11-wp-12-18-review.md` to `chatgpt / gpt-6.3-astra`, then compare its report with the key below.
-5. **WP-12-12.** Already scouted. Dispatch `coordination/prompt-12-minimax-wp-12-12.md` to `tencent / minimax-m4`.
-6. **WP-12-14.** Scout it, then brief and dispatch the remainder to LongCat. Its token pack expires on 2026-12-28.
-7. **WP-12-16.** Scout it early, because its brief needs the most analysis. Draft the amendment for the owner: add the missed V2 mounts, using the table above plus anything confirmed in the review from step 4; add `app/src/electron/src/main.ts` and `app/src/frontend/src/shell/` to `owned_paths` (it has to edit both and lists neither); require the walker to open every surface and see its own data. Do not dispatch the build until WP-12-10, 12, 13 and 14 are done.
-8. **Hand-over.** Update this file before the credits run out, even if something above is unfinished.
+1. Recover agents (above). Confirm 12-14 complete → checkpoint commit → Astra.
+2. contract-relock quiet-window re-run: re-apply 4 candidates from `%TEMP%\cf-relock-candidate-20261223-112510`; **rule 6 per-file diff justification**; final normal pass green (exit 0, 20/20, 124/96/0); retry ≤5× on contention-truncated crawl (main-audit-urls.json row count < baseline = D-065 flake, NEVER relax); genuine delta → revert. Commit 4 captures + CR-033 + INDEX only when green.
+3. After re-lock committed: scout WP-12-10 (kimi) → build minimax NEW session today; its contract changes AFTER re-lock.
+4. WP-12-13: scout report → brief → kimi builder, own owned_paths only; main.ts stays with 16; not closed until 16 proves wiring.
+5. Corrective WP: scout plan (ID/scope/sessions/grants) → owner confirms ID/scope; CR-036 (preview+recompute) → owner approval; items not needing CR-036 start when slots free (cap 3). Template fix (item 5) gates Templates.
+6. CR-035 → owner approval → then build 12-12's blocked views (minimax) → Astra.
+7. frontend-failures (D-067(j)): LongCat after 12-14 done; assign ID/scope at dispatch (scout first; likely D-065 Tier-2 frontend full-suite failures).
+8. WP-12-16: apply CR-034 §7 plan edits (owned_paths additions, dependency on corrective WP, walker 18+phase-14 note) once corrective ID assigned; add CR-034 INDEX row AFTER CR-033 commit; build minimax only after 10/12/13/14+corrective done. January OK.
+9. Every NEW builder: progress note each working step (`audit-work/progress/<WP>-progress.md`) + checkpoint commit per workpiece (own work, WP ID first, Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>). In-flight builders told no commits → coordinator arranges checkpoints.
+10. Update this file before credits run out.
 
-Cap: three builders at a time. This line-up is temporary: on 2026-12-28 ask the owner for the next one before starting new work (`ROSTER.md`). Savant is not used.
+## Awaiting Astra review (add on builder return; remove ONLY on Astra approval)
 
-## Key for the V2 wiring review
-
-Do not show this key to the reviewer. The review is sound if it reports, with file evidence and without prompting:
-
-- the AI search readiness surface is not mounted;
-- the custom extraction, custom search and snippet result screens are not mounted;
-- the relationship graph, taxonomy and sections views are not mounted.
-
-If it misses any of the three, or states something false as confirmed, tell the owner before relying on Astra for WP-12-13 or WP-12-16. If it finds gaps this table does not have, have a scout confirm them and add them to the WP-12-16 amendment.
+| Workpiece | Checkpoint commit | Builder report | Astra review | Status |
+|---|---|---|---|---|
+| WP-12-12 (partial: container inventory; 2 views blocked on CR-035) | `711ee15` | `reports/phase-12/WP-12-12-REPORT.md` | `reviews/2026-12-23-wp-12-12-review.md` | CHANGES-REQUESTED — fix dispatched (minimax); entry stays |
+| WP-12-14 (work on disk, report lost) | pending | lost — recovering | pending | confirm completion → commit → Astra |
 
 ## Waiting for the owner
 
-- Do the missed V2 mounts go into WP-12-16 (recommended, same shell files) or into a corrective workpiece before it?
-- How far does the independent-review waiver in the pre-V3 reports reach? It is not in the decisions log. Until he rules, every workpiece still gets the independent review in `ROSTER.md`.
-- O-007: the retroactive review of the ui_04 walker change. It names hy4, which is no longer used.
-- The phase-13 early track (`22c114f`) is still not merged.
-- The MCP metrics defect in `reports/pre-v3/audit-metric-scope-and-pagination.md` is proposed for WP-13-02. Its report says the code was checked; nothing is fixed.
+- **CR-035 approval** (before building 12-12's blocked views + §14.6 settings).
+- **CR-036 approval** (preview route + real recompute; before corrective WP builds those items).
+- **Corrective workpiece ID/scope** confirmation (scout planning; D-070 rules recorded).
+- Independent-review waiver scope (not in decisions log; until ruled every workpiece gets Astra).
+- O-007 retroactive ui_04 walker review (names hy4, dropped).
+- Phase-13 early track (`22c114f`) unmerged; D-067(k) registration step open.
+- MCP metrics defect (`reports/pre-v3/audit-metric-scope-and-pagination.md`) proposed WP-13-02; nothing fixed.
+- **2026-12-28 line-up review.**
+
+## Ports/guards
+
+47311 fixture; **47312 conformance LiveBackendFixture — check before any conformance suite, never two at once**; 9222/9223 CDP; backend via loopback handshake. Unique CF_AGENT_ID; never CF_UPDATE_SNAPSHOTS except sanctioned reviewed re-lock. Stop stale processes first. .NET 10.0.x from `app` (never 11 preview). PowerShell not Git Bash. Reviewer Astra high; stand-in glm-5.4 only at Astra limit, never 12-13/12-16/harness/walker/verdict.

@@ -48,12 +48,12 @@ status_summary:
     blocked: 0
     unscheduled: 1
   workpieces:
-    # 2026-12-23: WP-12-10/12/14 in_progress, WP-12-13 blocked per reports/pre-v3/phase-12-state-check.md; builders unknown; nothing closed
+    # 2026-12-23: WP-12-10/12/13/14 in_progress per state check + owner ruling (12-13 not blocked; main.ts wiring stays with WP-12-16); nothing closed
     pending: 14   # D-065: WP-12-18 + WP-12-05 re-closed (completed) on the corrected smoke
-    in_progress: 3
+    in_progress: 4
     verifying: 0
     completed: 52
-    blocked: 1
+    blocked: 0
   acceptance_criteria:
     pending: 49
     completed: 8
