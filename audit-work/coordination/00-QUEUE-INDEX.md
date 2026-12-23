@@ -4,8 +4,11 @@ Use `buildplan/ROSTER.md` for roles and `AGENTS.md` for contributor credit. Numb
 
 ## Current assignments / returns
 
+**Startup risk:** [retention safety gate](wp12-10-retention-safety.md). No host launches with existing profiles. Default age sweep can target whole audits before any scheduled run; do not unblock by dropping preferences.
+
 - WP-12-14 G7/G8: recovered `2031e7c`, **changes requested**. Prompt 17 line 7 grants the paths, not a waiver. Do NOT follow line 13: duplicate managed hook and native first-chance capture. See `audit-work/reviews/2026-12-23-wp-12-14-recovery.md`. Compiler repair preserved in `e0af7f8` (builder isolated run: 3 pass, 1 invalid content FK seed). Quarantined in `5fac6ed`; verified zero committed app diff vs parent of recovery. Rebuild before any host run. Full gate outstanding.
-- WP-12-10 repository tests: cf-context-seed stopped by owner, do not restart. SDK 10.0.404 cf-astra-seed-check: interrupted shared seed created the link twice (2 UNIQUE failures). Removing only the link insert resolved both original FK/CRUD cases; 148 passed, 1 MySQL skipped, 1 failed (ProjectArchiveTests:67, 1 vs 0). ProjectArchiveService:334–335 exports only linked contexts. SeedRichProjectAsync:276–293 omits the link. Reconcile a test-only path extension before seeding the link there, not globally. Keep all assertions. No green checkpoint yet.
+- WP-12-10 repository tests: cf-context-seed stopped by owner, do not restart. 72a3f04 scopes project link to rich archive fixture. e66d671 covers stale client loads/saves. Coordinator and reviewer: repository 149 passed, 1 MySQL skipped; settings 25 passed. Reviewer reported no blocker before usage limit interrupted final sign-off. Slot released; finish review, no waiver.
+- WP-12-14 prompt 37 static Astra review: valid producer shapes match. Rework before checkpoint: HTTP success with invalid rows can show an empty list (RecoveryView:141–146). Test separately from genuine empty and offline. Rerun after 30. Separate leads, NOT grants: recovery-service:145–176 expects purged rather than DiagnosticsController:69–70 purgedCount; check unintended second purge on disposable storage only. Verify post-ready exits actually open recovery before claiming UI-24.
 - WP-12-10 O3: `261318a` → `f3109b9` unmounted archive component. Coordinator settings 18/18 + Vite build passed. Fresh Astra archive-recheck approved via message before usage-limit termination (14/14, stub transport, real client); all four earlier findings addressed. UI surface map:308 binds CAP-L-X02 to **UI-07**, not UI-21 regardless of source folder. WP-12-16: provide import even without an existing project, refresh shell projects/audits after commit even across navigation, offer to open returned ID. Require Electron UI-07 saved ZIP → import → distinct usable project, counts/content intact, original unchanged, cancel/failure + empty nonGet. Existing history walker is insufficient.
 - WP-12-12 D-072: `00be1ae` + `4c0e3bd` Astra **changes requested**. Counts correct on inspection; Vitest 14/14. AnalyticsController:147–225 loads all DTOs per window: indexed aggregate required. Tags:93–105 still cap detections before filter; test second vendor and late-only ID after 10k detections. ContainerInventory:199–207 full-width percentage risks clipping count/badge; verify geometry in browser, not just DOM text. Review fixes together. Mount → 16.
 - Flash historical test `7093edb`: found both population and cap defects; mistaken 3/3 example. Live scout correctly identified AuditViews:569 vs 585,671–681. Supervised flash-detection-test + Astra assertions: SDK 10.0.404 cf-astra-coverage AnalyticsGeoRouteTests 11 passed, 1 failed exactly at :199 (3 expected, 1 actual after 10,002 detections; both coverage ratios passed; downstream filters not reached). Keep red test with repair, credit both authors. Flash useful for supervised probes, not unsupervised production. Separate §14.5 drift (04/06:132–133): inventory vs tags; vendor filters and inventory pagination missing from AnalyticsController and typed query. Do not silently rename tags or expand D-072; reconcile separately.
@@ -23,25 +26,39 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | Ready | Session / slot | Independent result |
 |---|---|---|
 | [26](prompt-26-visit-labels.md) | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
-| [27](prompt-27-directory-keys.md) **returned** | 2.5 cf-wp-12-12-keys / backend | 469f79f; 32 focused directory-key cases. Independent review requested. Not connected to indexed projection. |
+| [27](prompt-27-directory-keys.md) **returned** | 2.5 cf-wp-12-12-keys / backend | 469f79f; 32 focused directory-key cases. Independent review approved helper only. Not connected to indexed projection. |
 | [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; independent Astra approved pure comparison only. 428b721 pins ordered literals and absent platform timing. Coordinator cf-astra-martech-pins 104/104 MarTech including 27. No first-hit selection proof. |
 | [29](prompt-29-recompute-scout.md) **returned** | flash-recompute-map / read only | [Atomicity checks](cr036-recompute-checks.md); no build grant |
-| [30](prompt-30-coverage-cell.md) | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
+| [30](prompt-30-coverage-cell.md) **assigned** | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
 | [31](prompt-31-schedule-scout.md) **returned** | flash-schedules / read only | [Schedule findings and gates](wp12-10-schedule-checks.md) |
 | [32](prompt-32-retention-scout.md) **returned** | flash-retention-map / read only | FK risk, not reproduced: SchemaCatalog.Baseline:347 vs RetentionPruner:106–108. Do not broaden URL suppressions by nulling IDs or delete them by guess. Per-project bytes not demonstrated. |
 | [33](prompt-33-consent-source.md) **returned** | flash-consent-source / read only | Timing sources disagree; see below. Not sufficient to invoke comparator. |
 | [34](prompt-34-recovery-types.md) **returned** | flash-recovery-types / read only | DiagnosticArtifact has fileName, id and minidump, not local path or crash-dump. Preserve IPC handling; never fabricate paths. |
 | [35](prompt-35-preview-isolation.md) **returned** | flash-preview-isolation / read only | Scout reports editorPanels:1000–1007 missing callback; ExtractionConfigPanel:460–540 needs stale-result and validity guards. Verify both hosts and scoped credentials before grants. |
 | [36](prompt-36-clients.md) **transport failure** | flash-client-links / read only | No result; replace with independent review of client flow |
-| [37](prompt-37-recovery-artifacts.md) **assigned** | 2.5 cf-recovery-artifacts / frontend | Typed REST fallback without fabricated paths |
+| [37](prompt-37-recovery-artifacts.md) **returned** | 2.5 cf-recovery-artifacts / frontend | Builder 9/9 focused, 121/121 shell, Vite passed; plugin type error remains. Frozen for independent review and rerun. |
 | [38](prompt-38-retention-regression.md) | 2.5 cf-retention-proof / backend after archive fixture checkpoint | Reproduce suppression FK on temporary data only |
-| [39](prompt-39-scheduler-default.md) | 2.5 cf-scheduler-default / backend before 38 | Check survival of manual audits without schedules |
-| [40](prompt-40-sweep-isolation.md) | 2.5 cf-sweep-isolation / backend | Interleave a committed write with the orphan sweep; prove file and index survive together |
+| [39](prompt-39-scheduler-default.md) **returned** | 2.5 cf-scheduler-default | 18 pass, both new tests red: old inside ten lost, eleventh recent retained. Keep uncommitted until repaired. |
+| [40](prompt-40-sweep-isolation.md) **assigned** | 2.5 cf-sweep-isolation / backend | Interleave a committed write with the orphan sweep; prove file and index survive together |
+| [41](prompt-41-indexed-coverage.md) | Flash flash-coverage-index / read only | Trace indexed query options, writer coverage and provider parity |
+| [42](prompt-42-dictionary-language.md) | Flash flash-dictionary-language / read only | Find where language identity is lost, including refresh and fallback |
+
+### Dispatch checks — 40 and 30
+
+- Index and phase WP-12-10/12 reread at 9f15662. 72a3f04 repository prerequisites clean; sweep test absent. 4c0e3bd, b1f76f6, 711ee15 cell paths clean. D-072/073, catalogue A-01/02/12, coverage review and retention gate apply. No live host.
+- 40: RetentionPruner:229–251 snapshots before enumeration; CompressedContentStore:49–65 publishes before indexing. 30: ContainerInventory:195–209 potential clipping per independent review, not measured. No API changes.
+- 40 prove surviving file readability under deterministic interleave; stop on reproduction. 30 verify geometry constraints first, test large counts; no visual acceptance from DOM. Stop outside scope. Recovery review static only while slots occupied.
+
+### Dispatch check — 39
+
+- WP-12-10 scheduling tests phase:1341, roster and 82cee52; clean scheduling paths since 100cc1d. Independent client review reruns repository only, no shared source. Hold backend execution until release.
+- Scout confirmed ScheduledAuditService:231,506 and RetentionPruner:197–198. 02/03 §9.5 requires last ten, not a minimum combined with age. Existing ScheduledAuditServiceTests:408–409 checks runs, not audits.
+- Temporary real service + SQLite: one old within ten must survive, eleventh recent outside ten must go. Stop after reproduction. No scheduler or policy changes. Independent first-hit review queued for backend slot.
 
 ### Dispatch check — 37 and independent reviews
 
 - Roster, phase WP-12-14, 4a7be95 test grants validated, RecoveryView clean since 8987f04. DiagnosticsController:46–54 vs RecoveryView:93,227–243. Check IPC precedence, pathless REST display; stop at wire change or shared cause. No plugin changes.
-- Supersedes line 8: 72a3f04 verified SDK 10.0.404 cf-astra-archive-link 149 passed, 1 MySQL skipped. Clients timed out, recovered e66d671 coordinator 25/25 settings + Vite pass. Independent WP-12-10 review holds repository slot, settings tests only. 5dbd780 builder reports 109 MarTech passed, 5 focused; separate review pending.
+- 72a3f04 verified SDK 10.0.404 cf-astra-archive-link; client results above. 5dbd780 builder reports 109 MarTech passed, 5 focused; separate review pending.
 - **Data-loss risk; no live scheduler:** EngineServicesModule:655–682 → SchedulingOptions:27 → ScheduledAuditService:506 applies global 90-day OlderThan → RetentionPruner:147–198 selects whole audits without last-ten protection (02/03:20–21). Reproduce separately on disposable data; do not simply unblock FK deletes. No project-data changes.
 
 ### Dispatch check — 36
