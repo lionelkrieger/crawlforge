@@ -51,6 +51,8 @@ export const API_ROUTES = {
   'projects.getClientContext': { method: 'GET', path: '/api/projects/{id}/client-context', group: 'client-context', additive: true, enveloped: true },
   'projects.setClientContext': { method: 'PUT', path: '/api/projects/{id}/client-context', group: 'client-context', additive: true, enveloped: true },
   'projects.list': { method: 'GET', path: '/api/projects', group: 'projects-list', additive: false, enveloped: true },
+  'projects.downloadArchive': { method: 'GET', path: '/api/projects/{id}/archive', group: 'project-archive-download', additive: true, enveloped: false },
+  'projects.importArchive': { method: 'POST', path: '/api/projects/archive/import', group: 'project-archive-import', additive: true, enveloped: true },
   'projects.create': { method: 'POST', path: '/api/projects', group: 'projects-create', additive: false, enveloped: true },
   'projects.get': { method: 'GET', path: '/api/projects/{id}', group: 'projects-item', additive: false, enveloped: true },
   'projects.update': { method: 'PUT', path: '/api/projects/{id}', group: 'projects-item', additive: false, enveloped: true },

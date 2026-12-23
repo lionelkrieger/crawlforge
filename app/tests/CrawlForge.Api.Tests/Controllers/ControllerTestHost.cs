@@ -13,6 +13,7 @@ using CrawlForge.Contracts.Security;
 using CrawlForge.Crawler.Canonicalization;
 using CrawlForge.Crawler.Politeness;
 using CrawlForge.Crawler.Waf;
+using CrawlForge.Data.ContentStore;
 using CrawlForge.Data.Migrations;
 using CrawlForge.Data.Repositories;
 using CrawlForge.Data.Sqlite;
@@ -79,6 +80,8 @@ internal sealed class ControllerTestHost : IAsyncDisposable
 
         var fakes = new FakeServices();
         ConfigureServices(builder.Services, provider, migrator, fakes, registerEnginePorts);
+        builder.Services.AddSingleton<IArtifactFileStore>(new CompressedContentStore(Path.Combine(rootDirectory, "archive-artifacts"), provider));
+        builder.Services.AddSingleton<IProjectArchiveService, ProjectArchiveService>();
 
         builder.Services
             .AddControllers()

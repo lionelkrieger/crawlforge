@@ -74,8 +74,7 @@ export type IsRouteInitRequired<K extends ApiRouteKey> = HasRouteParams<K> exten
 
 /**
  * Call result: the uniform JSON envelope for enveloped routes; the raw
- * payload (text for /metrics, Blob for the export file) for the two
- * non-enveloped routes.
+ * payload (text for /metrics, Blob for file downloads) for non-enveloped routes.
  */
 export type ApiCallResult<K extends ApiRouteKey> = K extends RawRouteKey
   ? ApiRouteResponse<K>

@@ -35,7 +35,7 @@ public static class Rest
     /// <param name="http">Session-authenticated client.</param>
     /// <param name="method">HTTP method.</param>
     /// <param name="path">Concrete path with optional query.</param>
-    /// <param name="body">Optional JSON request body.</param>
+    /// <param name="body">Optional JSON payload or explicit HTTP content.</param>
     /// <param name="cancellationToken">Request token.</param>
     /// <returns>The captured exchange.</returns>
     public static async Task<RestExchange> SendAsync(
@@ -44,7 +44,7 @@ public static class Rest
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
         if (body is not null)
         {
-            request.Content = JsonContent.Create(body);
+            request.Content = body as HttpContent ?? JsonContent.Create(body);
         }
 
         using var response = await http.SendAsync(request, cancellationToken);

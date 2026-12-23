@@ -127,13 +127,19 @@ export function createLoopbackApiClient(options: LoopbackApiClientOptions): Loop
 
     const requestInit: RequestInit = { method: definition.method, headers, signal: init.signal };
     if (!isQueryMethod && init.body !== undefined) {
-      headers['Content-Type'] = 'application/json';
-      requestInit.body = JSON.stringify(init.body);
+      if (route === 'projects.importArchive') {
+        if (!(init.body instanceof Blob)) throw new TypeError('Project archive import requires a ZIP Blob.');
+        headers['Content-Type'] = 'application/zip';
+        requestInit.body = init.body;
+      } else {
+        headers['Content-Type'] = 'application/json';
+        requestInit.body = JSON.stringify(init.body);
+      }
     }
 
     const response = await doFetch(url, requestInit);
 
-    // Non-enveloped routes: raw text (/metrics) or binary (export file).
+    // Non-enveloped routes: raw text (/metrics) or binary downloads.
     if (!definition.enveloped) {
       if (!response.ok) {
         throw new Error(`Request failed: ${definition.method} ${path} → HTTP ${response.status}`);

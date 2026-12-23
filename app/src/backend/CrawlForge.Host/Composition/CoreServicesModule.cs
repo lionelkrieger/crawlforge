@@ -85,6 +85,7 @@ public sealed class CoreServicesModule : IHostModule
         });
         services.AddSingleton<IContentStore>(provider => provider.GetRequiredService<CompressedContentStore>());
         services.AddSingleton<IArtifactFileStore>(provider => provider.GetRequiredService<CompressedContentStore>());
+        services.AddSingleton<IProjectArchiveService, ProjectArchiveService>();
     }
 
     private static void RegisterRepositories(IServiceCollection services)

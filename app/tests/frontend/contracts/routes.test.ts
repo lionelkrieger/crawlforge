@@ -155,13 +155,18 @@ const ADDITIVE_OPERATIONS: readonly string[] = [
   'GET /api/segments',
   'POST /api/segments',
   'PUT /api/segments',
-  'DELETE /api/segments'
+  'DELETE /api/segments',
+  // CR-012 client context and §2.4 portable archive operations.
+  'GET /api/clients', 'POST /api/clients',
+  'GET /api/clients/{id}', 'PUT /api/clients/{id}', 'DELETE /api/clients/{id}',
+  'GET /api/projects/{id}/client-context', 'PUT /api/projects/{id}/client-context',
+  'GET /api/projects/{id}/archive', 'POST /api/projects/archive/import'
 ];
 
 const routeKeys = Object.keys(API_ROUTES) as ApiRouteKey[];
 const operationOf = (key: ApiRouteKey): string => `${API_ROUTES[key].method} ${API_ROUTES[key].path}`;
 
-describe('route catalog coverage (92 routes: 51 baseline + 41 additive)', () => {
+describe('route catalog coverage', () => {
   it('expands to unique method+path operations covering both spec tables', () => {
     // AH-25: no hard-coded operation total. The two transcribed spec tables are the
     // requirement; the catalog must equal their union, with no duplicates.
@@ -180,10 +185,8 @@ describe('route catalog coverage (92 routes: 51 baseline + 41 additive)', () => 
     expect(new Set(additive)).toEqual(new Set(ADDITIVE_OPERATIONS));
   });
 
-  it('groups operations into the spec table rows (51 baseline + 41 additive)', () => {
-    // The row counts are the architecture table itself
-    // (architecture/05-api-hub-and-mcp/01-rest-api-contract.md: 92 rows = FS-CRAWL-001
-    // §10.2's 51 + FS-CRAWL-002 Appendix B's 41), so they are a stated requirement.
+  it('groups operations into the spec table rows and subsequent additive groups', () => {
+    // The frozen architecture rows plus the four V3 client/archive groups.
     const baselineGroups = new Set(
       routeKeys.filter((key) => !API_ROUTES[key].additive).map((key) => API_ROUTES[key].group)
     );
@@ -191,16 +194,16 @@ describe('route catalog coverage (92 routes: 51 baseline + 41 additive)', () => 
       routeKeys.filter((key) => API_ROUTES[key].additive).map((key) => API_ROUTES[key].group)
     );
     expect(baselineGroups.size).toBe(51);
-    expect(additiveGroups.size).toBe(41);
+    expect(additiveGroups.size).toBe(45);
     // No group mixes baseline and additive operations.
     for (const group of additiveGroups) {
       expect(baselineGroups.has(group)).toBe(false);
     }
   });
 
-  it('marks exactly the two non-JSON routes as non-enveloped', () => {
+  it('marks the raw text and file downloads as non-enveloped', () => {
     const raw = routeKeys.filter((key) => !API_ROUTES[key].enveloped).map(operationOf);
-    expect(new Set(raw)).toEqual(new Set(['GET /metrics', 'GET /api/exports/{id}/file']));
+    expect(new Set(raw)).toEqual(new Set(['GET /metrics', 'GET /api/exports/{id}/file', 'GET /api/projects/{id}/archive']));
   });
 
   it('uses well-formed loopback path templates', () => {

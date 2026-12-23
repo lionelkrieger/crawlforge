@@ -17,9 +17,7 @@ public sealed class PayloadInventoryTests
 {
     private static readonly PayloadInventory Inventory = PayloadInventory.Load();
 
-    /// <summary>REST inventory matches the frozen frontend catalog exactly (115 ops / 92 groups;
-    /// WP-10-04 added settings.browser, WP-10-A2 added audits.getUrlArtifacts,
-    /// WP-11-A1 added audits.getNavigationInventory, WP-12-A4 added segments.*).</summary>
+    /// <summary>REST inventory matches the frozen frontend catalog, including additive amendments.</summary>
     [Fact]
     public void RestCatalog_MatchesTheFrozenFrontendCatalog()
     {
@@ -125,7 +123,7 @@ public sealed class PayloadInventoryTests
         Assert.All(Inventory.Ipc.Channels, c => Assert.StartsWith("crawlforge:", c.Channel, StringComparison.Ordinal));
     }
 
-    /// <summary>Storage inventory matches SchemaNames.AllEntities (40 catalog entities).</summary>
+    /// <summary>Storage inventory matches all mapped entities in SchemaNames.</summary>
     [Fact]
     public void StorageCatalog_MatchesSchemaNames()
     {

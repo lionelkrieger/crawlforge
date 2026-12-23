@@ -30,7 +30,7 @@ export interface DictionaryAddRequest {
   readonly language: string;
 }
 
-/** DELETE /api/dictionary — word (and optional language) to remove. */
+/** DELETE /api/dictionary?word=…&language=… — scope the removal by language when supplied. */
 export interface DictionaryRemoveRequest {
   readonly word: string;
   readonly language?: string;

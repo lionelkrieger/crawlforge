@@ -98,7 +98,9 @@ public sealed class QueryDictionaryPluginRouteTests
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
         await ControllerTestHelpers.AssertErrorShape(duplicate, "conflict");
 
-        var removedScoped = await host.Client.DeleteAsJsonAsync("/api/dictionary", new { word = "crawlforge", language = "de" });
+        Assert.Equal(HttpStatusCode.BadRequest, (await host.Client.DeleteAsync("/api/dictionary?word=crawlforge&language=")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await host.Client.DeleteAsJsonAsync("/api/dictionary?word=crawlforge&language=de", new { word = "crawlforge" })).StatusCode);
+        var removedScoped = await host.Client.DeleteAsync("/api/dictionary?word=crawlforge&language=de");
         Assert.Equal(HttpStatusCode.OK, removedScoped.StatusCode);
         Assert.True((await removedScoped.ReadDataAsync<DictionaryMutationResponse>()).Removed);
         Assert.Equal(2, (await (await host.Client.GetAsync("/api/dictionary")).ReadDataAsync<List<DictionaryEntryWire>>()).Count);

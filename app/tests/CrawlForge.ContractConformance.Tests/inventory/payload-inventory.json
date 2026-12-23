@@ -9,8 +9,8 @@
     "storage": "architecture/02-data-and-persistence/02-complete-schema-catalog.md §9.2 + Appendix A; app/src/backend/CrawlForge.Data.Repositories/SchemaNames.cs + EntityMapping.cs"
   },
   "rest": {
-    "expectedGroups": 94,
-    "expectedOperations": 122,
+    "expectedGroups": 96,
+    "expectedOperations": 124,
     "operations": [
       {
         "key": "health.get",
@@ -176,6 +176,24 @@
         "coveredBy": [
           "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"
         ]
+      },
+      {
+        "key": "projects.downloadArchive",
+        "method": "GET",
+        "path": "/api/projects/{id}/archive",
+        "group": "project-archive-download",
+        "additive": true,
+        "enveloped": false,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
+      },
+      {
+        "key": "projects.importArchive",
+        "method": "POST",
+        "path": "/api/projects/archive/import",
+        "group": "project-archive-import",
+        "additive": true,
+        "enveloped": true,
+        "coveredBy": ["RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
       },
       {
         "key": "projects.create",
@@ -2021,7 +2039,7 @@
     ]
   },
   "storage": {
-    "expectedEntities": 40,
+    "expectedEntities": 42,
     "entities": [
       {
         "entity": "ApplicationSettingsDto",
@@ -2036,6 +2054,16 @@
         "coveredBy": [
           "StorageEngineConformanceTests.EveryCatalogEntity_TableExistsWithMappedColumns"
         ]
+      },
+      {
+        "entity": "ClientContextDto",
+        "table": "client_contexts",
+        "coveredBy": ["StorageEngineConformanceTests.EveryCatalogEntity_TableExistsWithMappedColumns", "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
+      },
+      {
+        "entity": "ProjectClientContextDto",
+        "table": "project_client_contexts",
+        "coveredBy": ["StorageEngineConformanceTests.EveryCatalogEntity_TableExistsWithMappedColumns", "RestEnvelopeConformanceTests.EveryCatalogOperation_ConformsToUniformEnvelope"]
       },
       {
         "entity": "CrawlConfigurationDto",

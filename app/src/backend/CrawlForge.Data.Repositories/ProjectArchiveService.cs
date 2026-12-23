@@ -1,5 +1,8 @@
 using System.Data.Common;
 using System.IO.Compression;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CrawlForge.Contracts.Entities;
@@ -126,8 +129,16 @@ public sealed class ProjectArchiveService : IProjectArchiveService
     {
         using var zip = new ZipArchive(archive, ZipArchiveMode.Read, leaveOpen: true);
 
-        var manifestEntry = zip.GetEntry(ManifestEntryName)
-            ?? throw new InvalidDataException("Archive has no manifest.json entry.");
+        var entries = new Dictionary<string, ZipArchiveEntry>(StringComparer.Ordinal);
+        long expandedBytes = 0;
+        foreach (var item in zip.Entries)
+        {
+            if (!entries.TryAdd(item.FullName, item) || item.Length < 0 || item.Length > 16L * 1024 * 1024 * 1024 - expandedBytes)
+                throw new InvalidDataException("Archive contains duplicate entries or exceeds the expansion limit.");
+            expandedBytes += item.Length;
+        }
+        if (!entries.TryGetValue(ManifestEntryName, out var manifestEntry) || manifestEntry.Length > 64 * 1024)
+            throw new InvalidDataException("Archive is missing a valid manifest.json entry.");
         await using var manifestStream = manifestEntry.Open();
         var manifest = await JsonSerializer.DeserializeAsync<ProjectArchiveManifest>(manifestStream, JsonOptions, cancellationToken)
             ?? throw new InvalidDataException("Archive manifest is unreadable.");
@@ -141,6 +152,7 @@ public sealed class ProjectArchiveService : IProjectArchiveService
 
         var remap = new Dictionary<string, Dictionary<long, long>>(StringComparer.Ordinal);
         var newlyCreatedFiles = new List<string>();
+        var artifactKeys = new HashSet<string>(StringComparer.Ordinal);
         long auditsImported = 0;
         long urlsImported = 0;
         long newProjectId = 0;
@@ -149,8 +161,7 @@ public sealed class ProjectArchiveService : IProjectArchiveService
         {
             foreach (var plan in Plans)
             {
-                var entry = zip.GetEntry(DataPrefix + plan.Table + ".jsonl");
-                if (entry is null)
+                if (!entries.TryGetValue(DataPrefix + plan.Table + ".jsonl", out var entry))
                 {
                     continue;
                 }
@@ -161,17 +172,16 @@ public sealed class ProjectArchiveService : IProjectArchiveService
 
                 await using var entryStream = entry.Open();
                 using var reader = new StreamReader(entryStream, leaveOpen: true);
-                while (await reader.ReadLineAsync(cancellationToken) is { } line)
+                await foreach (var line in ReadArchiveRowsAsync(reader, cancellationToken))
                 {
                     if (line.Length == 0)
                     {
                         continue;
                     }
 
-                    var node = JsonNode.Parse(line)?.AsObject()
-                        ?? throw new InvalidDataException($"Malformed row in {plan.Table}.");
-                    var oldId = node["id"]?.GetValue<long>()
-                        ?? throw new InvalidDataException($"Row without id in {plan.Table}.");
+                    if (JsonNode.Parse(line) is not JsonObject node || node["id"] is not JsonValue idValue
+                        || !idValue.TryGetValue<long>(out var oldId) || oldId <= 0)
+                        throw new InvalidDataException($"Malformed row in {plan.Table}.");
 
                     foreach (var (property, refTable) in plan.Remap)
                     {
@@ -182,19 +192,29 @@ public sealed class ProjectArchiveService : IProjectArchiveService
                             continue;
                         }
 
-                        var referenced = node[jsonKey]!.GetValue<long>();
-                        if (!remap.TryGetValue(refTable, out var refMap) || !refMap.TryGetValue(referenced, out var mapped))
-                        {
-                            throw new InvalidDataException($"Dangling reference {plan.Table}.{property} → {refTable}#{referenced}.");
-                        }
+                        if (node[jsonKey] is not JsonValue reference || !reference.TryGetValue<long>(out var referenced)
+                            || !remap.TryGetValue(refTable, out var refMap) || !refMap.TryGetValue(referenced, out var mapped))
+                            throw new InvalidDataException($"Dangling reference {plan.Table}.{property} → {refTable}.");
 
                         node[jsonKey] = mapped;
                     }
 
                     var entity = node.Deserialize(plan.DtoType, JsonOptions)
                         ?? throw new InvalidDataException($"Unreadable row in {plan.Table}.");
+                    if (idMap.ContainsKey(oldId) || entity is ProjectDto project && (idMap.Count > 0 || project.IsDeleted || oldId != manifest.ProjectId))
+                        throw new InvalidDataException($"Invalid or duplicate row identifier in {plan.Table}.");
+                    if (entity is ScheduleDefinitionDto schedule)
+                        entity = schedule with { IsEnabled = false, NextDueAt = null, CompletionActionsJson = null };
+                    if (entity is ContentArtifactDto artifact)
+                    {
+                        var hash = artifact.ContentHash;
+                        if (hash is not { Length: 64 } || hash.Any(ch => ch is not (>= '0' and <= '9' or >= 'a' and <= 'f'))
+                            || !string.Equals(artifact.StorageKey, $"sha256/{hash[..2]}/{hash}", StringComparison.Ordinal))
+                            throw new InvalidDataException("An artifact has an invalid content reference.");
+                        artifactKeys.Add(artifact.StorageKey);
+                    }
                     var created = await RepositoryOps.CreateAsync(map, _provider.Kind, entity, connection, transaction, cancellationToken);
-                    idMap[oldId] = Convert.ToInt64(map.KeyColumn.GetValue(created));
+                    idMap.Add(oldId, Convert.ToInt64(map.KeyColumn.GetValue(created)));
                 }
 
                 switch (plan.Table)
@@ -211,20 +231,20 @@ public sealed class ProjectArchiveService : IProjectArchiveService
                 }
             }
 
-            // Restore compressed artifact files (deduplicated; existing keys are kept).
-            foreach (var entry in zip.Entries.Where(e => e.FullName.StartsWith(ArtifactPrefix, StringComparison.Ordinal)))
-            {
-                var key = entry.FullName[ArtifactPrefix.Length..];
-                if (_artifactFiles.Exists(key))
-                {
-                    continue;
-                }
+            if (newProjectId == 0)
+                throw new InvalidDataException("Archive contains no project row.");
 
+            // Never install unreferenced content or accept bytes under another artifact's key.
+            foreach (var key in artifactKeys)
+            {
+                if (!entries.TryGetValue(ArtifactPrefix + key, out var entry))
+                    throw new InvalidDataException("Archive is missing a referenced artifact.");
+                if (_artifactFiles.Exists(key)) continue;
+
+                await VerifyArtifactAsync(entry, key, cancellationToken);
                 await using var entryStream = entry.Open();
                 if (await _artifactFiles.SaveCompressedAsync(key, entryStream, cancellationToken))
-                {
                     newlyCreatedFiles.Add(key);
-                }
             }
 
             await transaction.CommitAsync(cancellationToken);
@@ -233,7 +253,7 @@ public sealed class ProjectArchiveService : IProjectArchiveService
         {
             try
             {
-                await transaction.RollbackAsync(cancellationToken);
+                await transaction.RollbackAsync(CancellationToken.None);
             }
             catch (InvalidOperationException)
             {
@@ -255,12 +275,51 @@ public sealed class ProjectArchiveService : IProjectArchiveService
             throw;
         }
 
-        if (newProjectId == 0)
-        {
-            throw new InvalidDataException("Archive contains no project row.");
-        }
-
         return new ProjectArchiveImportResult(newProjectId, (int)auditsImported, (int)urlsImported);
+    }
+
+    private static async IAsyncEnumerable<string> ReadArchiveRowsAsync(StreamReader reader, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        const int rowLimit = 16 * 1024 * 1024;
+        var buffer = new char[16 * 1024];
+        var row = new StringBuilder();
+        int count;
+        while ((count = await reader.ReadAsync(buffer, cancellationToken)) != 0)
+        {
+            for (var start = 0; start < count;)
+            {
+                var newline = Array.IndexOf(buffer, '\n', start, count - start);
+                var end = newline < 0 ? count : newline;
+                if (row.Length + end - start > rowLimit)
+                    throw new InvalidDataException("An archive record exceeds the size limit.");
+                row.Append(buffer, start, end - start);
+                if (newline >= 0)
+                {
+                    yield return row.ToString().TrimEnd('\r');
+                    row.Clear();
+                }
+                start = newline < 0 ? count : newline + 1;
+            }
+        }
+        if (row.Length > 0) yield return row.ToString().TrimEnd('\r');
+    }
+
+    private static async Task VerifyArtifactAsync(ZipArchiveEntry entry, string key, CancellationToken cancellationToken)
+    {
+        await using var compressed = entry.Open();
+        await using var content = new BrotliStream(compressed, CompressionMode.Decompress);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var buffer = new byte[81_920];
+        long bytes = 0;
+        int read;
+        while ((read = await content.ReadAsync(buffer, cancellationToken)) != 0)
+        {
+            bytes += read;
+            if (bytes > 1024L * 1024 * 1024) throw new InvalidDataException("An artifact exceeds the expansion limit.");
+            hash.AppendData(buffer, 0, read);
+        }
+        if (!key.EndsWith(Convert.ToHexStringLower(hash.GetHashAndReset()), StringComparison.Ordinal))
+            throw new InvalidDataException("An artifact failed content verification.");
     }
 
     private static IReadOnlyList<TablePlan> BuildPlans()
@@ -272,6 +331,8 @@ public sealed class ProjectArchiveService : IProjectArchiveService
         return
         [
             Plan<ProjectDto>("projects", "id = @project"),
+            Plan<ClientContextDto>("client_contexts", "id IN (SELECT client_context_id FROM project_client_contexts WHERE project_id = @project)"),
+            Plan<ProjectClientContextDto>("project_client_contexts", ProjectScope, ("ProjectId", "projects"), ("ClientContextId", "client_contexts")),
             Plan<ContentScopeProfileDto>("content_scope_profiles", ProjectScope, ("ProjectId", "projects")),
             Plan<CrawlConfigurationDto>("crawl_configurations", ProjectScope, ("ProjectId", "projects"), ("ContentScopeProfileId", "content_scope_profiles")),
             Plan<AuditDto>("audits", ProjectScope, ("ProjectId", "projects"), ("ConfigurationId", "crawl_configurations")),

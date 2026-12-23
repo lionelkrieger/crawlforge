@@ -100,10 +100,13 @@ function ProjectSchedules({ api, projectId, configurations }: SchedulesSurfacePr
     {loading ? <p role="status">Loading schedules…</p> : !listError && (rows.length === 0
       ? <p>No schedules yet.</p>
       : <table>
-          <thead><tr><th>Name</th><th>Recurrence</th><th>Status</th><th>Next due</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Name</th><th>Recurrence</th><th>Status</th><th>Next due</th><th>Last run</th><th>Actions</th></tr></thead>
           <tbody>{rows.map(row => <tr key={row.id}>
-            <td>{row.name}</td><td>{row.recurrence || 'Manual only'}</td><td>{row.enabled ? 'Enabled' : 'Disabled'}</td><td>{row.nextDueAt ?? '—'}</td>
+            <td>{row.name}</td><td>{row.recurrence || 'Manual only'}</td><td>{row.enabled ? 'Enabled' : 'Disabled'}</td><td>{row.nextDueAt ?? '—'}</td><td>{row.lastRunAt ?? '—'}</td>
             <td>
+              <button type="button" disabled={working || editing?.id === row.id} onClick={() => void mutate(() =>
+                api.request(row.enabled ? 'schedules.disable' : 'schedules.enable', { params: { id: row.id } }),
+              )}>{row.enabled ? 'Disable' : 'Enable'} {row.name}</button>{' '}
               <button type="button" disabled={working} onClick={() => setEditing(row)}>Edit {row.name}</button>{' '}
               <button type="button" disabled={working} onClick={() => setHistory(row)}>History for {row.name}</button>{' '}
               <button type="button" disabled={working} onClick={() => void mutate(() => api.request('schedules.runNow', { params: { id: row.id } }))}>Run {row.name} now</button>{' '}
@@ -165,8 +168,13 @@ function ScheduleHistory({ api, schedule, revision, close }: {
     <button type="button" onClick={close}>Close run history</button>
     {error ? <p role="alert">{error}</p> : !runs ? <p role="status">Loading run history…</p> : runs.length === 0
       ? <p>No runs recorded.</p>
-      : <table><thead><tr><th>Audit</th><th>Trigger</th><th>Started</th><th>Outcome</th></tr></thead>
-        <tbody>{runs.map(run => <tr key={run.id}><td>{run.auditId}</td><td>{run.triggerType}</td><td>{run.startedAt}</td><td>{run.outcome}</td></tr>)}</tbody></table>}
+      : <table><thead><tr><th>Audit</th><th>Trigger</th><th>Started</th><th>Finished</th><th>Outcome</th><th>Completion actions</th></tr></thead>
+        <tbody>{runs.map(run => <tr key={run.id}>
+          <td>{run.auditId || '—'}</td><td>{run.triggerType}</td><td>{run.startedAt}</td><td>{run.completedAt ?? '—'}</td><td>{run.outcome}</td>
+          <td>{run.completionActionResults?.length ? <ul>{run.completionActionResults.map((result, index) =>
+            <li key={index}>{result.kind}: {result.succeeded ? 'Succeeded' : 'Failed'}{result.detail ? ` — ${result.detail}` : ''}</li>,
+          )}</ul> : '—'}</td>
+        </tr>)}</tbody></table>}
     <button type="button" disabled={!runs || offset === 0} onClick={() => setOffset(offset - PAGE_SIZE)}>Previous runs</button>{' '}
     <button type="button" disabled={!runs || offset + PAGE_SIZE >= total} onClick={() => setOffset(offset + PAGE_SIZE)}>Next runs</button>
   </section>;

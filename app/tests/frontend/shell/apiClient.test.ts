@@ -106,6 +106,30 @@ describe('typed requests', () => {
     expect(text).toBe(exposition);
   });
 
+  it('transfers project archives as ZIP bytes and reads the import envelope', async () => {
+    const bytes = Uint8Array.of(80, 75, 5, 6);
+    const api = createLoopbackApiClient({
+      baseUrl: 'http://127.0.0.1:5000',
+      getSessionToken: () => 'test-session',
+      fetch: async (url, options) => {
+        expect(new Headers(options?.headers).get(SESSION_HEADER)).toBe('test-session');
+        if (options?.method === 'GET') {
+          expect(new URL(url).pathname).toBe('/api/projects/7/archive');
+          return new Response(bytes, { headers: { 'Content-Type': 'application/zip' } });
+        }
+        expect(new URL(url).pathname).toBe('/api/projects/archive/import');
+        expect(new Headers(options?.headers).get('Content-Type')).toBe('application/zip');
+        expect(options?.body).toBeInstanceOf(Blob);
+        expect(new Uint8Array(await (options?.body as Blob).arrayBuffer())).toEqual(bytes);
+        return Response.json(ok({ projectId: '8', auditsImported: 0, urlsImported: 0 }), { status: 201 });
+      }
+    });
+    const archive = await api.request('projects.downloadArchive', { params: { id: '7' } });
+    expect(archive.type).toBe('application/zip');
+    const imported = await api.request('projects.importArchive', { body: archive });
+    expect(imported.data?.projectId).toBe('8');
+  });
+
   it('synthesizes an internal error envelope for non-JSON failures', async () => {
     const api = createLoopbackApiClient({
       baseUrl: 'http://127.0.0.1:5000',

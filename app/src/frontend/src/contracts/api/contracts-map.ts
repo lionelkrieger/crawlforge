@@ -8,7 +8,7 @@
  * @module contracts/api/contracts-map
  */
 
-import type { EmptyRequest } from '../common/primitives';
+import type { EmptyRequest, EntityId } from '../common/primitives';
 import type { ListQuery } from '../common/pagination';
 import type { ApiRouteKey } from './routes';
 
@@ -230,6 +230,8 @@ export interface ApiRouteContracts {
   'clients.delete': RouteContract<EmptyRequest, DeletionConfirmation, IdParams>;
   'projects.getClientContext': RouteContract<EmptyRequest, ProjectClientContext, IdParams>;
   'projects.setClientContext': RouteContract<ProjectClientContextWriteRequest, ProjectClientContext, IdParams>;
+  'projects.downloadArchive': RouteContract<EmptyRequest, Blob, IdParams>;
+  'projects.importArchive': RouteContract<Blob, { readonly projectId: EntityId; readonly auditsImported: number; readonly urlsImported: number }>;
   'projects.list': RouteContract<ProjectListQuery, readonly ProjectSummary[]>;
   'projects.create': RouteContract<ProjectCreateRequest, Project>;
   'projects.get': RouteContract<EmptyRequest, Project, IdParams>;

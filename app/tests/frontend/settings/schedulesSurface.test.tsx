@@ -18,6 +18,10 @@ it('creates a project schedule with recurrence and shows catch-up history', asyn
       }
       return ok(saved ? [schedule] : [], { offset: 0, limit: 25, total: saved ? 1 : 0 });
     },
+    '/api/schedules/3/disable': () => {
+      schedule.enabled = false;
+      return ok({ scheduleId: '3', enabled: false, nextDueAt: null });
+    },
     '/api/schedules/3/runs': () => ok([{
       id: '4', scheduleId: '3', auditId: '7', triggerType: 'catch-up',
       startedAt: '2026-12-23T02:30:01Z', completedAt: null, outcome: 'completed', completionActionResults: []
@@ -35,7 +39,12 @@ it('creates a project schedule with recurrence and shows catch-up history', asyn
     const post = calls.find(call => call.method === 'POST');
     expect(JSON.parse(post?.body ?? 'null')).toEqual({ name: 'Nightly', configurationId: '2', recurrence: 'calendar:02:30', enabled: true });
     expect(container.textContent).toContain('calendar:02:30');
-    click([...container.querySelectorAll('button')].find(button => button.textContent === 'History for Nightly')!);
+    const button = (label: string) => [...container.querySelectorAll('button')].find(node => node.textContent === label)!;
+    click(button('Disable Nightly'));
+    await flush();
+    expect(calls.some(call => call.method === 'POST' && new URL(call.url).pathname === '/api/schedules/3/disable')).toBe(true);
+    expect(button('Enable Nightly')).toBeDefined();
+    click(button('History for Nightly'));
     await flush();
     expect(container.textContent).toContain('catch-up');
   } finally {

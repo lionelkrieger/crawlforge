@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using CrawlForge.Contracts.Api;
+using CrawlForge.Contracts.Common;
+using CrawlForge.Contracts.Entities;
+using CrawlForge.Contracts.Persistence;
 using Xunit;
 
 namespace CrawlForge.Api.Tests.Controllers;
@@ -53,6 +56,36 @@ public sealed class ClientContextRouteTests
         await (await host.Client.PutAsJsonAsync(routeB, new ProjectClientContextWriteRequest())).ReadDataAsync<ProjectClientContextWire>();
         Assert.Equal(HttpStatusCode.OK, (await host.Client.DeleteAsync(clientRoute)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await host.Client.GetAsync(clientRoute)).StatusCode);
+    }
+
+    [Fact]
+    public async Task DeletedProjectsDoNotBlockClientDeletionAndKeepOverrides()
+    {
+        await using var host = await ControllerTestHost.CreateAsync();
+        var (deleted, _) = await host.SeedProjectAsync();
+        var (active, _) = await host.SeedProjectAsync();
+        var client = await (await host.Client.PostAsJsonAsync("/api/clients", new ClientContextWriteRequest("Shared"))).ReadDataAsync<ClientContextWire>();
+        var clientRoute = $"/api/clients/{client.Id}";
+        var deletedContext = $"/api/projects/{deleted.Id}/client-context";
+        var activeContext = $"/api/projects/{active.Id}/client-context";
+        var overrides = new ClientContextValues(TargetLocale: "fr-CA");
+        await (await host.Client.PutAsJsonAsync(deletedContext, new ProjectClientContextWriteRequest(client.Id, overrides))).ReadDataAsync<ProjectClientContextWire>();
+        await (await host.Client.PutAsJsonAsync(activeContext, new ProjectClientContextWriteRequest(client.Id))).ReadDataAsync<ProjectClientContextWire>();
+        Assert.Equal(HttpStatusCode.OK, (await host.Client.DeleteAsync($"/api/projects/{deleted.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await host.Client.GetAsync(deletedContext)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await host.Client.PutAsJsonAsync(deletedContext, new ProjectClientContextWriteRequest())).StatusCode);
+
+        var query = new ListQuery(0, 1, new Dictionary<string, string> { ["projectId"] = deleted.Id.ToString() });
+        var repository = host.Get<IReadRepository<ProjectClientContextDto>>();
+        var before = Assert.Single((await repository.ListAsync(query)).Items);
+        Assert.Equal(HttpStatusCode.Conflict, (await host.Client.DeleteAsync(clientRoute)).StatusCode);
+        Assert.Equal(before, Assert.Single((await repository.ListAsync(query)).Items));
+
+        await (await host.Client.PutAsJsonAsync(activeContext, new ProjectClientContextWriteRequest())).ReadDataAsync<ProjectClientContextWire>();
+        Assert.Equal(HttpStatusCode.OK, (await host.Client.DeleteAsync(clientRoute)).StatusCode);
+        var after = Assert.Single((await repository.ListAsync(query)).Items);
+        Assert.Null(after.ClientContextId);
+        Assert.Equal(before.OverridesJson, after.OverridesJson);
     }
 
     [Fact]

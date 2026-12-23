@@ -293,6 +293,9 @@ public sealed class LiveBackendFixture : IAsyncLifetime
         await File.WriteAllTextAsync(Path.Combine(RepoPaths.RuntimeCapturedDir, fileName), text);
 
         var committedPath = Path.Combine(RepoPaths.CapturedDir, fileName);
+        var updateDirectory = Environment.GetEnvironmentVariable("CF_CONFORMANCE_CAPTURE_UPDATE_DIR");
+        var updatePath = !string.IsNullOrWhiteSpace(updateDirectory)
+            ? Path.Combine(Path.GetFullPath(updateDirectory), fileName) : committedPath;
         if (CaptureNormalizer.RuntimeOnlyCaptures.Contains(fileName))
         {
             // One-time tokens; gitignored runtime artifacts, never a baseline.
@@ -306,8 +309,8 @@ public sealed class LiveBackendFixture : IAsyncLifetime
             // explicit update mode refreshes the committed evidence.
             if (CaptureNormalizer.UpdateMode)
             {
-                Directory.CreateDirectory(RepoPaths.CapturedDir);
-                await File.WriteAllTextAsync(committedPath, text);
+                Directory.CreateDirectory(Path.GetDirectoryName(updatePath)!);
+                await File.WriteAllTextAsync(updatePath, text);
                 Console.WriteLine($"[capture] updated (regenerate-only) {fileName}");
             }
 
@@ -316,8 +319,8 @@ public sealed class LiveBackendFixture : IAsyncLifetime
 
         if (CaptureNormalizer.UpdateMode)
         {
-            Directory.CreateDirectory(RepoPaths.CapturedDir);
-            await File.WriteAllTextAsync(committedPath, text);
+            Directory.CreateDirectory(Path.GetDirectoryName(updatePath)!);
+            await File.WriteAllTextAsync(updatePath, text);
             Console.WriteLine($"[capture] updated {fileName}");
             return;
         }
@@ -364,7 +367,9 @@ public sealed class LiveBackendFixture : IAsyncLifetime
         var startInfo = new ProcessStartInfo
         {
             FileName = "dotnet",
-            ArgumentList = { "build", RepoPaths.HostProjectDir, "-c", "Debug" },
+            // Reusable MSBuild workers can retain the redirected pipe handles
+            // after the build process exits, hanging WaitForExitAsync on Windows.
+            ArgumentList = { "build", RepoPaths.HostProjectDir, "-c", "Debug", "--disable-build-servers", "-m:1" },
             WorkingDirectory = RepoPaths.AppRoot,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -378,7 +383,19 @@ public sealed class LiveBackendFixture : IAsyncLifetime
         process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (output) output.AppendLine(e.Data); };
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-        await process.WaitForExitAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+        {
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            string partial;
+            lock (output) partial = output.ToString();
+            await File.WriteAllTextAsync(Path.Combine(DataDirectory, "backend-build.log"), partial);
+            throw new TimeoutException($"Backend build or redirected output did not finish within 3 minutes. See {DataDirectory}.");
+        }
         var buildLog = output.ToString();
         await File.WriteAllTextAsync(Path.Combine(DataDirectory, "backend-build.log"), buildLog);
         if (process.ExitCode != 0)

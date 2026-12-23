@@ -1,6 +1,6 @@
 {
-  "operations": 115,
-  "routeGroups": 92,
+  "operations": 124,
+  "routeGroups": 96,
   "violations": [],
   "results": [
     {
@@ -74,10 +74,90 @@
       "outcome": "conformant"
     },
     {
+      "key": "clients.list",
+      "method": "GET",
+      "path": "\u003Cpath\u003E",
+      "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "clients.get",
+      "method": "GET",
+      "path": "\u003Cpath\u003E",
+      "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "clients.create",
+      "method": "POST",
+      "path": "\u003Cpath\u003E",
+      "status": 201,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "clients.update",
+      "method": "PUT",
+      "path": "\u003Cpath\u003E",
+      "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "projects.getClientContext",
+      "method": "GET",
+      "path": "\u003Cpath\u003E",
+      "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "projects.setClientContext",
+      "method": "PUT",
+      "path": "\u003Cpath\u003E",
+      "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
       "key": "projects.list",
       "method": "GET",
       "path": "\u003Cpath\u003E",
       "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "projects.downloadArchive",
+      "method": "GET",
+      "path": "\u003Cpath\u003E",
+      "status": 200,
+      "contentType": "application/zip",
+      "enveloped": false,
+      "expectedSuccess": true,
+      "outcome": "exempt-non-json"
+    },
+    {
+      "key": "projects.importArchive",
+      "method": "POST",
+      "path": "\u003Cpath\u003E",
+      "status": 201,
       "contentType": "application/json",
       "enveloped": true,
       "expectedSuccess": true,
@@ -1035,6 +1115,16 @@
     },
     {
       "key": "diagnostics.purgeArtifacts",
+      "method": "DELETE",
+      "path": "\u003Cpath\u003E",
+      "status": 200,
+      "contentType": "application/json",
+      "enveloped": true,
+      "expectedSuccess": true,
+      "outcome": "conformant"
+    },
+    {
+      "key": "clients.delete",
       "method": "DELETE",
       "path": "\u003Cpath\u003E",
       "status": 200,

@@ -91,22 +91,35 @@ public sealed class DictionaryController : ApiControllerBase
     }
 
     /// <summary>Removes a word (optionally restricted to one language).</summary>
-    /// <param name="request">Word and optional language.</param>
+    /// <param name="word">Word to remove (query contract).</param>
+    /// <param name="language">Optional language to restrict the removal.</param>
+    /// <param name="legacyRequest">Legacy JSON body, accepted when query arguments are absent.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Mutation confirmation.</returns>
     [HttpDelete]
-    public async Task<ObjectResult> RemoveAsync([FromBody] DictionaryRemoveRequest request, CancellationToken cancellationToken)
+    public async Task<ObjectResult> RemoveAsync(
+        [FromQuery] string? word,
+        [FromQuery] string? language,
+        [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] DictionaryRemoveRequest? legacyRequest,
+        CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Word))
+        if (legacyRequest is not null && (Request.Query.ContainsKey("word") || Request.Query.ContainsKey("language")))
+        {
+            return ValidationError("Send dictionary removal parameters in either the query or the body, not both.");
+        }
+
+        word = (word ?? legacyRequest?.Word)?.Trim();
+        language = (language ?? legacyRequest?.Language)?.Trim();
+        if (string.IsNullOrWhiteSpace(word))
         {
             return ValidationError("A word is required.", [new ApiFieldError("word", "Provide a word.")]);
         }
 
-        var word = request.Word.Trim();
         var filters = new Dictionary<string, string>(StringComparer.Ordinal) { ["word"] = word };
-        if (request.Language is not null)
+        if (language is not null || Request.Query.ContainsKey("language"))
         {
-            filters["language"] = request.Language.Trim();
+            if (string.IsNullOrEmpty(language)) return ValidationError("Provide a nonempty language tag or omit it.");
+            filters["language"] = language;
         }
 
         var matches = await _reads.ListAsync(new ListQuery(0, 10_000, filters), cancellationToken);

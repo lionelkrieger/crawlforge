@@ -64,7 +64,7 @@ public sealed class ClientContextsController(
         finally { MutationGate.Release(); }
     }
 
-    /// <summary>Deletes a client only after all projects have been detached.</summary>
+    /// <summary>Deletes a client once all active projects have been detached.</summary>
     [HttpDelete("{id:long}")]
     public async Task<ObjectResult> DeleteAsync(long id, CancellationToken cancellationToken)
     {
@@ -72,8 +72,26 @@ public sealed class ClientContextsController(
         try
         {
             if (await clients.GetByIdAsync(id, cancellationToken) is null) return MissingClient(id);
-            var linked = await associations.ListAsync(By("clientContextId", id), cancellationToken);
-            if (linked.TotalCount > 0) return ConflictError("Detach this client from its projects before deleting it.");
+            var deletedProjectLinks = new List<ProjectClientContextDto>();
+            const int pageSize = 100;
+            for (var offset = 0; ; offset += pageSize)
+            {
+                var query = new ListQuery(offset, pageSize, new Dictionary<string, string> { ["clientContextId"] = Key(id) }, "Id");
+                var page = await associations.ListAsync(query, cancellationToken);
+                foreach (var link in page.Items)
+                {
+                    if (await ActiveProjectAsync(link.ProjectId, cancellationToken))
+                        return ConflictError("Detach this client from its active projects before deleting it.");
+                    deletedProjectLinks.Add(link);
+                }
+                if (page.Items.Count < pageSize) break;
+            }
+
+            // Soft-deleted projects cannot be edited through REST. Release only
+            // their shared reference, preserving their stored project overrides.
+            foreach (var link in deletedProjectLinks)
+                await associationWrites.UpdateAsync(link with { ClientContextId = null }, cancellationToken);
+
             return await clientWrites.DeleteAsync(id, cancellationToken)
                 ? OkEnvelope(new DeletionConfirmationWire(Key(id), true)) : MissingClient(id);
         }

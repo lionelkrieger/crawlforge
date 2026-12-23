@@ -137,7 +137,13 @@ public sealed class RestEnvelopeConformanceTests
                 await Rest.SendAsync(_fixture.Http, "PUT", $"/api/projects/{sweepProjectId}/client-context", new { });
             }
 
-            var exchange = await Rest.SendAsync(_fixture.Http, operation.Method, plan.Path, plan.Body);
+            object? body = plan.Body;
+            if (operation.Key == "projects.importArchive")
+            {
+                var zip = await _fixture.Http.GetByteArrayAsync($"/api/projects/{sweepProjectId}/archive");
+                body = new ByteArrayContent(zip) { Headers = { ContentType = new("application/zip") } };
+            }
+            var exchange = await Rest.SendAsync(_fixture.Http, operation.Method, plan.Path, body);
 
             // Track sweep-created entities so cleanup deletes only our own rows.
             if (exchange.Status is >= 200 and < 300 && exchange.IsJsonObject
@@ -147,6 +153,15 @@ public sealed class RestEnvelopeConformanceTests
                 {
                     case "clients.create":
                         createdClientIds.Add(IdOf(created));
+                        break;
+                    case "projects.importArchive" when created.TryGetProperty("projectId", out var importedId):
+                        var reloadedId = importedId.GetString()!;
+                        createdProjectIds.Add(long.Parse(reloadedId, System.Globalization.CultureInfo.InvariantCulture));
+                        var context = await Rest.GetDataAsync(_fixture.Http, $"/api/projects/{reloadedId}/client-context");
+                        Assert.NotEqual(sweepClientId.ToString(System.Globalization.CultureInfo.InvariantCulture), context.GetProperty("clientContextId").GetString());
+                        Assert.Equal("en-GB", context.GetProperty("effective").GetProperty("targetLocale").GetString());
+                        Assert.Equal(0, created.GetProperty("auditsImported").GetInt32());
+                        Assert.Equal(0, created.GetProperty("urlsImported").GetInt32());
                         break;
                     case "projects.create" when created.TryGetProperty("id", out var pid):
                         createdProjectIds.Add(long.Parse(pid.GetString()!, System.Globalization.CultureInfo.InvariantCulture));
@@ -171,10 +186,12 @@ public sealed class RestEnvelopeConformanceTests
             {
                 // Documented binary/text exemption: must NOT be a JSON envelope.
                 var isJson = exchange.ContentType.Contains("json", StringComparison.OrdinalIgnoreCase);
-                outcome = isJson ? "VIOLATION: exempt route returned JSON" : "exempt-non-json";
-                if (isJson)
+                var invalidArchive = operation.Key == "projects.downloadArchive"
+                    && (exchange.Status != 200 || exchange.ContentType != "application/zip");
+                outcome = isJson || invalidArchive ? "VIOLATION: invalid non-enveloped response" : "exempt-non-json";
+                if (isJson || invalidArchive)
                 {
-                    violations.Add($"{operation.Key}: envelope-exempt route returned JSON ({exchange.ContentType})");
+                    violations.Add($"{operation.Key}: unexpected raw response HTTP {exchange.Status} ({exchange.ContentType})");
                 }
             }
             else
@@ -664,7 +681,11 @@ public sealed class RestEnvelopeConformanceTests
             case "dictionary.add":
                 return new RouteDrivePlan(concrete, new { word = "conformanceword", language = "en" }, ExpectSuccess: true);
             case "dictionary.remove":
-                return new RouteDrivePlan(concrete, new { word = "conformanceword" }, ExpectSuccess: true);
+                return new RouteDrivePlan($"{concrete}?word=conformanceword&language=en", null, ExpectSuccess: true);
+            case "projects.downloadArchive":
+                return new RouteDrivePlan($"/api/projects/{sweepProjectId}/archive", null, ExpectSuccess: true);
+            case "projects.importArchive":
+                return new RouteDrivePlan(concrete, null, ExpectSuccess: true);
 
             case "queries.create":
                 return new RouteDrivePlan(concrete, new
