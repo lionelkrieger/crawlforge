@@ -58,7 +58,15 @@ const BRIDGE_SHIM = `(function () {
       parent.postMessage({ protocol: PROTOCOL, type: 'error', message: String((error && error.message) || error) }, '*');
     } catch (ignored) { /* frame teardown */ }
   }
+  function acknowledgeHook(hookId, ok, error) {
+    try {
+      var ack = { protocol: PROTOCOL, type: 'hookAck', hookId: hookId, ok: ok };
+      if (!ok) ack.error = String((error && error.message) || error || 'hook failed');
+      parent.postMessage(ack, '*');
+    } catch (ignored) { /* frame teardown */ }
+  }
   window.addEventListener('message', function (event) {
+    if (event.source !== parent) return;
     var msg = event.data;
     if (!msg || msg.protocol !== PROTOCOL) return;
     if (msg.type === 'response') {
@@ -67,9 +75,17 @@ const BRIDGE_SHIM = `(function () {
       delete pending[msg.requestId];
       if (msg.ok) entry.resolve(msg.data); else entry.reject(new Error(msg.error));
     } else if (msg.type === 'hook') {
+      if (!Number.isSafeInteger(msg.hookId)) return;
+      var calls = [];
       for (var i = 0; i < hookHandlers.length; i += 1) {
-        try { hookHandlers[i](msg.hook, msg.context); } catch (error) { reportError(error); }
+        try { calls.push(Promise.resolve(hookHandlers[i](msg.hook, msg.context))); }
+        catch (error) { calls.push(Promise.reject(error)); }
       }
+      Promise.all(calls).then(function () {
+        acknowledgeHook(msg.hookId, true);
+      }, function (error) {
+        acknowledgeHook(msg.hookId, false, error);
+      });
     }
   });
   window.addEventListener('error', function (event) { reportError(event.error || event.message); });

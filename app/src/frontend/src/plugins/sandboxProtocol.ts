@@ -17,14 +17,29 @@ export const SANDBOX_PROTOCOL = 'crawlforge-plugin-v1';
 
 /** Host → frame messages. */
 export type HostToFrameMessage =
-  | { readonly protocol: typeof SANDBOX_PROTOCOL; readonly type: 'hook'; readonly hook: PluginLifecycleHookName; readonly context: unknown }
+  | { readonly protocol: typeof SANDBOX_PROTOCOL; readonly type: 'hook'; readonly hookId: number; readonly hook: PluginLifecycleHookName; readonly context: unknown }
   | { readonly protocol: typeof SANDBOX_PROTOCOL; readonly type: 'response'; readonly requestId: number; readonly ok: true; readonly data: unknown }
   | { readonly protocol: typeof SANDBOX_PROTOCOL; readonly type: 'response'; readonly requestId: number; readonly ok: false; readonly error: string };
 
 /** Frame → host messages. */
 export type FrameToHostMessage =
   | { readonly protocol: typeof SANDBOX_PROTOCOL; readonly type: 'request'; readonly requestId: number; readonly capability: string; readonly payload?: unknown }
+  | { readonly protocol: typeof SANDBOX_PROTOCOL; readonly type: 'hookAck'; readonly hookId: number; readonly ok: true }
+  | { readonly protocol: typeof SANDBOX_PROTOCOL; readonly type: 'hookAck'; readonly hookId: number; readonly ok: false; readonly error: string }
   | { readonly protocol: typeof SANDBOX_PROTOCOL; readonly type: 'error'; readonly message: string };
+
+/** Lifecycle deadlines from §6.5. */
+export const HOOK_TIMEOUTS_MS: Readonly<Record<PluginLifecycleHookName, number>> = {
+  onLoad: 5000,
+  onTabActivate: 3000,
+  onDataUpdate: 1000,
+  onCrawlComplete: 5000
+};
+
+/** Outcome of one acknowledged hook delivery. */
+export type PluginHookDeliveryResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly error: string; readonly timedOut: boolean };
 
 /** Read-only data capabilities (require the read-data permission). */
 export const READ_CAPABILITIES = ['data.getState', 'data.getSlice', 'data.subscribe'] as const;
@@ -56,7 +71,11 @@ export function isFrameToHostMessage(value: unknown): value is FrameToHostMessag
   const record = value as Record<string, unknown>;
   if (record.protocol !== SANDBOX_PROTOCOL) return false;
   if (record.type === 'request') {
-    return typeof record.requestId === 'number' && typeof record.capability === 'string';
+    return Number.isSafeInteger(record.requestId) && (record.requestId as number) > 0 && typeof record.capability === 'string';
+  }
+  if (record.type === 'hookAck') {
+    return Number.isSafeInteger(record.hookId) && (record.hookId as number) > 0 &&
+      (record.ok === true || (record.ok === false && typeof record.error === 'string'));
   }
   if (record.type === 'error') {
     return typeof record.message === 'string';

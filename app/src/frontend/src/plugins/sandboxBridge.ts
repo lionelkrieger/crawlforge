@@ -18,11 +18,13 @@ import type { SpecPluginManifest } from './manifestSchema';
 import { isNetworkAllowed, type DestinationRule, type NetworkGrant } from './networkGrantGuard';
 import {
   capabilityPermission,
+  HOOK_TIMEOUTS_MS,
   isFrameToHostMessage,
   isKnownCapability,
   NETWORK_CAPABILITY,
   SANDBOX_PROTOCOL,
-  type HostToFrameMessage
+  type HostToFrameMessage,
+  type PluginHookDeliveryResult
 } from './sandboxProtocol';
 
 /** A validated UI contribution event raised to the shell. */
@@ -42,6 +44,9 @@ export interface SandboxBridgeOptions {
   readonly postToFrame: (message: HostToFrameMessage) => void;
   readonly onContribution?: (event: PluginContributionEvent) => void;
   readonly onError?: (message: string) => void;
+  readonly onHookSettled?: (hook: PluginLifecycleHookName, result: PluginHookDeliveryResult) => void;
+  /** Test override only; production uses the §6.5 deadlines. */
+  readonly hookTimeoutsMs?: Partial<Record<PluginLifecycleHookName, number>>;
   /** Injectable fetch for granted destination requests (tests bind fakes). */
   readonly fetchImpl?: FetchLike;
 }
@@ -60,6 +65,12 @@ export class SandboxBridgeHost {
   private readonly options: SandboxBridgeOptions;
   private readonly subscriptions: (() => void)[] = [];
   private disposed = false;
+  private nextHookId = 1;
+  private readonly pendingHooks = new Map<number, {
+    readonly hook: PluginLifecycleHookName;
+    readonly timer: ReturnType<typeof setTimeout>;
+    readonly resolve: (result: PluginHookDeliveryResult) => void;
+  }>();
 
   constructor(options: SandboxBridgeOptions) {
     this.options = options;
@@ -71,8 +82,15 @@ export class SandboxBridgeHost {
    */
   handleMessage(message: unknown, source: Window | null, expected: Window | null): void {
     if (this.disposed) return;
-    if (expected !== null && source !== expected) return;
+    if (source !== expected) return;
     if (!isFrameToHostMessage(message)) return;
+
+    if (message.type === 'hookAck') {
+      this.settleHook(message.hookId, message.ok
+        ? { ok: true }
+        : { ok: false, error: message.error, timedOut: false });
+      return;
+    }
 
     if (message.type === 'error') {
       this.options.onError?.(message.message);
@@ -86,15 +104,38 @@ export class SandboxBridgeHost {
   }
 
   /** Delivers one lifecycle hook context into the frame (bus-driven). */
-  deliverHook(hook: PluginLifecycleHookName, context: unknown): void {
-    if (this.disposed) return;
-    this.options.postToFrame({ protocol: SANDBOX_PROTOCOL, type: 'hook', hook, context });
+  deliverHook(hook: PluginLifecycleHookName, context: unknown): Promise<PluginHookDeliveryResult> {
+    if (this.disposed) return Promise.resolve({ ok: false, error: 'plugin host is disposed', timedOut: false });
+    const hookId = this.nextHookId;
+    this.nextHookId += 1;
+    return new Promise((resolve) => {
+      const timeout = this.options.hookTimeoutsMs?.[hook] ?? HOOK_TIMEOUTS_MS[hook];
+      const timer = setTimeout(() => {
+        this.settleHook(hookId, { ok: false, error: `${hook} timed out after ${timeout} ms`, timedOut: true });
+      }, timeout);
+      this.pendingHooks.set(hookId, { hook, timer, resolve });
+      this.options.postToFrame({ protocol: SANDBOX_PROTOCOL, type: 'hook', hookId, hook, context });
+    });
+  }
+
+  private settleHook(hookId: number, result: PluginHookDeliveryResult): void {
+    const pending = this.pendingHooks.get(hookId);
+    if (!pending) return;
+    this.pendingHooks.delete(hookId);
+    clearTimeout(pending.timer);
+    pending.resolve(result);
+    this.options.onHookSettled?.(pending.hook, result);
   }
 
   /** Detaches every data subscription (unload / tab deactivation). */
   dispose(): void {
     this.disposed = true;
     for (const unsubscribe of this.subscriptions.splice(0)) unsubscribe();
+    for (const [hookId, pending] of [...this.pendingHooks]) {
+      clearTimeout(pending.timer);
+      this.pendingHooks.delete(hookId);
+      pending.resolve({ ok: false, error: `${pending.hook} cancelled by plugin unload`, timedOut: false });
+    }
   }
 
   private async dispatch(requestId: number, capability: string, payload: unknown): Promise<void> {
@@ -235,12 +276,13 @@ export class SandboxBridgeHost {
   }
 
   private respondOk(requestId: number, data: unknown): void {
+    if (this.disposed) return;
     this.options.postToFrame({ protocol: SANDBOX_PROTOCOL, type: 'response', requestId, ok: true, data });
   }
 
   private respondError(requestId: number, error: string): void {
     // Capability rejections are normal RPC responses to the plugin, not shell
     // failures; only uncaught frame errors (type 'error') reach onError.
-    this.options.postToFrame({ protocol: SANDBOX_PROTOCOL, type: 'response', requestId, ok: false, error });
+    if (!this.disposed) this.options.postToFrame({ protocol: SANDBOX_PROTOCOL, type: 'response', requestId, ok: false, error });
   }
 }
