@@ -8,7 +8,7 @@
  * ON for renderers; the preload exposes only the typed bridge. All backend
  * traffic is loopback-only with the per-launch session token.
  */
-import { app, BrowserWindow, dialog, ipcMain, Notification, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Notification, session, shell } from 'electron';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import * as fs from 'node:fs/promises';
@@ -34,6 +34,7 @@ import {
 } from './types';
 import { WindowManager, WindowFactory, WindowInstanceLike } from './windows/window-manager';
 import { WINDOW_CATALOG } from './windows/window-catalog';
+import { buildRendererCsp, RENDERER_CSP_HEADER } from './windows/renderer-security';
 
 // ---------------------------------------------------------------------------
 // Port bindings
@@ -410,6 +411,31 @@ function wireIpc(): void {
 // App lifecycle
 // ---------------------------------------------------------------------------
 
+/**
+ * G21: enforce the renderer Content-Security-Policy on every response. The
+ * pure policy builder (windows/renderer-security.ts) is the single source of
+ * truth; the loopback backend origin is allowlisted for REST + the hub socket
+ * and a non-loopback origin is refused rather than allowlisted.
+ */
+function installRendererCspEnforcement(): void {
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    let policy: string;
+    try {
+      policy = buildRendererCsp(supervisor?.status.baseUrl ?? null);
+    } catch {
+      // A non-loopback origin must never be allowlisted; fall back to 'self'.
+      policy = buildRendererCsp(null);
+    }
+
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        [RENDERER_CSP_HEADER]: [policy]
+      }
+    });
+  });
+}
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -421,6 +447,7 @@ if (!gotLock) {
   app.whenReady().then(async () => {
     await compose();
     wireIpc();
+    installRendererCspEnforcement();
     await orchestrator.run();
   });
 

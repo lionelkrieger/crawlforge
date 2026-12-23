@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Security;
 
@@ -20,13 +21,17 @@ namespace CrawlForge.Security.Diagnostics;
 /// Linux secondary per spec §13 portability).
 /// </para>
 /// <para>
-/// <see cref="InstallCrashHooks"/> subscribes to
-/// <see cref="AppDomain.UnhandledException"/> so an abnormal managed termination
-/// captures a dump synchronously before the process dies; the host composition
-/// root wires this at startup in a later phase. Purely native faults (for
-/// example access violations) terminate before managed hooks run; capturing
-/// those requires the supervisor-side recovery flow (spec §2.3), which restarts
-/// the backend and surfaces the local crash artifacts.
+/// Two abnormal-termination paths are covered:
+/// <list type="bullet">
+/// <item>managed — <see cref="AppDomain.UnhandledException"/> captures a dump
+/// synchronously before the process dies;</item>
+/// <item>native — a vectored exception handler
+/// (<c>kernel32!AddVectoredExceptionHandler</c>) captures a dump when a native
+/// fault (access violation and friends) is raised, before structured handling.
+/// </item>
+/// </list>
+/// Both are installed by <see cref="InstallCrashHooks"/>; the host composition
+/// root wires that at startup.
 /// </para>
 /// <para>
 /// This type contains no network code path of any kind: dumps are written to
@@ -37,7 +42,10 @@ public sealed class MinidumpCrashHandler : ICrashDumpHandler
 {
     private readonly DiagnosticArtifactRegistry _registry;
     private readonly object _hookGate = new();
-    private bool _hooksInstalled;
+    private IntPtr _vectoredHandle;
+    private NativeMethods.VectoredExceptionHandler? _vectoredDelegate;
+    private int _hooksInstalled;
+    private int _nativeCaptureStarted;
 
     /// <summary>Creates a crash handler storing dumps in the given local registry.</summary>
     /// <param name="registry">Shared local diagnostic artifact registry.</param>
@@ -54,37 +62,123 @@ public sealed class MinidumpCrashHandler : ICrashDumpHandler
         {
             lock (_hookGate)
             {
-                return _hooksInstalled;
+                return Volatile.Read(ref _hooksInstalled) != 0;
+            }
+        }
+    }
+
+    /// <summary>True while the native-fault vectored handler is installed.</summary>
+    public bool IsNativeFaultHandlerInstalled
+    {
+        get
+        {
+            lock (_hookGate)
+            {
+                return _vectoredHandle != IntPtr.Zero;
             }
         }
     }
 
     /// <summary>
-    /// Installs the abnormal-termination capture hook (idempotent). The hook
-    /// captures a local minidump synchronously when a managed unhandled
-    /// exception terminates the process; it never throws and never transmits.
+    /// Installs the abnormal-termination capture hooks (idempotent): the managed
+    /// <see cref="AppDomain.UnhandledException"/> hook and, on Windows, the
+    /// native vectored exception handler. Neither throws and neither transmits.
     /// </summary>
     public void InstallCrashHooks()
     {
         lock (_hookGate)
         {
-            if (!_hooksInstalled)
+            if (_hooksInstalled == 0)
             {
                 AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
-                _hooksInstalled = true;
+                _hooksInstalled = 1;
             }
         }
+
+        InstallNativeFaultHandler();
     }
 
-    /// <summary>Removes the abnormal-termination capture hook (idempotent).</summary>
+    /// <summary>Removes the abnormal-termination capture hooks (idempotent).</summary>
     public void UninstallCrashHooks()
     {
         lock (_hookGate)
         {
-            if (_hooksInstalled)
+            if (_hooksInstalled != 0)
             {
                 AppDomain.CurrentDomain.UnhandledException -= OnUnhandledException;
-                _hooksInstalled = false;
+                _hooksInstalled = 0;
+            }
+        }
+
+        UninstallNativeFaultHandler();
+    }
+
+    /// <summary>
+    /// Installs the native-fault vectored handler (idempotent, Windows only).
+    /// A native fault captures one local dump; the handler always returns
+    /// <c>EXCEPTION_CONTINUE_SEARCH</c> so normal fault handling is untouched.
+    /// </summary>
+    public void InstallNativeFaultHandler()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        lock (_hookGate)
+        {
+            if (_vectoredHandle != IntPtr.Zero)
+            {
+                return;
+            }
+
+            try
+            {
+                // The delegate must outlive the native registration: the CLR
+                // cannot keep it alive across the unmanaged call boundary.
+                var handler = new NativeMethods.VectoredExceptionHandler(OnVectoredException);
+                IntPtr handle = NativeMethods.AddVectoredExceptionHandler(1, Marshal.GetFunctionPointerForDelegate(handler));
+                if (handle == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                _vectoredDelegate = handler;
+                _vectoredHandle = handle;
+            }
+            catch (DllNotFoundException)
+            {
+                // No vectored-handler support on this platform.
+            }
+            catch (EntryPointNotFoundException)
+            {
+                // No vectored-handler support on this platform.
+            }
+        }
+    }
+
+    /// <summary>Removes the native-fault vectored handler (idempotent).</summary>
+    public void UninstallNativeFaultHandler()
+    {
+        lock (_hookGate)
+        {
+            IntPtr handle = _vectoredHandle;
+            _vectoredHandle = IntPtr.Zero;
+            _vectoredDelegate = null;
+            if (handle != IntPtr.Zero)
+            {
+                try
+                {
+                    NativeMethods.RemoveVectoredExceptionHandler(handle);
+                }
+                catch (DllNotFoundException)
+                {
+                    // Already gone with the platform.
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    // Already gone with the platform.
+                }
             }
         }
     }
@@ -109,6 +203,33 @@ public sealed class MinidumpCrashHandler : ICrashDumpHandler
         }
     }
 
+    /// <summary>
+    /// Native-fault vectored handler target: captures one local dump for the
+    /// fault, then returns <c>EXCEPTION_CONTINUE_SEARCH</c> so the normal fault
+    /// path (and any managed hook) still runs. Never throws.
+    /// </summary>
+    /// <param name="exceptionInfo">Pointer to the native EXCEPTION_POINTERS record.</param>
+    /// <returns>Always <c>EXCEPTION_CONTINUE_SEARCH</c>.</returns>
+    public int OnVectoredException(IntPtr exceptionInfo)
+    {
+        // One dump per process: a fault storm must not flood the artifact bound.
+        if (Interlocked.Exchange(ref _nativeCaptureStarted, 1) != 0)
+        {
+            return NativeMethods.ExceptionContinueSearch;
+        }
+
+        try
+        {
+            CaptureCore(exceptionInfo);
+        }
+        catch (Exception)
+        {
+            // Diagnostics must never mask or change fault handling.
+        }
+
+        return NativeMethods.ExceptionContinueSearch;
+    }
+
     /// <inheritdoc />
     public Task<DiagnosticArtifactDto?> CaptureMinidumpAsync(CancellationToken cancellationToken = default)
     {
@@ -128,7 +249,7 @@ public sealed class MinidumpCrashHandler : ICrashDumpHandler
         CancellationToken cancellationToken = default) =>
         _registry.PurgeAsync(kind, cancellationToken);
 
-    private DiagnosticArtifactDto? CaptureCore()
+    private DiagnosticArtifactDto? CaptureCore(IntPtr exceptionInfo = default)
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -140,6 +261,7 @@ public sealed class MinidumpCrashHandler : ICrashDumpHandler
             $"minidump-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{Path.GetRandomFileName()}.dmp");
         string path = Path.Combine(_registry.MinidumpDirectory, fileName);
 
+        IntPtr exceptionParam = BuildExceptionParam(exceptionInfo);
         try
         {
             Directory.CreateDirectory(_registry.MinidumpDirectory);
@@ -152,7 +274,7 @@ public sealed class MinidumpCrashHandler : ICrashDumpHandler
                     (uint)Environment.ProcessId,
                     file.SafeFileHandle.DangerousGetHandle(),
                     NativeMethods.MiniDumpNormal,
-                    IntPtr.Zero,
+                    exceptionParam,
                     IntPtr.Zero,
                     IntPtr.Zero);
 
@@ -177,6 +299,43 @@ public sealed class MinidumpCrashHandler : ICrashDumpHandler
         {
             TryDelete(path);
             return null;
+        }
+        finally
+        {
+            FreeExceptionParam(exceptionParam);
+        }
+    }
+
+    /// <summary>
+    /// Marshals the optional native exception record into the
+    /// MINIDUMP_EXCEPTION_INFORMATION block dbghelp expects. Returns
+    /// <see cref="IntPtr.Zero"/> when no record is available.
+    /// </summary>
+    private static IntPtr BuildExceptionParam(IntPtr exceptionInfo)
+    {
+        if (exceptionInfo == IntPtr.Zero)
+        {
+            return IntPtr.Zero;
+        }
+
+        IntPtr block = Marshal.AllocHGlobal(Marshal.SizeOf<NativeMethods.MinidumpExceptionInformation>());
+        Marshal.StructureToPtr(
+            new NativeMethods.MinidumpExceptionInformation
+            {
+                ThreadId = NativeMethods.GetCurrentThreadId(),
+                ExceptionPointers = exceptionInfo,
+                ClientPointers = 0,
+            },
+            block,
+            fDeleteOld: false);
+        return block;
+    }
+
+    private static void FreeExceptionParam(IntPtr exceptionParam)
+    {
+        if (exceptionParam != IntPtr.Zero)
+        {
+            Marshal.FreeHGlobal(exceptionParam);
         }
     }
 

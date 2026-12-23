@@ -29,6 +29,7 @@ import { ProjectView, ConfigurationsView, ProjectLogsView, ProjectHistoryView } 
 import { SegmentsView } from './SegmentsView';
 import { ToolsView } from './ToolsView';
 import { SettingsSurface } from './SettingsSurface';
+import { RecoveryView } from './RecoveryView';
 import { SurfaceErrorBoundary } from './ErrorBoundary';
 import { useLiveProgress } from '../store/liveProgress';
 import type { ShellView, ShellWindowState } from './windowState';
@@ -99,6 +100,8 @@ function ViewContent({ view }: { view: ShellView }) {
       return <ToolsView />;
     case 'settings':
       return <SettingsSurface />;
+    case 'recovery':
+      return <RecoveryView />;
     default:
       return <HubDashboard />;
   }
@@ -178,7 +181,9 @@ function ShellFrame() {
                         ? 'Report'
                         : navigation.view === 'tools'
                           ? 'Tools'
-                          : 'Settings'}
+                          : navigation.view === 'recovery'
+                            ? 'Recovery'
+                            : 'Settings'}
                   <span style={{ flex: 1 }} />
                   <Tooltip label={navigation.layout.collapsed ? 'Restore activity pane' : 'Collapse activity pane'} openDelay={300}>
                     <button

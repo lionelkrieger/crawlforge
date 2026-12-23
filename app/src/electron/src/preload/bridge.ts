@@ -53,6 +53,26 @@ export interface CrawlForgeShellBridge {
   closeWindow(): void;
   restartBackend(): Promise<void>;
   purgeDiagnostics(): Promise<number>;
+  /** UI-24: local recovery report (backend state + local diagnostic artifacts). */
+  getRecoveryReport(): Promise<RecoveryReport | null>;
+  /** UI-21/UI-24: reveal the local diagnostics folder in the OS file manager. */
+  openDiagnosticsDirectory(): Promise<void>;
+}
+
+/** One local diagnostic artifact in the recovery report (UI-24). */
+export interface RecoveryArtifact {
+  readonly name: string;
+  readonly path: string;
+  readonly kind: 'log' | 'crash-dump' | 'descriptor' | 'other';
+  readonly sizeBytes: number | null;
+}
+
+/** Aggregated local recovery view model (UI-24, G2 IPC). */
+export interface RecoveryReport {
+  readonly backendState: string;
+  readonly lastError: string | null;
+  readonly consecutiveFailures: number;
+  readonly artifacts: readonly RecoveryArtifact[];
 }
 
 /** IPC channel names shared by preload and main (typed, frozen). */
@@ -65,7 +85,9 @@ export const IPC_CHANNELS = Object.freeze({
   windowClose: 'crawlforge:window-close',
   backendRestart: 'crawlforge:backend-restart',
   diagnosticsPurge: 'crawlforge:diagnostics-purge',
-  backendStatus: 'crawlforge:backend-status'
+  backendStatus: 'crawlforge:backend-status',
+  recoveryReport: 'crawlforge:recovery-report',
+  openDirectory: 'crawlforge:open-directory'
 } as const);
 
 /**

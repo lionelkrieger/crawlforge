@@ -168,6 +168,18 @@ describe('recovery diagnostics (G15)', () => {
     expect(fs.files.size).toBe(0);
   });
 
+  it('discovers the real nested diagnostics layout recursively (G15)', async () => {
+    const { fs, recovery } = setup();
+    fs.seed(`${DATA_DIR}/diagnostics/logs/structured-20261223.jsonl`, '{}');
+    fs.seed(`${DATA_DIR}/diagnostics/minidumps/minidump-20261223-120000-000-abc.dmp`, 'dump');
+
+    const report = await recovery.buildReport();
+    const paths = report.artifacts.map((artifact) => artifact.path);
+    expect(paths).toContain(`${DATA_DIR}/diagnostics/logs/structured-20261223.jsonl`);
+    expect(paths).toContain(`${DATA_DIR}/diagnostics/minidumps/minidump-20261223-120000-000-abc.dmp`);
+    expect(report.artifacts.map((artifact) => artifact.kind).sort()).toEqual(['crash-dump', 'log']);
+  });
+
   it('classifies minidumps as crash artifacts', () => {
     expect(classifyArtifact('minidump-20261223.dmp')).toBe('crash-dump');
     expect(classifyArtifact('crash.dmp')).toBe('crash-dump');

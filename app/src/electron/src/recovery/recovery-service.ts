@@ -29,6 +29,12 @@ export interface RecoveryReport {
 /** Directories inspected for local diagnostics (relative to the data dir). */
 export const DIAGNOSTIC_SUBDIRECTORIES = ['logs', 'diagnostics', 'crash-dumps'] as const;
 
+/** Maximum recursion depth for diagnostics discovery (bounded walk). */
+export const DIAGNOSTIC_MAX_DEPTH = 8;
+
+/** Maximum entries discovered in one report (bounded walk). */
+export const DIAGNOSTIC_MAX_ENTRIES = 5000;
+
 /** Collects/purges local diagnostics and drives retry through the supervisor. */
 export class RecoveryService {
   private readonly fs: FileSystemPort;
@@ -63,29 +69,68 @@ export class RecoveryService {
     };
   }
 
-  /** Lists local diagnostic artifacts (best effort per directory). */
+  /**
+   * Lists local diagnostic artifacts (best effort per directory). The walk is
+   * recursive because the backend's real layout nests the artifacts under
+   * `<data>/diagnostics/logs` and `<data>/diagnostics/minidumps`
+   * (DiagnosticsOptions.cs:50-54); a flat scan of the three roots missed them.
+   * Bounded by `DIAGNOSTIC_MAX_DEPTH` / `DIAGNOSTIC_MAX_ENTRIES`.
+   */
   async listArtifacts(): Promise<readonly DiagnosticArtifact[]> {
     const artifacts: DiagnosticArtifact[] = [];
     for (const subdirectory of DIAGNOSTIC_SUBDIRECTORIES) {
       const directory = joinPath(this.dataDirectory, subdirectory);
-      let entries: readonly string[];
-      try {
-        entries = await this.fs.listDirectory(directory);
-      } catch {
-        continue;
-      }
-
-      for (const name of entries) {
-        artifacts.push({
-          name,
-          path: joinPath(directory, name),
-          kind: classifyArtifact(name),
-          sizeBytes: null
-        });
-      }
+      await this.walk(directory, artifacts, 0);
     }
 
     return artifacts;
+  }
+
+  /** Depth-first, bounded walk; entries that cannot be listed are files. */
+  private async walk(
+    directory: string,
+    artifacts: DiagnosticArtifact[],
+    depth: number
+  ): Promise<void> {
+    if (depth > DIAGNOSTIC_MAX_DEPTH || artifacts.length >= DIAGNOSTIC_MAX_ENTRIES) {
+      return;
+    }
+
+    let entries: readonly string[];
+    try {
+      entries = await this.fs.listDirectory(directory);
+    } catch {
+      return;
+    }
+
+    for (const name of entries) {
+      if (artifacts.length >= DIAGNOSTIC_MAX_ENTRIES) {
+        return;
+      }
+
+      const path = joinPath(directory, name);
+      if (await this.isDirectory(path)) {
+        await this.walk(path, artifacts, depth + 1);
+        continue;
+      }
+
+      artifacts.push({
+        name,
+        path,
+        kind: classifyArtifact(name),
+        sizeBytes: null
+      });
+    }
+  }
+
+  /** True when the path lists as a directory; a file (or a missing path) is not. */
+  private async isDirectory(path: string): Promise<boolean> {
+    try {
+      await this.fs.listDirectory(path);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -145,7 +190,7 @@ export function classifyArtifact(name: string): DiagnosticArtifact['kind'] {
   if (lower.endsWith('.dmp') || lower.includes('minidump')) {
     return 'crash-dump';
   }
-  if (lower.endsWith('.log') || lower.startsWith('log')) {
+  if (lower.endsWith('.log') || lower.endsWith('.jsonl') || lower.startsWith('log')) {
     return 'log';
   }
   if (lower.endsWith('.json') && (lower.includes('handshake') || lower.includes('port') || lower.includes('endpoint'))) {

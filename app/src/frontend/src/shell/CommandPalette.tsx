@@ -20,8 +20,10 @@ import {
   IconFolder,
   IconSearch,
   IconRefresh,
-  IconExport
+  IconExport,
+  IconCompact
 } from '../theme/icons';
+import { COMPACT_TRIGGER_EVENT } from './CompactAction';
 import type { ShellView } from './windowState';
 
 /** Palette trigger button (header). */
@@ -103,6 +105,17 @@ export function usePaletteActions(): SpotlightActionData[] {
           void services.actions.loadProjects();
           void services.actions.loadAudits();
           void services.actions.loadPlugins();
+        }
+      },
+      {
+        id: 'tool-compact',
+        label: 'Compact / trim working set',
+        description: 'Managed GC compaction, WAL checkpoint, working-set trim',
+        group: 'Tools',
+        leftSection: <IconCompact size={16} />,
+        keywords: 'compact trim memory gc wal checkpoint working set',
+        onClick: () => {
+          window.dispatchEvent(new CustomEvent(COMPACT_TRIGGER_EVENT));
         }
       },
       {

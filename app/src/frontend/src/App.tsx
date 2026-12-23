@@ -31,7 +31,7 @@ const ROUTE_VIEWS: Readonly<Record<string, ShellView>> = {
   analyzer: 'tools',
   tools: 'tools',
   settings: 'settings',
-  recovery: 'hub'
+  recovery: 'recovery'
 };
 
 /** Parses the ?route= deep link (file:// URLs carry the query on location). */

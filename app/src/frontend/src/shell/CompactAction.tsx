@@ -11,7 +11,7 @@
  * @module shell/CompactAction
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Badge, Button, Group, Modal, Stack, Table, Text } from '@mantine/core';
 import type { CompactAction, SystemHealthSnapshot } from '../contracts/api/system';
 import { useShell } from './ShellContext';
@@ -56,6 +56,9 @@ function SnapshotRow({
   );
 }
 
+/** Event name the command palette dispatches to trigger Compact (G-I UI facet). */
+export const COMPACT_TRIGGER_EVENT = 'crawlforge:compact';
+
 /** The compact trigger button + result modal. */
 export function CompactActionButton() {
   const { services } = useShell();
@@ -87,6 +90,16 @@ export function CompactActionButton() {
       setPending(false);
     }
   }, [services.api]);
+
+  // Command-palette entry point: the palette dispatches a window event so the
+  // status-bar-owned modal stays the single Compact surface.
+  useEffect(() => {
+    const handler = (): void => {
+      void runCompact();
+    };
+    window.addEventListener(COMPACT_TRIGGER_EVENT, handler);
+    return () => window.removeEventListener(COMPACT_TRIGGER_EVENT, handler);
+  }, [runCompact]);
 
   return (
     <>

@@ -10,7 +10,7 @@ import type { WindowedPage, WindowedSlice } from '../contracts/store/state';
 import type { ListQuery } from '../contracts/common/pagination';
 
 /** Maximum cached pages per windowed slice (bounded cache, §7.4). */
-export const MAX_WINDOWED_PAGES = 24;
+export const MAX_WINDOWED_PAGES = 20;
 
 /** The empty windowed slice. */
 export function emptyWindowedSlice<T>(): WindowedSlice<T> {

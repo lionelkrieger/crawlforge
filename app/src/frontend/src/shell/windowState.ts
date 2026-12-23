@@ -17,7 +17,8 @@ export type ShellView =
   | 'configurations'
   | 'project-logs'
   | 'project-history'
-  | 'project-segments';
+  | 'project-segments'
+  | 'recovery';
 
 /** Persisted split-pane layout. */
 export interface PaneLayoutState {
@@ -48,7 +49,7 @@ export const DEFAULT_WINDOW_STATE: ShellWindowState = {
 
 const VIEWS: readonly ShellView[] = [
   'hub', 'audits', 'report', 'tools', 'settings', 'project', 'configurations',
-  'project-logs', 'project-history', 'project-segments'
+  'project-logs', 'project-history', 'project-segments', 'recovery'
 ];
 
 /** Validates and clamps an unknown persisted value. */

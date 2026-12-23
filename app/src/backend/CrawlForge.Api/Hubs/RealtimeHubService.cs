@@ -52,6 +52,7 @@ public sealed class RealtimeHubService : IRealtimeHub, IAsyncDisposable
     private readonly HashSet<string> _connections = new(StringComparer.Ordinal);
     private readonly ITimer _flushTimer;
     private readonly ITimer _heartbeatTimer;
+    private readonly HubEventMetricRecorder _metricRecorder;
     private int _disposed;
 
     /// <summary>Creates the hub core.</summary>
@@ -74,6 +75,7 @@ public sealed class RealtimeHubService : IRealtimeHub, IAsyncDisposable
         _timeProvider = timeProvider ?? TimeProvider.System;
         _metrics = metrics;
         _logger = logger;
+        _metricRecorder = new HubEventMetricRecorder(metrics, _timeProvider);
         _flushTimer = _timeProvider.CreateTimer(_ => FlushPending(), null, FlushTick, FlushTick);
         _heartbeatTimer = _timeProvider.CreateTimer(_ => EmitHeartbeat(), null, HeartbeatInterval, HeartbeatInterval);
     }
@@ -96,6 +98,11 @@ public sealed class RealtimeHubService : IRealtimeHub, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(hubEvent);
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
         cancellationToken.ThrowIfCancellationRequested();
+
+        // G06: observe the real producer payload at the owned hub seam before
+        // any throttling/coalescing, so lossless counts stay exact and gauges
+        // reflect every observation.
+        _metricRecorder.Record(hubEvent);
 
         var interval = hubEvent.ThrottleInterval ?? HubEventCatalog.DefaultInterval(hubEvent.Name);
         if (interval is null || interval <= TimeSpan.Zero)

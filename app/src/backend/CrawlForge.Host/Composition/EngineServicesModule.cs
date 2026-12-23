@@ -551,7 +551,10 @@ public sealed class EngineServicesModule : IHostModule
             new DbVectorSimilarityStore(p.GetRequiredService<IDbProvider>()));
         // WP-12-18 (D-053): relay SemanticJobProgress to the hub's
         // embedding-progress (<=1/s) and embedding-completed events.
-        services.AddSingleton<SemanticJobProgressRelay>();
+        services.AddSingleton<SemanticJobProgressRelay>(p => new SemanticJobProgressRelay(
+            p.GetRequiredService<IRealtimeHub>(),
+            p.GetRequiredService<IReadRepository<MetricSummaryDto>>(),
+            p.GetRequiredService<IReadRepository<FindingDto>>()));
         services.AddSingleton<ISemanticLinkAnalyzer>(p => new SemanticLinkingPipeline(
             p.GetRequiredService<ILocalEmbeddingProvider>(),
             p.GetRequiredService<ITolerantDomParser>(),
