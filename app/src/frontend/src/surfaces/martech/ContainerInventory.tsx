@@ -10,10 +10,9 @@
  *  - GET /api/audits/{id}/analytics — the tag rows the surface already loaded;
  *    every distinct `name` the tag rows give for a container ID is kept (an ID
  *    can be shared by several vendors).
- * The coverage route divides ALL detected URLs by the audit's indexable URL
- * count (each list capped at 10,000 rows), so its ratio is shown as
- * API-reported, the two counts are shown separately, and inconsistent counts
- * are flagged instead of being presented as coverage.
+ * The coverage route counts distinct indexable pages carrying the container
+ * over every indexable page of the audit (D-072), so the cell shows one honest
+ * ratio plus the "X of Y indexable pages" population it was measured over.
  * Placement has no member on either response, so that column reports
  * "Not recorded" instead of guessing.
  *
@@ -62,7 +61,7 @@ export interface ContainerInventoryRow {
   readonly containerId: string;
   readonly indexablePages: number;
   readonly pagesWithContainer: number;
-  /** Coverage ratio in [0, 1] exactly as the coverage route reports it. */
+  /** Coverage ratio in [0, 1] over the audit's indexable pages (D-072). */
   readonly coverage: number;
   /** Placement (head/body). No contract member carries it, so it is always null. */
   readonly placement: string | null;
@@ -187,29 +186,22 @@ export function applyInventoryQuery(
   });
 }
 
-/** True when the route's two counts cannot describe a coverage share. */
-function hasInconsistentCounts(row: ContainerInventoryRow): boolean {
-  return row.pagesWithContainer > row.indexablePages;
-}
-
 /**
- * Coverage cell. The route divides ALL detected URLs by the audit's indexable
- * URL count, so the ratio is labelled API-reported and the two counts are shown
- * separately; an impossible pair (detected > indexable) or a zero denominator
- * is flagged and no percentage is shown.
+ * Coverage cell. The route counts distinct indexable pages carrying the
+ * container over every indexable page of the audit, so the percentage and the
+ * "X of Y indexable pages" pair describe the same population (D-072). A zero
+ * denominator shows the explicit no-indexable state instead of a percentage.
  */
 function CoverageCell({ row }: { readonly row: ContainerInventoryRow }) {
-  const detected = row.pagesWithContainer;
   const indexable = row.indexablePages;
-  const inconsistent = hasInconsistentCounts(row);
+  const covered = row.pagesWithContainer;
   return (
     <span className="cf-cell-badges" data-testid={`container-coverage-${row.containerId}`}>
-      {!inconsistent && indexable > 0 && <PercentCell value={row.coverage} />}
-      {!inconsistent && indexable > 0 && <span className="cf-number-cell">API-reported</span>}
-      <span className="cf-number-cell">{`Detected on ${detected} URL${detected === 1 ? '' : 's'}`}</span>
-      <span className="cf-number-cell">{`Indexable URLs in audit: ${indexable}`}</span>
-      {inconsistent && <Badge tone="warning">Inconsistent counts: detected URLs exceed indexable URLs</Badge>}
-      {indexable === 0 && <span className="cf-cell-empty">No indexable URLs in this audit</span>}
+      {indexable > 0 && <PercentCell value={row.coverage} />}
+      {indexable > 0 && (
+        <span className="cf-number-cell">{`${covered} of ${indexable} indexable pages`}</span>
+      )}
+      {indexable === 0 && <span className="cf-cell-empty">No indexable pages</span>}
       {row.vendors.length > 1 && (
         <Badge tone="info">{`Shared ID: coverage pooled across ${row.vendors.length} vendors`}</Badge>
       )}
@@ -234,8 +226,8 @@ function inventoryColumns(): readonly GridColumnDef<ContainerInventoryRow>[] {
       size: 200,
       cell: value => <TextCell value={value} mono />
     }),
-    makeColumn<ContainerInventoryRow, number>('coverage', 'Coverage (API-reported)', row => row.coverage, {
-      size: 420,
+    makeColumn<ContainerInventoryRow, number>('coverage', 'Coverage', row => row.coverage, {
+      size: 320,
       meta: { numeric: true },
       cell: (_value, row) => <CoverageCell row={row} />
     }),
@@ -334,11 +326,6 @@ export function ContainerInventory({ api, auditId, containerId, tags, revision }
           />
           <p data-testid="container-inventory-placement-note">
             Placement is not exposed by the analytics API, so that column has no values.
-          </p>
-          <p data-testid="container-coverage-note">
-            Coverage is the API-reported ratio of detected URLs to the audit's indexable URL count. Detections
-            are not filtered to indexable pages and each list is capped at 10,000 rows, so it is not the share
-            of indexable pages carrying the container.
           </p>
         </>
       )}

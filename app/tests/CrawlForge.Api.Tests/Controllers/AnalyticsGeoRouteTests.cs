@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net;
 using CrawlForge.Api.Controllers;
 using CrawlForge.Contracts.Api;
@@ -6,6 +7,7 @@ using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Intelligence;
 using CrawlForge.Contracts.Persistence;
+using CrawlForge.Data.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -108,6 +110,96 @@ public sealed class AnalyticsGeoRouteTests
         Assert.Equal(2, row.IndexablePages);
         Assert.Equal(1, row.PagesWithContainer);
         Assert.Equal(0.5, row.Coverage);
+    }
+
+    [Fact]
+    public async Task Analytics_Coverage_CountsOnlyIndexablePages()
+    {
+        await using var host = await ControllerTestHost.CreateAsync();
+        var (auditId, indexable) = await SeedAuditWithUrlAsync(host);
+        var noindex = await host.Get<IWriteRepository<UrlRecordDto>>().CreateAsync(new UrlRecordDto(
+            0, auditId, "https://example.com/noindex", "example.com", "/noindex", 0,
+            DiscoverySource.Seed, CrawlStatusClass.Success, 200, null, "text/html", 1000, null,
+            RobotsState.Allowed, IndexabilityFlags.Noindex, IsIndexable: false));
+        var detections = host.Get<IWriteRepository<AnalyticsDetectionDto>>();
+        await detections.CreateAsync(new AnalyticsDetectionDto(0, auditId, indexable.Id, "Google Analytics", "GTM-1", "dom", null));
+        await detections.CreateAsync(new AnalyticsDetectionDto(0, auditId, noindex.Id, "Google Analytics", "GTM-1", "dom", null));
+        await detections.CreateAsync(new AnalyticsDetectionDto(0, auditId, noindex.Id, "LinkedIn Insight", "GTM-NOINDEX", "dom", null));
+
+        var response = await host.Client.GetAsync($"/api/audits/{auditId}/analytics/coverage");
+        var items = await response.ReadDataAsync<List<ContainerCoverageWire>>();
+
+        // The same container on one indexable and one noindex page counts the indexable page only.
+        var shared = items.Single(row => row.ContainerId == "GTM-1");
+        Assert.Equal(1, shared.IndexablePages);
+        Assert.Equal(1, shared.PagesWithContainer);
+        Assert.Equal(1.0, shared.Coverage);
+
+        // A container seen only on the noindex page keeps its row at zero indexable coverage.
+        var noindexOnly = items.Single(row => row.ContainerId == "GTM-NOINDEX");
+        Assert.Equal(1, noindexOnly.IndexablePages);
+        Assert.Equal(0, noindexOnly.PagesWithContainer);
+        Assert.Equal(0.0, noindexOnly.Coverage);
+    }
+
+    [Fact]
+    public async Task Analytics_Coverage_ReadsPastTheTenThousandRowCap()
+    {
+        await using var host = await ControllerTestHost.CreateAsync();
+        var (project, configuration) = await host.SeedProjectAsync();
+        var audit = await host.SeedAuditAsync(project.Id, configuration.Id);
+        const int urlCount = 10_001;
+        var ids = await SeedUrlsAsync(host, audit.Id, urlCount);
+        var detections = host.Get<IWriteRepository<AnalyticsDetectionDto>>();
+        await detections.CreateAsync(new AnalyticsDetectionDto(0, audit.Id, ids[0], "Google Analytics", "GTM-BIG", "dom", null));
+        await detections.CreateAsync(new AnalyticsDetectionDto(0, audit.Id, ids[^1], "Google Analytics", "GTM-BIG", "dom", null));
+
+        var response = await host.Client.GetAsync($"/api/audits/{audit.Id}/analytics/coverage");
+        var items = await response.ReadDataAsync<List<ContainerCoverageWire>>();
+
+        // Both the denominator and the numerator page past the repository's 10,000-row window.
+        var row = Assert.Single(items);
+        Assert.Equal("GTM-BIG", row.ContainerId);
+        Assert.Equal(urlCount, row.IndexablePages);
+        Assert.Equal(2, row.PagesWithContainer);
+        Assert.Equal(2.0 / urlCount, row.Coverage, 10);
+    }
+
+    [Fact]
+    public async Task Analytics_Coverage_WireShapeIsUnchanged()
+    {
+        await using var host = await ControllerTestHost.CreateAsync();
+        var (auditId, url) = await SeedAuditWithUrlAsync(host);
+        await host.Get<IWriteRepository<AnalyticsDetectionDto>>().CreateAsync(
+            new AnalyticsDetectionDto(0, auditId, url.Id, "Google Analytics", "GTM-1", "dom", null));
+
+        var response = await host.Client.GetAsync($"/api/audits/{auditId}/analytics/coverage");
+        using var document = await response.ReadJsonAsync();
+        var row = document.RootElement.GetProperty("data").EnumerateArray().Single();
+        Assert.Equal(
+            ["containerId", "containerName", "indexablePages", "pagesWithContainer", "coverage"],
+            row.EnumerateObject().Select(property => property.Name));
+    }
+
+    /// <summary>Seeds <paramref name="count"/> indexable URL rows in one transaction.</summary>
+    private static async Task<List<long>> SeedUrlsAsync(ControllerTestHost host, long auditId, int count)
+    {
+        var map = EntityMap<UrlRecordDto>.Instance.Map;
+        var ids = new List<long>(count);
+        await using var connection = await host.Provider.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        for (var index = 0; index < count; index++)
+        {
+            var record = new UrlRecordDto(
+                0, auditId, $"https://example.com/page/{index}", "example.com", $"/page/{index}", 0,
+                DiscoverySource.Seed, CrawlStatusClass.Success, 200, null, "text/html", 1000, null,
+                RobotsState.Allowed, IndexabilityFlags.None, IsIndexable: true);
+            var created = (UrlRecordDto)await RepositoryOps.CreateAsync(
+                map, host.Provider.Kind, record, connection, transaction);
+            ids.Add(created.Id);
+        }
+        await transaction.CommitAsync();
+        return ids;
     }
 
     [Fact]

@@ -121,7 +121,9 @@ public sealed class AnalyticsController : ApiControllerBase
     /// Returns per-container coverage across the audit's indexable pages. Both
     /// numbers cover the same population: the denominator is every indexable URL
     /// of the audit and the numerator is every distinct indexable URL carrying the
-    /// container, so neither list is a capped sample (D-072).
+    /// container, so neither list is a capped sample (D-072). A container observed
+    /// only on non-indexable pages keeps its row and reports zero indexable pages
+    /// with it; rows are never dropped for having no indexable coverage.
     /// </summary>
     /// <param name="id">Audit identifier.</param>
     /// <param name="containerId">Container filter.</param>
@@ -149,19 +151,22 @@ public sealed class AnalyticsController : ApiControllerBase
         var detections = await ReadAllAsync(_detections, urlFilters, cancellationToken);
 
         var coverage = detections
-            .Where(d => indexableUrlIds.Contains(d.UrlId))
             .Where(d => d.ContainerId is not null)
             .Where(d => containerId is null || string.Equals(d.ContainerId, containerId, StringComparison.Ordinal))
             .GroupBy(d => d.ContainerId!, StringComparer.Ordinal)
             .Select(g =>
             {
-                var pagesWithContainer = g.Select(d => d.UrlId).Distinct().Count();
+                var pagesWithContainer = g
+                    .Where(d => indexableUrlIds.Contains(d.UrlId))
+                    .Select(d => d.UrlId)
+                    .Distinct()
+                    .Count();
                 return new ContainerCoverageWire(
                     g.Key,
                     null,
                     indexablePages,
                     pagesWithContainer,
-                    indexablePages > 0 ? Math.Min(1.0, (double)pagesWithContainer / indexablePages) : 0.0);
+                    indexablePages > 0 ? (double)pagesWithContainer / indexablePages : 0.0);
             })
             .OrderBy(c => c.ContainerId, StringComparer.Ordinal)
             .ToList();

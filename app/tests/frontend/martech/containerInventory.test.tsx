@@ -8,8 +8,9 @@
  * GET /api/audits/{id}/analytics. The suite proves:
  *  - every coverage window is read (never just the first page);
  *  - vendor, container ID, coverage and placement render on the shared grid;
- *  - the API-reported ratio is qualified, the two counts stay separate, and
- *    impossible pairs / zero denominators are flagged, never shown as coverage;
+ *  - coverage is one honest percentage over the audit's indexable pages, with the
+ *    "X of Y indexable pages" population beside it, and a zero denominator shows
+ *    the explicit no-indexable state instead of a percentage;
  *  - a container ID shared by several vendors keeps every vendor, stays
  *    searchable by each, and shows one pooled figure;
  *  - missing data (no tag row, no indexable pages, no placement member) is
@@ -112,23 +113,19 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       // Initial sort: container ID ascending (G-12345 before GTM-TEST).
       expect(cell(view.container, 0, 0).textContent).toBe('google-analytics-4');
       expect(cell(view.container, 0, 1).textContent).toBe('G-12345');
-      // The ratio is API-reported; the two counts are separate facts, never "X of Y".
+      // One honest ratio plus the population it was measured over.
       expect(cell(view.container, 0, 2).textContent).toContain('25.0%');
-      expect(cell(view.container, 0, 2).textContent).toContain('Detected on 1 URL');
-      expect(cell(view.container, 0, 2).textContent).toContain('Indexable URLs in audit: 4');
-      expect(cell(view.container, 0, 2).textContent).not.toContain('of 4');
+      expect(cell(view.container, 0, 2).textContent).toContain('1 of 4 indexable pages');
       expect(cell(view.container, 0, 3).textContent).toBe('Not recorded');
       expect(cell(view.container, 1, 0).textContent).toBe('google-tag-manager');
       expect(cell(view.container, 1, 1).textContent).toBe('GTM-TEST');
       expect(cell(view.container, 1, 2).textContent).toContain('75.0%');
-      expect(cell(view.container, 1, 2).textContent).toContain('Detected on 3 URLs');
-      expect(cell(view.container, 1, 2).textContent).toContain('Indexable URLs in audit: 4');
+      expect(cell(view.container, 1, 2).textContent).toContain('3 of 4 indexable pages');
       expect(cell(view.container, 1, 3).textContent).toBe('Not recorded');
 
-      // The figure is labelled and its population/cap limits are disclosed.
-      expect(byTestId(view.container, 'cf-grid-header-coverage')?.textContent).toContain('Coverage (API-reported)');
-      expect(byTestId(view.container, 'container-coverage-note')?.textContent)
-        .toContain('not the share of indexable pages carrying the container');
+      // The column is a plain coverage ratio; the old API-reported label is gone.
+      expect(byTestId(view.container, 'cf-grid-header-coverage')?.textContent).toContain('Coverage');
+      expect(byTestId(view.container, 'cf-grid-header-coverage')?.textContent).not.toContain('API-reported');
       // The placement column has no data and says so; nothing is invented.
       expect(byTestId(view.container, 'container-inventory-placement-note')?.textContent)
         .toContain('Placement is not exposed by the analytics API');
@@ -151,9 +148,7 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       expect(cell(view.container, 0, 1).textContent).toBe('AW-999');
       // A zero denominator is not a 0% coverage claim.
       const coverageCell = cell(view.container, 0, 2);
-      expect(coverageCell.textContent).toContain('Detected on 0 URLs');
-      expect(coverageCell.textContent).toContain('Indexable URLs in audit: 0');
-      expect(coverageCell.textContent).toContain('No indexable URLs in this audit');
+      expect(coverageCell.textContent).toContain('No indexable pages');
       expect(coverageCell.textContent).not.toContain('%');
       expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
       expect(cell(view.container, 0, 3).textContent).toBe('Not recorded');
@@ -162,37 +157,35 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
     }
   });
 
-  it('flags an impossible count pair instead of presenting coverage', async () => {
-    // Real route shape: ALL detected URLs over the audit's indexable URLs, ratio clamped to 1.
+  it('renders one percentage for a container on every indexable page', async () => {
     const { view } = await mount(
-      [{ containerId: 'GTM-TEST', containerName: null, indexablePages: 1, pagesWithContainer: 2, coverage: 1 }],
+      [{ containerId: 'GTM-TEST', containerName: null, indexablePages: 1, pagesWithContainer: 1, coverage: 1 }],
       TAGS
     );
     try {
       const coverageCell = cell(view.container, 0, 2);
-      expect(coverageCell.textContent).toContain('Detected on 2 URLs');
-      expect(coverageCell.textContent).toContain('Indexable URLs in audit: 1');
-      expect(coverageCell.textContent).toContain('Inconsistent counts: detected URLs exceed indexable URLs');
-      expect(coverageCell.textContent).not.toContain('%');
-      expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
+      expect(coverageCell.textContent).toContain('100.0%');
+      expect(coverageCell.textContent).toContain('1 of 1 indexable pages');
+      expect(coverageCell.querySelector('.cf-percent-cell')).not.toBeNull();
+      // The removed inconsistent-counts badge no longer exists.
+      expect(coverageCell.textContent).not.toContain('Inconsistent counts');
+      expect(coverageCell.querySelector('.cf-badge-warning')).toBeNull();
     } finally {
       view.unmount();
     }
   });
 
-  it('flags positive detections against a zero indexable denominator', async () => {
+  it('shows zero indexable coverage for a container absent from indexable pages', async () => {
     const { view } = await mount(
-      [{ containerId: 'G-12345', containerName: null, indexablePages: 0, pagesWithContainer: 3, coverage: 0 }],
+      [{ containerId: 'G-12345', containerName: null, indexablePages: 2, pagesWithContainer: 0, coverage: 0 }],
       TAGS
     );
     try {
       const coverageCell = cell(view.container, 0, 2);
-      expect(coverageCell.textContent).toContain('Detected on 3 URLs');
-      expect(coverageCell.textContent).toContain('Indexable URLs in audit: 0');
-      expect(coverageCell.textContent).toContain('Inconsistent counts: detected URLs exceed indexable URLs');
-      expect(coverageCell.textContent).toContain('No indexable URLs in this audit');
-      expect(coverageCell.textContent).not.toContain('%');
-      expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
+      expect(coverageCell.textContent).toContain('0.0%');
+      expect(coverageCell.textContent).toContain('0 of 2 indexable pages');
+      expect(coverageCell.textContent).not.toContain('No indexable pages');
+      expect(coverageCell.querySelector('.cf-percent-cell')).not.toBeNull();
     } finally {
       view.unmount();
     }
@@ -215,6 +208,7 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       expect(coverageCell.textContent).toContain('Shared ID: coverage pooled across 2 vendors');
       // One pooled figure only: no per-vendor percentage is invented.
       expect(coverageCell.textContent).toContain('50.0%');
+      expect(coverageCell.textContent).toContain('2 of 4 indexable pages');
       expect(coverageCell.querySelectorAll('.cf-percent-cell')).toHaveLength(1);
 
       const filter = view.container.querySelector<HTMLInputElement>('[aria-label="Instant filter for Container inventory"]')!;
