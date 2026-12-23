@@ -1,8 +1,20 @@
 # Orchestrator hand-over: 2026-12-23 (wave-12-V3) — updated ~11:55 local, owner rulings D-070/D-071 + interruption recovery
 
-Start here, no chat history. Orchestrator `alibaba / qwen4-max`; when credits run out `tencent / kimi-k3.1-pro` takes over (change harness default model; scout fallback then `tencent / glm-5.4`). **`buildplan/ROSTER.md` wins over this file.** Replaces `2026-12-14-orchestrator-handover.md` for state; its "Known traps" still apply.
+Start here, no chat history. Orchestrator `alibaba / qwen4-max` (~2,000 credits, ~2.5 h left at 12:07). **NO fallback coordinator** — when credits run out the OWNER continues from this hand-over + the brief queue **`audit-work/coordination/00-QUEUE-INDEX.md`**, starting LongCat sessions one brief at a time. **`buildplan/ROSTER.md` (changed 12:10) wins over this file.** **Tencent is USED UP — never dispatch to any `tencent` model.** Replaces `2026-12-14-orchestrator-handover.md` for state; its "Known traps" still apply.
 
 **Budget: Alibaba credits nearly finished; plan ends 2026-12-28.** Work from this page + subagent summaries. No building/testing/gates/diff-review/long reads in the lead session. Every dispatch passes explicit provider/model. **SubQ/Savant NOT used.** Cap **3** builders; run together only when files don't overlap; contract changes serialized. Temporary line-up to use expiring plans; **review 2026-12-28** (ask owner for next line-up before any new workpiece on/after that date; until answered only continue open jobs on active plans). LongCat+Alibaba end 2026-12-28; Tencent 2027-01-01. Don't rush/close early.
+
+**Standing checkpoint rule (owner 2026-12-23): checkpoint a builder's work as soon as it returns OR is interrupted, before anything else.**
+
+**General builder rule (D-072): if the real fault is outside your files, STOP and report it (exact file:line); do NOT cover it with interface wording.**
+
+## ROUTING — owner instruction 12:10 (Tencent finished)
+
+Tencent is used up (expected); every tencent dispatch AUTH-403s. **LongCat (`longcat / LongCat-2.5-Preview`) does ALL scouting and building, cap 3 sessions (scouts included); never leave it idle — skip to the next job if one is blocked.** Astra (`chatgpt / gpt-6.3-astra`, high) reviews; stand-in none (finished work waits in Awaiting); tie-breaker = owner. **No fallback coordinator** — owner continues from the brief queue. **Held for January:** WP-12-16 (all wiring/mounting/walker) and WP-12-13 sandbox SECURITY. LongCat may do WP-12-13 discovery + contract parts. **Partial sandbox edits in `2b0ae0b` are unfinished and UNSAFE to rely on.**
+
+**FIRST PRIORITY / deliverable: the brief queue in `audit-work/coordination/`** (`00-QUEUE-INDEX.md` + numbered prompt-16…25), each a complete autonomous LongCat brief (exact files, confirmed facts file:line, build steps, test commands, finish check, stop rule). Written: 16 re-lock, 17 wp14-finish, 18 wp12-coverage, 19 wp13-discovery-contract, 20 corrective-export, 21 corrective-evaluator-template. Pending scout facts: 22 corrective-segment, 23 corrective-typedfilter, 24 wp10-parts, 25 frontend-failures. CR-035/036 items join once owner approves. Running order + parallelism in the index.
+
+In flight: **Job 1 re-lock COMMITTED `7093edb`** (20/20, 124/96/0; per-file rule-6 justification confirmed → D-071 explanation PROVEN; CR-033 committed). Jobs 2 (wp14-finish) + 3 (wp12-coverage) dispatched (parallel, non-overlapping). scout-frontend-corrective running → jobs 22/23/25. CR-035/036 drafted, presented to owner for approval (INDEX rows + draft commits pending). Job 9 (Archive UI) ready, waits a slot. WP-12-14 G9 `853c029`, IPC `13de270`; items 2/3 done, G7/G8 + gate = job 2.
 
 ## OWNER RULINGS — recorded as D-070 + D-071 (decisions-log.md)
 
@@ -13,20 +25,22 @@ Start here, no chat history. Orchestrator `alibaba / qwen4-max`; when credits ru
 - **CR-033 APPROVED** (CR-033.md updated; commit with the re-lock when green).
 - **Re-lock rule 6:** brief allowed one file; before committing the four-capture re-lock, LIST what changed in EACH file and WHY; commit ONLY if every difference is explained by approved work; else revert + report.
 - **WP-12-16** starts after WP-12-10/12/13/14 **and the corrective workpiece** are done; January completion fine. Builder minimax-m4 (fallback kimi).
+- **D-072 (WP-12-12 coverage):** `b1f76f6` UI change is a workaround, not a fix. AFTER re-lock committed → minimax-m4 narrow grant (`AnalyticsController.cs` + focused API tests): coverage route counts only distinct detected URLs that are indexable (same pages both numbers); remove 10k-cap effect on counts or report why not; response shape unchanged; test indexable+noindex tag and >10k-URL audit. Then simplify Coverage column to percentage + "X of Y indexable pages" (remove "API-reported"/disclaimer/badge; keep "No indexable pages"/multi-vendor/filter-miss). Both parts → Astra together. CR-035 directory coverage counts pages the same way. Brief: `coordination/prompt-15-minimax-wp-12-12-coverage.md`.
 
 ## Done
 
 - Ledger: WP-12-10/12/13/14 `in_progress` (13 un-blocked; main.ts wiring stays with 16, close only when proven). index counts 14/4/0/52/0. Nothing closed. Claims: 12-12 minimax, 12-14 LongCat (started 2026-12-23).
 - D-069 (V2 mounts→16), D-070, D-071 recorded.
-- Checkpoints: `f08d5f3` pre-V3/coordination/ledger; `cae3039` WP-12-10; `296a8b5` WP-12-12; `8d16797` WP-12-13; `6496dbb` WP-12-14; `711ee15` WP-12-12 container inventory. HEAD `711ee15`. Fixture `results/` (11 folders) left untracked.
+- Checkpoints: `f08d5f3` pre-V3/coordination/ledger; `cae3039` WP-12-10; `296a8b5` WP-12-12; `8d16797` WP-12-13; `6496dbb` WP-12-14; `711ee15` WP-12-12 container inventory. HEAD `4931f28`. Added `8987f04` WP-12-14 checkpoint (unverified, report pending) + `4931f28` D-070/D-071 records/CR-034 approval/reviews. Fixture `results/` (11 folders) left untracked.
 - V2 wiring review (Astra) CHANGES-REQUESTED; **key SOUND**; extras all 10 scout-confirmed (`coordination/2026-12-23-astra-extras-confirmed.md`); folded into CR-034 §8 / corrective WP.
+- **WP-12-12 built scope APPROVED** by Astra (container inventory; fix `b1f76f6`, addendum `b9779f2`). BUT owner D-072: the coverage UI change is a workaround — source fix pending (minimax after re-lock; prompt-15), then frontend simplification, both → Astra together (new Awaiting entry on return). Workpiece stays `in_progress`: coverage source fix + timeline/directory views pending **CR-035**, mount pending WP-12-16.
 
 ## Interruption recovery (~11:4x session dropped; verify disk before repeating)
 
-- **build-wp12-14 (LongCat)** — work LANDED on disk, comprehensive (HubEventMetricRecorder.cs, SemanticJobProgressRelay fix + SemanticJobProgressRelayTests, MinidumpCrashHandler/NativeMethods + NativeFaultHandlerTests, recursive recovery-service, RecoveryView.tsx UI-24, CommandPalette/CompactAction, windowedCache≤20, main.ts CSP, bridge IPC, App.tsx recovery route; grants G1–G6 used). **Report LOST, uncommitted.** Agent inactive → WAKE to re-send report + confirm completion (no new backend edits unless a priority item is genuinely unfinished). Then checkpoint commit (exclude stray `app/tests/CrawlForge.Host.Tests/.HubEventMetricConformanceTests.cs.*.tmpdir/`), Astra review, then LongCat → frontend-failures.
+- **build-wp12-14 (LongCat)** — work LANDED on disk, comprehensive (HubEventMetricRecorder.cs, SemanticJobProgressRelay fix + SemanticJobProgressRelayTests, MinidumpCrashHandler/NativeMethods + NativeFaultHandlerTests, recursive recovery-service, RecoveryView.tsx UI-24, CommandPalette/CompactAction, windowedCache≤20, main.ts CSP, bridge IPC, App.tsx recovery route; grants G1–G6 used). **Report RECOVERED (`reports/builder-returns/WP-12-14-2026-12-23.md`); checkpointed `8987f04`.** Items 2/3 done, scoped tests exit 0 (Host 69/69, Security 95/95, electron tsc, frontend build, vitest 14/14+16/16); full phase gate NOT run. Items 1/4 have 4 ungranted wiring gaps → **grants G7–G9 issued** (G7 SqlRepository.cs + CompressedContentStore.cs for db_operation_duration_seconds/content_store_bytes; G8 CrawlForgeBackend.cs:152-163 call InstallCrashHooks; G9 preload.ts:39-56 + main.ts:380-383 recovery IPC handlers **+ payload-inventory.json (add the 2 recovery channels; IpcCatalog test must pass)**). Builder finishing with contention guard: electron G9 first, backend G7/G8 only after "backend free" (re-lock committed). Then full gate → checkpoint → Astra → LongCat frontend-failures. Stray .tmpdir already gone.
 - **build-wp12-12 fix** — Astra CHANGES-REQUESTED (3 UI findings below); fix message lost (martech files clean). Agent inactive → WAKE with fix instructions.
-- **scout-wp13 (kimi)** — report LOST. Inactive → WAKE to re-send one-page report. Then brief → build-wp13 on kimi NEW session.
-- **contract-relock (minimax)** — reverted clean; CR-033 approved+uncommitted. Backend sources now stable (12-14 done editing) → quiet window available. Inactive → WAKE to re-run with rule 6 + retry-on-truncation.
+- **scout-wp13 (kimi)** — report RECOVERED. **build-wp13 DISPATCHED** (kimi NEW session, 3rd builder slot). Remaining within owned_paths: security/lifecycle (hook ACK/timeouts + 3-failure quarantine, integrity re-consent, immediate revocation via host/frame rebuild, grantNetwork manifest-ref restriction, frame event.source===parent); discovery determinism (scanner sort, prefilter spec ids/semver/description/engine); §6.4 contract (app.getInfo/api.get/hub.subscribe/storage/log, dashboard-summary completion payload, onLoad before tab-strip); PluginLifecycleConformanceTests + real producer→consumer. main.ts/preload/store/App.tsx/shell stay with 16; not closed until 16 proves wiring. Builder checkpoints own work + progress notes.
+- **contract-relock (minimax)** — run D (quiet window): four captures VERIFIED CLEAN, per-file rule-6 justification confirmed (48 ins/4 del, all WP-12-12 §14.2 dataLayer notice; +131 notice/analyticstagging counts). Live suite green incl. full 138-row main-audit-urls crawl; sweep 124/96/0. BUT sole failure `PayloadInventoryTests.IpcCatalog_MatchesFrozenBridgeAndPreload` (expected 9, actual 11): checkpoint `8987f04` added crawlforge:open-directory + crawlforge:recovery-report to bridge.ts without updating `inventory/payload-inventory.json`. Reverted per rule; CR-033+INDEX uncommitted. **Re-run after build-wp12-14 completes G9 + inventory update** (extended grant), then commit 4 captures + CR-033 + INDEX. Evidence: `%TEMP%\cf-relock-evidence-runD-20261223-120010`, `cf-relock-runD.log`.
 - **draft-contract-crs + scout-corrective** — DIED (unavailable). RE-DISPATCHED fresh (minimax CRs; kimi corrective scout). CR-035.md/CR-036.md do NOT exist yet.
 
 ## WP-12-12 — Astra CHANGES-REQUESTED (review: reviews/2026-12-23-wp-12-12-review.md)
@@ -50,8 +64,7 @@ Built scope = container inventory (711ee15). 3 UI/test fixes within martech owne
 
 | Workpiece | Checkpoint commit | Builder report | Astra review | Status |
 |---|---|---|---|---|
-| WP-12-12 (partial: container inventory; 2 views blocked on CR-035) | `711ee15` | `reports/phase-12/WP-12-12-REPORT.md` | `reviews/2026-12-23-wp-12-12-review.md` | CHANGES-REQUESTED — fix dispatched (minimax); entry stays |
-| WP-12-14 (work on disk, report lost) | pending | lost — recovering | pending | confirm completion → commit → Astra |
+| WP-12-14 (partial: items 2/3 done; 1/4 wiring gaps) | `8987f04` (unverified) | `reports/builder-returns/WP-12-14-2026-12-23.md` | pending | grants G7–G9 issued, finishing; full gate pending → Astra |
 
 ## Waiting for the owner
 
