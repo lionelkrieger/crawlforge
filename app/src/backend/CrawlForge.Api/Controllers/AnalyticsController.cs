@@ -16,6 +16,13 @@ namespace CrawlForge.Api.Controllers;
 [Route("api/audits")]
 public sealed class AnalyticsController : ApiControllerBase
 {
+    /// <summary>
+    /// Page size used when a route must read a whole population. The repository
+    /// clamps every list query to 10,000 rows, so an uncapped count reads windows
+    /// of this size until the audit's own total is reached.
+    /// </summary>
+    private const int FullScanPageSize = 10_000;
+
     private readonly IReadRepository<AnalyticsDetectionDto> _detections;
     private readonly IReadRepository<FindingDto> _findings;
     private readonly IReadRepository<UrlRecordDto> _urls;
@@ -110,7 +117,12 @@ public sealed class AnalyticsController : ApiControllerBase
         return OkEnvelope(new AnalyticsResponseWire(tags, consent, findings) { DataLayer = dataLayer });
     }
 
-    /// <summary>Returns per-container coverage across indexable pages.</summary>
+    /// <summary>
+    /// Returns per-container coverage across the audit's indexable pages. Both
+    /// numbers cover the same population: the denominator is every indexable URL
+    /// of the audit and the numerator is every distinct indexable URL carrying the
+    /// container, so neither list is a capped sample (D-072).
+    /// </summary>
     /// <param name="id">Audit identifier.</param>
     /// <param name="containerId">Container filter.</param>
     /// <param name="offset">Page offset.</param>
@@ -130,11 +142,14 @@ public sealed class AnalyticsController : ApiControllerBase
             return NotFoundError($"Audit '{id}' was not found.");
         }
 
-        var urls = await _urls.ListAsync(new ListQuery(0, 10_000, new Dictionary<string, string> { ["auditId"] = id.ToString() }), cancellationToken);
-        var indexablePages = urls.Items.Count(u => u.IsIndexable);
-        var detections = await _detections.ListAsync(new ListQuery(0, 10_000, new Dictionary<string, string> { ["auditId"] = id.ToString() }), cancellationToken);
+        var urlFilters = new Dictionary<string, string> { ["auditId"] = id.ToString() };
+        var urls = await ReadAllAsync(_urls, urlFilters, cancellationToken);
+        var indexableUrlIds = urls.Where(u => u.IsIndexable).Select(u => u.Id).ToHashSet();
+        var indexablePages = indexableUrlIds.Count;
+        var detections = await ReadAllAsync(_detections, urlFilters, cancellationToken);
 
-        var coverage = detections.Items
+        var coverage = detections
+            .Where(d => indexableUrlIds.Contains(d.UrlId))
             .Where(d => d.ContainerId is not null)
             .Where(d => containerId is null || string.Equals(d.ContainerId, containerId, StringComparison.Ordinal))
             .GroupBy(d => d.ContainerId!, StringComparer.Ordinal)
@@ -168,5 +183,40 @@ public sealed class AnalyticsController : ApiControllerBase
             detections.Any(d => string.Equals(d.DetectionSource, "proxy", StringComparison.OrdinalIgnoreCase)),
             pagesWithConsent,
             Math.Max(0, distinctPages - pagesWithConsent));
+    }
+
+    /// <summary>
+    /// Reads every row matching one audit, paging past the repository's 10,000-row
+    /// window so an aggregate is never a capped sample. The audit's own total from
+    /// the envelope decides when the last window was read.
+    /// </summary>
+    /// <typeparam name="TDto">Entity DTO type served by the repository.</typeparam>
+    /// <param name="repository">Read repository.</param>
+    /// <param name="filters">Equality filters keyed by DTO property name.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Every matching row, in repository order.</returns>
+    private static async Task<IReadOnlyList<TDto>> ReadAllAsync<TDto>(
+        IReadRepository<TDto> repository,
+        IReadOnlyDictionary<string, string> filters,
+        CancellationToken cancellationToken)
+        where TDto : class
+    {
+        var rows = new List<TDto>();
+        var offset = 0;
+        var total = long.MaxValue;
+        while (offset < total)
+        {
+            var page = await repository.ListAsync(
+                new ListQuery(offset, FullScanPageSize, new Dictionary<string, string>(filters)),
+                cancellationToken);
+            rows.AddRange(page.Items);
+            total = page.TotalCount;
+            offset += page.Items.Count;
+            if (page.Items.Count == 0)
+            {
+                break;
+            }
+        }
+        return rows;
     }
 }
