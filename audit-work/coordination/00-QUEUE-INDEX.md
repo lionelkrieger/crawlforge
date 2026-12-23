@@ -39,7 +39,7 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [37](prompt-37-recovery-artifacts.md) **returned** | 2.5 cf-recovery-artifacts / frontend | Builder 9/9 focused, 121/121 shell, Vite passed; plugin type error remains. Frozen for independent review and rerun. |
 | [38](prompt-38-retention-regression.md) | 2.5 cf-retention-proof / backend after archive fixture checkpoint | Reproduce suppression FK on temporary data only |
 | [39](prompt-39-scheduler-default.md) **returned** | 2.5 cf-scheduler-default | 18 pass, both new tests red: old inside ten lost, eleventh recent retained. Keep uncommitted until repaired. |
-| [40](prompt-40-sweep-isolation.md) **assigned** | 2.5 cf-sweep-isolation / backend | Interleave a committed write with the orphan sweep; prove file and index survive together |
+| [40](prompt-40-sweep-isolation.md) **returned** | 2.5 cf-sweep-isolation / backend released | A-02 reproduced twice: indexed file missing at :116; genuine orphan control passed. Red test uncommitted until repair. |
 | [41](prompt-41-indexed-coverage.md) | Flash flash-coverage-index / read only | Trace indexed query options, writer coverage and provider parity |
 | [42](prompt-42-dictionary-language.md) | Flash flash-dictionary-language / read only | Find where language identity is lost, including refresh and fallback |
 
