@@ -27,7 +27,14 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [28](prompt-28-sequence.md) **assigned** | 2.5 cf-wp-12-12-sequence / backend | Same-visit sequencing verdict |
 | [29](prompt-29-recompute-scout.md) **interrupted** | Flash / read only | Transport failure; no transaction report, coordinator to reassign |
 | [30](prompt-30-coverage-cell.md) | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
-| [31](prompt-31-schedule-scout.md) | Flash / read only | Trace recurrence and schedule support before granting edits |
+| [31](prompt-31-schedule-scout.md) **assigned** | flash-schedules / read only | Trace recurrence and schedule support before granting edits |
+| [32](prompt-32-retention-scout.md) | Flash / read only | Check project storage and retention evidence |
+
+### WP-12-10 dispatch — dictionary and 31
+
+- Rechecked phase:1289–1347, index:105, roster, open handoffs, D-070/073/074 and clean settings paths through 80a0432. Archive review returned; cf-wp10-dictionary has the frontend slot. No second writer for this workpiece.
+- Only `app/tests/frontend/settings/userDictionarySection.test.tsx` (single test :6). UserDictionarySection:22–35,60–96 handles stale responses and last-page removal. Flash separately investigates schedule recurrence per phase:1347; no edits.
+- Verify filtered paging after deletion, stale replies and failure feedback with real client, settings Vitest and Vite build. Report any production defect without expanding grant. No fixture or contract changes. Keep 26, 27 and 30 on hold until 28 releases WP-12-12 and relevant slots are free.
 
 ### Dispatch check — 28 only
 
