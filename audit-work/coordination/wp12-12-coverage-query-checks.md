@@ -1,0 +1,8 @@
+# WP-12-12 — D-072 query repair constraints
+
+Investigation, not a grant or a change to the frozen contract. Review together with the inventory count display; no CR-035 implementation.
+
+- Reject streaming all raw URLs/detections per request. Lower allocations alone do not meet §2.4 (02/01:26). Also reject an inner join restricted to indexable URLs: it deletes containers seen only on non-indexable pages. Independent audit_id and url_id foreign keys (SchemaCatalog.Additive:220–234) do not guarantee the URL belongs to the same audit.
+- Check the existing aggregate writer first (AuditAggregationService:113–123 stores the indexable total). Plan a precomputed per-audit projection for grouped tags and coverage, retaining every non-null container ID and counting distinct same-audit indexable URLs. Document fresh, running, completed, restored/imported and historical audits, refresh/rollback and zero vs missing aggregate. Test the actual writer before relying on this path. No silent raw fallback at scale.
+- Page after grouping, with correct total, exact filtering, case-sensitive identity and deterministic order on both providers. Verify no cross-audit matches, zero denominator, duplicate and multi-vendor IDs, late-only filter and overlapping output windows. Check consent separately; it currently consumes the same capped detection list. Preserve unrelated findings and data-layer behaviour.
+- Require query-plan evidence for filtered and unfiltered reads and bounded consumption at 500k URLs. Check index reachability, not merely index existence. Reconcile API, repository/aggregation, migrations and MCP ownership before edits. §14.5 view/vendor/pagination drift is separate from fixing truncation under the existing contract.
