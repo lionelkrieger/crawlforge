@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
-using CrawlForge.Contracts.Api;
 using CrawlForge.Contracts.Persistence;
 using CrawlForge.Data.Repositories;
 
@@ -31,21 +30,15 @@ public sealed class CompressedContentStore : IContentStore, IArtifactFileStore
     private readonly string _rootDirectory;
     private readonly string _tempDirectory;
     private readonly IDbProvider _provider;
-    private readonly IMetricsExposition? _metrics;
-    private readonly object _sizeGate = new();
-    private long _totalBytes;
-    private bool _totalBytesInitialized;
 
     /// <summary>Creates the store rooted at a local directory beside the database.</summary>
     /// <param name="rootDirectory">Local content-store root directory.</param>
     /// <param name="provider">The configured database provider (index rows).</param>
-    /// <param name="metrics">Optional local metric sink; defaults to the published data-layer sink.</param>
-    public CompressedContentStore(string rootDirectory, IDbProvider provider, IMetricsExposition? metrics = null)
+    public CompressedContentStore(string rootDirectory, IDbProvider provider)
     {
         _rootDirectory = Path.GetFullPath(rootDirectory);
         _tempDirectory = Path.Combine(_rootDirectory, "tmp");
         _provider = provider;
-        _metrics = metrics;
         Directory.CreateDirectory(_rootDirectory);
         Directory.CreateDirectory(_tempDirectory);
     }
@@ -56,7 +49,6 @@ public sealed class CompressedContentStore : IContentStore, IArtifactFileStore
         var (storageKey, compressedSize, contentHash, tempPath) = await WriteCompressedAsync(content, cancellationToken);
         var finalPath = ResolvePath(storageKey);
 
-        var storedNewFile = false;
         if (File.Exists(finalPath))
         {
             // Content-hash dedup: identical content is already stored.
@@ -66,7 +58,6 @@ public sealed class CompressedContentStore : IContentStore, IArtifactFileStore
         {
             Directory.CreateDirectory(Path.GetDirectoryName(finalPath)!);
             File.Move(tempPath, finalPath);
-            storedNewFile = true;
         }
 
         // Upsert the (audit, url, kind) index row inside one transaction.
@@ -124,12 +115,6 @@ public sealed class CompressedContentStore : IContentStore, IArtifactFileStore
             await DeleteIfUnreferencedAsync(previousKey, cancellationToken);
         }
 
-        if (storedNewFile)
-        {
-            AdjustTotalBytes(compressedSize);
-        }
-
-        await RecordContentStoreBytesAsync(cancellationToken);
         return new ContentArtifactDto(newId, auditId, urlId, kind, storageKey, compressedSize, contentHash);
     }
 
@@ -170,11 +155,9 @@ public sealed class CompressedContentStore : IContentStore, IArtifactFileStore
         }
 
         var tempPath = Path.Combine(_tempDirectory, Guid.NewGuid().ToString("N") + ".tmp");
-        long compressedLength;
         await using (var tempFile = File.Create(tempPath))
         {
             await compressedContent.CopyToAsync(tempFile, BufferSize, cancellationToken);
-            compressedLength = tempFile.Length;
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(finalPath)!);
@@ -185,25 +168,20 @@ public sealed class CompressedContentStore : IContentStore, IArtifactFileStore
         }
 
         File.Move(tempPath, finalPath);
-        AdjustTotalBytes(compressedLength);
-        await RecordContentStoreBytesAsync(cancellationToken);
         return true;
     }
 
     /// <inheritdoc />
-    public async Task<bool> DeleteCompressedAsync(string storageKey, CancellationToken cancellationToken = default)
+    public Task<bool> DeleteCompressedAsync(string storageKey, CancellationToken cancellationToken = default)
     {
         var path = ResolvePath(storageKey);
         if (!File.Exists(path))
         {
-            return false;
+            return Task.FromResult(false);
         }
 
-        var length = new FileInfo(path).Length;
         File.Delete(path);
-        AdjustTotalBytes(-length);
-        await RecordContentStoreBytesAsync(cancellationToken);
-        return true;
+        return Task.FromResult(true);
     }
 
     /// <inheritdoc />
@@ -347,58 +325,6 @@ public sealed class CompressedContentStore : IContentStore, IArtifactFileStore
         if (references == 0)
         {
             await DeleteCompressedAsync(storageKey, cancellationToken);
-        }
-    }
-
-    /// <summary>
-    /// Publishes the current compressed content-store size (WP-12-14, G7;
-    /// FS-CRAWL-001 §10.5). The total is lazily read from disk once, then kept
-    /// incrementally by the store's own mutations so a crawl never re-enumerates
-    /// the artifact tree per write (precedence rule 7).
-    /// </summary>
-    private async Task RecordContentStoreBytesAsync(CancellationToken cancellationToken)
-    {
-        var total = await GetTotalBytesAsync(cancellationToken);
-        (_metrics ?? DataLayerMetricSink.Current)?.Record(DataLayerMetricSink.ContentStoreBytesFamily, total);
-    }
-
-    private async Task<long> GetTotalBytesAsync(CancellationToken cancellationToken)
-    {
-        lock (_sizeGate)
-        {
-            if (_totalBytesInitialized)
-            {
-                return _totalBytes;
-            }
-        }
-
-        long total = 0;
-        foreach (var key in await ListStorageKeysAsync(cancellationToken))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            total += new FileInfo(ResolvePath(key)).Length;
-        }
-
-        lock (_sizeGate)
-        {
-            if (!_totalBytesInitialized)
-            {
-                _totalBytes = total;
-                _totalBytesInitialized = true;
-            }
-
-            return _totalBytes;
-        }
-    }
-
-    private void AdjustTotalBytes(long delta)
-    {
-        lock (_sizeGate)
-        {
-            if (_totalBytesInitialized)
-            {
-                _totalBytes = Math.Max(0, _totalBytes + delta);
-            }
         }
     }
 
