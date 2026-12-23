@@ -25,10 +25,16 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [26](prompt-26-visit-labels.md) | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
 | [27](prompt-27-directory-keys.md) | 2.5 cf-wp-12-12-keys / backend | Normalized audited URL → origin and direct directory |
 | [28](prompt-28-sequence.md) **assigned** | 2.5 cf-wp-12-12-sequence / backend | Same-visit sequencing verdict |
-| [29](prompt-29-recompute-scout.md) **interrupted** | Flash / read only | Transport failure; no transaction report, coordinator to reassign |
+| [29](prompt-29-recompute-scout.md) **reassigned** | flash-recompute-map / read only | First attempt transport failure; fresh scout at 8d2bb9e |
 | [30](prompt-30-coverage-cell.md) | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
-| [31](prompt-31-schedule-scout.md) **assigned** | flash-schedules / read only | Trace recurrence and schedule support before granting edits |
+| [31](prompt-31-schedule-scout.md) **returned** | flash-schedules / read only | [Schedule findings and gates](wp12-10-schedule-checks.md) |
 | [32](prompt-32-retention-scout.md) | Flash / read only | Check project storage and retention evidence |
+
+### Dispatch check — 29 retry
+
+- Roster and live desk at 8d2bb9e: 31 returned; both build slots reserved elsewhere. D-070/074 investigation only, no new workpiece or writes.
+- ScoringRecomputeCoordinator:62–66,101–144 separates flags and score writes; first attempt supplied no evidence.
+- Identify transaction escapes, provider differences and rollback tests. Stop before execution, unavailable sources or 30 minutes.
 
 ### WP-12-10 dispatch — dictionary and 31
 
