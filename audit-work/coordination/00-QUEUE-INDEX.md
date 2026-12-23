@@ -25,7 +25,7 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 
 | Ready | Session / slot | Independent result |
 |---|---|---|
-| [26](prompt-26-visit-labels.md) **assigned** | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
+| [26](prompt-26-visit-labels.md) **returned** | 2.5 cf-wp-12-12-labels / review-selector-dec | Unmounted controlled selector and tests; builder 28/28 MarTech and Vite, existing plugin type error. Fresh review in progress. |
 | [27](prompt-27-directory-keys.md) **returned** | 2.5 cf-wp-12-12-keys / backend | 469f79f; 32 focused directory-key cases. Independent review approved helper only. Not connected to indexed projection. |
 | [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; independent Astra approved pure comparison only. 428b721 pins ordered literals and absent platform timing. Coordinator cf-astra-martech-pins 104/104 MarTech including 27. No first-hit selection proof. |
 | [29](prompt-29-recompute-scout.md) **returned** | flash-recompute-map / read only | [Atomicity checks](cr036-recompute-checks.md); no build grant |
@@ -42,9 +42,15 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [40](prompt-40-sweep-isolation.md) **returned** | 2.5 cf-sweep-isolation / backend released | A-02 reproduced twice: indexed file missing at :116; genuine orphan control passed. Red test uncommitted until repair. |
 | [41](prompt-41-indexed-coverage.md) **returned** | Flash flash-coverage-index / released | No existing container projection identified; provider parity and scale proof still open |
 | [42](prompt-42-dictionary-language.md) | Flash flash-dictionary-language / read only | Find where language identity is lost, including refresh and fallback |
-| [43](prompt-43-content-publication.md) **design only** | 2.5 cf-publication-design / read only | Protect artifact publication, dedup and cleanup; production starts only after design check |
-| [44](prompt-44-retention-lifecycle.md) **assigned** | Flash flash-retention-lifecycle / read only | Check maintenance boundaries, callers and locked contract alternatives before A-01 |
+| [43](prompt-43-content-publication.md) **returned** | 2.5 cf-publication-design | Root exclusion proposal not released. Flash flash-root-boundary checking process and database sharing plus export lifetime, static only. |
+| [44](prompt-44-retention-lifecycle.md) **returned** | Flash flash-retention-lifecycle | Age housekeeping coupled to audit age. Do not change the locked count floor to a cap. |
 | [45](prompt-45-recovery-purge.md) | Flash / read only | Trace double-purge risk and producer/consumer obligations, never invoke purge |
+| [46](prompt-46-linked-retention.md) **assigned** | 2.5 cf-linked-retention / backend | Isolate linked run cleanup from surviving audit history, new test only |
+| [47](prompt-47-maintenance-contract.md) | 2.5 / read only | Compare explicit maintenance boundary against locked contract, no changes |
+
+### Dispatch check — 46
+
+- Roster D-068, D-075, phase-12 WP-12-10 Scheduling test grant :1383, history 100cc1d. 39 dirty and frozen; use a new file only. Backend slot free, 26 in frontend review, 43 and 44 returned. No host. Existing ScheduledAuditServiceTests:381–410 checks linked history but not its audit. RetentionPruner:117–129 handles detached rows only. Prove the distinction with a disposable database. No new policy or production changes.
 
 ### Dispatch check — 43
 
