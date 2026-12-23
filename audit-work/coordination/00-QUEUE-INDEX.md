@@ -19,10 +19,12 @@ Tencent is used up — **never dispatch to any `tencent` model**. All scouting/b
 | 4 | prompt-19-wp13-discovery-contract.md | WP-12-13 discovery determinism + §6.4 contract + conformance tests (NO sandbox security) | — | 2/3 if files don't overlap |
 | 5 | prompt-20-corrective-export.md | Corrective: mixed-definition export deserialization | — | 2/3/4 (different files) |
 | 6 | prompt-21-corrective-evaluator-template.md | Corrective: custom issue evaluator registration + template fingerprint fix | — | 2/3/4/5 |
-| 7 | prompt-22-corrective-segment.md | Corrective: report surfaces ACCEPT saved segment (16 connects shell) | scout facts | — |
-| 8 | prompt-23-corrective-typedfilter.md | Corrective: IssueExplorer typed-filter entry | scout facts | — |
+| 7 | prompt-22-corrective-segment.md | WP-12-22 corrective: report surfaces ACCEPT saved segment (16 connects shell; excludes IssueExplorer) | — | 8 (different files) |
+| 8 | prompt-23-corrective-typedfilter.md | WP-12-22 corrective: IssueExplorer typed-filter entry + segment accept | — | 7 |
 | 9 | prompt-24-wp10-archive-ui.md | WP-12-10 O3 Archive settings UI (pure UI). O1 schedule-wire + O2 retention need a new CR; O5 mounts held Jan | 1 committed | 2/3 |
-| 10 | prompt-25-frontend-failures.md | frontend-failures workpiece (D-067(j)) | scout facts | — |
+| 10 | prompt-25-frontend-failures.md | WP-12-21 frontend-failures (test-only: queryBuilder determinism + sort-whitelist ratchet) | — | 2/3/9 |
+
+**All ten briefs are written.** Corrective workpiece ID = WP-12-22 (D-070; items 4/5/6/8 now; preview/recompute/rule-test await CR-036). frontend-failures ID = WP-12-21. Jobs 4/5/6 (wp13-discovery, corrective-export, corrective-evaluator-template) are ready to dispatch when slots free.
 
 **Held for January:** WP-12-16 (all wiring/mounting/walker) and WP-12-13 sandbox SECURITY (hook ACK/quarantine, integrity re-consent, immediate revocation, network-grant restriction, frame source check). The partial sandbox edits in commit `2b0ae0b` are **unfinished and UNSAFE to rely on** — re-verify or redo, never trust them.
 **Join once owner approves:** CR-035 items (WP-12-12 consent timeline + directory treemap + §14.6 settings) and CR-036 items (corrective preview route, real recompute, rule-test Run button). CR-035/036 drafts are being written (draft-contract-crs-3); bring them to the owner for approval.
