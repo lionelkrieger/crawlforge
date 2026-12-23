@@ -42,6 +42,9 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [40](prompt-40-sweep-isolation.md) **returned** | 2.5 cf-sweep-isolation / backend released | A-02 reproduced twice: indexed file missing at :116; genuine orphan control passed. Red test uncommitted until repair. |
 | [41](prompt-41-indexed-coverage.md) **assigned** | Flash flash-coverage-index / read only | Trace indexed query options, writer coverage and provider parity |
 | [42](prompt-42-dictionary-language.md) | Flash flash-dictionary-language / read only | Find where language identity is lost, including refresh and fallback |
+| [43](prompt-43-content-publication.md) | 2.5 / WP-12-10 after 38; design first | Protect artifact publication, dedup and cleanup; production starts only after design check |
+| [44](prompt-44-retention-lifecycle.md) | Flash / read only | Check maintenance boundaries, callers and locked contract alternatives before A-01 |
+| [45](prompt-45-recovery-purge.md) | Flash / read only | Trace double-purge risk and producer/consumer obligations, never invoke purge |
 
 ### Dispatch checks — 38, 37 rework and 41
 
