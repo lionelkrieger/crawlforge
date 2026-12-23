@@ -4,15 +4,18 @@ using System.Text;
 using System.Text.Json;
 using CrawlForge.Api.Metrics;
 using CrawlForge.Contracts.Api;
+using CrawlForge.Contracts.Common;
 using CrawlForge.Contracts.Crawl;
 using CrawlForge.Contracts.Entities;
 using CrawlForge.Contracts.Enums;
 using CrawlForge.Contracts.Persistence;
+using CrawlForge.Contracts.Security;
 using CrawlForge.Data.ContentStore;
 using CrawlForge.Data.Migrations;
 using CrawlForge.Data.Repositories;
 using CrawlForge.Data.Sqlite;
 using CrawlForge.Host;
+using CrawlForge.Security.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -56,7 +59,7 @@ public sealed class DataLayerMetricConformanceTests : IDisposable
     public async Task RealContentStorePut_RecordsContentStoreBytes_InRealExposition()
     {
         var metrics = new PrometheusMetricsExposition();
-        await await using var database = await CreateDatabaseAsync();
+        using var database = await CreateDatabaseAsync();
         var store = new CompressedContentStore(Path.Combine(_dataDirectory, "content-store"), database, metrics);
 
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(
