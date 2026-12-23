@@ -37,3 +37,4 @@ Status values: `draft` (awaiting owner review), `approved` (may be applied), `ap
 | CR-031 | Image payload size in HTTP mode | clarification | applied | D-021 | CAP-B-056, CAP-C-087 | 04/01 §7.4 | 2026-11-19 |
 | CR-032 | Robots resilience (duplicate groups, status mapping, unreachable crawl-and-flag/skip-host, sitemap fallback) + governance unreachable verdict | amendment | applied | D-041 | CAP-A-006, CAP-A-008, CAP-J-X02 | 03/01 §4.4; 04/06 §13.2 | 2026-12-04 |
 | CR-033 | Dictionary removal query contract and project archive REST operations | addition | approved | D-071 | CAP-F-X02, CAP-L-X02 | 05/01 §10.2, Appendix B; 02/01 §2.4 | 2026-12-23 |
+| CR-034 | WP-12-16 scope, ownership and walker truthfulness | amendment | approved | D-070 | See CR-034 capability list | WP-12-16 and §7 touch sets | 2026-12-23 |
