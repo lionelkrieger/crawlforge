@@ -23,16 +23,22 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | Ready | Session / slot | Independent result |
 |---|---|---|
 | [26](prompt-26-visit-labels.md) | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
-| [27](prompt-27-directory-keys.md) **assigned** | 2.5 cf-wp-12-12-keys / backend | Normalized audited URL → origin and direct directory |
-| [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; builder MarTech 57 → 72 pass, 15 focused. Independent Astra approved pure comparison only. Pin ordered literal tokens and rerun after backend release. No first-hit selection proof. |
+| [27](prompt-27-directory-keys.md) **returned** | 2.5 cf-wp-12-12-keys / backend | 469f79f; 32 focused directory-key cases. Independent review requested. Not connected to indexed projection. |
+| [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; independent Astra approved pure comparison only. 428b721 pins ordered literals and absent platform timing. Coordinator cf-astra-martech-pins 104/104 MarTech including 27. No first-hit selection proof. |
 | [29](prompt-29-recompute-scout.md) **returned** | flash-recompute-map / read only | [Atomicity checks](cr036-recompute-checks.md); no build grant |
 | [30](prompt-30-coverage-cell.md) | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
 | [31](prompt-31-schedule-scout.md) **returned** | flash-schedules / read only | [Schedule findings and gates](wp12-10-schedule-checks.md) |
 | [32](prompt-32-retention-scout.md) **returned** | flash-retention-map / read only | FK risk, not reproduced: SchemaCatalog.Baseline:347 vs RetentionPruner:106–108. Do not broaden URL suppressions by nulling IDs or delete them by guess. Per-project bytes not demonstrated. |
 | [33](prompt-33-consent-source.md) **returned** | flash-consent-source / read only | Timing sources disagree; see below. Not sufficient to invoke comparator. |
-| [34](prompt-34-recovery-types.md) **assigned** | flash-recovery-types / read only | Verify recovery diagnostic path and type mismatch |
-| [35](prompt-35-preview-isolation.md) | Flash / read only | Trace unsaved rule preview isolation |
+| [34](prompt-34-recovery-types.md) **returned** | flash-recovery-types / read only | DiagnosticArtifact has fileName, id and minidump, not local path or crash-dump. Preserve IPC handling; never fabricate paths. |
+| [35](prompt-35-preview-isolation.md) **assigned** | flash-preview-isolation / read only | Trace unsaved rule preview isolation |
 | [36](prompt-36-clients.md) | Flash / read only | Identify client selection and persistence gaps |
+
+### Dispatch check — 35 and test-only grant
+
+- Roster, D-070/074 and queue at 428b721: 34 returned. 35 traces draft vs saved evaluator, no edits. Stop on missing authority. Review of 27 and 28 correction holds backend run slot.
+- WP-12-10 client/archives phase:1323–1356; three repository test paths only added to ownership, check_buildplan PASS no overlaps. History 100cc1d, interrupted changes only in two harness files. No production grant.
+- After clients and backend slots release, coordinator to add the project association only to ProjectArchiveTests:276–285; run whole repository suite, check CRUD, archive and provider coverage. Do not restart stopped builder or weaken expectations.
 
 ### Dispatch check — 34 and consent scout return
 

@@ -1340,6 +1340,10 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\schedules\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Scheduling\\"
       - "E:\\Crawlforge\\app\\tests\\frontend\\settings\\"
+      # Client-context FK and archive regression fixtures only; no repository production grant.
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\Harness\\SampleFactory.cs"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\Harness\\TestDatabase.cs"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\ProjectArchiveTests.cs"
     deliverables:
       - "UI-09 schedules: CRUD, recurrence, enabled flag, limit overrides, run history, catch-up indicator, completion actions (local export / user-configured notification endpoints only); a scheduled fixture audit fires unattended"
       - "UI-08 clients + client context on projects (K-X04 engine + UI); UI-07 retention/storage reporting per project"
