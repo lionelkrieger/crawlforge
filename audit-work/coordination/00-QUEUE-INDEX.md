@@ -80,7 +80,7 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 ### Dispatch check — 37 and independent reviews
 
 - Roster, phase WP-12-14, 4a7be95 test grants validated, RecoveryView clean since 8987f04. DiagnosticsController:46–54 vs RecoveryView:93,227–243. Check IPC precedence, pathless REST display; stop at wire change or shared cause. No plugin changes.
-- 72a3f04 verified SDK 10.0.404 cf-astra-archive-link; client results above. 5dbd780 builder reports 109 MarTech passed, 5 focused; separate review pending.
+- 72a3f04 verified SDK 10.0.404 cf-astra-archive-link; client results above. 5dbd780 first-hit tests approved as test-only: independent Astra 5/5 focused, coordinator cf-astra-martech-verify SDK 10.0.404 109/109 MarTech. Follow up with a valid non-network target instead of `dom` (:178), platform timestamps out of order and saved configuration. No capture-clock, visit isolation or fixture proof.
 - **Data-loss risk; no live scheduler:** EngineServicesModule:655–682 → SchedulingOptions:27 → ScheduledAuditService:506 applies global 90-day OlderThan → RetentionPruner:147–198 selects whole audits without last-ten protection (02/03:20–21). Reproduce separately on disposable data; do not simply unblock FK deletes. No project-data changes.
 
 ### Dispatch check — 36
