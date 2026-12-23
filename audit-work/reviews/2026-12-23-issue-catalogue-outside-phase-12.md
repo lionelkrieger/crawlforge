@@ -4,9 +4,9 @@
 |---|---|
 | Date | 2026-12-23, 23:10 SAST |
 | Code checked | Commit `82cee52` (later commits to `b44cdf5` changed coordination notes and reviews only) |
-| Main sources | The 23 December audits of phases 8, 10 and 11 |
+| Main sources | The 23 December audits of phases 8, 9, 10 and 11 |
 | Also read | Phase 11 gate and workpiece reports, phase 10 gate and report, decisions log, phase 12, 15 and 16 plans, saved test runs |
-| Not covered | Phase 9 has no audit yet. Phases 13 to 16 appear only where these sources point to them. |
+| Not covered | Phases 13 to 16 appear only where these sources point to them. |
 | Standing | An index for planning. It closes nothing, grants nothing and changes no plan or specification. |
 
 Phase 12 issues stay in `2026-12-23-issue-catalogue.md`. An issue appears in full in one file only; the other file points to it.
@@ -21,12 +21,28 @@ Phases 8, 10 and 11 are in good shape. The audits found their main features conn
 
 **Two items matter more than the audits suggest.** The phase 10 audit calls the proxy unused code, but the user-facing effect is a proxy setting that crawls ignore (P10-09). The phase 11 audit describes the failing firewall test as an outdated expectation. The code shows a real gap behind it: when a site answers with a block page and a success code, the crawl stops early and nothing tells the user that pages were skipped (P10-01).
 
+**Phase 9 is different.** Its basic crawl works, but several features it was meant to deliver were built and never connected, and the phase was still marked completed (P09-01 to P09-05). The phase 9 findings were checked against commit `1162617`.
+
 ## Outstanding issues
 
 | ID | Sev | Issue | Evidence | Status | Home |
 |---|---|---|---|---|---|
 | P08-01 | S4 | The phase gate script runs only in PowerShell 7. The older PowerShell 5.1 that comes with Windows cannot read it. State the requirement at the top of the script, or save it in a form both can read. | `app/tools/gates/run-phase-gates.ps1` | Reported; the script has special characters and no encoding mark, which fits the cause given | None |
 | P08-02 | S4 | One contract test file is not in the project the plan names. `WireShapeContractTests` is in `Host.Tests`, not `Contracts.Tests`. | `app/tests/CrawlForge.Host.Tests/Contracts/` | Confirmed | Record note only |
+| P09-01 | S2 | **Five of the seven settings on the Directives tab do nothing, and the crawler misses links it should follow.** The five are noindex pages, canonical targets, hreflang and next/previous links, meta refresh, and iframes. Only the two nofollow settings work. From page HTML the crawler follows ordinary links only, although the specification has canonical, hreflang, next/previous and meta-refresh links followed by default. A page reachable only that way is missed. The numbered-pagination part is also built but unused. | `editorPanels.tsx:636-641`; `CrawlScopeEvaluator.cs:340-407`, no caller; `LinkZoneInventoryService.cs:71`; `PaginationDiscovery.cs`, no caller; spec 03/02 §5.5, §5.12 | Confirmed | None |
+| P09-02 | S2 | **Signed-request access is not connected.** This is for sites that admit a crawler only with a signature. The parts exist, but no crawl uses them and there is no screen for it. A user can still paste a signature in as a custom header, but without expiry warnings or automatic handling. Acceptance criterion 34 requires it. | `EngineServicesModule.cs:88`; `AuditExecutionEngine.cs:1021-1025`; `SignedRequestSecretStore.cs`, no caller; spec 03/03 §5.10 | Confirmed | None; criterion 34 is checked in phase 15 |
+| P09-03 | S2 | **Sample crawl, the quick preview run, is not connected.** The engine always passes an empty sample setting. Acceptance criterion 34 requires it. | `AuditExecutionEngine.cs:1085`; `SampleCrawlRunner` and `SampleCrawlPlanner`, no caller; spec 03/02 §5.1 | Confirmed | None; criterion 34 is checked in phase 15 |
+| P09-04 | S2 | **Crawling behind a login is not connected.** The login fields are shown greyed out, with a note that uses internal job numbers. Nothing calls the login code. Custom headers and cookies do work, so a user can supply their own. | `editorPanels.tsx:711-719`; `CrawlRequestAuthenticator.cs`, no caller | Confirmed | None |
+| P09-05 | S2 | **The start address is not checked before a normal crawl.** The specification lists a check for redirects, certificate problems and login pages before work begins. Only list mode runs it, and there the result goes to the log and a stored figure, not to the screen. Acceptance criterion 34 requires it. | `AuditExecutionEngine.cs:1047-1057`, the only use; no frontend reference; spec 03/02 §5.1 | Confirmed. Wider than the audit, which reported only the missing display. | None; criterion 34 is checked in phase 15 |
+| P09-06 | S3 | **The progress figures mislead.** "Queued" is the total found, not what is left, and never goes down. The progress bar adds it to the pages fetched, so a finished crawl shows about half. The saved phase 9 run shows this: completed, 132 fetched, 135 queued, with time still remaining. "Blocked" also stays at 0 when robots.txt blocks a page. The specification does not define either figure. | `AuditWireMapper.cs:41`; `AuditViews.tsx:291-294, 324`; `AuditExecutionEngine.cs:1389-1400, 1528-1531`; run `20261119T160051Z` | Confirmed. The progress bar was found while checking the audit. | None; the wording needs a specification line |
+| P09-07 | S3 | **The status filter in the URLs report misses rows it should show.** Failed fetches are labelled 5xx and firewall-blocked pages 2xx, but filtering by 5xx or 2xx leaves them out. A page that was never fetched is labelled 1xx. | `AuditExplorerController.cs:115-129, 704-735`; `UrlExplorer.tsx:327-339` | Confirmed | None |
+| P09-08 | S3 | Crawler-trap limits cannot be changed, although the specification lists them as a user setting. The detector also ignores the port, so two sites on one host are counted together. The fixture check passes when a trap is detected, without proof that crawling was slowed. | `CrawlerTrapDetector.cs:56-58, 291`; `verdicts.py:595-602`; spec 03/02 §5.1 | Confirmed | None |
+| P09-09 | S4 | A test that now passes is still marked as a known failure, so every gate skips it. It guards the live crawl figures. Remove the mark and correct the notes that call it failing. | `AuditCountersWireConformanceTests.cs:76`; `GAPS.md:8, 181`; `README.md` | Mark confirmed; pass reported by the audit | None |
+| P09-10 | S4 | Of the 29 tests named in the phase 9 plan, 25 do not exist under those names. Many are covered by other tests, but the whole-flow test and the signed-request and proxy test have no match by name. | Phase 9 plan, `contract_tests` | Count confirmed; other coverage reported | Match names to real tests |
+| P09-11 | S4 | The phase 9 records claim more than was run. The second gate is reported as 8 of 8 passed, but the saved rerun covers four test projects. One saved page capture says the configuration editor was absent while the same run passes it. The Settings screen, UI-21, has not appeared in a saved screen walk since 18 November. | Phase 9 report line 50; `phase-09-wave-9B-refail-20261119-113740`; `ui-entry.json` in run `20261119T160051Z` | Confirmed | Record note; walk UI-21 at the phase 12 gate |
+| P09-12 | S2 | **Broken images on a page are never reported.** The specification lists broken image sources as an issue. The broken-link check covers ordinary links only, and image addresses are not checked. | `LinkZoneInventoryService.cs:71`; `BrokenLinkAnalyzer.cs`; `ImageRuleAnalyzer.cs`; spec 04/01, Images row of the issue table | Confirmed by code search. Found with Lionel, 23 December; not in any audit. | None |
+| P09-13 | S2 | **Images without a set width and height are never reported.** This is a common cause of layout shift. The specification lists it as an issue. The width and height are read, but only added as detail to the file-size issue. | `ImageRuleAnalyzer.cs`, no rule for it; spec 04/01, Images row of the issue table | Confirmed by code search. Found with Lionel, 23 December; not in any audit. | None |
+| P09-14 | S2 | **There is no "properly sized images" check**, which reports images larger than the space they are shown in. Lionel ruled this an issue on 23 December, because CrawlForge is an SEO audit tool. It needs JavaScript rendering mode, since the displayed size is known only after layout. It is not in the specification, so it needs an approved change. File size is a separate check that already works in rendering mode. | No code or specification text found; `ImageRuleAnalyzer.cs` checks file size and format only | Confirmed by code search | None; needs a change record |
 | P10-01 | S1 | **A crawl cut short by a firewall is shown as completed, with no message that pages were skipped.** This happens when the site answers with a block or captcha page but a success code (200). The crawler then stops visiting that site, drops the remaining addresses without a record, and writes the stop only to the technical log. A plain 403 or 429 does not stop the crawl; those pages are recorded as errors. The user does get a warning on the page that was blocked. The site-wide alert needs 20 pages, so an early block can prevent it from appearing. | `AuditExecutionEngine.cs:1296-1299, 1608-1615, 3109`; success-code rule `WafChallengeEvaluator.cs:209-211`; `WafBlockRateDiagnostic.cs:56-83`; spec 03/02 §2.4.5; D-021 | Confirmed in code; not run | None. **Decision 1** |
 | P10-02 | S4 | The full-app firewall test has failed since phase 10. It expects 19 blocked pages, but the crawler now stops after the first hard block. It was sent to WP-10-05, which is marked completed, so nobody owns it. Settle P10-01 before changing the test. | `WafDetectionE2ETests.cs:191-230`; phase 10 gate §5; phase 11 gate §5 | Cause confirmed; failure last recorded 2 December | None. With P10-01 |
 | P10-03 | S3 | **Audit comparison does not warn when the browser version changed**, although the specification requires it. The version is already saved with each audit. Phase 10 passed this to phase 12, but the phase 12 plan does not mention it. | Spec 03/03 §5.6.3; phase 10 gate §6; no reference in `surfaces/comparison` | Confirmed | None. **Decision 2** |
@@ -90,11 +106,29 @@ Phases 8, 10 and 11 are in good shape. The audits found their main features conn
 |---|---|---|
 | 1. Conformance checks fail | **Phase 12 catalogue:** E-12 and E-14 | Already listed. As with phase 11, the audit says the version tests expect 8 and 9; both expect 9. |
 | 2. Contract count fails | **Phase 12 catalogue:** E-11 | Already listed |
-| 3. Screen checks are shallow | **Phase 12 catalogue:** E-02 | Already listed |
+| 3. Screen checks are shallow | **Phase 12 catalogue:** E-02 | Already listed. The audit rates it low; it stays S2 here, agreed with Lionel on 23 December, because a screen can pass this check with parts missing. |
 | 4. Needs PowerShell 7 | **P08-01** | New |
 | 5. Test in a different project | **P08-02** | New |
 | 6. One setup failure shows as mass failure | **Phase 12 catalogue:** E-14 | Filed with the conformance failures; the exact five are now listed there. |
 | 7. Firewall test still failing | **P10-02** | Already listed. This audit agrees it is still open, unlike the phase 10 audit. |
+
+## Phase 9 audit findings, matched
+
+| Audit finding | Where it now lives | Note |
+|---|---|---|
+| 3.1 Crawl modes not connected | **P09-01** to **P09-05**; proxy in **P10-09** | Split by what the user loses |
+| 3.2 Directive settings ignored | **P09-01** | New |
+| 3.3 Planned tests missing | **P09-10** | New |
+| 3.4 Passing test marked as failing | **P09-09** | New |
+| 3.5 Gate rerun overstated | **P09-11** | New |
+| 3.6 Screen evidence contradicts itself | **P09-11**, with E-02 | UI-16 and UI-19 have been walked since, on 14 December. UI-21 has not. |
+| 3.7 Trap detection | **P09-08** | New |
+| 3.8 Misleading figures and filter | **P09-06**, **P09-07** | New |
+| 3.9 Test command does not run | **Phase 12 catalogue:** E-18 | Already listed; its count includes these three |
+| 3.10 Process notes | Not filed as issues | The commit credit line cannot be changed without rewriting history. The rounding in the criterion 40 test is recorded in the phase report. |
+| 3.10 and 4.10 Connection check | **Phase 12 catalogue:** E-06, E-15 | The unused phase 9 parts are on the accepted-exceptions list. The audit counts ten new findings; E-15 names nine. The tenth is not named in the audit. |
+| 3.11 Image sizes in plain HTTP crawls | **P10-09** | Already listed |
+| 3.11 Microdata `itemprop` | Not filed | Too brief to check. CR-030 has since changed this area; ask the reviewer if it still matters. |
 
 ## In the phase 12 catalogue, but owned by another phase
 
@@ -126,6 +160,7 @@ These keep their existing IDs. They are not repeated above.
 | 3 | Moved: click depth is now decision 11 in the phase 12 catalogue. | C-36 | |
 | 4 | Repeat the phase 11 test at the phase 12 gate? | P11-02 | Yes. Waiting until phase 15 would make any fault harder to trace. |
 | 5 | Connect the proxy, or withdraw it for this release? | P10-09 | **Approved by Lionel, 23 December: hide it for this release.** Hide the setting and say it is not available. Connect it later only if you need to crawl through a proxy. The specification lists it as optional for users, so withdrawing it needs a specification change. |
+| 6 | Connect or withdraw the unfinished phase 9 features? | P09-01 to P09-05 | Not yet decided. Criterion 34 names three of them, P09-02, P09-03 and P09-05, so the phase 15 check cannot pass until they are connected or the criterion is changed. |
 
 ## Suggested order
 
@@ -134,4 +169,5 @@ These keep their existing IDs. They are not repeated above.
 3. Give P10-03 a home before WP-12-16 starts.
 4. Hide the proxy setting or label it as not working, P10-09, so nobody relies on it.
 5. Compare the P13-01 branch with current code before phase 13 work begins.
-6. Leave the remaining S4 items for a quiet period.
+6. Decide the unfinished phase 9 features, P09-01 to P09-05, before phase 15. Give the three image checks, P09-12 to P09-14, a home at the same time.
+7. Leave the remaining S4 items for a quiet period.

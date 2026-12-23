@@ -7,7 +7,7 @@
 | Sources | All 16 files in `audit-work/reviews/`, plus the pre-V3 reports, live desk, CR-035/036 and WP-12-10/12 check notes |
 | Method | Duplicates merged. The December 23 reviews and the V2-to-V2W review were read in full; the four older reviews were read for findings and open items. Claims read against the source where marked. No app launch, build or test run. |
 | Revised | 20:17 SAST, after independent checks and a live run of the connection check. Late evening: A-16, C-35 and decision 10 added at Lionel's request. |
-| Companion | Issues outside phase 12 are in `2026-12-23-issue-catalogue-outside-phase-12.md`. The phase 8, 10 and 11 audits were matched there on 23 December. |
+| Companion | Issues outside phase 12 are in `2026-12-23-issue-catalogue-outside-phase-12.md`. The phase 8, 9, 10 and 11 audits were matched there on 23 December. |
 | Standing | An index for planning. It closes nothing, grants nothing and changes no plan or specification. |
 
 ## How to read this
@@ -160,7 +160,7 @@ Source for D-01 to D-04 and D-06: V3. **B-10 must not be mounted before D-01, D-
 | ID | Sev | Problem | Evidence | Status | Source |
 |---|---|---|---|---|---|
 | E-01 | S2 | **The D-070 corrective workpiece is not registered**, and WP-12-16 does not depend on it. | No WP-12-21/22 in phase files or index; phase 12 `depends_on_workpieces` for WP-12-16 | Confirmed | This check |
-| E-02 | S2 | The screen walk accepts a menu label or any one of 19 markers as proof. Issue rows and firewall rows are not required. | `ui_walker.py:479-526` | Reported by three reviews | AST, V2W, V2b |
+| E-02 | S2 | The screen walk accepts a menu label or any one of 19 markers as proof. Issue rows and firewall rows are not required. | `ui_walker.py:479-526` | Reported by three reviews and the phase 8 audit | AST, V2W, V2b, phase 8 audit |
 | E-03 | S3 | The metrics and live-event tests create their own input, so they cannot notice a missing producer. | `MetricsFamilyConformanceTests.cs:50-108`; `HubEventCoverageConformanceTests.cs:84-113` | Reported | V3 |
 | E-04 | S3 | The segment test sets click depth equal to folder depth, hiding A-06. Its "real consumer" check only reads source text. | `SegmentWireConformanceTests.cs:69-85, 360` | Reported | A4 |
 | E-05 | S3 | No test site has certificate files, and the existing HTTPS test covers mixed content, so A-04 would still pass. | `fixture-site/` contents; `run_fixture_acceptance.py:1136` | Confirmed | V1A |
