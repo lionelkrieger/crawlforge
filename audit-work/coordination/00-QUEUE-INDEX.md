@@ -37,14 +37,18 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [35](prompt-35-preview-isolation.md) **returned** | flash-preview-isolation / read only | Scout reports editorPanels:1000–1007 missing callback; ExtractionConfigPanel:460–540 needs stale-result and validity guards. Verify both hosts and scoped credentials before grants. |
 | [36](prompt-36-clients.md) **transport failure** | flash-client-links / read only | No result; replace with independent review of client flow |
 | [37](prompt-37-recovery-artifacts.md) **reviewed** | 2.5 cf-recovery-artifacts / released | 205a84d Astra 21/21 focused, coordinator 133/133 shell + Vite passed; plugin type error remains. Mock transport only. |
-| [38](prompt-38-retention-regression.md) **assigned** | 2.5 cf-retention-proof / backend | Reproduce suppression FK on temporary data only |
+| [38](prompt-38-retention-regression.md) **returned** | 2.5 cf-retention-proof / released | 9 controls pass, both suppression cases red; reproduction only, numeric identity assertion not accepted |
 | [39](prompt-39-scheduler-default.md) **returned** | 2.5 cf-scheduler-default | 18 pass, both new tests red: old inside ten lost, eleventh recent retained. Keep uncommitted until repaired. |
 | [40](prompt-40-sweep-isolation.md) **returned** | 2.5 cf-sweep-isolation / backend released | A-02 reproduced twice: indexed file missing at :116; genuine orphan control passed. Red test uncommitted until repair. |
 | [41](prompt-41-indexed-coverage.md) **returned** | Flash flash-coverage-index / released | No existing container projection identified; provider parity and scale proof still open |
 | [42](prompt-42-dictionary-language.md) | Flash flash-dictionary-language / read only | Find where language identity is lost, including refresh and fallback |
-| [43](prompt-43-content-publication.md) | 2.5 / WP-12-10 after 38; design first | Protect artifact publication, dedup and cleanup; production starts only after design check |
+| [43](prompt-43-content-publication.md) **design only** | 2.5 cf-publication-design / read only | Protect artifact publication, dedup and cleanup; production starts only after design check |
 | [44](prompt-44-retention-lifecycle.md) **assigned** | Flash flash-retention-lifecycle / read only | Check maintenance boundaries, callers and locked contract alternatives before A-01 |
 | [45](prompt-45-recovery-purge.md) | Flash / read only | Trace double-purge risk and producer/consumer obligations, never invoke purge |
+
+### Dispatch check — 43
+
+- D-075 and roster, grant 9d89979, history 5fac6ed/2031e7c/cae3039. Frozen reds 38/39/40, no production dirt. No build slot or edits. Check publication :49–65, replacement :110–116, import :237–257 and sweep :224–252 together. Require lock order and real process scope; no A-03 change.
 
 ### Dispatch check — 44
 
