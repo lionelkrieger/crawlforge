@@ -205,8 +205,11 @@ export function validateManifest(raw: unknown): ManifestValidation {
 
   const record = raw as Record<string, unknown>;
   const id = record.id;
-  if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/.test(id)) {
-    return { ok: false, reason: 'id must be a lowercase kebab-case identifier' };
+  // §6.3 ids are reverse-DNS-style; the legacy insertion-point tests use a
+  // kebab-case id. Both are accepted as long as the id is a safe local
+  // directory name (lowercase, single separators, no traversal).
+  if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(id) || id.includes('..')) {
+    return { ok: false, reason: 'id must be a lowercase identifier without path separators' };
   }
 
   if (typeof record.name !== 'string' || record.name.length === 0) {
@@ -225,7 +228,10 @@ export function validateManifest(raw: unknown): ManifestValidation {
     return { ok: false, reason: 'entry must be a relative path inside the plugin directory' };
   }
 
-  if (record.apiVersion !== SUPPORTED_PLUGIN_API_VERSION) {
+  // apiVersion is the legacy insertion-point handshake, not a §6.3 manifest
+  // field: a spec-valid plugin.json omits it. When present it must match the
+  // supported version; when absent the candidate is accepted at that version.
+  if (record.apiVersion !== undefined && record.apiVersion !== SUPPORTED_PLUGIN_API_VERSION) {
     return { ok: false, reason: `apiVersion must be ${SUPPORTED_PLUGIN_API_VERSION}` };
   }
 

@@ -92,6 +92,21 @@ export {
 export { PluginManager, type PluginManagerOptions } from './pluginManager';
 
 export {
+  PluginSystem,
+  type PluginSystemOptions,
+  type PluginRescanOutcome
+} from './pluginSystem';
+
+export {
+  SAMPLE_PLUGIN_ID,
+  SAMPLE_PLUGIN_DIRECTORY,
+  SAMPLE_PLUGIN_MANIFEST,
+  SAMPLE_PLUGIN_ENTRY_CODE,
+  createSamplePluginSources,
+  type SamplePluginSources
+} from './samplePlugin';
+
+export {
   PluginManagementSurface,
   type PluginManagementSurfaceProps
 } from './PluginManagementSurface';

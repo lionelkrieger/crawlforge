@@ -31,10 +31,14 @@ import type { PluginPermission } from '../contracts/api/plugins';
 import type { PluginManager } from './pluginManager';
 import type { PluginRegistry, UiPluginEntry } from './pluginRegistry';
 
-/** Surface props: the registry plus an optional lifecycle manager. */
+/** Surface props: the registry plus optional lifecycle and shell actions. */
 export interface PluginManagementSurfaceProps {
   readonly registry: PluginRegistry;
   readonly manager?: PluginManager;
+  /** Install a local plugin folder (Electron main copies it, then rescans). */
+  readonly onInstall?: () => void;
+  /** Reveal a plugin's directory in the OS file browser (Electron shell). */
+  readonly onOpenFolder?: (entry: UiPluginEntry) => void;
 }
 
 const GRANTABLE_PERMISSIONS: readonly PluginPermission[] = ['read-data', 'ui-contributions'];
@@ -57,7 +61,12 @@ function integrityColor(status: UiPluginEntry['integrity']['status']): string {
 }
 
 /** The plugin management UI (registry + grant review + integrity status). */
-export function PluginManagementSurface({ registry, manager }: PluginManagementSurfaceProps): React.JSX.Element {
+export function PluginManagementSurface({
+  registry,
+  manager,
+  onInstall,
+  onOpenFolder
+}: PluginManagementSurfaceProps): React.JSX.Element {
   const snapshot = useSyncExternalStore(registry.subscribe, registry.getSnapshot);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [operationError, setOperationError] = useState<string | null>(null);
@@ -113,9 +122,16 @@ export function PluginManagementSurface({ registry, manager }: PluginManagementS
     <Stack gap="md" data-testid="plugin-management-surface">
       <Group justify="space-between">
         <Title order={4}>Plugins</Title>
-        <Button size="xs" variant="default" data-testid="plugin-rescan" onClick={rescan}>
-          Rescan local directories
-        </Button>
+        <Group gap={6}>
+          {onInstall !== undefined && (
+            <Button size="xs" variant="light" data-testid="plugin-install" onClick={onInstall}>
+              Install from folder…
+            </Button>
+          )}
+          <Button size="xs" variant="default" data-testid="plugin-rescan" onClick={rescan}>
+            Rescan local directories
+          </Button>
+        </Group>
       </Group>
 
       <Text size="sm" c="dimmed">
@@ -204,6 +220,16 @@ export function PluginManagementSurface({ registry, manager }: PluginManagementS
                         onClick={() => registry.trustWorkspacePlugin(entry.id)}
                       >
                         Trust workspace plugin
+                      </Button>
+                    )}
+                    {onOpenFolder !== undefined && (
+                      <Button
+                        size="compact-xs"
+                        variant="default"
+                        data-testid={`plugin-open-folder-${entry.id}`}
+                        onClick={() => onOpenFolder(entry)}
+                      >
+                        Open folder
                       </Button>
                     )}
                     <Button size="compact-xs" variant="default" data-testid={`plugin-review-${entry.id}`} onClick={() => review(entry)}>

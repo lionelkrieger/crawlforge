@@ -1,0 +1,13 @@
+{
+  "id": "com.crawlforge.samplereport",
+  "name": "Sample Report Plugin",
+  "version": "1.0.0",
+  "description": "Bundled local sample: adds a report tab that shows the last completed audit summary.",
+  "author": "CrawlForge",
+  "engine": { "minAppVersion": "0.1.0" },
+  "entry": "index.js",
+  "contributes": {
+    "tabs": [{ "id": "sample-report-tab", "label": "Sample Report" }]
+  },
+  "hooks": ["onLoad", "onTabActivate", "onCrawlComplete"]
+}

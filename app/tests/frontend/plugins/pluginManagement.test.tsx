@@ -42,6 +42,8 @@ async function makeSurface(options: {
   backend?: FakePluginBackend;
   manifests?: Record<string, unknown>;
   candidates?: ReturnType<typeof candidate>[];
+  onInstall?: () => void;
+  onOpenFolder?: (entry: { id: string; directory: string }) => void;
 } = {}) {
   const backend = options.backend ?? {
     entries: [wireEntry('com.example.widget')],
@@ -61,7 +63,11 @@ async function makeSurface(options: {
   }
   const mounted = await render(
     <MantineProvider theme={crawlForgeTheme} forceColorScheme="dark">
-      <PluginManagementSurface registry={registry} />
+      <PluginManagementSurface
+        registry={registry}
+        {...(options.onInstall !== undefined ? { onInstall: options.onInstall } : {})}
+        {...(options.onOpenFolder !== undefined ? { onOpenFolder: options.onOpenFolder } : {})}
+      />
     </MantineProvider>
   );
   return { registry, backend, mounted };
@@ -221,6 +227,36 @@ describe('grant review panel', () => {
     click(byTestId(mounted.container, 'plugin-review-com.example.widget')!);
     await flush();
     expect(byTestId(mounted.container, 'network-none')?.textContent).toContain('none');
+    mounted.unmount();
+  });
+});
+
+describe('local install and open-folder actions', () => {
+  it('offers install only when the shell binds it', async () => {
+    const plain = await makeSurface();
+    expect(byTestId(plain.mounted.container, 'plugin-install')).toBeNull();
+    plain.mounted.unmount();
+
+    let installs = 0;
+    const wired = await makeSurface({ onInstall: () => { installs += 1; } });
+    click(byTestId(wired.mounted.container, 'plugin-install')!);
+    expect(installs).toBe(1);
+    wired.mounted.unmount();
+  });
+
+  it('reveals the plugin directory through the shell callback', async () => {
+    const revealed: { id: string; directory: string }[] = [];
+    const { mounted } = await makeSurface({ onOpenFolder: (entry) => revealed.push(entry) });
+    click(byTestId(mounted.container, 'plugin-open-folder-com.example.widget')!);
+    expect(revealed).toHaveLength(1);
+    expect(revealed[0].id).toBe('com.example.widget');
+    expect(revealed[0].directory).toBe('/plugins/com.example.widget');
+    mounted.unmount();
+  });
+
+  it('hides open-folder when the shell does not bind it', async () => {
+    const { mounted } = await makeSurface();
+    expect(byTestId(mounted.container, 'plugin-open-folder-com.example.widget')).toBeNull();
     mounted.unmount();
   });
 });
