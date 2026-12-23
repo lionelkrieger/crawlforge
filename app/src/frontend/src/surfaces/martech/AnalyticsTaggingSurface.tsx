@@ -3,6 +3,7 @@ import type { AnalyticsDataLayer, AnalyticsResponse } from '../../contracts/api/
 import type { UrlRecordSummary } from '../../contracts/api/audits';
 import type { LoopbackApiClient } from '../../contracts/api/client';
 import type { EntityId } from '../../contracts/common/primitives';
+import { ContainerInventory } from './ContainerInventory';
 
 export interface AnalyticsTaggingSurfaceProps {
   readonly api: LoopbackApiClient;
@@ -58,6 +59,13 @@ function AuditAnalytics({ api, auditId }: AnalyticsTaggingSurfaceProps) {
       <label>Container ID <input name="container" defaultValue={containerId} /></label>{' '}
       <button type="submit">Filter tags</button>
     </form>}
+    {view === 'Tag inventory' && state.kind === 'ready' && <ContainerInventory
+      api={api}
+      auditId={auditId}
+      containerId={containerId}
+      tags={state.data.tags}
+      revision={revision}
+    />}
     {view === 'Data layer' ? <DataLayerReport api={api} auditId={auditId} revision={revision} /> : <>
       {state.kind === 'loading' && <p role="status">Loading analytics…</p>}
       {state.kind === 'error' && <p role="alert">{state.message}</p>}

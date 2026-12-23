@@ -1,0 +1,275 @@
+// @vitest-environment jsdom
+/**
+ * Container inventory proofs (WP-12-12, UI-16; FS-CRAWL-002 §14.6).
+ *
+ * Real wire shapes only: the coverage rows are the `ContainerCoverageWire`
+ * rows of GET /api/audits/{id}/analytics/coverage (paged, with envelope
+ * pagination) and the vendor labels come from the `AnalyticsTagWire` rows of
+ * GET /api/audits/{id}/analytics. The suite proves:
+ *  - every coverage window is read (never just the first page);
+ *  - vendor, container ID, coverage and placement render on the shared grid;
+ *  - missing data (no tag row, no indexable pages, no placement member) is
+ *    reported as such and never invented;
+ *  - an empty audit shows the empty state;
+ *  - sort, instant filter, container filter and keyboard navigation work.
+ */
+
+import { describe, expect, it } from 'vitest';
+import type { AnalyticsTag, ContainerCoverage } from '../../../src/frontend/src/contracts/api/analytics';
+import { AnalyticsTaggingSurface } from '../../../src/frontend/src/surfaces/martech/AnalyticsTaggingSurface';
+import {
+  applyInventoryQuery,
+  buildContainerInventoryRows
+} from '../../../src/frontend/src/surfaces/martech/ContainerInventory';
+import { fakeApiClient, render, flush, click, type, keyDown, byTestId, ok, type FetchCall } from '../shell/helpers';
+import { installGridStubs, primeGrid } from '../grid/helpers';
+
+/** Two containers as the coverage route reports them (per-container, no directory). */
+const COVERAGE: readonly ContainerCoverage[] = [
+  { containerId: 'GTM-TEST', containerName: null, indexablePages: 4, pagesWithContainer: 3, coverage: 0.75 },
+  { containerId: 'G-12345', containerName: null, indexablePages: 4, pagesWithContainer: 1, coverage: 0.25 }
+];
+
+/** Tag rows as the analytics route groups them (vendor label, container, source, count). */
+const TAGS: readonly AnalyticsTag[] = [
+  { name: 'google-tag-manager', containerId: 'GTM-TEST', kind: 'dom', urlId: null, occurrences: 1 },
+  { name: 'google-analytics-4', containerId: 'G-12345', kind: 'both', urlId: null, occurrences: 2 }
+];
+
+/** Coverage responder: a deliberately tiny server window, with the route's container filter. */
+function coverageRoute(rows: readonly ContainerCoverage[], windowSize = 1) {
+  return (call: FetchCall) => {
+    const query = new URL(call.url).searchParams;
+    const containerId = query.get('containerId');
+    const matched = containerId ? rows.filter(row => row.containerId === containerId) : rows;
+    const offset = Number(query.get('offset') ?? '0');
+    const limit = Math.min(windowSize, Number(query.get('limit') ?? '50'));
+    return ok(matched.slice(offset, offset + limit), { offset, limit, total: matched.length });
+  };
+}
+
+/** Analytics responder: tag rows, consent rollup, no findings. */
+function analyticsRoute(tags: readonly AnalyticsTag[]) {
+  return (call: FetchCall) => {
+    const containerId = new URL(call.url).searchParams.get('containerId');
+    return ok({
+      tags: containerId ? tags.filter(tag => tag.containerId === containerId) : tags,
+      consent: { consentModeV2Present: true, beaconPresent: true, pagesWithConsent: 1, pagesWithoutConsent: 2 },
+      findings: []
+    });
+  };
+}
+
+/** Polls under act until the predicate holds (bounded). */
+async function waitFor(check: () => boolean, attempts = 25): Promise<void> {
+  for (let index = 0; index < attempts && !check(); index += 1) await flush(20);
+}
+
+/** Mounts the surface over the fake wire and primes the grid viewport. */
+async function mount(coverage: readonly ContainerCoverage[], tags: readonly AnalyticsTag[]) {
+  installGridStubs();
+  const { api, calls } = fakeApiClient({
+    '/api/audits/7/analytics/coverage': coverageRoute(coverage),
+    '/api/audits/7/analytics': analyticsRoute(tags)
+  });
+  const view = await render(<AnalyticsTaggingSurface api={api} auditId="7" />);
+  await waitFor(() => view.container.querySelector('[data-testid="cf-grid-body"]') !== null
+    || view.container.querySelector('[data-testid="container-inventory-empty"]') !== null);
+  await primeGrid(view.container);
+  await flush(40);
+  return { view, calls };
+}
+
+function cell(container: HTMLElement, row: number, col: number): HTMLElement {
+  const element = container.querySelector<HTMLElement>(`[data-cf-row="${row}"][data-cf-col="${col}"]`);
+  if (!element) throw new Error(`No grid cell at row ${row} col ${col}`);
+  return element;
+}
+
+function coverageCalls(calls: readonly FetchCall[]): URLSearchParams[] {
+  return calls
+    .filter(call => call.url.includes('/analytics/coverage'))
+    .map(call => new URL(call.url).searchParams);
+}
+
+describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
+  it('reads every coverage window and lists vendor, ID, coverage and placement', async () => {
+    const { view, calls } = await mount(COVERAGE, TAGS);
+    try {
+      // The server window is one row: both windows must have been requested.
+      expect(coverageCalls(calls).map(query => query.get('offset'))).toEqual(['0', '1']);
+      expect(coverageCalls(calls).every(query => query.get('limit') === '200')).toBe(true);
+
+      const grid = view.container.querySelector('[role="grid"]');
+      expect(grid?.getAttribute('aria-label')).toBe('Container inventory');
+      expect(grid?.getAttribute('aria-rowcount')).toBe('3');
+      expect(byTestId(view.container, 'cf-grid-total')?.textContent).toContain('2 rows');
+
+      // Initial sort: container ID ascending (G-12345 before GTM-TEST).
+      expect(cell(view.container, 0, 0).textContent).toBe('google-analytics-4');
+      expect(cell(view.container, 0, 1).textContent).toBe('G-12345');
+      expect(cell(view.container, 0, 2).textContent).toContain('25.0%');
+      expect(cell(view.container, 0, 2).textContent).toContain('1 of 4 indexable pages');
+      expect(cell(view.container, 0, 3).textContent).toBe('Not recorded');
+      expect(cell(view.container, 1, 0).textContent).toBe('google-tag-manager');
+      expect(cell(view.container, 1, 1).textContent).toBe('GTM-TEST');
+      expect(cell(view.container, 1, 2).textContent).toContain('75.0%');
+      expect(cell(view.container, 1, 2).textContent).toContain('3 of 4 indexable pages');
+      expect(cell(view.container, 1, 3).textContent).toBe('Not recorded');
+
+      // The placement column has no data and says so; nothing is invented.
+      expect(byTestId(view.container, 'container-inventory-placement-note')?.textContent)
+        .toContain('Placement is not exposed by the analytics API');
+      // The existing observed-tags table still renders.
+      expect(view.container.querySelector('table caption')?.textContent).toBe('Observed tags');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('reports missing data instead of guessing', async () => {
+    const { view } = await mount(
+      [{ containerId: 'AW-999', containerName: null, indexablePages: 0, pagesWithContainer: 0, coverage: 0 }],
+      [{ name: 'custom:Fixture beacon', containerId: null, kind: 'proxy', urlId: null, occurrences: 3 }]
+    );
+    try {
+      expect(byTestId(view.container, 'cf-grid-total')?.textContent).toContain('1 rows');
+      // No tag row names AW-999: the vendor cell is empty, not a guessed label.
+      expect(cell(view.container, 0, 0).textContent).toBe('—');
+      expect(cell(view.container, 0, 1).textContent).toBe('AW-999');
+      // 0 of 0 indexable pages is not a 0% coverage claim.
+      expect(cell(view.container, 0, 2).textContent).toBe('No indexable pages');
+      expect(cell(view.container, 0, 3).textContent).toBe('Not recorded');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('shows the empty state for an audit with no containers', async () => {
+    const { view, calls } = await mount([], []);
+    try {
+      expect(coverageCalls(calls)).toHaveLength(1);
+      expect(byTestId(view.container, 'container-inventory-empty')?.textContent)
+        .toBe('No containers were recorded for this audit.');
+      expect(byTestId(view.container, 'cf-grid')).toBeNull();
+      expect(view.container.textContent).toContain('No tags were recorded for this selection.');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('surfaces a coverage envelope error', async () => {
+    installGridStubs();
+    const { api } = fakeApiClient({
+      '/api/audits/7/analytics/coverage': () => ({ data: null, error: { code: 'internal', message: 'coverage unavailable' } }),
+      '/api/audits/7/analytics': analyticsRoute(TAGS)
+    });
+    const view = await render(<AnalyticsTaggingSurface api={api} auditId="7" />);
+    await waitFor(() => view.container.querySelector('[data-testid="container-inventory-error"]') !== null);
+    try {
+      expect(byTestId(view.container, 'container-inventory-error')?.textContent).toBe('coverage unavailable');
+      expect(byTestId(view.container, 'cf-grid')).toBeNull();
+    } finally {
+      view.unmount();
+    }
+  });
+});
+
+describe('ContainerInventory — labelled controls and keyboard access', () => {
+  it('sorts, filters and moves focus from the keyboard', async () => {
+    const { view } = await mount(COVERAGE, TAGS);
+    try {
+      const grid = view.container;
+      expect(grid.querySelector('[aria-label="Instant filter for Container inventory"]')).not.toBeNull();
+      expect(grid.querySelector('[aria-label="Row density"]')).not.toBeNull();
+
+      // Sort by coverage: ascending keeps G-12345 first, descending flips it.
+      click(byTestId(grid, 'cf-grid-sort-coverage')!);
+      await flush(40);
+      expect(cell(grid, 0, 1).textContent).toBe('G-12345');
+      click(byTestId(grid, 'cf-grid-sort-coverage')!);
+      await flush(40);
+      expect(cell(grid, 0, 1).textContent).toBe('GTM-TEST');
+      expect(cell(grid, 1, 1).textContent).toBe('G-12345');
+
+      // Keyboard: ArrowDown / ArrowUp move the focused cell.
+      const body = byTestId(grid, 'cf-grid-body')!;
+      keyDown(body, 'ArrowDown');
+      await flush(20);
+      expect(cell(grid, 1, 0).getAttribute('tabindex')).toBe('0');
+      expect(cell(grid, 1, 0).className).toContain('cf-grid-cell-focused');
+      keyDown(body, 'ArrowUp');
+      await flush(20);
+      expect(cell(grid, 0, 0).getAttribute('tabindex')).toBe('0');
+
+      // Instant filter (debounced) narrows to the matching container.
+      const filter = grid.querySelector<HTMLInputElement>('[aria-label="Instant filter for Container inventory"]')!;
+      type(filter, 'tag-manager');
+      await flush(320);
+      expect(byTestId(grid, 'cf-grid-total')?.textContent).toContain('1 rows');
+      expect(cell(grid, 0, 1).textContent).toBe('GTM-TEST');
+      type(filter, '');
+      await flush(320);
+      expect(byTestId(grid, 'cf-grid-total')?.textContent).toContain('2 rows');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('applies the surface container filter to the coverage route', async () => {
+    const { view, calls } = await mount(COVERAGE, TAGS);
+    try {
+      type(view.container.querySelector<HTMLInputElement>('input[name=container]')!, 'GTM-TEST');
+      view.container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await flush(60);
+      await primeGrid(view.container);
+      await flush(40);
+      const filtered = coverageCalls(calls).filter(query => query.get('containerId') === 'GTM-TEST');
+      expect(filtered.length).toBeGreaterThan(0);
+      expect(byTestId(view.container, 'cf-grid-total')?.textContent).toContain('1 rows');
+      expect(cell(view.container, 0, 1).textContent).toBe('GTM-TEST');
+      expect(cell(view.container, 0, 0).textContent).toBe('google-tag-manager');
+    } finally {
+      view.unmount();
+    }
+  });
+});
+
+describe('ContainerInventory — row model', () => {
+  it('joins vendor labels deterministically and never invents placement', () => {
+    const rows = buildContainerInventoryRows(COVERAGE, [
+      { name: 'zz-loader', containerId: 'GTM-TEST', kind: 'dom', urlId: null, occurrences: 1 },
+      { name: 'google-tag-manager', containerId: 'GTM-TEST', kind: 'proxy', urlId: null, occurrences: 4 },
+      { name: 'custom:beacon', containerId: null, kind: 'proxy', urlId: null, occurrences: 9 }
+    ]);
+    expect(rows.map(row => row.id)).toEqual(['GTM-TEST', 'G-12345']);
+    expect(rows[0]?.vendor).toBe('google-tag-manager');
+    expect(rows[1]?.vendor).toBeNull();
+    expect(rows.every(row => row.placement === null)).toBe(true);
+    expect(rows[0]?.coverage).toBe(0.75);
+  });
+
+  it('filters by vendor or container and sorts by the grid sort chain', () => {
+    const rows = buildContainerInventoryRows(COVERAGE, TAGS);
+    expect(applyInventoryQuery(rows, { search: 'tag-manager' }).map(row => row.containerId)).toEqual(['GTM-TEST']);
+    expect(applyInventoryQuery(rows, { search: 'g-123' }).map(row => row.containerId)).toEqual(['G-12345']);
+    expect(applyInventoryQuery(rows, { search: '  ' }).map(row => row.containerId)).toEqual(['GTM-TEST', 'G-12345']);
+    expect(applyInventoryQuery(rows, { sort: 'coverage', order: 'asc' }).map(row => row.containerId))
+      .toEqual(['G-12345', 'GTM-TEST']);
+    expect(applyInventoryQuery(rows, { sort: 'coverage', order: 'desc' }).map(row => row.containerId))
+      .toEqual(['GTM-TEST', 'G-12345']);
+    expect(applyInventoryQuery(rows, { sort: ['vendor', 'containerId'], order: ['desc', 'asc'] }).map(row => row.containerId))
+      .toEqual(['GTM-TEST', 'G-12345']);
+    // An unknown field (the data-less placement column) leaves the order untouched.
+    expect(applyInventoryQuery(rows, { sort: 'placement', order: 'desc' }).map(row => row.containerId))
+      .toEqual(['GTM-TEST', 'G-12345']);
+  });
+
+  it('sorts rows without a vendor last when ascending', () => {
+    const rows = buildContainerInventoryRows(COVERAGE, [TAGS[1]]);
+    expect(applyInventoryQuery(rows, { sort: 'vendor', order: 'asc' }).map(row => row.vendor))
+      .toEqual(['google-analytics-4', null]);
+    expect(applyInventoryQuery(rows, { sort: 'vendor', order: 'desc' }).map(row => row.vendor))
+      .toEqual([null, 'google-analytics-4']);
+  });
+});

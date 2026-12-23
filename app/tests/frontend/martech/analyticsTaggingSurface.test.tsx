@@ -7,6 +7,9 @@ import { click, fakeServices, fire, flush, ok, render, type } from '../shell/hel
 it('shows observed tags, consent counts, and finding evidence for the selected audit', async () => {
   const { services, calls } = fakeServices({
     '/api/audits/7/urls': () => ok([{ id: '8', canonicalUrl: 'http://127.0.0.1/pages/consent.html' }]),
+    '/api/audits/7/analytics/coverage': () => ok(
+      [{ containerId: 'GTM-TEST', containerName: null, indexablePages: 2, pagesWithContainer: 1, coverage: 0.5 }],
+      { offset: 0, limit: 200, total: 1 }),
     '/api/audits/7/analytics': call => ok({
       dataLayer: new URL(call.url).searchParams.get('urlId') === '8' ? {
         urlId: '8', url: 'http://127.0.0.1/pages/consent.html', source: 'rendered', truncated: true,
