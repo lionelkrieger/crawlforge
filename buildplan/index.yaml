@@ -17,7 +17,7 @@ metadata:
   generated: "2026-11-17"
   supersedes: "v1.1 (frozen under buildplan/v1.1/, commit 281a9ae)"
   total_phases: 9              # phase-08 .. phase-16 (continues v1.1 numbering)
-  total_workpieces: 70   # D-060: +WP-12-A4 (fast-track segments amendment)
+  total_workpieces: 73   # D-076/077: +WP-12-A5, WP-12-23 and WP-12-24
   total_acceptance_criteria: 58
   capability_baseline: "capability-baseline.yaml"
   in_scope_capabilities: 250
@@ -49,11 +49,11 @@ status_summary:
     unscheduled: 1
   workpieces:
     # 2026-12-23: WP-12-10/12/13/14 in_progress per state check + owner ruling (12-13 not blocked; main.ts wiring stays with WP-12-16); nothing closed
-    pending: 14   # D-065: WP-12-18 + WP-12-05 re-closed (completed) on the corrected smoke
+    pending: 16   # D-076: A5 and 23 pending after retention
     in_progress: 4
     verifying: 0
     completed: 52
-    blocked: 0
+    blocked: 1   # D-077: 24 awaits CR-037 approval and application
   acceptance_criteria:
     pending: 49
     completed: 8
@@ -102,7 +102,7 @@ phases:
     status: "in_progress"
     depends_on_phases: ["phase-08", "phase-09", "phase-10"]   # D-025(a): no whole-phase wait on phase-11; engines start beside it
     max_parallel_agents: 8   # D-040: largest build wave (12-V2, 8 workpieces)
-    workpiece_ids: ["WP-12-A1", "WP-12-01", "WP-12-02", "WP-12-03", "WP-12-A2", "WP-12-A3", "WP-12-A4", "WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-10", "WP-12-11", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-15", "WP-12-16", "WP-12-17", "WP-12-18", "WP-12-19", "WP-12-20"]
+    workpiece_ids: ["WP-12-A1", "WP-12-01", "WP-12-02", "WP-12-03", "WP-12-A2", "WP-12-A3", "WP-12-A4", "WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-10", "WP-12-11", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-15", "WP-12-A5", "WP-12-23", "WP-12-24", "WP-12-16", "WP-12-17", "WP-12-18", "WP-12-19", "WP-12-20"]
     gated_acceptance_criteria: []   # re-delivers the v1.1 surfaces; criteria re-verified in phase-15
     # D-025(b)/D-040: each slice closes with its own wiring workpiece + smoke before the
     # next slice dispatches; every wiring wave gate also runs the D-039 WiringGate procedure.
@@ -110,7 +110,7 @@ phases:
     vertical_slices:
       - { slice: "12-V1", workpieces: ["WP-12-A1", "WP-12-01", "WP-12-02", "WP-12-03", "WP-12-19", "WP-12-20", "WP-12-A2", "WP-12-17"], smoke: "WP-12-17 --surfaces UI-04,UI-12,UI-13,UI-16 (+ UI-04 crawl-input walk; robots fixture cases)" }
       - { slice: "12-V2", workpieces: ["WP-12-04", "WP-12-05", "WP-12-06", "WP-12-07", "WP-12-08", "WP-12-09", "WP-12-11", "WP-12-15", "WP-12-A3", "WP-12-A4", "WP-12-18"], smoke: "WP-12-18 --surfaces UI-04,UI-06,UI-07,UI-12,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-20 (WAF entry included; user-dictionary settings UI-21 deferred to V3W)" }   # D-060: WP-12-A4 fast-track segments amendment closes before 18 reaches UI-06
-      - { slice: "12-V3", workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-16"], smoke: "WP-12-16 full flow-4 phase gate --surfaces UI-02,UI-06,UI-07,UI-08,UI-09,UI-10,UI-13,UI-14,UI-15,UI-16,UI-17,UI-21,UI-22,UI-23,UI-24" }
+      - { slice: "12-V3", workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-A5", "WP-12-23", "WP-12-24", "WP-12-16"], smoke: "WP-12-16 full flow-4 phase gate including delayed and nested clicks and proxy withdrawal --surfaces UI-02,UI-04,UI-06,UI-07,UI-08,UI-09,UI-10,UI-13,UI-14,UI-15,UI-16,UI-17,UI-21,UI-22,UI-23,UI-24" }
 
   - phase_id: "phase-13"
     name: "Flow 5 — MCP Steering and Agent Data Contract"

@@ -4,9 +4,9 @@
 |---|---|
 | Date | 2026-12-23, 23:10 SAST |
 | Code checked | Commit `82cee52` (later commits to `b44cdf5` changed coordination notes and reviews only) |
-| Main sources | `2026-12-23-phase-11-audit.md` and `2026-12-23-phase-10-audit.md` |
+| Main sources | The 23 December audits of phases 8, 10 and 11 |
 | Also read | Phase 11 gate and workpiece reports, phase 10 gate and report, decisions log, phase 12, 15 and 16 plans, saved test runs |
-| Not covered | Phases 8 and 9 were not reviewed for this file. Phases 13 to 16 appear only where these sources point to them. |
+| Not covered | Phase 9 has no audit yet. Phases 13 to 16 appear only where these sources point to them. |
 | Standing | An index for planning. It closes nothing, grants nothing and changes no plan or specification. |
 
 Phase 12 issues stay in `2026-12-23-issue-catalogue.md`. An issue appears in full in one file only; the other file points to it.
@@ -17,7 +17,7 @@ Phase 12 issues stay in `2026-12-23-issue-catalogue.md`. An issue appears in ful
 
 ## The overall picture
 
-Phases 10 and 11 are in good shape. The audits found their main features connected, and their focused tests pass. Most of what remains is old proof, or small items carried forward without an owner.
+Phases 8, 10 and 11 are in good shape. The audits found their main features connected, and their focused tests pass. Most of what remains is old proof, or small items carried forward without an owner.
 
 **Two items matter more than the audits suggest.** The phase 10 audit calls the proxy unused code, but the user-facing effect is a proxy setting that crawls ignore (P10-09). The phase 11 audit describes the failing firewall test as an outdated expectation. The code shows a real gap behind it: when a site answers with a block page and a success code, the crawl stops early and nothing tells the user that pages were skipped (P10-01).
 
@@ -25,6 +25,8 @@ Phases 10 and 11 are in good shape. The audits found their main features connect
 
 | ID | Sev | Issue | Evidence | Status | Home |
 |---|---|---|---|---|---|
+| P08-01 | S4 | The phase gate script runs only in PowerShell 7. The older PowerShell 5.1 that comes with Windows cannot read it. State the requirement at the top of the script, or save it in a form both can read. | `app/tools/gates/run-phase-gates.ps1` | Reported; the script has special characters and no encoding mark, which fits the cause given | None |
+| P08-02 | S4 | One contract test file is not in the project the plan names. `WireShapeContractTests` is in `Host.Tests`, not `Contracts.Tests`. | `app/tests/CrawlForge.Host.Tests/Contracts/` | Confirmed | Record note only |
 | P10-01 | S1 | **A crawl cut short by a firewall is shown as completed, with no message that pages were skipped.** This happens when the site answers with a block or captcha page but a success code (200). The crawler then stops visiting that site, drops the remaining addresses without a record, and writes the stop only to the technical log. A plain 403 or 429 does not stop the crawl; those pages are recorded as errors. The user does get a warning on the page that was blocked. The site-wide alert needs 20 pages, so an early block can prevent it from appearing. | `AuditExecutionEngine.cs:1296-1299, 1608-1615, 3109`; success-code rule `WafChallengeEvaluator.cs:209-211`; `WafBlockRateDiagnostic.cs:56-83`; spec 03/02 §2.4.5; D-021 | Confirmed in code; not run | None. **Decision 1** |
 | P10-02 | S4 | The full-app firewall test has failed since phase 10. It expects 19 blocked pages, but the crawler now stops after the first hard block. It was sent to WP-10-05, which is marked completed, so nobody owns it. Settle P10-01 before changing the test. | `WafDetectionE2ETests.cs:191-230`; phase 10 gate §5; phase 11 gate §5 | Cause confirmed; failure last recorded 2 December | None. With P10-01 |
 | P10-03 | S3 | **Audit comparison does not warn when the browser version changed**, although the specification requires it. The version is already saved with each audit. Phase 10 passed this to phase 12, but the phase 12 plan does not mention it. | Spec 03/03 §5.6.3; phase 10 gate §6; no reference in `surfaces/comparison` | Confirmed | None. **Decision 2** |
@@ -33,7 +35,7 @@ Phases 10 and 11 are in good shape. The audits found their main features connect
 | P10-06 | S4 | Two separate parts create connections to crawled sites. The phase 10 report asked for one. | `BoundaryHttpClients.cs:10`; `CrawlTargetTransportFactory.cs` | Confirmed; cleanup only | None |
 | P10-07 | S4 | D-026, on how custom analytics patterns are recognised, was recorded as waiting for Lionel's confirmation. D-058 may cover it but does not name it. | Phase 10 gate §8; decisions log | Record confirmed | One-line confirmation |
 | P10-08 | S3 | **The firewall details needed to get a crawler allowed are saved but not shown in the firewall report.** For a recognised block, CrawlForge saves the status code and every response header, including any reference number such as Cloudflare's Ray ID. The report's data feed looks for them under a different name, so it returns none. For a 403 or 429, the same details are saved with a "suspected" notice, but only when a known firewall sign is present. Otherwise little beyond the status code is certain to remain, and the error page itself is not kept. | Saved as `observedHeaders`: `WafChallengeEvaluator.cs:305`; read as `headers`: `AuditExplorerController.cs:887`, `AuditWireMapper.cs:204`; page storage rule `AuditExecutionEngine.cs:1642` | Confirmed in code; not run | None. With P10-01 |
-| P10-09 | S2 | **The proxy setting does nothing.** A proxy can be saved, and Settings then says "Enabled", but crawls never read it. They connect directly, or through a proxy set in Windows if there is one. Anyone relying on it would crawl from their own IP address without knowing. The Settings screen also has no controls to enter one. The related traffic-capture feature is built but never started, so oversized images cannot be measured in plain HTTP crawls. C-31 in the phase 12 catalogue must be fixed before a proxy is connected. | `SettingsController.cs:240-242, 419-436`, no crawl reader; `SettingsSurface.tsx:292-297`; `AuditExecutionEngine.cs:982-1025`; `HttpFetcher.cs:129`; spec 03/03 §5.9; CR-006 | Confirmed in code; not run | Screen: WP-12-10. Crawling: none. **Decision 5** |
+| P10-09 | S2 | **The proxy setting does nothing.** A proxy can be saved, and Settings then says "Enabled", but crawls never read it. They connect directly, or through a proxy set in Windows if there is one. Anyone relying on it would crawl from their own IP address without knowing. The Settings screen also has no controls to enter one. The related traffic-capture feature is built but never started, so oversized images cannot be measured in plain HTTP crawls. C-31 in the phase 12 catalogue must be fixed before a proxy is connected. Hiding the setting conflicts with acceptance criterion 22, which requires crawls to use the configured proxy, and with the proxy item in WP-12-10's deliverables. | `SettingsController.cs:240-242, 419-436`, no crawl reader; `SettingsSurface.tsx:292-297`; `AuditExecutionEngine.cs:982-1025`; `HttpFetcher.cs:129`; spec 03/03 §5.9; CR-006 | Confirmed in code; not run | WP-12-24 (D-077), after retention; blocked pending approval and application of CR-037. No routing implementation. **Decision 5** |
 | P10-10 | S4 | Criterion 52, adaptive rendering, was closed without its two planned tests, which could not run in that mode. Other findings were used instead. The gate record does not show the second half of the criterion, that manual overrides are respected. | Phase 10 gate §2; acceptance criteria item 52 | Confirmed in the record | Phase 15, WP-15-02, already retests it |
 | P10-11 | S4 | Phase 10 dates do not match its stated order. WP-10-A2 finished four days before WP-10-03, which it depends on, and WP-10-04 started before three of its prerequisites were finished. | Phase 10 plan, `started_at`, `completed_at` and `depends_on_workpieces` | Confirmed | Record note only |
 | P10-12 | S4 | The single-page analyzer opens from Tools. The specification puts it on the main toolbar as "Analyze a page". | Surface map UI-18; `ToolsWorkspace.tsx:50` | Confirmed | None |
@@ -81,6 +83,18 @@ Phases 10 and 11 are in good shape. The audits found their main features connect
 | 3. Commit `58af2be` has no workpiece ID | Record note | Do not rewrite history. |
 | 3. CR-035 says "applied" but parts are missing | **Phase 12 catalogue:** C-18 | "Applied" here means the approved text went into the specification (D-073), not that the feature is built. |
 | 4. Firewall test was corrected | **Not accepted; P10-02 stays open** | The test file has not changed since 18 November, and the same test failed at the phase 11 gate on 2 December. |
+
+## Phase 8 audit findings, matched
+
+| Audit finding | Where it now lives | Note |
+|---|---|---|
+| 1. Conformance checks fail | **Phase 12 catalogue:** E-12 and E-14 | Already listed. As with phase 11, the audit says the version tests expect 8 and 9; both expect 9. |
+| 2. Contract count fails | **Phase 12 catalogue:** E-11 | Already listed |
+| 3. Screen checks are shallow | **Phase 12 catalogue:** E-02 | Already listed |
+| 4. Needs PowerShell 7 | **P08-01** | New |
+| 5. Test in a different project | **P08-02** | New |
+| 6. One setup failure shows as mass failure | **Phase 12 catalogue:** E-14 | Filed with the conformance failures; the exact five are now listed there. |
+| 7. Firewall test still failing | **P10-02** | Already listed. This audit agrees it is still open, unlike the phase 10 audit. |
 
 ## In the phase 12 catalogue, but owned by another phase
 

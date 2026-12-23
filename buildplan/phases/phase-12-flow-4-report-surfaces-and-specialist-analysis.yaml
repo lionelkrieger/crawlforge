@@ -51,6 +51,13 @@ parallel_waves:
     workpiece_ids: ["WP-12-18"]
   - wave_id: "wave-12-V3"
     workpiece_ids: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14"]
+  # D-076/077: retention first. Separate editor writers; no dispatch on draft CR-037.
+  - wave_id: "wave-12-A5"
+    workpiece_ids: ["WP-12-A5"]
+  - wave_id: "wave-12-click"
+    workpiece_ids: ["WP-12-23"]
+  - wave_id: "wave-12-withdrawal"
+    workpiece_ids: ["WP-12-24"]
   - wave_id: "wave-12-V3W"
     workpiece_ids: ["WP-12-16"]
 # D-025(a)/D-040: one owner per shared seam per wave. "n/a" = no workpiece of that wave
@@ -155,6 +162,39 @@ seam_owners:
     crawler_capture: "n/a"
     surfaces_project: "n/a"
     surfaces_url_detail_panel: "n/a"
+  wave-12-A5:
+    host_execution: "n/a"
+    host_composition: "n/a"
+    audit_pipeline: "n/a"
+    frontend_shell: "n/a"
+    contracts: "WP-12-A5"
+    data_migrations: "n/a"
+    crawler_rendering: "n/a"
+    crawler_capture: "n/a"
+    surfaces_project: "n/a"
+    surfaces_url_detail_panel: "n/a"
+  wave-12-click:
+    host_execution: "n/a"
+    host_composition: "n/a"
+    audit_pipeline: "n/a"
+    frontend_shell: "n/a"
+    contracts: "n/a"
+    data_migrations: "n/a"
+    crawler_rendering: "WP-12-23"
+    crawler_capture: "WP-12-23"
+    surfaces_project: "WP-12-23"
+    surfaces_url_detail_panel: "n/a"
+  wave-12-withdrawal:
+    host_execution: "n/a"
+    host_composition: "n/a"
+    audit_pipeline: "n/a"
+    frontend_shell: "WP-12-24"
+    contracts: "n/a"
+    data_migrations: "n/a"
+    crawler_rendering: "n/a"
+    crawler_capture: "n/a"
+    surfaces_project: "WP-12-24"
+    surfaces_url_detail_panel: "n/a"
   wave-12-V3W:
     host_execution: "WP-12-16"
     host_composition: "WP-12-16"
@@ -201,6 +241,8 @@ orchestrator_gates:
     wave-12-V2W:
       - "dotnet run --project E:\\Crawlforge\\app\\tools\\governance-analyzer -- --root E:\\Crawlforge\\app\\src --inventory E:\\Crawlforge\\app\\CODEMAP.generated.md"
       - "dotnet test E:\\Crawlforge\\app\\tests\\governance\\CrawlForge.Tests.Governance.csproj --filter \"Category=WiringGate\""
+    wave-12-A5:
+      - 'dotnet test E:\Crawlforge\app\tests\CrawlForge.ContractConformance.Tests'
     wave-12-V3W:
       # D-039 procedure first (inventory regen + WiringGate), then the full phase-gate battery.
       - "dotnet run --project E:\\Crawlforge\\app\\tools\\governance-analyzer -- --root E:\\Crawlforge\\app\\src --inventory E:\\Crawlforge\\app\\CODEMAP.generated.md"
@@ -209,7 +251,7 @@ orchestrator_gates:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.ContractConformance.Tests"
       - "dotnet run --project E:\\Crawlforge\\app\\tools\\governance-analyzer -- --root E:\\Crawlforge\\app\\src --fail-on-violation"
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --mode dual --traps noindex,duplicate-titles,thin-page,missing-alt,orphan,broken-links,structured-data-errors,consent-banner,script-injected-content"
-      - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-05,UI-06,UI-07,UI-08,UI-09,UI-14,UI-15,UI-16,UI-17,UI-19,UI-21,UI-22,UI-23,UI-24"
+      - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-05,UI-06,UI-07,UI-08,UI-09,UI-13,UI-14,UI-15,UI-16,UI-17,UI-19,UI-21,UI-22,UI-23,UI-24"
       - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --tls --traps mixed-content"
 
 workpieces:
@@ -1314,7 +1356,7 @@ workpieces:
       - { id: "CAP-K-X05", baseline_state: "missing_ui" }
       - { id: "CAP-L-X02", baseline_state: "missing_ui" }
       - { id: "CAP-H-X02", baseline_state: "missing_ui" }   # settings-side destination management
-      - { id: "CAP-A-024", baseline_state: "unwired" }      # proxy settings UI
+      - { id: "CAP-A-024", baseline_state: "unwired" }      # D-077: hold; no proxy enablement or UI work here
       - { id: "CAP-A-X06", baseline_state: "unwired" }      # rewrite rules settings UI
       - { id: "CAP-A-X11", baseline_state: "partial" }      # browser settings UI
       - { id: "CAP-F-X02", baseline_state: "missing_ui" }   # user dictionary settings UI
@@ -1355,7 +1397,7 @@ workpieces:
       - "UI-09 schedules: CRUD, recurrence, enabled flag, limit overrides, run history, catch-up indicator, completion actions (local export / user-configured notification endpoints only); a scheduled fixture audit fires unattended"
       - "UI-08 clients + client context on projects (K-X04 engine + UI); UI-07 retention/storage reporting per project"
       - "D-075 / 02/03 §9.5: default last ten audits per project with full documents; protect live work and retained bytes during writes, deduplication and archive import. Verify A-01 and A-02 together before opening A-03 production work. No existing-profile probes."
-      - "UI-21 settings sections: database (local database location and size, archive export/import; provider selection deferred by CR-028), proxy, browser (pinned bundle), user dictionary, export destinations, configuration templates, language, release check (local-only)"
+      - "UI-21 settings sections: database (local database location and size, archive export/import; provider selection deferred by CR-028), browser (pinned bundle), user dictionary, export destinations, configuration templates, language, release check (local-only). Proxy held for WP-12-24 pending CR-037; no proxy work in WP-12-10."
       - "Schedule wire field renamed `cron` to `recurrence` on REST and MCP (CR-026), with conformance tests"
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests --filter FullyQualifiedName~Scheduling"
@@ -1678,16 +1720,122 @@ workpieces:
     done_when: "Phase-gate UI walk: Report window › Visualizations opens UI-14; the fixture link graph renders with /pages/orphan.html highlighted as orphan; clicking a node opens URL detail; taxonomy/sections views show fixture structure."
     acceptance_criteria_refs: [40, 48]
 
+  - workpiece_id: "WP-12-A5"
+    title: "D-076 — Carry optional click depth and time through saved configuration"
+    phase_id: "phase-12"
+    status: "pending"
+    parallel_group: "wave-12-A5"
+    depends_on_workpieces: ["WP-12-10"]
+    additive_only: true
+    schema_migration: false
+    context_files: ['E:\Crawlforge\architecture\03-crawl-engine\03-rendering-and-proxy-routing.md']
+    architecture_sections:
+      - { file: 'E:\Crawlforge\architecture\03-crawl-engine\03-rendering-and-proxy-routing.md', sections: ["5.6.4"] }
+    capabilities: [{ id: "CAP-A-X17", baseline_state: "missing_engine" }]
+    ui_surfaces: ["UI-04"]
+    fixture_traps: ["click-only-navigation"]
+    contract_tests:
+      - { payload: "Optional clickDiscovery.maxClickDepth and timeBudgetSeconds", test: "SiteTypeConfigWireConformanceTests" }
+    owned_paths:
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Api\Controllers\ProjectWireContracts.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Api\Controllers\ProjectWireMapper.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Api\Controllers\ConfigurationsController.cs'
+      - 'E:\Crawlforge\app\src\frontend\src\contracts\api\projects.ts'
+      - 'E:\Crawlforge\app\src\frontend\src\contracts\api\vocabulary.test.ts'
+      - 'E:\Crawlforge\app\tests\CrawlForge.ContractConformance.Tests\SiteTypeConfigWireConformanceTests.cs'
+    deliverables:
+      - "Only after D-075 A-01/A-02 then A-03 verified. Serialized §11 additive fields only. Round-trip depth 1 or 2 and positive whole seconds safely through create/read/update and behavior JSON. Omitted/null means default; preserve legacy configs, click count and exclusions. Reject invalid values without saving."
+    verification_commands:
+      - 'dotnet test E:\Crawlforge\app\tests\CrawlForge.ContractConformance.Tests'
+      - 'cd E:\Crawlforge\app\src\frontend && npx vitest run src/contracts/api/vocabulary.test.ts'
+    done_when: "Real producer/consumer round trips and legacy and invalid cases pass, independent review and additive gate pass, contracts re-locked before WP-12-23."
+    acceptance_criteria_refs: []
+
+  - workpiece_id: "WP-12-23"
+    title: "D-076 / C-36 — Discover delayed routes and controls inside closed menus"
+    phase_id: "phase-12"
+    status: "pending"
+    parallel_group: "wave-12-click"
+    depends_on_workpieces: ["WP-12-10", "WP-12-A5"]
+    context_files: ['E:\Crawlforge\audit-work\reviews\2026-12-23-issue-catalogue.md']
+    architecture_sections:
+      - { file: 'E:\Crawlforge\architecture\03-crawl-engine\03-rendering-and-proxy-routing.md', sections: ["5.6.4"] }
+    capabilities: [{ id: "CAP-A-X17", baseline_state: "missing_engine" }]
+    ui_surfaces: ["UI-04", "UI-13", "UI-16"]
+    fixture_traps: ["click-only-navigation", "never-place-bet"]
+    contract_tests:
+      - { payload: "Saved limits to engine; settled routes and trigger to inventory", test: "ClickDiscoveryConformanceTests" }
+    reopens:
+      - { workpiece_id: "WP-11-02", evidence: "C-36: one initial enumeration, no restoration or settled result" }
+    owned_paths:
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Rendering\ClickDiscovery\ClickDiscoveryEngine.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Rendering\ClickDiscovery\ClickDiscoveryDomScripts.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Rendering\ClickDiscovery\ClickDiscoverySettings.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Rendering\ClickDiscovery\ClickDiscoveryScope.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Rendering\ClickDiscovery\ClickDiscoveryDedup.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Rendering\ClickDiscovery\IClickDiscoveryPage.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Rendering\CdpPageSession.cs'
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Capture\CaptureModeCoordinator.cs' # outer deadline only
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Crawler\Rendering\HeadlessRenderingPool.cs' # outer deadline only
+      - 'E:\Crawlforge\app\src\frontend\src\surfaces\sitetypes\siteTypeModel.ts'
+      - 'E:\Crawlforge\app\src\frontend\src\surfaces\project\editorPanels.tsx'
+      - 'E:\Crawlforge\app\tests\frontend\project\configurationEditor.test.tsx'
+      - 'E:\Crawlforge\app\tests\CrawlForge.Crawler.Tests\ClickDiscovery\'
+      - 'E:\Crawlforge\app\tests\fixture-site\pages.mjs'
+      - 'E:\Crawlforge\app\tests\fixture-site\server.mjs'
+    deliverables:
+      - "First add a delayed JS route and an initially closed menu with click-only child; prove both fail against unrepaired code, then pass unchanged. Include a sibling lost without restoration, unsafe nested control and depth-three negative. Fixture routing only as needed."
+      - "Optional rendered mode only. Settle after each click before recording URL/trigger or unaddressable state. Restore and verify start state between branches; re-enumerate after menu opens, safely replay parent if needed. Stop if restoration fails. UI-04 adjusts depth (default/max 2) and page budget (default 30 seconds); include waits, restoration and replay in bounds. Respect element limits and audit DOM dedup."
+      - "Prove slow rendering plus click timeout retains the captured page. Coordinate the outer deadline only for enabled discovery; preserve bounded cancellation and ordinary render limits."
+      - "Throughout traversal and restore, block all but GET/HEAD, never fill or submit forms or trigger unsafe actions. Recheck actual targets, configured exclusions and cancellation. No accessibility tree, model, ranking or O-008."
+    verification_commands:
+      - 'dotnet test E:\Crawlforge\app\tests\CrawlForge.Crawler.Tests --filter FullyQualifiedName~ClickDiscovery'
+      - 'cd E:\Crawlforge\app\src\frontend && npx vitest run ../../tests/frontend/project'
+    done_when: "Fresh independent review approves red/green evidence. Disposable rendered UI/MCP audit finds both routes and sibling with correct attribution, depth 1 omits child, no unsafe action, /__fixture/requests nonGet == []. Repeat at WP-12-16."
+    acceptance_criteria_refs: []
+
+  - workpiece_id: "WP-12-24"
+    title: "D-077 / P10-09 — Withdraw app proxy settings for this release"
+    phase_id: "phase-12"
+    status: "blocked"
+    blocker_reason: "CR-037 exact wording requires Lionel approval and application to master before dispatch."
+    blocked_at: "2026-12-23T21:41:41Z"
+    parallel_group: "wave-12-withdrawal"
+    depends_on_workpieces: ["WP-12-10", "WP-12-23"]
+    context_files: ['E:\Crawlforge\architecture\changes\CR-037.md', 'E:\Crawlforge\audit-work\reviews\2026-12-23-issue-catalogue-outside-phase-12.md']
+    architecture_sections:
+      - { file: 'E:\Crawlforge\architecture\03-crawl-engine\03-rendering-and-proxy-routing.md', sections: ["5.9"] }
+    capabilities: [{ id: "CAP-A-024", baseline_state: "unwired" }, { id: "CAP-A-X03", baseline_state: "unwired" }]
+    ui_surfaces: ["UI-04", "UI-21"]
+    fixture_traps: ["noindex"]  # ordinary HTTP crawl still classifies the fixture after unrelated settings save and restart
+    contract_tests:
+      - { payload: "Settings reads and updates including legacy enabled storage", test: "SystemSurfaceRouteTests" }
+    owned_paths:
+      - 'E:\Crawlforge\app\src\backend\CrawlForge.Api\Controllers\SettingsController.cs'
+      - 'E:\Crawlforge\app\src\frontend\src\shell\SettingsSurface.tsx'
+      - 'E:\Crawlforge\app\src\frontend\src\shell\CommandPalette.tsx'
+      - 'E:\Crawlforge\app\src\frontend\src\surfaces\project\editorPanels.tsx'
+      - 'E:\Crawlforge\app\tests\CrawlForge.Api.Tests\Controllers\SystemSurfaceRouteTests.cs'
+      - 'E:\Crawlforge\app\tests\frontend\settings\proxyWithdrawal.test.tsx'
+      - 'E:\Crawlforge\app\tests\frontend\project\configurationEditor.test.tsx'
+    deliverables:
+      - "Only after approved and applied CR-037. Remove both sections and misleading search/help text. Refuse enablement, never report enabled. Preserve all saved details, protected secrets and dormant code. No routing, capture, migration or OS changes. Stop for any uncovered entry point outside grant."
+    verification_commands:
+      - 'dotnet test E:\Crawlforge\app\tests\CrawlForge.Api.Tests --filter FullyQualifiedName~SystemSurfaceRouteTests'
+      - 'cd E:\Crawlforge\app\src\frontend && npx vitest run ../../tests/frontend/settings ../../tests/frontend/project'
+    done_when: "Separate fresh independent review approves. Disposable legacy enabled and fresh profiles prove API refusal, no enabled response or credential leak, unrelated saves preserve proxy data across restart. Verify both UI paths absent during fixture audit, nonGet == []; repeat at WP-12-16."
+    acceptance_criteria_refs: [3, 17, 22, 47] # release wording subject to CR-037, not a pass
+
   - workpiece_id: "WP-12-16"
     title: "Slice V3 Wiring & Flow-4 Phase Gate — MarTech/Plugin/Shell/Schedules Registration, Full-Surface Gate"
     phase_id: "phase-12"
     status: "pending"
     parallel_group: "wave-12-V3W"
     # Builder routing: see buildplan/ROSTER.md (temporary line-up 2026-12-23, review 2026-12-28; supersedes the D-067 Savant wiring note).
-    # Review per ROSTER.md (chatgpt / gpt-6.3-astra). Build only after WP-12-10/12/13/14 are done AND CR-034 is owner-approved.
+    # Independent review per ROSTER.md. Require all dependencies below and CR-034 approval.
     # D-025(b)/D-040: narrowed to slice V3 build workpieces; V1/V2 wiring already landed
     # in WP-12-17/WP-12-18. The full-surface fixture run below is retained as the flow-4 phase gate.
-    depends_on_workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14"]
+    depends_on_workpieces: ["WP-12-10", "WP-12-12", "WP-12-13", "WP-12-14", "WP-12-23", "WP-12-24"]
     context_files:
       - "E:\\Crawlforge\\architecture\\06-frontend-shell-and-ui\\04-ui-surface-map.md"
       - "E:\\Crawlforge\\architecture\\07-quality-and-verification\\03-fixture-site.md"
@@ -1699,7 +1847,7 @@ workpieces:
     capabilities:
       - { id: "CAP-L-X05", baseline_state: "partial" }   # made reachable end to end
       - { id: "CAP-H-190", baseline_state: "works" }
-    ui_surfaces: ["UI-06", "UI-07", "UI-08", "UI-09", "UI-14", "UI-15", "UI-16", "UI-17", "UI-21", "UI-22", "UI-23", "UI-24"]
+    ui_surfaces: ["UI-04", "UI-06", "UI-07", "UI-08", "UI-09", "UI-13", "UI-14", "UI-15", "UI-16", "UI-17", "UI-21", "UI-22", "UI-23", "UI-24"]
     fixture_traps: ["noindex", "duplicate-titles", "thin-page", "missing-alt", "orphan", "structured-data-errors", "consent-banner"]
     contract_tests:
       - payload: "every UI-16 specialist surface reachable and rendering fixture data"
@@ -1722,8 +1870,11 @@ workpieces:
       - "Slice V3 surface mounting: settings/clients/schedules routes (UI-02/UI-07/UI-08/UI-09/UI-21), MarTech explorer (UI-16), plugin manager (UI-22), shell windows/recovery/diagnostics (UI-10/UI-23/UI-24); then the full flow-4 phase gate execution and evidence across every phase-12 surface (full-surface fixture run retained)"
     verification_commands:
       - "dotnet build E:\\Crawlforge\\app\\CrawlForge.sln"
-      - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-06,UI-07,UI-08,UI-09,UI-14,UI-15,UI-16,UI-17,UI-21,UI-22,UI-23,UI-24"
-    done_when: "UI walker reaches every phase-12 surface through its stated navigation path with real fixture data (no placeholders); all wave-12-V1/V2/V3 done_when checks pass at the gate (V1/V2 already proven at their slice wiring gates); /__fixture/requests nonGet == []."
+      - "python E:\\Crawlforge\\app\\tests\\fixture-acceptance\\run_fixture_acceptance.py --surfaces UI-04,UI-06,UI-07,UI-08,UI-09,UI-13,UI-14,UI-15,UI-16,UI-17,UI-21,UI-22,UI-23,UI-24"
+      # Mandatory additional evidence; a surface-only smoke cannot substitute for either check.
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests --filter FullyQualifiedName~ClickDiscovery"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Api.Tests --filter FullyQualifiedName~SystemSurfaceRouteTests"
+    done_when: "UI walker reaches every phase-12 surface through its stated navigation path with real fixture data (no placeholders); all wave-12-V1/V2/V3 done_when checks pass at the gate (V1/V2 already proven at their slice wiring gates); repeat WP-12-23 delayed route, closed menu, sibling and safety checks and WP-12-24 UI-04/UI-21 absence, API refusal and saved-data preservation after separate independent approvals; /__fixture/requests nonGet == []."
     acceptance_criteria_refs: [7, 40]
 
   # D-025(b)/D-040: per-slice wiring workpieces. Each owns the same shared wiring paths
