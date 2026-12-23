@@ -47,6 +47,8 @@ contextBridge.exposeInMainWorld('crawlForgeShell', {
   closeWindow: () => ipcRenderer.send('crawlforge:window-close'),
   restartBackend: () => ipcRenderer.invoke('crawlforge:backend-restart'),
   purgeDiagnostics: () => ipcRenderer.invoke('crawlforge:diagnostics-purge'),
+  getRecoveryReport: () => ipcRenderer.invoke('crawlforge:recovery-report'),
+  openDiagnosticsDirectory: () => ipcRenderer.invoke('crawlforge:open-directory'),
   onBackendStatus: (listener: (status: unknown) => void) => {
     const wrapped = (_event: unknown, status: unknown): void => listener(status);
     ipcRenderer.on('crawlforge:backend-status', wrapped);

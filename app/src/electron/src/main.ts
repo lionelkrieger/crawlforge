@@ -383,6 +383,17 @@ function wireIpc(): void {
   });
   ipcMain.handle(IPC_CHANNELS.diagnosticsPurge, () => recovery.purgeDiagnostics());
 
+  // G9 / UI-24: the recovery report comes from the main process's local
+  // RecoveryService, so the recovery screen can list/purge local artifacts
+  // even while the backend cannot start. openDirectory reveals the local
+  // diagnostics folder in the OS file manager (never a remote location).
+  ipcMain.handle(IPC_CHANNELS.recoveryReport, async () => recovery.buildReport());
+  ipcMain.handle(IPC_CHANNELS.openDirectory, async () => {
+    const diagnosticsDirectory = joinPath(dataDirectory, 'diagnostics');
+    await fileSystem.ensureDirectory(diagnosticsDirectory);
+    await shell.openPath(diagnosticsDirectory);
+  });
+
   // Renderer handshake: the main process pushes the discovered descriptor;
   // the preload builds window.crawlForge from it (never raw Node access).
   ipcMain.handle('crawlforge:get-bridge', async () => {

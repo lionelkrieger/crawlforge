@@ -1683,8 +1683,8 @@
     }
   },
   "ipc": {
-    "expectedBridgeChannels": 9,
-    "expectedTotalChannels": 11,
+    "expectedBridgeChannels": 11,
+    "expectedTotalChannels": 13,
     "channels": [
       {
         "channel": "crawlforge:file-dialog",
@@ -1776,6 +1776,26 @@
           "IpcContractConformanceTests.BridgeChannels_FrozenNine_MatchSpec",
           "IpcContractConformanceTests.MainProcess_HandlesEveryBridgeChannel",
           "IpcContractConformanceTests.ShellBridge_MembersMatchContract"
+        ]
+      },
+      {
+        "channel": "crawlforge:recovery-report",
+        "direction": "renderer→main",
+        "kind": "invoke",
+        "source": "bridge.ts IPC_CHANNELS.recoveryReport + preload getRecoveryReport",
+        "coveredBy": [
+          "IpcContractConformanceTests.MainProcess_HandlesEveryBridgeChannel",
+          "IpcContractConformanceTests.PreloadInline_ChannelsMatchBridge"
+        ]
+      },
+      {
+        "channel": "crawlforge:open-directory",
+        "direction": "renderer→main",
+        "kind": "invoke",
+        "source": "bridge.ts IPC_CHANNELS.openDirectory + preload openDiagnosticsDirectory",
+        "coveredBy": [
+          "IpcContractConformanceTests.MainProcess_HandlesEveryBridgeChannel",
+          "IpcContractConformanceTests.PreloadInline_ChannelsMatchBridge"
         ]
       },
       {
