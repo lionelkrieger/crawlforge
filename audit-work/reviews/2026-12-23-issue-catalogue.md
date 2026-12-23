@@ -6,7 +6,8 @@
 | Code checked | Commit `82cee52` |
 | Sources | All 16 files in `audit-work/reviews/`, plus the pre-V3 reports, live desk, CR-035/036 and WP-12-10/12 check notes |
 | Method | Duplicates merged. The December 23 reviews and the V2-to-V2W review were read in full; the four older reviews were read for findings and open items. Claims read against the source where marked. No app launch, build or test run. |
-| Revised | 19:45 SAST. 19:42: after two independent checks against the reviews. 19:45: added the provenance note for sections B to E, which until then was stated for section A only |
+| Revised | 20:17 SAST, after independent checks and a live run of the connection check. Late evening: A-16, C-35 and decision 10 added at Lionel's request. |
+| Companion | Issues outside phase 12 are in `2026-12-23-issue-catalogue-outside-phase-12.md`. The phase 11 audit was matched there on 23 December. |
 | Standing | An index for planning. It closes nothing, grants nothing and changes no plan or specification. |
 
 ## How to read this
@@ -19,7 +20,7 @@
 - **Disputed**: reviews disagree, or the evidence is incomplete.
 - **Under way**: an agent has uncommitted or returned work on it.
 
-**Sources.** V0V1 = `wave-12-V0-V1-audit`; V1A = `V1A-V1W-review`; V2a = `V2-wp-04-07-review`; V2b = `wp-12-08-09-11-15-review`; A3 = `wp-12-a3-review`; A4 = `V2A4-wp-12-a4-review`; V2W = `V2W-wp-12-18-review`; AST = `wp-12-18-independent-review`; V3 = `V3-review`; M12 = `wp-12-12-review`; R14 = `wp-12-14-recovery`; DEC14 = `2026-12-14 V2-to-V2W`; AI = `2026-12-03 AI discoverability`; AH = `2026-12-15 harness`; GOV = `2026-12-15 governance`; A1 = `2026-12-13 wp-12-a1 retrospective` (its follow-ups survive here as B-21 and C-28); PRE = `audit-work/reports/pre-v3/`; DESK = coordination notes.
+**Sources.** V0V1 = `wave-12-V0-V1-audit`; V1A = `V1A-V1W-review`; V2a = `V2-wp-04-07-review`; V2b = `wp-12-08-09-11-15-review`; A3 = `wp-12-a3-review`; A4 = `V2A4-wp-12-a4-review`; V2W = `V2W-wp-12-18-review`; AST = `wp-12-18-independent-review`; V3 = `V3-review`; M12 = `wp-12-12-review`; R14 = `wp-12-14-recovery`; DEC14 = `2026-12-14 V2-to-V2W`; AI = `2026-12-03 AI discoverability`; AH = `2026-12-15 harness`; GOV = `2026-12-15 governance`; A1 = `2026-12-13 wp-12-a1 retrospective` (its follow-ups survive here as B-21 and C-28); PRE = `audit-work/reports/pre-v3/`; DESK = coordination notes; EXP = Claude's code reading of the page text export, 23 December, 22:55 SAST, from the working files.
 
 **Where section A comes from.** Only A-04, A-05, A-06, A-08 and A-15 come purely from the December reviews. The retention items A-01 to A-03 come from the live desk and were then read in the code. They rank first because of their effect, not because a review ranked them.
 
@@ -38,7 +39,7 @@
 
 | ID | Sev | What goes wrong for the user | Evidence | Status | Source | Home |
 |---|---|---|---|---|---|---|
-| A-01 | S1 | **Audits older than 90 days are deleted automatically, even with no schedule set up.** The specification says keep the last ten. The daily cleanup starts with the app and passes only an age limit. Commit history starts 17 November, so audits made since then reach the limit from 15 February 2027; older or imported audits could reach it sooner. | `ScheduledAuditService.cs:496-507`; `SchedulingOptions.cs:27`; `RetentionPruner.cs:161-200`; spec 02/03 §9.5 | Confirmed; test under way (prompt 39) | DESK | WP-12-10; **Lionel approved fixing now, 23 December** |
+| A-01 | S1 | **Audits older than 90 days are deleted automatically, even with no schedule set up.** The specification says keep the last ten. The daily cleanup starts with the app and passes only an age limit. Commit history starts 17 November, so audits made since then reach the limit from 15 February 2027; older or imported audits could reach it sooner. | `ScheduledAuditService.cs:496-507`; `SchedulingOptions.cs:27`; `RetentionPruner.cs:161-200`; spec 02/03 §9.5 | **Reproduced in a disposable test, 23 December** (`b44cdf5`): a 91-day-old audit was deleted when its project had only two, and all eleven recent audits were kept instead of ten | DESK | WP-12-10; **Lionel approved fixing now, 23 December** |
 | A-02 | S1 | **The daily cleanup can delete page content saved by a crawl running at the same moment.** It lists the files in use, then deletes any file not on that list, including ones saved in between. | `RetentionPruner.cs:224-252` | Confirmed as a code path; not reproduced | DESK | WP-12-10, prompt 40 ready |
 | A-03 | S1 | **Cleanup is expected to fail when a suppression points at a page in an audit being removed**, and the failure is swallowed silently. **Fix A-01 first:** repairing this alone could release the age deletion. | `SchemaCatalog.Baseline.cs:347`; `RetentionPruner.cs:94-114`; `ScheduledAuditService.cs:513-516` | Swallowed error confirmed; database failure not reproduced | DESK | WP-12-10, prompt 38 |
 | A-04 | S1 | **Expired, invalid or old-TLS certificates never produce an issue.** A failed page is skipped before the certificate check, which runs only on pages that loaded. The facts do show in URL detail. | `AuditExecutionEngine.cs:2091-2094, 2850` | Confirmed | V1A | None |
@@ -53,6 +54,7 @@
 | A-13 | S1 | **MCP audit summaries can omit site-level metrics** on larger audits, because page-level rows fill the first 200. | `McpResourceSurface.cs:223` | Unscoped read confirmed; effect reported | PRE | Proposed for WP-13-02 |
 | A-14 | S2 | **Full response headers are thrown away.** Only seven are kept, and the rest cannot be recovered for audits already run. | `AuditPipeline.cs:293-312` | Reported 3 Dec; no later decision or change found | AI (CA-1) | **Owner decision** |
 | A-15 | S3 | Links with no recorded page zone are scored as main content, the highest weight. | `WeightedLinkEquityCalculator.cs:158`; `LinkGraphEnrichmentPass.cs:163, 189` | Confirmed; three readers, see corrections | V2a | None |
+| A-16 | S1 | **Page text loses its word order wherever a sentence contains a link, bold text or another inline element.** The parser joins an element's own text into one string, and readers then add the inline parts at the end. `Read our <a>guide</a> before <b>you</b> book.` comes out with "guide" and "you" after "book.", and plain text can run words together. This affects the text and Markdown page exports. The same pattern feeds readability, duplicate checks, n-grams, headings and scoped main content. The export tests check that the pieces exist, not their order. | `AngleSharpDomParser.cs:55`; `VisibleTextExtractor.cs:118-120`; `HtmlMarkdownConverter.cs:235`; `ZoneTextExtractor.cs:213`; `ContentScopeResolver.cs:341-343`; `ElementInventoryExtractor.cs:152, 171`; tests `PageContentWriterTests.cs` | Confirmed in code; not run. Effect on each analysis not measured | EXP | None. `DomNode` is a locked contract, so a fix there needs a change request |
 
 ## B. Built but not connected to the app
 
@@ -135,6 +137,8 @@ B-05 to B-10 were always due to be mounted by WP-12-16. They are unfinished work
 | C-32 | S4 | Robots file text and the browser-identity comparison check are not saved or built. | WP-12-17 hand-off §3.2; WP-12-19 §6 | Reported | V1A | None |
 | C-33 | S4 | N-gram cluster evidence could not be found on the API. | V2W finding 10 | Disputed: Astra says clusters are mapped at `NgramsController.cs:137-142` | V2W, AST | Quick check |
 | C-34 | S4 | The segments API creates its own store instead of using the shared one. Harmless today, but the two could drift apart. | `SegmentsController.cs:51`; `EngineServicesModule.cs:498-502` | Confirmed | V2a | None |
+| C-35 | S3 | Page text and Markdown exports include the menus, header and footer of every page. The specification asks for full-page export, so this is as specified, but it adds repeated text when the export is used for content work. Main-content detection exists and the export does not use it. | `PageContentExportWriter.cs:157, 162`; `HtmlMarkdownConverter.cs:19-30`; spec 06/02 §8.4 | Confirmed | EXP | **Owner decision** |
+| C-36 | S3 | **Click discovery can miss pages on real JavaScript sites.** It lists the visible controls once, then clicks them in page order. It does not wait after a click, so a page that changes a moment later can be missed. It does not go back after the page changes, so later clicks may find nothing or hit the wrong control. Controls that appear only after a menu opens are never listed, and the click-depth setting is never read, so depth is always one. The 5-second limit is also too short once waiting and going back are added. The test site hides this because its menu stays in place and changes at once. | `ClickDiscoveryEngine.cs`, `RunAsync`; `ClickDiscoveryDomScripts.cs`; `ClickDiscoverySettings.cs:31, 81`; `fixture-site/pages.mjs:222-236`; spec 03/03 §5.6.4 | Confirmed in code; not run on a live site | Code reading, 23 December; was P11-08 and P11-01 | **Approved by Lionel, 23 December:** small phase 12 repair, after retention and before the final phase 12 test. Astra still has to register it. Choosing what to click first is separate: O-008, January. |
 
 ## D. Plugins: repair before mounting
 
@@ -160,7 +164,7 @@ Source for D-01 to D-04 and D-06: V3. **B-10 must not be mounted before D-01, D-
 | E-03 | S3 | The metrics and live-event tests create their own input, so they cannot notice a missing producer. | `MetricsFamilyConformanceTests.cs:50-108`; `HubEventCoverageConformanceTests.cs:84-113` | Reported | V3 |
 | E-04 | S3 | The segment test sets click depth equal to folder depth, hiding A-06. Its "real consumer" check only reads source text. | `SegmentWireConformanceTests.cs:69-85, 360` | Reported | A4 |
 | E-05 | S3 | No test site has certificate files, and the existing HTTPS test covers mixed content, so A-04 would still pass. | `fixture-site/` contents; `run_fixture_acceptance.py:1136` | Confirmed | V1A |
-| E-06 | S3 | The accepted-exceptions list excused B-01 and B-02 for wrong reasons, and the check works per file, so shared export files hide unused screens. | `wiring-baseline.json:641-651` | Reported | AST, earlier check |
+| E-06 | S3 | The connection check caught eight faults listed here that were then accepted as exceptions, some for wrong reasons (B-01, B-02). It also has two blind spots. It skips parts registered through a factory without a stated type, which hides four: `CustomRuleHost`, `AuditHistoryReader`, `AuditChangeDetectionReader` and `OfflinePageContextBuilder`. It also passes any screen whose file is reachable, which hides the three result screens in B-03. A waiver can also hide other unused parts: `ProxyRouteResolver`, `TcpOutboundConnector` and `UpstreamProxyParser` are used only by the waived, unused `LoopbackInterceptingProxy`, so they are never reported. The check should treat a part as unused when everything that uses it is unused. | `WiringRules.cs:309` and its registration rule; `wiring-baseline.json` | Confirmed in code; live run by M4 found nothing for all seven | AST, M4 live run |
 | E-07 | S3 | Seven named contract tests do not exist: Schedule, ClientContext, ArchiveRoundTrip, MarTech, PluginLifecycle, Flow4SliceV2SurfaceReachability, CrawlInputSurfaceWire. | Name search across `app/tests` | Confirmed | V3, V2W |
 | E-08 | S3 | The full phase-12 gate has never been run. | Live desk; hand-over | Reported | DESK |
 | E-09 | S3 | The semantic test uses prepared data, so the shipped model is not proven. The model is also absent from a fresh clone. | `.gitignore:21` | Reported | V2a |
@@ -175,10 +179,10 @@ Source for D-01 to D-04 and D-06: V3. **B-10 must not be mounted before D-01, D-
 | E-12 | S4 | Two database-version tests expect exactly 9 | Version is now 10. Use "at least" (`FindingPriorityConformanceTests.cs:220`, `TlsOutcomeConformanceTests.cs:199`). | Assertions confirmed | V0V1, A3 |
 | E-13 | S4 | Sitemap test expects 9 addresses, finds 11 | Two firewall pages were added to the test site. | Reported | V0V1 |
 | E-14 | S3 | API conformance suite fails | One run had 5 to 6 failures; another had 142 from a saved-response mismatch. The saved file is unchanged. Other agents were running. **Rerun once in a quiet window before accepting any new baseline.** | Disputed | V0V1, V1A |
-| E-15 | S4 | Connection check: 1 pass, 3 fail | Outdated code map, one fixed exception to remove, and `ConsentSequencing` not yet used. | Reported; last cause confirmed | V2W |
+| E-15 | S3 | Connection check: 1 pass, 3 fail | Nine new findings, two outdated exceptions (`ProjectArchiveService`, `DataLayerInspector`) and an outdated code map. New: `ConsentSequencing`, `PluginSystem`, `ClientsSurface`, `ProjectClientContextSurface`, `AnalyticsTaggingSurface`, `ContainerInventory`, `SchedulesSurface`, `ArchiveSection`, `UserDictionarySection`. **Do not accept the nine as exceptions.** They are real unfinished work and should clear when connected. | M4 live run, 23 December; V2W had recorded fewer | V2W, M4 live run |
 | E-16 | S4 | Frontend type check: 2 errors | `pluginManager.ts:131` (January hold), `RecoveryView.tsx:93` (C-25). | Reported | V0V1 |
 | E-17 | S4 | Query-builder and project tests fail intermittently under load | Prompt 25 is ready. | Reported | V0V1 |
-| E-18 | S4 | `npm run test -- --run` from `app` fails, yet several plans use it | Correct the commands. | Reported | V0V1, V2b |
+| E-18 | S4 | `npm run test -- --run` from `app` fails, yet several plans use it | Correct the commands. Eight plan commands use it: three in phase 9, one each in 10 and 11, three in 12. | Reported; count confirmed | V0V1, V2b, phase 11 audit |
 
 ### E3. Records that need correcting
 
@@ -195,7 +199,7 @@ Source for D-01 to D-04 and D-06: V3. **B-10 must not be mounted before D-01, D-
 
 ### E4. Tidying
 
-- **E-25 (S4):** unused code to connect or remove: in-memory `SegmentStore`, `SegmentJson`, `TemplateJson`, `PrioritizationRuleKeys`, `BatchedLinkEdgeWriter`, `SecurityFindingPersistence`, `analyticsCoverageOption`. `BatchedLinkEdgeWriter` and `SecurityFindingPersistence` carry a trap: revived as they stand, they would drop newer fields. Sources: V1A, V2a, A4, AST, V3. Reported.
+- **E-25 (S4):** unused code to connect or remove: `OfflinePageContextBuilder` (registered, never called; the audit engine has its own stored-page loader), in-memory `SegmentStore`, `SegmentJson`, `TemplateJson`, `PrioritizationRuleKeys`, `BatchedLinkEdgeWriter`, `SecurityFindingPersistence`, `analyticsCoverageOption`. `BatchedLinkEdgeWriter` and `SecurityFindingPersistence` carry a trap: revived as they stand, they would drop newer fields. Sources: V1A, V2a, A4, AST, V3. Reported.
 
 **Process notes, no fix needed:**
 
@@ -255,14 +259,16 @@ Source for D-01 to D-04 and D-06: V3. **B-10 must not be mounted before D-01, D-
 | 7 | Keep the five separate windows? | B-11 | Remove them from this release unless you need them. |
 | 8 | What should a segment based on a saved query do? | C-08 | Treat the query as a note of origin until live linking is built. |
 | 9 | Change how accessibility checks are set up for each audit? | B-17, B-18 | Yes; one design change enables both. |
+| 10 | Add a main-content-only option to the page text and Markdown exports? | C-35 | Yes, beside the full-page export. Fix A-16 first, because main-content text has the same word-order fault. |
+| 11 | Register the click discovery repair in phase 12, with two clicks deep and about 30 seconds per page? | C-36 | **Approved by Lionel, 23 December.** Two clicks are needed to open a menu and choose an item. Both limits are already meant to be adjustable. The final phase 12 test should add a slow page and a menu that opens. |
 
 ## Suggested order
 
 1. **Protect data:** A-01, A-02, then A-03. Until then, follow the live desk rule: do not start the host on an existing profile for investigation.
 2. **Register the work:** E-01, then give every S1 and S2 item a home.
-3. **Correct wrong results:** A-04 to A-12, each with a test that fails first. Pair A-04 with E-05, and A-06 with E-04.
+3. **Correct wrong results:** A-04 to A-12 and A-16, each with a test that fails first. Pair A-04 with E-05, and A-06 with E-04.
 4. **Finish approved builds:** CR-035, CR-036 and the remaining corrective items.
-5. **Restore trustworthy checks:** E-11 to E-18 in a quiet window, then strengthen E-02 and E-03 before WP-12-16.
+5. **Restore trustworthy checks:** E-11 to E-14 and E-16 to E-18 in a quiet window, then close the blind spots in E-06 and strengthen E-02 and E-03 before WP-12-16. E-15 stays red until the screens are connected.
 6. **Connect the screens:** WP-12-16, with plugins last.
 7. **Run the full phase gate:** E-08.
 
