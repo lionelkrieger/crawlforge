@@ -64,7 +64,10 @@ Built scope = container inventory (711ee15). 3 UI/test fixes within martech owne
 
 | Workpiece | Checkpoint commit | Builder report | Astra review | Status |
 |---|---|---|---|---|
-| WP-12-14 (partial: items 2/3 done; 1/4 wiring gaps) | `8987f04` (unverified) | `reports/builder-returns/WP-12-14-2026-12-23.md` | pending | grants G7–G9 issued, finishing; full gate pending → Astra |
+| WP-12-12 coverage source fix + UI simplify (both parts) | `4c0e3bd` | `reports/phase-12/WP-12-12-REPORT.md` + `progress/wp12-coverage-progress.md` | pending — Astra usage limit | done; review waits |
+| WP-12-14 (items 2/3 + G9 done; G7/G8 + gate running) | `8987f04`/`853c029`/`13de270` | `reports/builder-returns/WP-12-14-2026-12-23.md` | pending | job 2 finishing → Astra |
+
+**Astra hit its subscription usage limit (`subscription_sharing_usage_limit_exceeded`, review-wp12-coverage failed); no stand-in reviewer (glm-5.4 is Tencent, down). Finished work waits here; retry Astra when usage recovers. Keep building on LongCat meanwhile.**
 
 ## Waiting for the owner
 
