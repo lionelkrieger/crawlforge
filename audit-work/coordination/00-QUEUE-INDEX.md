@@ -28,8 +28,17 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [29](prompt-29-recompute-scout.md) **returned** | flash-recompute-map / read only | [Atomicity checks](cr036-recompute-checks.md); no build grant |
 | [30](prompt-30-coverage-cell.md) | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
 | [31](prompt-31-schedule-scout.md) **returned** | flash-schedules / read only | [Schedule findings and gates](wp12-10-schedule-checks.md) |
-| [32](prompt-32-retention-scout.md) **assigned** | flash-retention-map / read only | Check project storage and retention evidence |
-| [33](prompt-33-consent-source.md) | Flash / read only | Map the evidence needed before invoking the sequencing comparator |
+| [32](prompt-32-retention-scout.md) **returned** | flash-retention-map / read only | FK risk, not reproduced: SchemaCatalog.Baseline:347 vs RetentionPruner:106–108. Do not broaden URL suppressions by nulling IDs or delete them by guess. Per-project bytes not demonstrated. |
+| [33](prompt-33-consent-source.md) **assigned** | flash-consent-source / read only | Map the evidence needed before invoking the sequencing comparator |
+| [34](prompt-34-recovery-types.md) | Flash / read only | Verify recovery diagnostic path and type mismatch |
+| [35](prompt-35-preview-isolation.md) | Flash / read only | Trace unsaved rule preview isolation |
+| [36](prompt-36-clients.md) | Flash / read only | Identify client selection and persistence gaps |
+
+### Dispatch check — 33 and dictionary review
+
+- D-073, phase:1442–1481 and 24408ed approved comparator only. Scout 32 returned. 33 has no build or edit slot.
+- Legacy ConsentModeAnalyzer:131–140 cannot prove first independent event selection. Locate same-visit provenance and clock limits before integration. Stop at missing evidence.
+- WP-12-10 dictionary return 0d6c691: 22 settings tests and Vite pass reported, both response orders. Independent review owns settings rerun. Builder reports separate typecheck failures pluginManager:131 (January hold) and RecoveryView:93; no production changes.
 
 ### Dispatch check — 32
 
