@@ -8,7 +8,7 @@ Use `buildplan/ROSTER.md` for roles and `AGENTS.md` for contributor credit. Numb
 
 - WP-12-14 G7/G8: recovered `2031e7c`, **changes requested**. Prompt 17 line 7 grants the paths, not a waiver. Do NOT follow line 13: duplicate managed hook and native first-chance capture. See `audit-work/reviews/2026-12-23-wp-12-14-recovery.md`. Compiler repair preserved in `e0af7f8` (builder isolated run: 3 pass, 1 invalid content FK seed). Quarantined in `5fac6ed`; verified zero committed app diff vs parent of recovery. Rebuild before any host run. Full gate outstanding.
 - WP-12-10 repository tests: cf-context-seed stopped by owner, do not restart. 72a3f04 scopes project link to rich archive fixture. e66d671 covers stale client loads/saves. Coordinator and reviewer: repository 149 passed, 1 MySQL skipped; settings 25 passed. Reviewer reported no blocker before usage limit interrupted final sign-off. Slot released; finish review, no waiver.
-- WP-12-14 prompt 37 static Astra review: valid producer shapes match. Rework before checkpoint: HTTP success with invalid rows can show an empty list (RecoveryView:141–146). Test separately from genuine empty and offline. Rerun after 30. Separate leads, NOT grants: recovery-service:145–176 expects purged rather than DiagnosticsController:69–70 purgedCount; check unintended second purge on disposable storage only. Verify post-ready exits actually open recovery before claiming UI-24.
+- WP-12-14 prompt 37: 205a84d passed independent review after rework. Invalid display rows now warn, not transport-wide validation. Separate leads, NOT grants: recovery-service:145–176 expects purged rather than DiagnosticsController:69–70 purgedCount; check unintended second purge on disposable storage only. Verify post-ready exits actually open recovery before claiming UI-24.
 - WP-12-10 O3: `261318a` → `f3109b9` unmounted archive component. Coordinator settings 18/18 + Vite build passed. Fresh Astra archive-recheck approved via message before usage-limit termination (14/14, stub transport, real client); all four earlier findings addressed. UI surface map:308 binds CAP-L-X02 to **UI-07**, not UI-21 regardless of source folder. WP-12-16: provide import even without an existing project, refresh shell projects/audits after commit even across navigation, offer to open returned ID. Require Electron UI-07 saved ZIP → import → distinct usable project, counts/content intact, original unchanged, cancel/failure + empty nonGet. Existing history walker is insufficient.
 - WP-12-12 D-072: `00be1ae` + `4c0e3bd` Astra **changes requested**. Counts correct on inspection; Vitest 14/14. AnalyticsController:147–225 loads all DTOs per window: indexed aggregate required. Tags:93–105 still cap detections before filter; test second vendor and late-only ID after 10k detections. ContainerInventory:199–207 full-width percentage risks clipping count/badge; verify geometry in browser, not just DOM text. Review fixes together. Mount → 16.
 - Flash historical test `7093edb`: found both population and cap defects; mistaken 3/3 example. Live scout correctly identified AuditViews:569 vs 585,671–681. Supervised flash-detection-test + Astra assertions: SDK 10.0.404 cf-astra-coverage AnalyticsGeoRouteTests 11 passed, 1 failed exactly at :199 (3 expected, 1 actual after 10,002 detections; both coverage ratios passed; downstream filters not reached). Keep red test with repair, credit both authors. Flash useful for supervised probes, not unsupervised production. Separate §14.5 drift (04/06:132–133): inventory vs tags; vendor filters and inventory pagination missing from AnalyticsController and typed query. Do not silently rename tags or expand D-072; reconcile separately.
@@ -25,7 +25,7 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 
 | Ready | Session / slot | Independent result |
 |---|---|---|
-| [26](prompt-26-visit-labels.md) | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
+| [26](prompt-26-visit-labels.md) **assigned** | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
 | [27](prompt-27-directory-keys.md) **returned** | 2.5 cf-wp-12-12-keys / backend | 469f79f; 32 focused directory-key cases. Independent review approved helper only. Not connected to indexed projection. |
 | [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; independent Astra approved pure comparison only. 428b721 pins ordered literals and absent platform timing. Coordinator cf-astra-martech-pins 104/104 MarTech including 27. No first-hit selection proof. |
 | [29](prompt-29-recompute-scout.md) **returned** | flash-recompute-map / read only | [Atomicity checks](cr036-recompute-checks.md); no build grant |
@@ -36,15 +36,24 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [34](prompt-34-recovery-types.md) **returned** | flash-recovery-types / read only | DiagnosticArtifact has fileName, id and minidump, not local path or crash-dump. Preserve IPC handling; never fabricate paths. |
 | [35](prompt-35-preview-isolation.md) **returned** | flash-preview-isolation / read only | Scout reports editorPanels:1000–1007 missing callback; ExtractionConfigPanel:460–540 needs stale-result and validity guards. Verify both hosts and scoped credentials before grants. |
 | [36](prompt-36-clients.md) **transport failure** | flash-client-links / read only | No result; replace with independent review of client flow |
-| [37](prompt-37-recovery-artifacts.md) **returned** | 2.5 cf-recovery-artifacts / frontend | Builder 9/9 focused, 121/121 shell, Vite passed; plugin type error remains. Frozen for independent review and rerun. |
+| [37](prompt-37-recovery-artifacts.md) **reviewed** | 2.5 cf-recovery-artifacts / released | 205a84d Astra 21/21 focused, coordinator 133/133 shell + Vite passed; plugin type error remains. Mock transport only. |
 | [38](prompt-38-retention-regression.md) **assigned** | 2.5 cf-retention-proof / backend | Reproduce suppression FK on temporary data only |
 | [39](prompt-39-scheduler-default.md) **returned** | 2.5 cf-scheduler-default | 18 pass, both new tests red: old inside ten lost, eleventh recent retained. Keep uncommitted until repaired. |
 | [40](prompt-40-sweep-isolation.md) **returned** | 2.5 cf-sweep-isolation / backend released | A-02 reproduced twice: indexed file missing at :116; genuine orphan control passed. Red test uncommitted until repair. |
-| [41](prompt-41-indexed-coverage.md) **assigned** | Flash flash-coverage-index / read only | Trace indexed query options, writer coverage and provider parity |
+| [41](prompt-41-indexed-coverage.md) **returned** | Flash flash-coverage-index / released | No existing container projection identified; provider parity and scale proof still open |
 | [42](prompt-42-dictionary-language.md) | Flash flash-dictionary-language / read only | Find where language identity is lost, including refresh and fallback |
 | [43](prompt-43-content-publication.md) | 2.5 / WP-12-10 after 38; design first | Protect artifact publication, dedup and cleanup; production starts only after design check |
-| [44](prompt-44-retention-lifecycle.md) | Flash / read only | Check maintenance boundaries, callers and locked contract alternatives before A-01 |
+| [44](prompt-44-retention-lifecycle.md) **assigned** | Flash flash-retention-lifecycle / read only | Check maintenance boundaries, callers and locked contract alternatives before A-01 |
 | [45](prompt-45-recovery-purge.md) | Flash / read only | Trace double-purge risk and producer/consumer obligations, never invoke purge |
+
+### Dispatch check — 44
+
+- D-075, 9d89979, roster and WP-12-10; 100cc1d last code history for pruner and scheduler fixture. Prompt 39 red tests frozen; 38 isolated backend proof. Static only. RetentionPruner:117–129 housekeeping depends on OlderThan; :162–198 combines age and count differently from count alone. Check callers before choosing any policy boundary. No production release.
+
+### Dispatch check — 26
+
+- Roster D-068, D-073, WP-12-12 grants :1484,1486 at 205a84d. 78991a4, 4c0e3bd, b1f76f6; clean MarTech folders and both new paths absent. 41 read-only; 37 released.
+- AnalyticsTaggingSurface:158–199 has no selected visit. Derive labels from recorded outcomes per CR-035, not from commands. Prove keyboard selection, missing state, no stale success. No route, DTO, parent, shared or plugin edits. Stop at source ambiguity.
 
 ### Dispatch checks — 38, 37 rework and 41
 
