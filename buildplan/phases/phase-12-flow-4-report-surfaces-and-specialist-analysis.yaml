@@ -1344,6 +1344,7 @@ workpieces:
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\Harness\\SampleFactory.cs"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\Harness\\TestDatabase.cs"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\ProjectArchiveTests.cs"
+      - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\RetentionPrunerTests.cs"
     deliverables:
       - "UI-09 schedules: CRUD, recurrence, enabled flag, limit overrides, run history, catch-up indicator, completion actions (local export / user-configured notification endpoints only); a scheduled fixture audit fires unattended"
       - "UI-08 clients + client context on projects (K-X04 engine + UI); UI-07 retention/storage reporting per project"
@@ -1581,6 +1582,7 @@ workpieces:
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Host.Tests\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Security.Tests\\"
       - "E:\\Crawlforge\\app\\tests\\electron\\shell\\"
+      - "E:\\Crawlforge\\app\\tests\\frontend\\shell\\recoveryArtifacts.test.tsx"
     deliverables:
       - "Remaining hub events published with contract shapes; all metric families recorded; /metrics parity with hub; 2 s system-health heartbeat; status bar shows memory/GC/WAL + JS heap; Compact/Trim + WAL checkpoint works"
       - "Window catalog routes honored (?route=); recovery screen appears after repeated backend failures and recovers; native minidump written locally on abnormal termination, viewable/purgeable in UI-21 diagnostics, never transmitted; CSP enforced; /api/version real; MAX_WINDOWED_PAGES per spec"

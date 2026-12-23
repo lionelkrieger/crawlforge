@@ -31,8 +31,16 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [32](prompt-32-retention-scout.md) **returned** | flash-retention-map / read only | FK risk, not reproduced: SchemaCatalog.Baseline:347 vs RetentionPruner:106–108. Do not broaden URL suppressions by nulling IDs or delete them by guess. Per-project bytes not demonstrated. |
 | [33](prompt-33-consent-source.md) **returned** | flash-consent-source / read only | Timing sources disagree; see below. Not sufficient to invoke comparator. |
 | [34](prompt-34-recovery-types.md) **returned** | flash-recovery-types / read only | DiagnosticArtifact has fileName, id and minidump, not local path or crash-dump. Preserve IPC handling; never fabricate paths. |
-| [35](prompt-35-preview-isolation.md) **assigned** | flash-preview-isolation / read only | Trace unsaved rule preview isolation |
+| [35](prompt-35-preview-isolation.md) **returned** | flash-preview-isolation / read only | Scout reports editorPanels:1000–1007 missing callback; ExtractionConfigPanel:460–540 needs stale-result and validity guards. Verify both hosts and scoped credentials before grants. |
 | [36](prompt-36-clients.md) | Flash / read only | Identify client selection and persistence gaps |
+| [37](prompt-37-recovery-artifacts.md) | 2.5 cf-recovery-artifacts / frontend | Typed REST fallback without fabricated paths |
+| [38](prompt-38-retention-regression.md) | 2.5 cf-retention-proof / backend after archive fixture checkpoint | Reproduce suppression FK on temporary data only |
+
+### Dispatch check — first-hit tests and suppression trace
+
+- Roster, D-073 and phase WP-12-12 at 0ca18be. Fresh Astra approved 469f79f and 428b721 linked to 24408ed, independent SDK 10.0.404 MarTech 104/104. Backend released; MarTech tree clean. No production timeline integration.
+- 2.5 cf-first-hit, backend, new MarTech/FirstAnalyticsHitTests.cs only: ConsentModeAnalyzer:71–87 vs 131–137 selects from all recognized hits before marker filtering. Require real analyzer with custom and built-in hits, negative controls, no legacy verdict lock. Stop at source issue.
+- Flash read-only suppression trace: 04/01:113 across audits vs SuppressionMatcher:44, FindingSuppressionService:110. Check remapping, inactive rows, rollback and observability, no implementation. No deleting or broadening preferences.
 
 ### Dispatch check — 35 and test-only grant
 
