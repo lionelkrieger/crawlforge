@@ -16,12 +16,71 @@ import { Badge, Button, Group, Stack, Table, Text, Title } from '@mantine/core';
 import { useShell } from './ShellContext';
 import { IconBug, IconFolder, IconRefresh, IconWarning, IconX } from '../theme/icons';
 
+/** Display kind shared by the local report and the REST fallback. */
+type RecoveryArtifactKind = 'log' | 'crash-dump' | 'descriptor' | 'other';
+
 /** Local diagnostic artifact as exposed by the shell recovery report. */
 interface RecoveryArtifact {
   readonly name: string;
   readonly path: string;
-  readonly kind: 'log' | 'crash-dump' | 'descriptor' | 'other';
+  readonly kind: RecoveryArtifactKind;
   readonly sizeBytes: number | null;
+}
+
+/** One UI-24 artifact row, mapped from either the local report or REST. */
+interface RecoveryArtifactRow {
+  /** Row identity: the REST artifact id, or the local report path. */
+  readonly id: string;
+  readonly name: string;
+  /** Local path; present only when the local report supplied it. */
+  readonly path?: string;
+  readonly kind: RecoveryArtifactKind;
+  readonly sizeBytes: number | null;
+}
+
+/** Maps a local shell-report artifact to its display row, preserving the path. */
+function rowFromLocalArtifact(artifact: RecoveryArtifact): RecoveryArtifactRow {
+  return {
+    id: artifact.path,
+    name: artifact.name,
+    path: artifact.path,
+    kind: artifact.kind,
+    sizeBytes: artifact.sizeBytes
+  };
+}
+
+/** Result of validating an unknown REST artifact-list payload. */
+type RestArtifactParse =
+  | { readonly kind: 'rows'; readonly rows: readonly RecoveryArtifactRow[] }
+  | { readonly kind: 'invalid' };
+
+/**
+ * Validates a REST artifact-list payload into display rows. A successful
+ * response whose payload is not a valid artifact list is reported as invalid
+ * instead of being rendered as an empty list; no field is defaulted, derived
+ * or fabricated. REST metadata carries no filesystem path, so none is set.
+ */
+function parseRestArtifacts(payload: unknown): RestArtifactParse {
+  if (!Array.isArray(payload)) {
+    return { kind: 'invalid' };
+  }
+
+  const seen = new Set<string>();
+  const rows: RecoveryArtifactRow[] = [];
+  for (const entry of payload) {
+    if (typeof entry !== 'object' || entry === null) {
+      return { kind: 'invalid' };
+    }
+    const { id, fileName, kind, sizeBytes } = entry as Record<string, unknown>;
+    if (typeof id !== 'string' || id.length === 0) return { kind: 'invalid' };
+    if (typeof fileName !== 'string' || fileName.length === 0) return { kind: 'invalid' };
+    if (kind !== 'log' && kind !== 'minidump') return { kind: 'invalid' };
+    if (typeof sizeBytes !== 'number' || !Number.isFinite(sizeBytes)) return { kind: 'invalid' };
+    if (seen.has(id)) return { kind: 'invalid' };
+    seen.add(id);
+    rows.push({ id, name: fileName, kind: kind === 'minidump' ? 'crash-dump' : 'log', sizeBytes });
+  }
+  return { kind: 'rows', rows };
 }
 
 /** Aggregated recovery view model (G2 IPC shape). */
@@ -63,7 +122,8 @@ function shellBridge(): RecoveryShellBridge {
 export function RecoveryView() {
   const { services } = useShell();
   const [status, setStatus] = useState<BackendStatus | null>(null);
-  const [artifacts, setArtifacts] = useState<readonly RecoveryArtifact[]>([]);
+  const [artifacts, setArtifacts] = useState<readonly RecoveryArtifactRow[]>([]);
+  const [loadNotice, setLoadNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -73,7 +133,8 @@ export function RecoveryView() {
       try {
         const report = await bridge.getRecoveryReport();
         if (report) {
-          setArtifacts(report.artifacts);
+          setArtifacts(report.artifacts.map(rowFromLocalArtifact));
+          setLoadNotice(null);
           setStatus((current) => current ?? {
             state: report.backendState,
             lastError: report.lastError,
@@ -89,22 +150,32 @@ export function RecoveryView() {
     if (services.api) {
       try {
         const envelope = await services.api.request('diagnostics.listArtifacts', { query: {} });
-        if (!envelope.error && envelope.data) {
-          const rows = (envelope.data as readonly (RecoveryArtifact & { fileName?: string })[]).map((row) => ({
-            name: row.name ?? row.fileName ?? 'artifact',
-            path: row.path,
-            kind: row.kind,
-            sizeBytes: row.sizeBytes
-          }));
-          setArtifacts(rows);
+        if (!envelope.error) {
+          const parsed = parseRestArtifacts(envelope.data);
+          if (parsed.kind === 'invalid') {
+            setArtifacts([]);
+            setLoadNotice('The local backend returned an unreadable diagnostic artifact list.');
+            return;
+          }
+          setArtifacts(parsed.rows);
+          setLoadNotice(null);
           return;
         }
+        // A backend error envelope is not a malformed success; keep the
+        // existing empty/offline presentation.
+        setArtifacts([]);
+        setLoadNotice(null);
+        return;
       } catch {
         // Backend offline — the local report is the authoritative source.
+        setArtifacts([]);
+        setLoadNotice(null);
+        return;
       }
     }
 
     setArtifacts([]);
+    setLoadNotice(null);
   }, [services.api]);
 
   useEffect(() => {
@@ -213,7 +284,15 @@ export function RecoveryView() {
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
-          {artifacts.length === 0 ? (
+          {loadNotice ? (
+            <Table.Tr>
+              <Table.Td>
+                <Text size="sm" c="var(--cf-warning)" data-testid="recovery-load-notice">
+                  {loadNotice}
+                </Text>
+              </Table.Td>
+            </Table.Tr>
+          ) : artifacts.length === 0 ? (
             <Table.Tr>
               <Table.Td>
                 <Text size="sm" c="dimmed">
@@ -224,7 +303,7 @@ export function RecoveryView() {
             </Table.Tr>
           ) : (
             artifacts.map((artifact) => (
-              <Table.Tr key={artifact.path}>
+              <Table.Tr key={artifact.id}>
                 <Table.Td>
                   <Badge
                     size="xs"
@@ -238,9 +317,11 @@ export function RecoveryView() {
                   <Text size="xs" ff="monospace">
                     {artifact.name}
                   </Text>
-                  <Text size="xs" c="dimmed" ff="monospace">
-                    {artifact.path}
-                  </Text>
+                  {artifact.path ? (
+                    <Text size="xs" c="dimmed" ff="monospace" data-testid="recovery-artifact-path">
+                      {artifact.path}
+                    </Text>
+                  ) : null}
                 </Table.Td>
               </Table.Tr>
             ))
