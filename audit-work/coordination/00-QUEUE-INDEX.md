@@ -25,7 +25,7 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 
 | Ready | Session / slot | Independent result |
 |---|---|---|
-| [26](prompt-26-visit-labels.md) **returned** | 2.5 cf-wp-12-12-labels / review-selector-dec | Unmounted controlled selector and tests; builder 28/28 MarTech and Vite, existing plugin type error. Fresh review in progress. |
+| [26](prompt-26-visit-labels.md) **returned** | 2.5 cf-wp-12-12-labels / review-selector-dec | f7b5707 approved by fresh Astra for selector only; reviewer and coordinator 28/28 MarTech, builder Vite passed with separate existing plugin type error on typecheck. Not mounted. Reset on audit + URL change even for matching tokens, reject stale loads; derive all evidence from one visit. Missing timeline contract, conformance, real keyboard and UI-16 fixture #47 remain. |
 | [27](prompt-27-directory-keys.md) **returned** | 2.5 cf-wp-12-12-keys / backend | 469f79f; 32 focused directory-key cases. Independent review approved helper only. Not connected to indexed projection. |
 | [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; independent Astra approved pure comparison only. 428b721 pins ordered literals and absent platform timing. Coordinator cf-astra-martech-pins 104/104 MarTech including 27. No first-hit selection proof. |
 | [29](prompt-29-recompute-scout.md) **returned** | flash-recompute-map / read only | [Atomicity checks](cr036-recompute-checks.md); no build grant |
