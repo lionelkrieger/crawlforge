@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using CrawlForge.Api.Hubs;
+using CrawlForge.Data.Repositories;
 using CrawlForge.Contracts.Api;
 using CrawlForge.Contracts.Security;
 using CrawlForge.Host.Configuration;
@@ -9,6 +10,7 @@ using CrawlForge.Host.Features;
 using CrawlForge.Host.Handshake;
 using CrawlForge.Host.Hosting;
 using CrawlForge.Host.Initialization;
+using CrawlForge.Security.Diagnostics;
 using CrawlForge.Security.Handshake;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
@@ -150,6 +152,19 @@ public sealed class CrawlForgeBackend : IAsyncDisposable
         // Native minidump on unhandled crash (§2.5): local artifact only, never
         // transmitted; the recovery screen lists and purges it.
         var crashHandler = app.Services.GetRequiredService<ICrashDumpHandler>();
+
+        // WP-12-14 (G7): repositories and the content store are constructed
+        // directly at many call sites, so the data layer resolves its local
+        // metric sink from this process-wide publication. Null disables it.
+        DataLayerMetricSink.SetExposition(app.Services.GetService<IMetricsExposition>());
+
+        // WP-12-14 (G8): install the managed + native abnormal-termination
+        // hooks (idempotent) so a native fault also captures a local minidump.
+        if (crashHandler is MinidumpCrashHandler minidumpCrashHandler)
+        {
+            minidumpCrashHandler.InstallCrashHooks();
+        }
+
         AppDomain.CurrentDomain.UnhandledException += (_, eventArgs) =>
         {
             try

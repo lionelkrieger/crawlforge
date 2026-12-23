@@ -1,9 +1,41 @@
 using System.Data.Common;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using CrawlForge.Contracts.Common;
+using CrawlForge.Contracts.Api;
 using CrawlForge.Contracts.Persistence;
 
 namespace CrawlForge.Data.Repositories;
+
+/// <summary>
+/// Ambient local metric sink shared by the data layer (WP-12-14, G7;
+/// FS-CRAWL-001 §10.5).
+/// <para>
+/// Repositories and the content store are constructed directly at many call
+/// sites rather than through the host container, so the composition root
+/// publishes the loopback <see cref="IMetricsExposition"/> here once at
+/// startup. A null sink disables recording. Observations carry no identity,
+/// machine, or account dimension (privacy invariant, criterion #20).
+/// </para>
+/// </summary>
+public static class DataLayerMetricSink
+{
+    /// <summary>Database operation latency family (FS-CRAWL-001 §10.5).</summary>
+    public const string DbOperationDurationSecondsFamily = "db_operation_duration_seconds";
+
+    /// <summary>Compressed content-store size family (FS-CRAWL-001 §10.5).</summary>
+    public const string ContentStoreBytesFamily = "content_store_bytes";
+
+    private static IMetricsExposition? _exposition;
+
+    /// <summary>Publishes the process-wide local exposition sink (null disables recording).</summary>
+    /// <param name="exposition">The loopback exposition, or null when absent.</param>
+    public static void SetExposition(IMetricsExposition? exposition) => _exposition = exposition;
+
+    /// <summary>The currently published sink, or null when recording is disabled.</summary>
+    public static IMetricsExposition? Current => _exposition;
+
+}
 
 /// <summary>
 /// Streaming read side of a CQRS repository. Rows are yielded one at a time from a
@@ -32,12 +64,15 @@ public sealed class SqlRepository<TDto> : IStreamingReadRepository<TDto>, IWrite
     where TDto : class
 {
     private readonly IDbProvider _provider;
+    private readonly IMetricsExposition? _metrics;
 
     /// <summary>Creates a repository for the mapped entity.</summary>
     /// <param name="provider">The configured database provider.</param>
-    public SqlRepository(IDbProvider provider)
+    /// <param name="metrics">Optional local metric sink; defaults to the published data-layer sink.</param>
+    public SqlRepository(IDbProvider provider, IMetricsExposition? metrics = null)
     {
         _provider = provider;
+        _metrics = metrics;
         Map = EntityMap<TDto>.Instance.Map;
     }
 
@@ -47,61 +82,85 @@ public sealed class SqlRepository<TDto> : IStreamingReadRepository<TDto>, IWrite
     /// <inheritdoc />
     public async Task<TDto?> GetByIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
-        var where = $" WHERE {Map.KeyColumn.ColumnName} = @id" + SoftDeleteClause();
-        await using var command = BuildSelect(connection, where, null, orderByKey: true);
-        command.Parameters.Add(Parameter(command, "@id", id));
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        return await reader.ReadAsync(cancellationToken) ? EntityMap<TDto>.Instance.Materialize(reader) : null;
+        var watch = Stopwatch.StartNew();
+        try
+        {
+            await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+            var where = $" WHERE {Map.KeyColumn.ColumnName} = @id" + SoftDeleteClause();
+            await using var command = BuildSelect(connection, where, null, orderByKey: true);
+            command.Parameters.Add(Parameter(command, "@id", id));
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            return await reader.ReadAsync(cancellationToken) ? EntityMap<TDto>.Instance.Materialize(reader) : null;
+        }
+        finally
+        {
+            RecordDbOperation(watch);
+        }
     }
 
     /// <inheritdoc />
     public async Task<PagedResult<TDto>> ListAsync(ListQuery query, CancellationToken cancellationToken = default)
     {
-        var (where, parameters) = BuildFilter(query);
-        var limit = Math.Clamp(query.Limit, 1, 10_000);
-        var offset = Math.Max(0, query.Offset);
-
-        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
-
-        long totalCount;
-        await using (var countCommand = connection.CreateCommand())
+        var watch = Stopwatch.StartNew();
+        try
         {
-            countCommand.CommandText = $"SELECT COUNT(*) FROM {Map.TableName}{where}";
-            AddParameters(countCommand, connection, parameters);
-            totalCount = Convert.ToInt64(await countCommand.ExecuteScalarAsync(cancellationToken));
-        }
+            var (where, parameters) = BuildFilter(query);
+            var limit = Math.Clamp(query.Limit, 1, 10_000);
+            var offset = Math.Max(0, query.Offset);
 
-        var items = new List<TDto>(limit);
-        var orderBy = ResolveOrderBy(query);
-        await using (var command = BuildSelect(connection, where, orderBy, orderByKey: false))
-        {
-            AddParameters(command, connection, parameters);
-            command.Parameters.Add(Parameter(command, "@__limit", limit));
-            command.Parameters.Add(Parameter(command, "@__offset", offset));
-            command.CommandText += " LIMIT @__limit OFFSET @__offset";
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
+            await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+
+            long totalCount;
+            await using (var countCommand = connection.CreateCommand())
             {
-                items.Add(EntityMap<TDto>.Instance.Materialize(reader));
+                countCommand.CommandText = $"SELECT COUNT(*) FROM {Map.TableName}{where}";
+                AddParameters(countCommand, connection, parameters);
+                totalCount = Convert.ToInt64(await countCommand.ExecuteScalarAsync(cancellationToken));
             }
-        }
 
-        return new PagedResult<TDto>(items, totalCount, offset, limit);
+            var items = new List<TDto>(limit);
+            var orderBy = ResolveOrderBy(query);
+            await using (var command = BuildSelect(connection, where, orderBy, orderByKey: false))
+            {
+                AddParameters(command, connection, parameters);
+                command.Parameters.Add(Parameter(command, "@__limit", limit));
+                command.Parameters.Add(Parameter(command, "@__offset", offset));
+                command.CommandText += " LIMIT @__limit OFFSET @__offset";
+                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    items.Add(EntityMap<TDto>.Instance.Materialize(reader));
+                }
+            }
+
+            return new PagedResult<TDto>(items, totalCount, offset, limit);
+        }
+        finally
+        {
+            RecordDbOperation(watch);
+        }
     }
 
     /// <inheritdoc />
     public async IAsyncEnumerable<TDto> StreamAsync(ListQuery query, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var (where, parameters) = BuildFilter(query);
-        var orderBy = ResolveOrderBy(query);
-        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
-        await using var command = BuildSelect(connection, where, orderBy, orderByKey: false);
-        AddParameters(command, connection, parameters);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
+        var watch = Stopwatch.StartNew();
+        try
         {
-            yield return EntityMap<TDto>.Instance.Materialize(reader);
+            var (where, parameters) = BuildFilter(query);
+            var orderBy = ResolveOrderBy(query);
+            await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+            await using var command = BuildSelect(connection, where, orderBy, orderByKey: false);
+            AddParameters(command, connection, parameters);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                yield return EntityMap<TDto>.Instance.Materialize(reader);
+            }
+        }
+        finally
+        {
+            RecordDbOperation(watch);
         }
     }
 
@@ -121,6 +180,7 @@ public sealed class SqlRepository<TDto> : IStreamingReadRepository<TDto>, IWrite
         DbConnection? connection = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        var watch = Stopwatch.StartNew();
         var owned = connection is null;
         var conn = connection ?? await _provider.OpenConnectionAsync(cancellationToken);
         try
@@ -148,17 +208,27 @@ public sealed class SqlRepository<TDto> : IStreamingReadRepository<TDto>, IWrite
             {
                 await conn.DisposeAsync();
             }
+
+            RecordDbOperation(watch);
         }
     }
 
     /// <inheritdoc />
     public async Task<TDto> CreateAsync(TDto entity, CancellationToken cancellationToken = default)
     {
-        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        var created = await CreateAsync(entity, connection, transaction, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return created;
+        var watch = Stopwatch.StartNew();
+        try
+        {
+            await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            var created = await CreateAsync(entity, connection, transaction, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return created;
+        }
+        finally
+        {
+            RecordDbOperation(watch);
+        }
     }
 
     /// <summary>
@@ -172,76 +242,100 @@ public sealed class SqlRepository<TDto> : IStreamingReadRepository<TDto>, IWrite
     /// <returns>The persisted entity with its new identifier.</returns>
     public async Task<TDto> CreateAsync(TDto entity, DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken = default)
     {
-        var columns = Map.ValueColumns;
-        await using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText =
-            $"INSERT INTO {Map.TableName} ({string.Join(", ", columns.Select(c => c.ColumnName))}) " +
-            $"VALUES ({string.Join(", ", columns.Select((_, i) => "@v" + i))})";
-        for (var i = 0; i < columns.Count; i++)
+        var watch = Stopwatch.StartNew();
+        try
         {
-            command.Parameters.Add(Parameter(command, "@v" + i, EntityMap.ToStorageValue(columns[i], columns[i].GetValue(entity))));
+            var columns = Map.ValueColumns;
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText =
+                $"INSERT INTO {Map.TableName} ({string.Join(", ", columns.Select(c => c.ColumnName))}) " +
+                $"VALUES ({string.Join(", ", columns.Select((_, i) => "@v" + i))})";
+            for (var i = 0; i < columns.Count; i++)
+            {
+                command.Parameters.Add(Parameter(command, "@v" + i, EntityMap.ToStorageValue(columns[i], columns[i].GetValue(entity))));
+            }
+
+            await command.ExecuteNonQueryAsync(cancellationToken);
+
+            await using var idCommand = connection.CreateCommand();
+            idCommand.Transaction = transaction;
+            idCommand.CommandText = LastInsertIdSql();
+            var newId = Convert.ToInt64(await idCommand.ExecuteScalarAsync(cancellationToken));
+            return WithId(entity, newId);
         }
-
-        await command.ExecuteNonQueryAsync(cancellationToken);
-
-        await using var idCommand = connection.CreateCommand();
-        idCommand.Transaction = transaction;
-        idCommand.CommandText = LastInsertIdSql();
-        var newId = Convert.ToInt64(await idCommand.ExecuteScalarAsync(cancellationToken));
-        return WithId(entity, newId);
+        finally
+        {
+            RecordDbOperation(watch);
+        }
     }
 
     /// <inheritdoc />
     public async Task<TDto> UpdateAsync(TDto entity, CancellationToken cancellationToken = default)
     {
-        var columns = Map.ValueColumns;
-        var id = Convert.ToInt64(Map.KeyColumn.GetValue(entity));
-
-        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText =
-            $"UPDATE {Map.TableName} SET {string.Join(", ", columns.Select((c, i) => $"{c.ColumnName} = @v{i}"))} " +
-            $"WHERE {Map.KeyColumn.ColumnName} = @id";
-        for (var i = 0; i < columns.Count; i++)
+        var watch = Stopwatch.StartNew();
+        try
         {
-            command.Parameters.Add(Parameter(command, "@v" + i, EntityMap.ToStorageValue(columns[i], columns[i].GetValue(entity))));
+            var columns = Map.ValueColumns;
+            var id = Convert.ToInt64(Map.KeyColumn.GetValue(entity));
+
+            await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText =
+                $"UPDATE {Map.TableName} SET {string.Join(", ", columns.Select((c, i) => $"{c.ColumnName} = @v{i}"))} " +
+                $"WHERE {Map.KeyColumn.ColumnName} = @id";
+            for (var i = 0; i < columns.Count; i++)
+            {
+                command.Parameters.Add(Parameter(command, "@v" + i, EntityMap.ToStorageValue(columns[i], columns[i].GetValue(entity))));
+            }
+
+            command.Parameters.Add(Parameter(command, "@id", id));
+            var affected = await command.ExecuteNonQueryAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return affected == 0
+                ? throw new KeyNotFoundException($"{Map.TableName} row {id} does not exist.")
+                : entity;
         }
-
-        command.Parameters.Add(Parameter(command, "@id", id));
-        var affected = await command.ExecuteNonQueryAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-
-        return affected == 0
-            ? throw new KeyNotFoundException($"{Map.TableName} row {id} does not exist.")
-            : entity;
+        finally
+        {
+            RecordDbOperation(watch);
+        }
     }
 
     /// <inheritdoc />
     public async Task<bool> DeleteAsync(long id, CancellationToken cancellationToken = default)
     {
-        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-
-        if (Map.SoftDeleteColumn is not null)
+        var watch = Stopwatch.StartNew();
+        try
         {
-            command.CommandText =
-                $"UPDATE {Map.TableName} SET {Map.SoftDeleteColumn.ColumnName} = 1 " +
-                $"WHERE {Map.KeyColumn.ColumnName} = @id AND {Map.SoftDeleteColumn.ColumnName} = 0";
-        }
-        else
-        {
-            command.CommandText = $"DELETE FROM {Map.TableName} WHERE {Map.KeyColumn.ColumnName} = @id";
-        }
+            await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
 
-        command.Parameters.Add(Parameter(command, "@id", id));
-        var affected = await command.ExecuteNonQueryAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return affected > 0;
+            if (Map.SoftDeleteColumn is not null)
+            {
+                command.CommandText =
+                    $"UPDATE {Map.TableName} SET {Map.SoftDeleteColumn.ColumnName} = 1 " +
+                    $"WHERE {Map.KeyColumn.ColumnName} = @id AND {Map.SoftDeleteColumn.ColumnName} = 0";
+            }
+            else
+            {
+                command.CommandText = $"DELETE FROM {Map.TableName} WHERE {Map.KeyColumn.ColumnName} = @id";
+            }
+
+            command.Parameters.Add(Parameter(command, "@id", id));
+            var affected = await command.ExecuteNonQueryAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return affected > 0;
+        }
+        finally
+        {
+            RecordDbOperation(watch);
+        }
     }
 
     /// <summary>Counts rows matching a trusted internal predicate.</summary>
@@ -251,19 +345,32 @@ public sealed class SqlRepository<TDto> : IStreamingReadRepository<TDto>, IWrite
     /// <returns>The matching row count.</returns>
     public async Task<long> CountWhereAsync(string? whereClause, IReadOnlyDictionary<string, object?>? parameters = null, CancellationToken cancellationToken = default)
     {
-        await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"SELECT COUNT(*) FROM {Map.TableName}" + (string.IsNullOrEmpty(whereClause) ? string.Empty : $" WHERE {whereClause}");
-        if (parameters is not null)
+        var watch = Stopwatch.StartNew();
+        try
         {
-            foreach (var (name, value) in parameters)
+            await using var connection = await _provider.OpenConnectionAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.CommandText = $"SELECT COUNT(*) FROM {Map.TableName}" + (string.IsNullOrEmpty(whereClause) ? string.Empty : $" WHERE {whereClause}");
+            if (parameters is not null)
             {
-                command.Parameters.Add(Parameter(command, "@" + name, value ?? DBNull.Value));
+                foreach (var (name, value) in parameters)
+                {
+                    command.Parameters.Add(Parameter(command, "@" + name, value ?? DBNull.Value));
+                }
             }
-        }
 
-        return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
+            return Convert.ToInt64(await command.ExecuteScalarAsync(cancellationToken));
+        }
+        finally
+        {
+            RecordDbOperation(watch);
+        }
     }
+
+    private void RecordDbOperation(Stopwatch watch) =>
+        (_metrics ?? DataLayerMetricSink.Current)?.Record(
+            DataLayerMetricSink.DbOperationDurationSecondsFamily,
+            watch.Elapsed.TotalSeconds);
 
     private string LastInsertIdSql() => _provider.Kind switch
     {
