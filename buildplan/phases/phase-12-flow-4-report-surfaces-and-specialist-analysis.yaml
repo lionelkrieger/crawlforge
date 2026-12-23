@@ -1340,7 +1340,12 @@ workpieces:
       - "E:\\Crawlforge\\app\\src\\frontend\\src\\surfaces\\schedules\\"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests\\Scheduling\\"
       - "E:\\Crawlforge\\app\\tests\\frontend\\settings\\"
-      # Client-context FK, archive and retention regression fixtures only; no repository production grant.
+      # D-075: retention only. Archive changes limited to synchronization with artifact publication/cleanup.
+      # No contract, schema, migration or suppression repair under this grant. One WP-12-10 writer.
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Data.ContentStore\\RetentionPruner.cs"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Data.ContentStore\\CompressedContentStore.cs"
+      - "E:\\Crawlforge\\app\\src\\backend\\CrawlForge.Data.Repositories\\ProjectArchiveService.cs"
+      # Client-context FK, archive and retention regression fixtures.
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\Harness\\SampleFactory.cs"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\Harness\\TestDatabase.cs"
       - "E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests\\ProjectArchiveTests.cs"
@@ -1349,10 +1354,12 @@ workpieces:
     deliverables:
       - "UI-09 schedules: CRUD, recurrence, enabled flag, limit overrides, run history, catch-up indicator, completion actions (local export / user-configured notification endpoints only); a scheduled fixture audit fires unattended"
       - "UI-08 clients + client context on projects (K-X04 engine + UI); UI-07 retention/storage reporting per project"
+      - "D-075 / 02/03 §9.5: default last ten audits per project with full documents; protect live work and retained bytes during writes, deduplication and archive import. Verify A-01 and A-02 together before opening A-03 production work. No existing-profile probes."
       - "UI-21 settings sections: database (local database location and size, archive export/import; provider selection deferred by CR-028), proxy, browser (pinned bundle), user dictionary, export destinations, configuration templates, language, release check (local-only)"
       - "Schedule wire field renamed `cron` to `recurrence` on REST and MCP (CR-026), with conformance tests"
     verification_commands:
       - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Crawler.Tests --filter FullyQualifiedName~Scheduling"
+      - "dotnet test E:\\Crawlforge\\app\\tests\\CrawlForge.Data.Repositories.Tests --filter \"FullyQualifiedName~Retention|FullyQualifiedName~ProjectArchive\""
       - "cd E:\\Crawlforge\\app\\src\\frontend && npm run build"
     done_when: "Phase-gate: a schedule created in UI-09 fires a fixture audit unattended with a schedule_runs entry; a missed schedule catches up exactly once after restart; archive export/import round-trips a project; UI walk reaches UI-08/UI-09/UI-21 sections with real data."
     acceptance_criteria_refs: [11, 12, 14]   # 18 deferred by CR-028

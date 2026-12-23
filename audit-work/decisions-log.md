@@ -117,6 +117,8 @@ Product decisions made by the owner (Lionel) during the post-build audit. These 
 
 | D-074 | 2026-12-23 | **Lionel approved CR-036 for implementation** (text from `4743264`). | Live unsaved single-rule preview and atomic completed-audit score recomputation stay together under D-070. Independent review, conformance and fixture proof remain mandatory. |
 
+| D-075 | 2026-12-23 | **Lionel approved retention repairs A-01 through A-03 now, in order: fix both A-01 and A-02 before A-03.** Source: `audit-work/reviews/2026-12-23-issue-catalogue.md`, owner decision table, item 1. | WP-12-10: follow 02/03 §9.5 (default last ten audits per project with full documents). Protect surviving content during cleanup. Reproduce the suppression failure on disposable data only; do not remove that deletion obstacle until the first two fixes are verified. No other catalogue proposal or specification change approved by this entry. |
+
 ## Open decisions
 
 | ID | Question | Notes |

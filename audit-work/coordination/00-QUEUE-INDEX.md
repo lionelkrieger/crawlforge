@@ -29,7 +29,7 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [27](prompt-27-directory-keys.md) **returned** | 2.5 cf-wp-12-12-keys / backend | 469f79f; 32 focused directory-key cases. Independent review approved helper only. Not connected to indexed projection. |
 | [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; independent Astra approved pure comparison only. 428b721 pins ordered literals and absent platform timing. Coordinator cf-astra-martech-pins 104/104 MarTech including 27. No first-hit selection proof. |
 | [29](prompt-29-recompute-scout.md) **returned** | flash-recompute-map / read only | [Atomicity checks](cr036-recompute-checks.md); no build grant |
-| [30](prompt-30-coverage-cell.md) **assigned** | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
+| [30](prompt-30-coverage-cell.md) **returned** | 2.5 cf-wp-12-12-cell / frontend released | 78991a4; coordinator 136 shell + MarTech tests and Vite passed with React warnings. Geometry and linked API review outstanding. |
 | [31](prompt-31-schedule-scout.md) **returned** | flash-schedules / read only | [Schedule findings and gates](wp12-10-schedule-checks.md) |
 | [32](prompt-32-retention-scout.md) **returned** | flash-retention-map / read only | FK risk, not reproduced: SchemaCatalog.Baseline:347 vs RetentionPruner:106–108. Do not broaden URL suppressions by nulling IDs or delete them by guess. Per-project bytes not demonstrated. |
 | [33](prompt-33-consent-source.md) **returned** | flash-consent-source / read only | Timing sources disagree; see below. Not sufficient to invoke comparator. |
@@ -37,11 +37,17 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [35](prompt-35-preview-isolation.md) **returned** | flash-preview-isolation / read only | Scout reports editorPanels:1000–1007 missing callback; ExtractionConfigPanel:460–540 needs stale-result and validity guards. Verify both hosts and scoped credentials before grants. |
 | [36](prompt-36-clients.md) **transport failure** | flash-client-links / read only | No result; replace with independent review of client flow |
 | [37](prompt-37-recovery-artifacts.md) **returned** | 2.5 cf-recovery-artifacts / frontend | Builder 9/9 focused, 121/121 shell, Vite passed; plugin type error remains. Frozen for independent review and rerun. |
-| [38](prompt-38-retention-regression.md) | 2.5 cf-retention-proof / backend after archive fixture checkpoint | Reproduce suppression FK on temporary data only |
+| [38](prompt-38-retention-regression.md) **assigned** | 2.5 cf-retention-proof / backend | Reproduce suppression FK on temporary data only |
 | [39](prompt-39-scheduler-default.md) **returned** | 2.5 cf-scheduler-default | 18 pass, both new tests red: old inside ten lost, eleventh recent retained. Keep uncommitted until repaired. |
 | [40](prompt-40-sweep-isolation.md) **returned** | 2.5 cf-sweep-isolation / backend released | A-02 reproduced twice: indexed file missing at :116; genuine orphan control passed. Red test uncommitted until repair. |
-| [41](prompt-41-indexed-coverage.md) | Flash flash-coverage-index / read only | Trace indexed query options, writer coverage and provider parity |
+| [41](prompt-41-indexed-coverage.md) **assigned** | Flash flash-coverage-index / read only | Trace indexed query options, writer coverage and provider parity |
 | [42](prompt-42-dictionary-language.md) | Flash flash-dictionary-language / read only | Find where language identity is lost, including refresh and fallback |
+
+### Dispatch checks — 38, 37 rework and 41
+
+- 78991a4, roster, index and WP-12-10/14 current grants; no changed plan since reread. 72a3f04 fixture checkpoint green. Prompt 38 clean-tree exception ONLY for frozen untracked prompt 40 test (excluded by filter). Prompt 37 resume only the two returned edits. O-008 unrelated. No host.
+- SchemaCatalog.Baseline:347 vs RetentionPruner:106–108; verify rollback for active and reversed links, not a fix. RecoveryView:136–146 can turn malformed HTTP success into empty. 41 traces AnalyticsController:93–105 and :147–225; no edits.
+- 38 stop at reproduction; 37 test invalid payload distinct from [] and offline, recheck producer mapping. No purge/restart work. Independent first-hit review static only until backend released. Stop outside grants.
 
 ### Dispatch checks — 40 and 30
 
