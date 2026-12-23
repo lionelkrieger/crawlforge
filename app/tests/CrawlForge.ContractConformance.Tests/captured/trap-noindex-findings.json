@@ -460,6 +460,28 @@
     "severity": "notice",
     "category": "analyticstagging",
     "urlId": "\u003Cid\u003E",
+    "message": "The \u0027datalayer-inspection\u0027 pass requires rendering mode and was not evaluated: rendering mode is disabled for this audit. Static inventory signals remain available.",
+    "evidence": {
+      "snippet": null,
+      "selector": null,
+      "details": {
+        "ruleKey": "analytics.requires-rendering",
+        "details": {
+          "pass": "datalayer-inspection",
+          "requiresRendering": "true"
+        },
+        "firstSeenAuditId": 0
+      }
+    },
+    "businessImportance": null,
+    "remediationEffort": null
+  },
+  {
+    "id": "\u003Cid\u003E",
+    "ruleKey": "analytics.requires-rendering",
+    "severity": "notice",
+    "category": "analyticstagging",
+    "urlId": "\u003Cid\u003E",
     "message": "The \u0027consent-timeline\u0027 pass requires rendering mode and was not evaluated: rendering mode is disabled for this audit; static consent signals and capture timestamps were used where available. Static inventory signals remain available.",
     "evidence": {
       "snippet": null,

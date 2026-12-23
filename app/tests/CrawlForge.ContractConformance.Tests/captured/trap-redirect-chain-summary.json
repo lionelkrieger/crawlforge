@@ -6,7 +6,7 @@
     "4xx": 1
   },
   "countsBySeverity": {
-    "notice": 1967,
+    "notice": 2098,
     "warning": 800,
     "error": 10,
     "pass": 137
@@ -20,7 +20,7 @@
     "structureddata": 274,
     "securityandprotocol": 269,
     "performance": 668,
-    "analyticstagging": 134,
+    "analyticstagging": 265,
     "images": 8,
     "internationalization": 3
   },
