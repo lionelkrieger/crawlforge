@@ -108,6 +108,15 @@ function chooseFile(input: HTMLInputElement, file: File): void {
   fire(input, 'change');
 }
 
+/**
+ * Simulates a native file input that already holds a selection: the browser
+ * keeps a non-empty `value`, and jsdom's own value is read-only. Replacing the
+ * accessor makes the reset observable (and the test non-vacuous).
+ */
+function seedNativeFileValue(input: HTMLInputElement, value: string): void {
+  Object.defineProperty(input, 'value', { value, writable: true, configurable: true });
+}
+
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -170,6 +179,8 @@ it('imports a user-selected ZIP with application/zip and reports the real counts
   const { container, unmount } = await renderTool(<ArchiveSection api={api} projectId="7" />, { api } as unknown as ShellServices);
   try {
     const input = container.querySelector<HTMLInputElement>('[data-testid="archive-file"]')!;
+    seedNativeFileValue(input, 'C:\\fixture-project.zip');
+    expect(input.value).toBe('C:\\fixture-project.zip');
     chooseFile(input, new File([new Uint8Array([0x50, 0x4b])], 'fixture-project.zip', { type: 'application/zip' }));
     await flush();
     expect(container.querySelector('[data-testid="archive-selected"]')?.textContent).toContain('fixture-project.zip');
@@ -185,11 +196,91 @@ it('imports a user-selected ZIP with application/zip and reports the real counts
     expect(post!.blobBody).toBeInstanceOf(Blob);
     expect(post!.blobBody?.type).toBe('application/zip');
     expect(container.textContent).toContain('Imported 3 audits and 128 URLs into the new project 42.');
-    expect(container.querySelector('[data-testid="archive-outcome"]')?.textContent).toContain('42');
     // A finished import clears the selection so the same file can be picked again.
     expect(container.querySelector('[data-testid="archive-selected"]')).toBeNull();
     // The picker control itself is reset, not just the label.
-    expect(container.querySelector<HTMLInputElement>('[data-testid="archive-file"]')!.value).toBe('');
+    expect(input.value).toBe('');
+  } finally {
+    unmount();
+  }
+});
+
+it('clears prior import success (and its project id) when a bad selection follows', async () => {
+  const { api, calls } = stubTransport({
+    '/api/projects/archive/import': () =>
+      ok({ projectId: '42', auditsImported: 3, urlsImported: 128 })
+  });
+  const { container, unmount } = await renderTool(<ArchiveSection api={api} projectId="7" />, { api } as unknown as ShellServices);
+  try {
+    const input = container.querySelector<HTMLInputElement>('[data-testid="archive-file"]')!;
+    chooseFile(input, new File([new Uint8Array([0x50, 0x4b])], 'fixture-project.zip', { type: 'application/zip' }));
+    await flush();
+    click(container.querySelector<HTMLButtonElement>('[data-testid="archive-import"]')!);
+    await flush();
+    click(container.querySelector<HTMLButtonElement>('[data-testid="archive-import-confirm"]')!);
+    await flush();
+    const success = container.querySelector('[data-testid="archive-success"]');
+    expect(success?.textContent).toContain('Imported 3 audits and 128 URLs into the new project 42.');
+
+    chooseFile(input, new File([new Uint8Array([0x00])], 'notes.txt', { type: 'text/plain' }));
+    await flush();
+    // Prior feedback is gone; no lingering project id remains in the section.
+    expect(container.querySelector('[data-testid="archive-success"]')).toBeNull();
+    expect(container.querySelector<HTMLElement>('[data-testid="archive-section"]')!.textContent).not.toContain('42');
+    expect(container.querySelector('[data-testid="archive-error"]')?.textContent).toContain('Choose a project archive');
+    expect(calls.filter(entry => entry.method === 'POST')).toHaveLength(1);
+  } finally {
+    unmount();
+  }
+});
+
+it('does not POST until the import is confirmed, and Cancel aborts without a request', async () => {
+  const { api, calls } = stubTransport({
+    '/api/projects/archive/import': () =>
+      ok({ projectId: '42', auditsImported: 1, urlsImported: 2 })
+  });
+  const { container, unmount } = await renderTool(<ArchiveSection api={api} projectId="7" />, { api } as unknown as ShellServices);
+  try {
+    chooseFile(
+      container.querySelector<HTMLInputElement>('[data-testid="archive-file"]')!,
+      new File([new Uint8Array([0x50, 0x4b])], 'fixture-project.zip', { type: 'application/zip' })
+    );
+    await flush();
+    click(container.querySelector<HTMLButtonElement>('[data-testid="archive-import"]')!);
+    await flush();
+    expect(container.querySelector('[data-testid="archive-import-confirm"]')).not.toBeNull();
+    expect(calls.some(entry => entry.method === 'POST')).toBe(false);
+
+    click(container.querySelector<HTMLButtonElement>('[data-testid="archive-import-cancel"]')!);
+    await flush();
+    expect(container.querySelector('[data-testid="archive-import-confirm"]')).toBeNull();
+    expect(calls.some(entry => entry.method === 'POST')).toBe(false);
+  } finally {
+    unmount();
+  }
+});
+
+it('clears prior feedback when the picker is emptied without a new file', async () => {
+  const { api } = stubTransport({
+    '/api/projects/archive/import': () =>
+      ok({ projectId: '42', auditsImported: 1, urlsImported: 2 })
+  });
+  const { container, unmount } = await renderTool(<ArchiveSection api={api} projectId="7" />, { api } as unknown as ShellServices);
+  try {
+    const input = container.querySelector<HTMLInputElement>('[data-testid="archive-file"]')!;
+    chooseFile(input, new File([new Uint8Array([0x50, 0x4b])], 'fixture-project.zip', { type: 'application/zip' }));
+    await flush();
+    click(container.querySelector<HTMLButtonElement>('[data-testid="archive-import"]')!);
+    await flush();
+    click(container.querySelector<HTMLButtonElement>('[data-testid="archive-import-confirm"]')!);
+    await flush();
+    expect(container.querySelector('[data-testid="archive-success"]')).not.toBeNull();
+
+    Object.defineProperty(input, 'files', { value: [], configurable: true });
+    fire(input, 'change');
+    await flush();
+    expect(container.querySelector('[data-testid="archive-success"]')).toBeNull();
+    expect(container.querySelector('[data-testid="archive-selected"]')).toBeNull();
   } finally {
     unmount();
   }
@@ -255,7 +346,7 @@ it('rejects a non-ZIP selection before any request is made', async () => {
       new File([new Uint8Array([0x00])], 'notes.txt', { type: 'text/plain' })
     );
     await flush();
-    expect(container.querySelector('[data-testid="archive-error"]')?.textContent).toContain('Choose a CrawlForge project archive');
+    expect(container.querySelector('[data-testid="archive-error"]')?.textContent).toContain('Choose a project archive');
     expect(container.querySelector<HTMLButtonElement>('[data-testid="archive-import"]')!.disabled).toBe(true);
     expect(calls.some(entry => entry.method === 'POST')).toBe(false);
   } finally {

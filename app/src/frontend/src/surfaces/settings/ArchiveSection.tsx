@@ -5,13 +5,13 @@
  * `/api/projects/{id}/archive`, a non-enveloped `application/zip` download) and
  * imports a user-selected ZIP as a NEW project (POST
  * `/api/projects/archive/import`, an enveloped `{projectId, auditsImported,
- * urlsImported}` result). The archive doubles as the provider-migration
- * vehicle (§2.4): the import is explicit and confirmed, and nothing is
- * uploaded or downloaded without a user action.
+ * urlsImported}` result). The import is explicit and confirmed; the export is
+ * a user-triggered download of the selected project (§2.4).
  *
  * Progress is honest: the backend exposes no byte counters for either
  * operation, so the section reports the operation in flight and then the real
- * outcome — never a fabricated percentage. Mount (UI-07 vs UI-21) is WP-12-16.
+ * outcome — never a fabricated percentage. CAP-L-X02 is bound to UI-07
+ * (Project › Audits) by the UI surface map; the shell mount is WP-12-16.
  *
  * @module surfaces/settings/ArchiveSection
  */
@@ -31,13 +31,6 @@ export interface ArchiveSectionProps {
 /** Which long-running operation owns the busy flag. */
 type Operation = 'export' | 'import' | null;
 
-/** Result of a completed import, echoed back to the operator. */
-interface ImportOutcome {
-  readonly projectId: string;
-  readonly auditsImported: number;
-  readonly urlsImported: number;
-}
-
 /**
  * Download name for the archive. The frozen client returns the ZIP as a raw
  * `Blob` and discards the response headers (`store/apiClient.ts:147`), so the
@@ -53,14 +46,13 @@ function countLabel(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-/** UI-21 settings section: project archive export/import (CAP-L-X02). */
+/** Project archive export/import section (CAP-L-X02; bound to UI-07). */
 export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.JSX.Element {
   const [busy, setBusy] = useState<Operation>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
 
   // Keep the picker control in step with state: clearing the selection (project
@@ -85,7 +77,6 @@ export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.J
     setFeedback(null);
     setSelectedFile(null);
     setConfirming(false);
-    setOutcome(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
@@ -143,7 +134,6 @@ export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.J
     setBusyIfCurrent(token, 'import');
     setStatus(`Importing ${selectedFile.name}…`);
     setFeedback(null);
-    setOutcome(null);
     try {
       const response = await api.request('projects.importArchive', { body: selectedFile });
       if (!isCurrent(token)) return;
@@ -152,7 +142,6 @@ export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.J
         throw new Error(response.error?.message ?? 'The archive was not imported.');
       }
       const imported = response.data;
-      setOutcome(imported);
       setFeedback({
         ok: true,
         text: `Imported ${countLabel(imported.auditsImported, 'audit', 'audits')} and ${countLabel(
@@ -175,6 +164,9 @@ export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.J
 
   const pickFile = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const file = event.currentTarget.files?.[0] ?? null;
+    // Every picker change replaces prior feedback, so a stale success (with its
+    // project id) can never survive into a new selection or an export.
+    setFeedback(null);
     if (!file) {
       setSelectedFile(null);
       setConfirming(false);
@@ -187,10 +179,9 @@ export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.J
     if (!isZip) {
       setSelectedFile(null);
       setConfirming(false);
-      setFeedback({ ok: false, text: 'Choose a CrawlForge project archive (.zip).' });
+      setFeedback({ ok: false, text: 'Choose a project archive (.zip).' });
       return;
     }
-    setFeedback(null);
     setSelectedFile(file);
     setConfirming(false);
   };
@@ -203,9 +194,8 @@ export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.J
       <Stack gap="sm">
         <Title order={3}>Project archive</Title>
         <Text size="sm" c="dimmed">
-          Export the selected project as a self-contained local ZIP, or import an archive as a new project. The same
-          archive is the provider-migration vehicle: it never leaves this machine and is never transferred without
-          your action.
+          Export the selected project as a self-contained local ZIP, or import an archive as a new project. Exporting
+          downloads the archive to this machine; importing creates a new project and leaves the current one unchanged.
         </Text>
 
         {!api ? (
@@ -223,12 +213,6 @@ export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.J
         {feedback ? (
           <Text size="sm" data-testid={feedback.ok ? 'archive-success' : 'archive-error'} role={feedback.ok ? 'status' : 'alert'}>
             {feedback.text}
-          </Text>
-        ) : null}
-
-        {outcome ? (
-          <Text size="xs" c="dimmed" data-testid="archive-outcome">
-            New project id {outcome.projectId}
           </Text>
         ) : null}
 
@@ -290,7 +274,7 @@ export function ArchiveSection({ api, projectId }: ArchiveSectionProps): React.J
               disabled={importDisabled}
               data-testid="archive-import"
             >
-              Choose archive to import
+              Review import
             </Button>
           )}
           <Text size="xs" c="dimmed">
