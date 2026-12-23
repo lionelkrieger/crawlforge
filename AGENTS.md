@@ -55,5 +55,5 @@ If the spec is wrong, ambiguous or contradictory: **stop that item and report it
 ## Git
 
 - Repository root `E:\Crawlforge`. Tags: `baseline-v1` (first build), `architecture-v2.0`.
-- Commit only your own work, with a clear message; end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never push, never force, never rewrite history.
+- Commit only your own work or explicitly coordinated checkpoints, by named paths. Credit each model that actually authored changes with `Co-Authored-By: <model name> <model-slug@models.invalid>` (use the real model name and a lowercase slug; the address is a local placeholder). No automatic credit for dispatch, review or checkpointing. This supersedes old brief trailers; never rewrite history. Never push or force.
 - One change record per commit for architecture changes; workpiece IDs at the start of build commit messages.

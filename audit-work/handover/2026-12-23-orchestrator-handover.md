@@ -1,4 +1,6 @@
-# Orchestrator hand-over: 2026-12-23 (wave-12-V3) — updated ~11:55 local, owner rulings D-070/D-071 + interruption recovery
+# Historical hand-over: 2026-12-23 (wave-12-V3)
+
+Superseded: use `buildplan/ROSTER.md` and `audit-work/coordination/00-QUEUE-INDEX.md` for current routing and state. Do not replay these recovery instructions.
 
 Start here, no chat history. Orchestrator `alibaba / qwen4-max` (~2,000 credits, ~2.5 h left at 12:07). **NO fallback coordinator** — when credits run out the OWNER continues from this hand-over + the brief queue **`audit-work/coordination/00-QUEUE-INDEX.md`**, starting LongCat sessions one brief at a time. **`buildplan/ROSTER.md` (changed 12:10) wins over this file.** **Tencent is USED UP — never dispatch to any `tencent` model.** Replaces `2026-12-14-orchestrator-handover.md` for state; its "Known traps" still apply.
 

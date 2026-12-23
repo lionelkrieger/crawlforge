@@ -1290,7 +1290,8 @@ workpieces:
     title: "Schedules, Clients, Retention, Archive & Settings Surfaces"
     phase_id: "phase-12"
     status: "in_progress"   # 2026-12-23 state check: dictionary DELETE + archive API on disk (checkpoint cae3039); schedule wire not started; nothing closed
-    assigned_agent: "unknown"   # builder not recorded; routing per buildplan/ROSTER.md
+    assigned_agent: "cf-wp10-archive"   # LongCat 2.5, archive controls only
+    started_at: "2026-12-23"   # existing work; exact initial time unavailable
     parallel_group: "wave-12-V3"
     # Builder routing: see buildplan/ROSTER.md (temporary line-up 2026-12-23, review 2026-12-28; supersedes the D-067 Savant note).
     # Brief prepared read-only by a separate scout subagent (the preparer never builds).
@@ -1442,10 +1443,9 @@ workpieces:
     title: "MarTech & Analytics Explorer — Tag Inventory, dataLayer, Consent Mode v2"
     phase_id: "phase-12"
     status: "in_progress"   # 2026-12-23 state check: four-view MarTech surface on disk; required 14.6 visuals not started
-    assigned_agent: "tencent / minimax-m4"   # dispatched 2026-12-23 per coordination/prompt-12-minimax-wp-12-12.md
+    assigned_agent: "longcat / LongCat-2.5-Preview"   # D-072 coverage revision
     started_at: "2026-12-23"
     parallel_group: "wave-12-V3"
-    # ROSTER.md 2026-12-23: tencent / minimax-m4 builder (was LongCat, D-067).
     depends_on_workpieces: ["WP-12-18"]   # D-025(b)/D-040: slice V3 starts only after V2 wiring + smoke
     depends_on_workpieces_cross_phase: ["WP-11-05"]
     context_files:
@@ -1522,8 +1522,8 @@ workpieces:
   - workpiece_id: "WP-12-14"
     title: "Hub Events, Metrics Families, Shell Windows, Recovery Screen & Diagnostics Completion"
     phase_id: "phase-12"
-    status: "in_progress"   # 2026-12-23 state check: hub-event/metrics/renderer-security work landing uncommitted; completion proof not recorded
-    assigned_agent: "longcat / LongCat-2.5-Preview"   # dispatched 2026-12-23 per coordination/prompt-13-longcat-wp-12-14.md (narrow grants G1-G6)
+    status: "in_progress"   # G7/G8 checkpoint 2031e7c; runtime proof outstanding
+    assigned_agent: "cf-wp14-tests"   # LongCat 2.5, focused test recovery
     started_at: "2026-12-23"
     parallel_group: "wave-12-V3"
     # D-067: longcat / LongCat-2.5-Preview builder.
