@@ -16,7 +16,7 @@ Start with two disjoint writers plus one investigator and an independent reviewe
 
 ## Horizon
 
-2.5: owner reported 34.6M remaining Dec 23, expires Dec 28. Flash: separate 5M/day, resets 18:00 SAST. Tencent and Alibaba exhausted. Prioritize useful approved implementation, repairs and fixture evidence; alert Lionel early if the ready queue runs low. Hold WP-12-13 sandbox security and WP-12-16 integration for January. CR-035/036 require owner approval before implementation. On or after Dec 28 ask for the new lineup before starting any new workpiece; only continue open jobs on active plans until answered.
+2.5: owner reported 34.6M remaining Dec 23, expires Dec 28. Flash: separate 5M/day, resets 18:00 SAST. Tencent and Alibaba exhausted. Prioritize useful approved implementation, repairs and fixture evidence. Keep at least three independent briefs in reserve; refill as each is assigned and alert Lionel before capacity or prerequisites put that at risk. Hold WP-12-13 sandbox security and WP-12-16 integration for January. Lionel approved CR-035/036 for implementation Dec 23 (D-073/074); normal grants and review still apply. On or after Dec 28 ask for the new lineup before starting any new workpiece; only continue open jobs on active plans until answered.
 
 ## Change log
 

@@ -13,5 +13,20 @@ Use `buildplan/ROSTER.md` for roles and `AGENTS.md` for contributor credit. Numb
 ## Ready work / prerequisites
 
 - D-070 corrective items (prompts 20–23) and frontend failures (25): check proposed IDs WP-12-22/21 against ledger and register before builder dispatch. WP-12-13 discovery/contract only (19); do not trust partial sandbox `2b0ae0b`.
-- Await Lionel: CR-035 analytics and CR-036 preview/recompute drafts. No implementation before approval. WP-12-10 schedule/retention contract gaps need investigation. CR-033 re-lock done; don't repeat it.
+- Lionel approved **CR-035 at 47db34a** and **CR-036** for implementation Dec 23. Applied to master in f1f9a77 and 78ec943 (D-073/074). No automatic contract grant or acceptance. WP-12-10 schedule/retention contract gaps need investigation. CR-033 re-lock done; don't repeat it.
 - January: sandbox security and WP-12-16 integration after prerequisites incl corrective. See historical Dec 23 handover for other deferred issues. Review lineup December 28.
+
+## Approved reserve — December 23
+
+Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS.md and the approved reserve in audit-work/coordination/00-QUEUE-INDEX.md. I assign you prompt NN only, subject to its preflight. Return results here. No Git writes.”** Confirm no other assignment on the same workpiece or slot first. Hand back the session name and outcome; never replay a used brief. No unattended launch. Coordinator: replace each assigned brief to keep three ready, record §5.1 checks at dispatch, and stop for the Dec 28 lineup review.
+
+| Ready | Session / slot | Independent result |
+|---|---|---|
+| [26](prompt-26-visit-labels.md) | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
+| [27](prompt-27-directory-keys.md) | 2.5 cf-wp-12-12-keys / backend | Normalized audited URL → origin and direct directory |
+| [28](prompt-28-sequence.md) | 2.5 cf-wp-12-12-sequence / backend | Same-visit sequencing verdict |
+| [29](prompt-29-recompute-scout.md) | Flash / read only | Map the atomic recompute boundary for D-070 |
+
+**Common packet for 26–28 (part of each brief).** Serial slices of the existing WP-12-12 claim, not three new workpieces. Read `buildplan/ROSTER.md`, `buildplan/BUILDER-BRIEF.md`, `buildplan/AGENT-INSTRUCTIONS.md` §§5–7, `buildplan/index.yaml`, the entire WP-12-12 entry in `buildplan/phases/phase-12-flow-4-report-surfaces-and-specialist-analysis.yaml` (including its context, deliverables and verification), then those context files, CR-035 and §10.2. D-072 linked API/grid corrections remain open (above); do not build on them. Confirm `git status --short` and `git log -3 --oneline -- <granted paths>`; require new files absent, unchanged prerequisites, free slot and explicit assignment. If uncertain return a blocker, not edits. No parallel WP-12-12 writers. No shared contracts, schema, mounting, existing file edits, snapshots, installs, fixture runs, owner projects, ledger or Git writes. Return changed paths, exact commands/exits/counts, integration point and unknowns. Three failures of one check, 30 minutes without progress, conflicting evidence, ambiguity or outside fault → stop and report immediately at that threshold. No workaround. No self-approval. Focused proof only; full YAML commands, governance, linked fresh review, actual producer→consumer conformance and mounted fixture proof still required before closure.
+
+Backend slot: from `app` set `$env:CF_AGENT_ID` to the exact assigned session name above before **every** dotnet command, require `dotnet --version` = 10.0.x. Run `dotnet test tests/CrawlForge.Intelligence.Tests --filter FullyQualifiedName~MarTech` and confirm new cases actually ran. Frontend slot: from `app/src/frontend` run `npx vitest run ../../tests/frontend/martech` then `npm run build`. No cross-slot builds.
