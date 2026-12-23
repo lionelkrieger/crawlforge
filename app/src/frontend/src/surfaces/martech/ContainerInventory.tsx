@@ -16,6 +16,12 @@
  * Placement has no member on either response, so that column reports
  * "Not recorded" instead of guessing.
  *
+ * The coverage cell is one compact inline line (percentage, population, and
+ * the shared-ID pooling badge) rather than the full-width meter: the meter's
+ * `width: 100%` consumed the cell and clipped the count and badge. The column
+ * is sized to the worst case (six-digit counts plus the pooling badge) so the
+ * evidence stays visible without wrapping or hidden overflow.
+ *
  * @module surfaces/martech/ContainerInventory
  */
 
@@ -34,7 +40,7 @@ import {
 } from '../../grid/types';
 import { useGridEngine } from '../../grid/useGridEngine';
 import { makeColumn } from '../explorers/columnUtils';
-import { Badge, PercentCell, TextCell } from '../explorers/cells';
+import { Badge, TextCell } from '../explorers/cells';
 
 /** Props of the container inventory. */
 export interface ContainerInventoryProps {
@@ -191,19 +197,40 @@ export function applyInventoryQuery(
  * container over every indexable page of the audit, so the percentage and the
  * "X of Y indexable pages" pair describe the same population (D-072). A zero
  * denominator shows the explicit no-indexable state instead of a percentage.
+ *
+ * The percentage is a compact tabular label, not the full-width meter: the
+ * meter's `width: 100%` filled the cell and pushed the count and the shared-ID
+ * badge out of view. Every piece is a visible inline sibling in the shared
+ * `cf-cell-badges` cell; nothing is carried by a tooltip, and the ratio is the
+ * API-reported value (never recomputed from the loaded rows).
  */
 function CoverageCell({ row }: { readonly row: ContainerInventoryRow }) {
   const indexable = row.indexablePages;
   const covered = row.pagesWithContainer;
+  const percent = Math.max(0, Math.min(1, row.coverage)) * 100;
   return (
     <span className="cf-cell-badges" data-testid={`container-coverage-${row.containerId}`}>
-      {indexable > 0 && <PercentCell value={row.coverage} />}
       {indexable > 0 && (
-        <span className="cf-number-cell">{`${covered} of ${indexable} indexable pages`}</span>
+        <span className="cf-number-cell" data-testid={`container-coverage-percent-${row.containerId}`}>
+          {`${percent.toFixed(1)}%`}
+        </span>
+      )}
+      {indexable > 0 && (
+        <>
+          {' '}
+          <span className="cf-number-cell" data-testid={`container-coverage-count-${row.containerId}`}>
+            {`${covered.toLocaleString()} of ${indexable.toLocaleString()} indexable pages`}
+          </span>
+        </>
       )}
       {indexable === 0 && <span className="cf-cell-empty">No indexable pages</span>}
       {row.vendors.length > 1 && (
-        <Badge tone="info">{`Shared ID: coverage pooled across ${row.vendors.length} vendors`}</Badge>
+        <>
+          {' '}
+          <span data-testid={`container-coverage-shared-${row.containerId}`}>
+            <Badge tone="info">{`Shared ID: ${row.vendors.length} vendors pooled`}</Badge>
+          </span>
+        </>
       )}
     </span>
   );
@@ -223,16 +250,19 @@ function inventoryColumns(): readonly GridColumnDef<ContainerInventoryRow>[] {
         : <span className="cf-text-cell" title={value.join(', ')}>{value.join(', ')}</span>)
     }),
     makeColumn<ContainerInventoryRow, string>('containerId', 'Container ID', row => row.containerId, {
-      size: 200,
+      size: 160,
       cell: value => <TextCell value={value} mono />
     }),
     makeColumn<ContainerInventoryRow, number>('coverage', 'Coverage', row => row.coverage, {
-      size: 320,
+      // Sized for the worst case: six-digit counts plus the shared-ID pooling
+      // badge. Narrower widths clip the evidence (the grid scrolls horizontally
+      // below the total, but a too-narrow column hides it).
+      size: 560,
       meta: { numeric: true },
       cell: (_value, row) => <CoverageCell row={row} />
     }),
     // No placement data exists, so the header offers no sort (nothing to sort by).
-    { ...placement, enableSorting: false }
+    { ...placement, size: 120, enableSorting: false }
   ];
 }
 

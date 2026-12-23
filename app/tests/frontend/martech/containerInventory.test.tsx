@@ -11,6 +11,11 @@
  *  - coverage is one honest percentage over the audit's indexable pages, with the
  *    "X of Y indexable pages" population beside it, and a zero denominator shows
  *    the explicit no-indexable state instead of a percentage;
+ *  - the coverage evidence is one compact inline line (percentage, population,
+ *    pooling badge) with no full-width meter, so the count and badge keep their
+ *    own space; jsdom performs no layout, so the browser geometry check
+ *    (scrollWidth vs clientWidth at the default and a narrow viewport) remains
+ *    a required separate proof;
  *  - a container ID shared by several vendors keeps every vendor, stays
  *    searchable by each, and shows one pooled figure;
  *  - missing data (no tag row, no indexable pages, no placement member) is
@@ -91,6 +96,13 @@ function cell(container: HTMLElement, row: number, col: number): HTMLElement {
   return element;
 }
 
+/** The coverage evidence cell (percentage + population + pooling badge) of one row. */
+function coverageSpan(container: HTMLElement, row: number, col: number, containerId: string): HTMLElement {
+  const span = cell(container, row, col).querySelector<HTMLElement>(`[data-testid="container-coverage-${containerId}"]`);
+  if (!span) throw new Error(`No coverage span for ${containerId}`);
+  return span;
+}
+
 function coverageCalls(calls: readonly FetchCall[]): URLSearchParams[] {
   return calls
     .filter(call => call.url.includes('/analytics/coverage'))
@@ -113,14 +125,20 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       // Initial sort: container ID ascending (G-12345 before GTM-TEST).
       expect(cell(view.container, 0, 0).textContent).toBe('google-analytics-4');
       expect(cell(view.container, 0, 1).textContent).toBe('G-12345');
-      // One honest ratio plus the population it was measured over.
-      expect(cell(view.container, 0, 2).textContent).toContain('25.0%');
-      expect(cell(view.container, 0, 2).textContent).toContain('1 of 4 indexable pages');
+      // One honest ratio plus the population it was measured over, as compact
+      // inline siblings; the full-width meter is gone.
+      const firstCoverage = coverageSpan(view.container, 0, 2, 'G-12345');
+      expect(firstCoverage.querySelector('.cf-percent-cell')).toBeNull();
+      expect(byTestId(firstCoverage, 'container-coverage-percent-G-12345')?.textContent).toBe('25.0%');
+      expect(byTestId(firstCoverage, 'container-coverage-count-G-12345')?.textContent).toBe('1 of 4 indexable pages');
+      expect(byTestId(firstCoverage, 'container-coverage-shared-G-12345')).toBeNull();
       expect(cell(view.container, 0, 3).textContent).toBe('Not recorded');
       expect(cell(view.container, 1, 0).textContent).toBe('google-tag-manager');
       expect(cell(view.container, 1, 1).textContent).toBe('GTM-TEST');
-      expect(cell(view.container, 1, 2).textContent).toContain('75.0%');
-      expect(cell(view.container, 1, 2).textContent).toContain('3 of 4 indexable pages');
+      const secondCoverage = coverageSpan(view.container, 1, 2, 'GTM-TEST');
+      expect(secondCoverage.querySelector('.cf-percent-cell')).toBeNull();
+      expect(byTestId(secondCoverage, 'container-coverage-percent-GTM-TEST')?.textContent).toBe('75.0%');
+      expect(byTestId(secondCoverage, 'container-coverage-count-GTM-TEST')?.textContent).toBe('3 of 4 indexable pages');
       expect(cell(view.container, 1, 3).textContent).toBe('Not recorded');
 
       // The column is a plain coverage ratio; the old API-reported label is gone.
@@ -147,10 +165,12 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       expect(cell(view.container, 0, 0).textContent).toBe('—');
       expect(cell(view.container, 0, 1).textContent).toBe('AW-999');
       // A zero denominator is not a 0% coverage claim.
-      const coverageCell = cell(view.container, 0, 2);
+      const coverageCell = coverageSpan(view.container, 0, 2, 'AW-999');
       expect(coverageCell.textContent).toContain('No indexable pages');
       expect(coverageCell.textContent).not.toContain('%');
       expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
+      expect(byTestId(coverageCell, 'container-coverage-percent-AW-999')).toBeNull();
+      expect(byTestId(coverageCell, 'container-coverage-count-AW-999')).toBeNull();
       expect(cell(view.container, 0, 3).textContent).toBe('Not recorded');
     } finally {
       view.unmount();
@@ -163,10 +183,11 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       TAGS
     );
     try {
-      const coverageCell = cell(view.container, 0, 2);
+      const coverageCell = coverageSpan(view.container, 0, 2, 'GTM-TEST');
       expect(coverageCell.textContent).toContain('100.0%');
       expect(coverageCell.textContent).toContain('1 of 1 indexable pages');
-      expect(coverageCell.querySelector('.cf-percent-cell')).not.toBeNull();
+      expect(byTestId(coverageCell, 'container-coverage-percent-GTM-TEST')?.textContent).toBe('100.0%');
+      expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
       // The removed inconsistent-counts badge no longer exists.
       expect(coverageCell.textContent).not.toContain('Inconsistent counts');
       expect(coverageCell.querySelector('.cf-badge-warning')).toBeNull();
@@ -181,11 +202,12 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       TAGS
     );
     try {
-      const coverageCell = cell(view.container, 0, 2);
+      const coverageCell = coverageSpan(view.container, 0, 2, 'G-12345');
       expect(coverageCell.textContent).toContain('0.0%');
       expect(coverageCell.textContent).toContain('0 of 2 indexable pages');
       expect(coverageCell.textContent).not.toContain('No indexable pages');
-      expect(coverageCell.querySelector('.cf-percent-cell')).not.toBeNull();
+      expect(byTestId(coverageCell, 'container-coverage-percent-G-12345')?.textContent).toBe('0.0%');
+      expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
     } finally {
       view.unmount();
     }
@@ -204,12 +226,16 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
     );
     try {
       expect(cell(view.container, 0, 0).textContent).toBe('linkedin-insight, meta-pixel');
-      const coverageCell = cell(view.container, 0, 2);
-      expect(coverageCell.textContent).toContain('Shared ID: coverage pooled across 2 vendors');
+      const coverageCell = coverageSpan(view.container, 0, 2, '123456');
+      expect(coverageCell.textContent).toContain('Shared ID: 2 vendors pooled');
       // One pooled figure only: no per-vendor percentage is invented.
-      expect(coverageCell.textContent).toContain('50.0%');
-      expect(coverageCell.textContent).toContain('2 of 4 indexable pages');
-      expect(coverageCell.querySelectorAll('.cf-percent-cell')).toHaveLength(1);
+      expect(byTestId(coverageCell, 'container-coverage-percent-123456')?.textContent).toBe('50.0%');
+      expect(byTestId(coverageCell, 'container-coverage-count-123456')?.textContent).toBe('2 of 4 indexable pages');
+      expect(coverageCell.querySelectorAll('.cf-percent-cell')).toHaveLength(0);
+      // The pooling label is visible badge text, not a tooltip.
+      const shared = byTestId(coverageCell, 'container-coverage-shared-123456');
+      expect(shared?.textContent).toBe('Shared ID: 2 vendors pooled');
+      expect(shared?.querySelector('.cf-badge-info')).not.toBeNull();
 
       const filter = view.container.querySelector<HTMLInputElement>('[aria-label="Instant filter for Container inventory"]')!;
       type(filter, 'linkedin');
@@ -220,6 +246,32 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       await flush(320);
       expect(byTestId(view.container, 'cf-grid-total')?.textContent).toContain('1 rows');
       expect(cell(view.container, 0, 1).textContent).toBe('123456');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('keeps percentage, population and pooling visible for six-digit counts', async () => {
+    const { view } = await mount(
+      [{ containerId: '123456', containerName: null, indexablePages: 654321, pagesWithContainer: 123456, coverage: 123456 / 654321 }],
+      [
+        { name: 'meta-pixel', containerId: '123456', kind: 'dom', urlId: null, occurrences: 1 },
+        { name: 'linkedin-insight', containerId: '123456', kind: 'proxy', urlId: null, occurrences: 1 }
+      ]
+    );
+    try {
+      const coverageCell = coverageSpan(view.container, 0, 2, '123456');
+      const percent = byTestId(coverageCell, 'container-coverage-percent-123456');
+      const count = byTestId(coverageCell, 'container-coverage-count-123456');
+      const shared = byTestId(coverageCell, 'container-coverage-shared-123456');
+      // All three evidence pieces are visible siblings in one compact inline cell.
+      expect(percent?.parentElement).toBe(coverageCell);
+      expect(count?.parentElement).toBe(coverageCell);
+      expect(shared?.parentElement).toBe(coverageCell);
+      expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
+      expect(percent?.textContent).toBe(`${(123456 / 654321 * 100).toFixed(1)}%`);
+      expect(count?.textContent).toBe(`${(123456).toLocaleString()} of ${(654321).toLocaleString()} indexable pages`);
+      expect(shared?.textContent).toBe('Shared ID: 2 vendors pooled');
     } finally {
       view.unmount();
     }
