@@ -6,7 +6,8 @@ namespace CrawlForge.Data.Repositories.Tests.Harness;
 /// Reflection-based sample factory covering every catalog DTO. Values are
 /// deterministic; foreign-key parameters are bound to the seeded base chain
 /// (project 1, profile 1, configuration 1, audit 1, urls 1–2, schedule 1,
-/// log import 1) so samples satisfy referential integrity on a fresh database.
+/// client context 1, log import 1) so samples satisfy referential integrity on
+/// a fresh database.
 /// </summary>
 public static class SampleFactory
 {
@@ -22,6 +23,7 @@ public static class SampleFactory
         ["SourceUrlId"] = 1,
         ["TargetUrlId"] = 2,
         ["ScheduleDefinitionId"] = 1,
+        ["ClientContextId"] = 1,
         ["LogImportId"] = 1,
         ["ContentScopeProfileId"] = 1
     };

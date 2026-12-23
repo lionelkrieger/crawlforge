@@ -281,7 +281,7 @@ public sealed class ProjectArchiveTests
             typeof(TechnologyDetectionDto), typeof(WafDetectionDto), typeof(HostThrottleEventDto), typeof(NgramFrequencyDto),
             typeof(NgramSiteSummaryDto), typeof(RedirectMappingDto), typeof(SemanticLinkOpportunityDto), typeof(SemanticClusterDto),
             typeof(GovernanceMatrixRowDto), typeof(AnalyticsDetectionDto), typeof(ScheduleRunDto), typeof(LogUrlAggregateDto),
-            typeof(FindingSuppressionDto), typeof(UrlElementDto), typeof(LinkEdgeDto)
+            typeof(FindingSuppressionDto), typeof(UrlElementDto), typeof(LinkEdgeDto), typeof(ProjectClientContextDto)
         ];
         foreach (var type in sampleTypes)
         {

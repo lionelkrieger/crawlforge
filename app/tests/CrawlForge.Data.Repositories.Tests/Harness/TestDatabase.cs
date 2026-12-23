@@ -81,6 +81,7 @@ public sealed class TestDatabase : IAsyncDisposable
     private async Task SeedBaseChainAsync()
     {
         await InsertAsync(SampleFactory.Create<ProjectDto>());
+        await InsertAsync(SampleFactory.Create<ClientContextDto>());
         await InsertAsync(SampleFactory.Create<ContentScopeProfileDto>());
         await InsertAsync(SampleFactory.Create<CrawlConfigurationDto>());
         await InsertAsync(SampleFactory.Create<AuditDto>());
