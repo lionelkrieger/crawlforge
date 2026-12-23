@@ -8,9 +8,13 @@
  * GET /api/audits/{id}/analytics. The suite proves:
  *  - every coverage window is read (never just the first page);
  *  - vendor, container ID, coverage and placement render on the shared grid;
+ *  - the API-reported ratio is qualified, the two counts stay separate, and
+ *    impossible pairs / zero denominators are flagged, never shown as coverage;
+ *  - a container ID shared by several vendors keeps every vendor, stays
+ *    searchable by each, and shows one pooled figure;
  *  - missing data (no tag row, no indexable pages, no placement member) is
  *    reported as such and never invented;
- *  - an empty audit shows the empty state;
+ *  - an empty audit and a container-filter miss read differently;
  *  - sort, instant filter, container filter and keyboard navigation work.
  */
 
@@ -108,15 +112,23 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       // Initial sort: container ID ascending (G-12345 before GTM-TEST).
       expect(cell(view.container, 0, 0).textContent).toBe('google-analytics-4');
       expect(cell(view.container, 0, 1).textContent).toBe('G-12345');
+      // The ratio is API-reported; the two counts are separate facts, never "X of Y".
       expect(cell(view.container, 0, 2).textContent).toContain('25.0%');
-      expect(cell(view.container, 0, 2).textContent).toContain('1 of 4 indexable pages');
+      expect(cell(view.container, 0, 2).textContent).toContain('Detected on 1 URL');
+      expect(cell(view.container, 0, 2).textContent).toContain('Indexable URLs in audit: 4');
+      expect(cell(view.container, 0, 2).textContent).not.toContain('of 4');
       expect(cell(view.container, 0, 3).textContent).toBe('Not recorded');
       expect(cell(view.container, 1, 0).textContent).toBe('google-tag-manager');
       expect(cell(view.container, 1, 1).textContent).toBe('GTM-TEST');
       expect(cell(view.container, 1, 2).textContent).toContain('75.0%');
-      expect(cell(view.container, 1, 2).textContent).toContain('3 of 4 indexable pages');
+      expect(cell(view.container, 1, 2).textContent).toContain('Detected on 3 URLs');
+      expect(cell(view.container, 1, 2).textContent).toContain('Indexable URLs in audit: 4');
       expect(cell(view.container, 1, 3).textContent).toBe('Not recorded');
 
+      // The figure is labelled and its population/cap limits are disclosed.
+      expect(byTestId(view.container, 'cf-grid-header-coverage')?.textContent).toContain('Coverage (API-reported)');
+      expect(byTestId(view.container, 'container-coverage-note')?.textContent)
+        .toContain('not the share of indexable pages carrying the container');
       // The placement column has no data and says so; nothing is invented.
       expect(byTestId(view.container, 'container-inventory-placement-note')?.textContent)
         .toContain('Placement is not exposed by the analytics API');
@@ -137,9 +149,83 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
       // No tag row names AW-999: the vendor cell is empty, not a guessed label.
       expect(cell(view.container, 0, 0).textContent).toBe('—');
       expect(cell(view.container, 0, 1).textContent).toBe('AW-999');
-      // 0 of 0 indexable pages is not a 0% coverage claim.
-      expect(cell(view.container, 0, 2).textContent).toBe('No indexable pages');
+      // A zero denominator is not a 0% coverage claim.
+      const coverageCell = cell(view.container, 0, 2);
+      expect(coverageCell.textContent).toContain('Detected on 0 URLs');
+      expect(coverageCell.textContent).toContain('Indexable URLs in audit: 0');
+      expect(coverageCell.textContent).toContain('No indexable URLs in this audit');
+      expect(coverageCell.textContent).not.toContain('%');
+      expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
       expect(cell(view.container, 0, 3).textContent).toBe('Not recorded');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('flags an impossible count pair instead of presenting coverage', async () => {
+    // Real route shape: ALL detected URLs over the audit's indexable URLs, ratio clamped to 1.
+    const { view } = await mount(
+      [{ containerId: 'GTM-TEST', containerName: null, indexablePages: 1, pagesWithContainer: 2, coverage: 1 }],
+      TAGS
+    );
+    try {
+      const coverageCell = cell(view.container, 0, 2);
+      expect(coverageCell.textContent).toContain('Detected on 2 URLs');
+      expect(coverageCell.textContent).toContain('Indexable URLs in audit: 1');
+      expect(coverageCell.textContent).toContain('Inconsistent counts: detected URLs exceed indexable URLs');
+      expect(coverageCell.textContent).not.toContain('%');
+      expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('flags positive detections against a zero indexable denominator', async () => {
+    const { view } = await mount(
+      [{ containerId: 'G-12345', containerName: null, indexablePages: 0, pagesWithContainer: 3, coverage: 0 }],
+      TAGS
+    );
+    try {
+      const coverageCell = cell(view.container, 0, 2);
+      expect(coverageCell.textContent).toContain('Detected on 3 URLs');
+      expect(coverageCell.textContent).toContain('Indexable URLs in audit: 0');
+      expect(coverageCell.textContent).toContain('Inconsistent counts: detected URLs exceed indexable URLs');
+      expect(coverageCell.textContent).toContain('No indexable URLs in this audit');
+      expect(coverageCell.textContent).not.toContain('%');
+      expect(coverageCell.querySelector('.cf-percent-cell')).toBeNull();
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('keeps every vendor of a shared container ID and makes each searchable', async () => {
+    // Meta Pixel and LinkedIn Insight both accept a bare numeric ID (MarTechCatalogue.cs:79-89).
+    const shared: readonly AnalyticsTag[] = [
+      { name: 'meta-pixel', containerId: '123456', kind: 'dom', urlId: null, occurrences: 1 },
+      { name: 'meta-pixel', containerId: '123456', kind: 'proxy', urlId: null, occurrences: 2 },
+      { name: 'linkedin-insight', containerId: '123456', kind: 'dom', urlId: null, occurrences: 1 }
+    ];
+    const { view } = await mount(
+      [{ containerId: '123456', containerName: null, indexablePages: 4, pagesWithContainer: 2, coverage: 0.5 }],
+      shared
+    );
+    try {
+      expect(cell(view.container, 0, 0).textContent).toBe('linkedin-insight, meta-pixel');
+      const coverageCell = cell(view.container, 0, 2);
+      expect(coverageCell.textContent).toContain('Shared ID: coverage pooled across 2 vendors');
+      // One pooled figure only: no per-vendor percentage is invented.
+      expect(coverageCell.textContent).toContain('50.0%');
+      expect(coverageCell.querySelectorAll('.cf-percent-cell')).toHaveLength(1);
+
+      const filter = view.container.querySelector<HTMLInputElement>('[aria-label="Instant filter for Container inventory"]')!;
+      type(filter, 'linkedin');
+      await flush(320);
+      expect(byTestId(view.container, 'cf-grid-total')?.textContent).toContain('1 rows');
+      expect(cell(view.container, 0, 0).textContent).toBe('linkedin-insight, meta-pixel');
+      type(filter, 'meta-pixel');
+      await flush(320);
+      expect(byTestId(view.container, 'cf-grid-total')?.textContent).toContain('1 rows');
+      expect(cell(view.container, 0, 1).textContent).toBe('123456');
     } finally {
       view.unmount();
     }
@@ -153,6 +239,32 @@ describe('ContainerInventory — real routes (FS-CRAWL-002 §14.6)', () => {
         .toBe('No containers were recorded for this audit.');
       expect(byTestId(view.container, 'cf-grid')).toBeNull();
       expect(view.container.textContent).toContain('No tags were recorded for this selection.');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('tells a container-filter miss apart from an empty audit', async () => {
+    const { view, calls } = await mount(COVERAGE, TAGS);
+    try {
+      const input = view.container.querySelector<HTMLInputElement>('input[name=container]')!;
+      const form = view.container.querySelector('form')!;
+      type(input, 'GTM-NOPE');
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await waitFor(() => view.container.querySelector('[data-testid="container-inventory-empty"]') !== null);
+      expect(coverageCalls(calls).some(query => query.get('containerId') === 'GTM-NOPE')).toBe(true);
+      expect(byTestId(view.container, 'container-inventory-empty')?.textContent)
+        .toBe('No containers match the container filter "GTM-NOPE" in this audit.');
+      expect(byTestId(view.container, 'cf-grid')).toBeNull();
+
+      // Clearing the filter brings the audit's containers back.
+      type(input, '');
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await waitFor(() => view.container.querySelector('[data-testid="cf-grid-body"]') !== null);
+      await primeGrid(view.container);
+      await flush(40);
+      expect(byTestId(view.container, 'container-inventory-empty')).toBeNull();
+      expect(byTestId(view.container, 'cf-grid-total')?.textContent).toContain('2 rows');
     } finally {
       view.unmount();
     }
@@ -236,28 +348,38 @@ describe('ContainerInventory — labelled controls and keyboard access', () => {
 });
 
 describe('ContainerInventory — row model', () => {
-  it('joins vendor labels deterministically and never invents placement', () => {
+  it('keeps every distinct vendor of a container ID and never invents placement', () => {
     const rows = buildContainerInventoryRows(COVERAGE, [
       { name: 'zz-loader', containerId: 'GTM-TEST', kind: 'dom', urlId: null, occurrences: 1 },
       { name: 'google-tag-manager', containerId: 'GTM-TEST', kind: 'proxy', urlId: null, occurrences: 4 },
+      { name: 'google-tag-manager', containerId: 'GTM-TEST', kind: 'dom', urlId: null, occurrences: 2 },
       { name: 'custom:beacon', containerId: null, kind: 'proxy', urlId: null, occurrences: 9 }
     ]);
     expect(rows.map(row => row.id)).toEqual(['GTM-TEST', 'G-12345']);
-    expect(rows[0]?.vendor).toBe('google-tag-manager');
-    expect(rows[1]?.vendor).toBeNull();
+    // Repeated sources for one vendor collapse; distinct vendors all stay.
+    expect(rows[0]?.vendors).toEqual(['google-tag-manager', 'zz-loader']);
+    expect(rows[1]?.vendors).toEqual([]);
     expect(rows.every(row => row.placement === null)).toBe(true);
     expect(rows[0]?.coverage).toBe(0.75);
   });
 
-  it('filters by vendor or container and sorts by the grid sort chain', () => {
-    const rows = buildContainerInventoryRows(COVERAGE, TAGS);
-    expect(applyInventoryQuery(rows, { search: 'tag-manager' }).map(row => row.containerId)).toEqual(['GTM-TEST']);
+  it('finds a container by any of its vendors and sorts by the grid sort chain', () => {
+    const rows = buildContainerInventoryRows(COVERAGE, [
+      { name: 'meta-pixel', containerId: 'GTM-TEST', kind: 'dom', urlId: null, occurrences: 1 },
+      { name: 'linkedin-insight', containerId: 'GTM-TEST', kind: 'proxy', urlId: null, occurrences: 1 },
+      ...TAGS.filter(tag => tag.containerId === 'G-12345')
+    ]);
+    expect(applyInventoryQuery(rows, { search: 'linkedin' }).map(row => row.containerId)).toEqual(['GTM-TEST']);
+    expect(applyInventoryQuery(rows, { search: 'meta-pixel' }).map(row => row.containerId)).toEqual(['GTM-TEST']);
     expect(applyInventoryQuery(rows, { search: 'g-123' }).map(row => row.containerId)).toEqual(['G-12345']);
     expect(applyInventoryQuery(rows, { search: '  ' }).map(row => row.containerId)).toEqual(['GTM-TEST', 'G-12345']);
     expect(applyInventoryQuery(rows, { sort: 'coverage', order: 'asc' }).map(row => row.containerId))
       .toEqual(['G-12345', 'GTM-TEST']);
     expect(applyInventoryQuery(rows, { sort: 'coverage', order: 'desc' }).map(row => row.containerId))
       .toEqual(['GTM-TEST', 'G-12345']);
+    // Vendor sort uses the joined label: "linkedin-insight, meta-pixel" > "google-analytics-4".
+    expect(applyInventoryQuery(rows, { sort: 'vendor', order: 'asc' }).map(row => row.containerId))
+      .toEqual(['G-12345', 'GTM-TEST']);
     expect(applyInventoryQuery(rows, { sort: ['vendor', 'containerId'], order: ['desc', 'asc'] }).map(row => row.containerId))
       .toEqual(['GTM-TEST', 'G-12345']);
     // An unknown field (the data-less placement column) leaves the order untouched.
@@ -267,9 +389,9 @@ describe('ContainerInventory — row model', () => {
 
   it('sorts rows without a vendor last when ascending', () => {
     const rows = buildContainerInventoryRows(COVERAGE, [TAGS[1]]);
-    expect(applyInventoryQuery(rows, { sort: 'vendor', order: 'asc' }).map(row => row.vendor))
-      .toEqual(['google-analytics-4', null]);
-    expect(applyInventoryQuery(rows, { sort: 'vendor', order: 'desc' }).map(row => row.vendor))
-      .toEqual([null, 'google-analytics-4']);
+    expect(applyInventoryQuery(rows, { sort: 'vendor', order: 'asc' }).map(row => row.vendors))
+      .toEqual([['google-analytics-4'], []]);
+    expect(applyInventoryQuery(rows, { sort: 'vendor', order: 'desc' }).map(row => row.vendors))
+      .toEqual([[], ['google-analytics-4']]);
   });
 });

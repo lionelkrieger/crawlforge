@@ -8,7 +8,12 @@
  *  - GET /api/audits/{id}/analytics/coverage — per-container coverage. The
  *    route is paged, so EVERY window is read, never just the first page.
  *  - GET /api/audits/{id}/analytics — the tag rows the surface already loaded;
- *    a tag row's `name` is the vendor label for its container ID.
+ *    every distinct `name` the tag rows give for a container ID is kept (an ID
+ *    can be shared by several vendors).
+ * The coverage route divides ALL detected URLs by the audit's indexable URL
+ * count (each list capped at 10,000 rows), so its ratio is shown as
+ * API-reported, the two counts are shown separately, and inconsistent counts
+ * are flagged instead of being presented as coverage.
  * Placement has no member on either response, so that column reports
  * "Not recorded" instead of guessing.
  *
@@ -30,7 +35,7 @@ import {
 } from '../../grid/types';
 import { useGridEngine } from '../../grid/useGridEngine';
 import { makeColumn } from '../explorers/columnUtils';
-import { PercentCell, TextCell } from '../explorers/cells';
+import { Badge, PercentCell, TextCell } from '../explorers/cells';
 
 /** Props of the container inventory. */
 export interface ContainerInventoryProps {
@@ -48,8 +53,12 @@ export interface ContainerInventoryProps {
 export interface ContainerInventoryRow {
   /** Stable row key (the container ID). */
   readonly id: string;
-  /** Vendor label from the tag rows; null when no tag row names the container. */
-  readonly vendor: string | null;
+  /**
+   * Every distinct vendor label the tag rows give for this container ID, in
+   * ordinal order; empty when no tag row names the container. Coverage is
+   * pooled by ID, so a shared ID lists several vendors and no per-vendor split.
+   */
+  readonly vendors: readonly string[];
   readonly containerId: string;
   readonly indexablePages: number;
   readonly pagesWithContainer: number;
@@ -106,19 +115,21 @@ export async function loadContainerCoverage(
   return rows;
 }
 
-/** Joins coverage rows with the vendor labels of the audit's tag rows. */
+/** Joins coverage rows with every distinct vendor label of the audit's tag rows. */
 export function buildContainerInventoryRows(
   coverage: readonly ContainerCoverage[],
   tags: readonly AnalyticsTag[]
 ): readonly ContainerInventoryRow[] {
-  const vendors = new Map<string, string>();
-  const ordered = [...tags].sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
-  for (const tag of ordered) {
-    if (tag.containerId !== null && !vendors.has(tag.containerId)) vendors.set(tag.containerId, tag.name);
+  const vendors = new Map<string, Set<string>>();
+  for (const tag of tags) {
+    if (tag.containerId === null) continue;
+    const names = vendors.get(tag.containerId) ?? new Set<string>();
+    names.add(tag.name);
+    vendors.set(tag.containerId, names);
   }
   return coverage.map(row => ({
     id: row.containerId,
-    vendor: vendors.get(row.containerId) ?? null,
+    vendors: [...(vendors.get(row.containerId) ?? [])].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
     containerId: row.containerId,
     indexablePages: row.indexablePages,
     pagesWithContainer: row.pagesWithContainer,
@@ -130,7 +141,7 @@ export function buildContainerInventoryRows(
 /** The sortable value of one row field; unknown fields sort as equal. */
 function sortValue(row: ContainerInventoryRow, field: string): string | number | null {
   switch (field) {
-    case 'vendor': return row.vendor;
+    case 'vendor': return row.vendors.length > 0 ? row.vendors.join(', ') : null;
     case 'containerId': return row.containerId;
     case 'coverage': return row.coverage;
     case 'pagesWithContainer': return row.pagesWithContainer;
@@ -162,7 +173,8 @@ export function applyInventoryQuery(
   const search = typeof query.search === 'string' ? query.search.trim().toLowerCase() : '';
   const filtered = search.length === 0
     ? rows
-    : rows.filter(row => `${row.vendor ?? ''} ${row.containerId}`.toLowerCase().includes(search));
+    : rows.filter(row => row.containerId.toLowerCase().includes(search)
+      || row.vendors.some(vendor => vendor.toLowerCase().includes(search)));
   const fields = Array.isArray(query.sort) ? query.sort : typeof query.sort === 'string' ? [query.sort] : [];
   const orders = Array.isArray(query.order) ? query.order : typeof query.order === 'string' ? [query.order] : [];
   if (fields.length === 0) return filtered;
@@ -175,6 +187,36 @@ export function applyInventoryQuery(
   });
 }
 
+/** True when the route's two counts cannot describe a coverage share. */
+function hasInconsistentCounts(row: ContainerInventoryRow): boolean {
+  return row.pagesWithContainer > row.indexablePages;
+}
+
+/**
+ * Coverage cell. The route divides ALL detected URLs by the audit's indexable
+ * URL count, so the ratio is labelled API-reported and the two counts are shown
+ * separately; an impossible pair (detected > indexable) or a zero denominator
+ * is flagged and no percentage is shown.
+ */
+function CoverageCell({ row }: { readonly row: ContainerInventoryRow }) {
+  const detected = row.pagesWithContainer;
+  const indexable = row.indexablePages;
+  const inconsistent = hasInconsistentCounts(row);
+  return (
+    <span className="cf-cell-badges" data-testid={`container-coverage-${row.containerId}`}>
+      {!inconsistent && indexable > 0 && <PercentCell value={row.coverage} />}
+      {!inconsistent && indexable > 0 && <span className="cf-number-cell">API-reported</span>}
+      <span className="cf-number-cell">{`Detected on ${detected} URL${detected === 1 ? '' : 's'}`}</span>
+      <span className="cf-number-cell">{`Indexable URLs in audit: ${indexable}`}</span>
+      {inconsistent && <Badge tone="warning">Inconsistent counts: detected URLs exceed indexable URLs</Badge>}
+      {indexable === 0 && <span className="cf-cell-empty">No indexable URLs in this audit</span>}
+      {row.vendors.length > 1 && (
+        <Badge tone="info">{`Shared ID: coverage pooled across ${row.vendors.length} vendors`}</Badge>
+      )}
+    </span>
+  );
+}
+
 /** Columns over the container inventory row. */
 function inventoryColumns(): readonly GridColumnDef<ContainerInventoryRow>[] {
   const placement = makeColumn<ContainerInventoryRow, string | null>('placement', 'Placement', row => row.placement, {
@@ -182,25 +224,20 @@ function inventoryColumns(): readonly GridColumnDef<ContainerInventoryRow>[] {
     cell: value => (value === null ? <span className="cf-cell-empty">Not recorded</span> : <TextCell value={value} />)
   });
   return [
-    makeColumn<ContainerInventoryRow, string | null>('vendor', 'Vendor', row => row.vendor, {
-      size: 220,
-      cell: value => <TextCell value={value} />
+    makeColumn<ContainerInventoryRow, readonly string[]>('vendor', 'Vendor', row => row.vendors, {
+      size: 260,
+      cell: value => (value.length === 0
+        ? <span className="cf-cell-empty">—</span>
+        : <span className="cf-text-cell" title={value.join(', ')}>{value.join(', ')}</span>)
     }),
     makeColumn<ContainerInventoryRow, string>('containerId', 'Container ID', row => row.containerId, {
       size: 200,
       cell: value => <TextCell value={value} mono />
     }),
-    makeColumn<ContainerInventoryRow, number>('coverage', 'Coverage', row => row.coverage, {
-      size: 280,
+    makeColumn<ContainerInventoryRow, number>('coverage', 'Coverage (API-reported)', row => row.coverage, {
+      size: 420,
       meta: { numeric: true },
-      cell: (_value, row) => (row.indexablePages === 0 ? (
-        <span className="cf-cell-empty" data-testid={`container-coverage-${row.containerId}`}>No indexable pages</span>
-      ) : (
-        <span className="cf-cell-badges" data-testid={`container-coverage-${row.containerId}`}>
-          <PercentCell value={row.coverage} />
-          <span className="cf-number-cell">{`${row.pagesWithContainer} of ${row.indexablePages} indexable pages`}</span>
-        </span>
-      ))
+      cell: (_value, row) => <CoverageCell row={row} />
     }),
     // No placement data exists, so the header offers no sort (nothing to sort by).
     { ...placement, enableSorting: false }
@@ -282,7 +319,11 @@ export function ContainerInventory({ api, auditId, containerId, tags, revision }
         <p role="alert" data-testid="container-inventory-error">{state.message}</p>
       )}
       {state.kind === 'ready' && rows.length === 0 && (
-        <p data-testid="container-inventory-empty">No containers were recorded for this audit.</p>
+        <p data-testid="container-inventory-empty">
+          {containerId.length > 0
+            ? `No containers match the container filter "${containerId}" in this audit.`
+            : 'No containers were recorded for this audit.'}
+        </p>
       )}
       {state.kind === 'ready' && rows.length > 0 && (
         <>
@@ -293,6 +334,11 @@ export function ContainerInventory({ api, auditId, containerId, tags, revision }
           />
           <p data-testid="container-inventory-placement-note">
             Placement is not exposed by the analytics API, so that column has no values.
+          </p>
+          <p data-testid="container-coverage-note">
+            Coverage is the API-reported ratio of detected URLs to the audit's indexable URL count. Detections
+            are not filtered to indexable pages and each list is capped at 10,000 rows, so it is not the share
+            of indexable pages carrying the container.
           </p>
         </>
       )}
