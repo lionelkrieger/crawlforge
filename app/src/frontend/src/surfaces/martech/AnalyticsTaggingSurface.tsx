@@ -58,7 +58,7 @@ function AuditAnalytics({ api, auditId }: AnalyticsTaggingSurfaceProps) {
       <label>Container ID <input name="container" defaultValue={containerId} /></label>{' '}
       <button type="submit">Filter tags</button>
     </form>}
-    {view === 'Data layer' ? <DataLayerReport api={api} auditId={auditId} /> : <>
+    {view === 'Data layer' ? <DataLayerReport api={api} auditId={auditId} revision={revision} /> : <>
       {state.kind === 'loading' && <p role="status">Loading analytics…</p>}
       {state.kind === 'error' && <p role="alert">{state.message}</p>}
       {state.kind === 'ready' && <AnalyticsReport view={view} data={state.data} />}
@@ -66,7 +66,7 @@ function AuditAnalytics({ api, auditId }: AnalyticsTaggingSurfaceProps) {
   </section>;
 }
 
-function DataLayerReport({ api, auditId }: AnalyticsTaggingSurfaceProps) {
+function DataLayerReport({ api, auditId, revision }: AnalyticsTaggingSurfaceProps & { readonly revision: number }) {
   const [search, setSearch] = useState('');
   const [urlId, setUrlId] = useState<EntityId>();
   const [urls, setUrls] = useState<readonly UrlRecordSummary[]>();
@@ -89,7 +89,7 @@ function DataLayerReport({ api, auditId }: AnalyticsTaggingSurfaceProps) {
       if (current) setListError(error instanceof Error ? error.message : 'Could not load audited pages.');
     });
     return () => { current = false; };
-  }, [api, auditId, search]);
+  }, [api, auditId, search, revision]);
 
   useEffect(() => {
     let current = true;
@@ -104,7 +104,7 @@ function DataLayerReport({ api, auditId }: AnalyticsTaggingSurfaceProps) {
       if (current) setEvidenceError(error instanceof Error ? error.message : 'Could not load data layer evidence.');
     });
     return () => { current = false; };
-  }, [api, auditId, urlId]);
+  }, [api, auditId, urlId, revision]);
 
   return <section aria-label="Data layer evidence">
     <form onSubmit={event => {
@@ -160,11 +160,32 @@ function AnalyticsReport({ view, data }: { readonly view: Exclude<View, 'Data la
       <p><strong>{finding.message}</strong> ({finding.severity})</p>
       <p>{finding.ruleKey}{finding.urlId !== null && ` · URL ${finding.urlId}`}</p>
       {finding.evidence?.snippet && <pre>{finding.evidence.snippet}</pre>}
-      {finding.evidence?.details && <details><summary>Evidence</summary>
-        <dl>{Object.entries(finding.evidence.details).map(([key, value]) => <div key={key}>
-          <dt>{key}</dt><dd>{typeof value === 'string' ? value : JSON.stringify(value)}</dd>
-        </div>)}</dl>
-      </details>}
+      {finding.evidence?.details && <FindingEvidence details={finding.evidence.details} />}
     </li>)}
   </ul>;
+}
+
+function FindingEvidence({ details }: { readonly details: Readonly<Record<string, unknown>> }) {
+  const entries = Object.entries(details);
+  // Use the analyzer's persisted hit URLs; do not infer consent from the rollup.
+  const hits = entries.flatMap(([key, value]) => {
+    const match = /^hit\[(\d+)\]\.url$/.exec(key);
+    return match && typeof value === 'string' ? [{ index: match[1], url: value }] : [];
+  });
+  return <>
+    {hits.length > 0 && <table>
+      <caption>Captured tag hits</caption>
+      <thead><tr><th scope="col">Request URL</th><th scope="col">Captured at</th><th scope="col">gcs</th></tr></thead>
+      <tbody>{hits.map(hit => <tr key={hit.index}>
+        <td><code>{hit.url}</code></td>
+        <td>{String(details[`hit[${hit.index}].capturedAt`] ?? '—')}</td>
+        <td>{String(details[`hit[${hit.index}].gcs`] ?? '—')}</td>
+      </tr>)}</tbody>
+    </table>}
+    <details><summary>Evidence</summary>
+      <dl>{entries.map(([key, value]) => <div key={key}>
+        <dt>{key}</dt><dd>{typeof value === 'string' ? value : JSON.stringify(value)}</dd>
+      </div>)}</dl>
+    </details>
+  </>;
 }

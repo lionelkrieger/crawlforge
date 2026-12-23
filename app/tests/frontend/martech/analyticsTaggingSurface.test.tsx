@@ -14,8 +14,11 @@ it('shows observed tags, consent counts, and finding evidence for the selected a
       } : undefined,
       tags: [{ name: 'Observed beacon', containerId: 'GTM-TEST', kind: 'network', urlId: null, occurrences: 2 }],
       consent: { consentModeV2Present: true, beaconPresent: true, pagesWithConsent: 1, pagesWithoutConsent: 2 },
-      findings: [{ id: '4', ruleKey: 'analytics.tag-before-consent', severity: 'warning', category: 'analytics',
-        urlId: '8', message: 'Tag fired before consent', evidence: { details: { consent: 'none', path: '/collect' } } }]
+      findings: [{ id: '4', ruleKey: 'analytics.consent-mode-missing', severity: 'warning', category: 'analytics',
+        urlId: '8', message: 'Analytics tags fired without any default consent declaration.', evidence: { details: {
+          facet: 'without-default', 'hit[0].url': 'http://127.0.0.1/collect?ev=page_view&consent=none',
+          'hit[0].capturedAt': '2026-12-22T00:00:00Z'
+        } } }]
     })
   });
   const { container, unmount } = await render(<AnalyticsTaggingSurface api={services.api!} auditId="7" />);
@@ -29,9 +32,8 @@ it('shows observed tags, consent counts, and finding evidence for the selected a
     click(button('Consent'));
     expect(container.textContent).toContain('Pages without consent2');
     click(button('Findings'));
-    expect(container.textContent).toContain('Tag fired before consent');
-    expect(container.querySelector('details')?.textContent).toContain('/collect');
-    expect(container.querySelector('details')?.textContent).toContain('none');
+    expect(container.textContent).toContain('Analytics tags fired without any default consent declaration.');
+    expect(container.querySelector('table')?.textContent).toContain('/collect?ev=page_view&consent=none');
     click(button('Data layer'));
     await flush();
     const select = container.querySelector('select')!;
@@ -42,6 +44,9 @@ it('shows observed tags, consent counts, and finding evidence for the selected a
     await flush();
     expect(container.textContent).toContain('page_view');
     expect(container.textContent).toContain('event limit reached');
+    click(button('Refresh analytics'));
+    await flush();
+    expect(calls.filter(call => new URL(call.url).searchParams.get('urlId') === '8')).toHaveLength(2);
   } finally {
     unmount();
   }
