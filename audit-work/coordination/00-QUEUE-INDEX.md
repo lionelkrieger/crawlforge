@@ -23,12 +23,19 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | Ready | Session / slot | Independent result |
 |---|---|---|
 | [26](prompt-26-visit-labels.md) | 2.5 cf-wp-12-12-labels / frontend | Accessible state and attempt selector |
-| [27](prompt-27-directory-keys.md) | 2.5 cf-wp-12-12-keys / backend | Normalized audited URL → origin and direct directory |
-| [28](prompt-28-sequence.md) **assigned** | 2.5 cf-wp-12-12-sequence / backend | Same-visit sequencing verdict |
+| [27](prompt-27-directory-keys.md) **assigned** | 2.5 cf-wp-12-12-keys / backend | Normalized audited URL → origin and direct directory |
+| [28](prompt-28-sequence.md) **returned** | 2.5 cf-wp-12-12-sequence / backend | 24408ed; builder MarTech 57 → 72 pass, 15 focused. Independent Astra approved pure comparison only. Pin ordered literal tokens and rerun after backend release. No first-hit selection proof. |
 | [29](prompt-29-recompute-scout.md) **reassigned** | flash-recompute-map / read only | First attempt transport failure; fresh scout at 8d2bb9e |
 | [30](prompt-30-coverage-cell.md) | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
 | [31](prompt-31-schedule-scout.md) **returned** | flash-schedules / read only | [Schedule findings and gates](wp12-10-schedule-checks.md) |
 | [32](prompt-32-retention-scout.md) | Flash / read only | Check project storage and retention evidence |
+| [33](prompt-33-consent-source.md) | Flash / read only | Map the evidence needed before invoking the sequencing comparator |
+
+### Dispatch check — 27 and independent review of 28
+
+- Phase:1442–1481, D-073, roster and MarTech history through 24408ed. 28 returned, no directory-key files in status. Hold 26/30 while 27 owns WP-12-12. Reviewer read-only, no shared builds.
+- New scope CR-035 §2, independent of timing and current D-072 route defect. Verify normalized audited URL source, not HTML canonical. Review 24408ed separately against approved §1.
+- Prove escaped segments and origin boundaries before any aggregation. Stop if producer loses precision or grant insufficient. No new persistence, contract or capture use.
 
 ### Dispatch check — 29 retry
 
