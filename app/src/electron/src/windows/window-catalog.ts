@@ -140,6 +140,27 @@ export function mayOpenBeforeReady(kind: WindowKind): boolean {
 }
 
 /**
+ * Deep-link query for a window instance (G20): the renderer reads
+ * <c>?route=&lt;catalog route&gt;</c> plus <c>auditId</c> for report-style
+ * windows; other keyed windows pass their instance key. Undefined when the
+ * identity carries no instance key.
+ */
+export function routeQueryFor(identity: WindowIdentity): Readonly<Record<string, string>> | undefined {
+  const definition = WINDOW_CATALOG[identity.kind];
+  if (definition.singleton || identity.instanceKey === undefined) {
+    return undefined;
+  }
+
+  switch (identity.kind) {
+    case 'report':
+    case 'visualization':
+      return { auditId: identity.instanceKey };
+    default:
+      return { key: identity.instanceKey };
+  }
+}
+
+/**
  * Focus rule (§12): re-opening an existing instance focuses it rather than
  * creating a duplicate. Returns the key to focus, or null when a new window
  * should be created.

@@ -6,6 +6,7 @@
  */
 import {
   resolveOpen,
+  routeQueryFor,
   sanitizeWindowState,
   WINDOW_CATALOG,
   WINDOW_STATE_FILE,
@@ -103,7 +104,7 @@ export class WindowManager {
       this.windows.delete(decision.createKey);
     });
 
-    const query = identity.instanceKey !== undefined ? { key: identity.instanceKey } : undefined;
+    const query = routeQueryFor(identity);
     await instance.loadRoute(definition.route, query);
     return { key: decision.createKey, focusedExisting: false };
   }

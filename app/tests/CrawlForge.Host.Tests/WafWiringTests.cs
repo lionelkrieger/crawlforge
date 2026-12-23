@@ -124,7 +124,7 @@ public sealed class WafWiringTests
             // Block-rate diagnostic materialized its metrics (sample below the
             // 20-URL alert threshold: metrics present, no site-wide alert).
             var metrics = await backend.App.Services.GetRequiredService<IReadRepository<MetricSummaryDto>>()
-                .ListAsync(new ListQuery(0, 100, new Dictionary<string, string> { ["auditId"] = auditId.ToString() }));
+                .ListAsync(new ListQuery(0, 1000, new Dictionary<string, string> { ["auditId"] = auditId.ToString() }));
             Assert.Contains(metrics.Items, m => m.MetricKey == MetricKeys.WafBlocks && m.Value >= 1);
             Assert.Contains(metrics.Items, m => m.MetricKey == MetricKeys.WafBlockRate);
 
