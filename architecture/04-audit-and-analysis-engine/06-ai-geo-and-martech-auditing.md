@@ -131,6 +131,7 @@ The category **Analytics & Tagging** is additive to the §7.4 taxonomy; suppress
 |---|---|---|---|
 | Analytics detections | GET `/api/audits/{id}/analytics` | `view=inventory\|consent\|findings`; vendor/container filters; pagination | Detection rows, consent timelines, or findings |
 | Container coverage | GET `/api/audits/{id}/analytics/coverage` | Vendor filter | Per-container coverage across indexable pages (present/missing counts) |
+| Directory coverage (CR-035) | GET `/api/audits/{id}/analytics/coverage/directories` | Exact containerId, optional origin + directory, offset/limit | Paged direct and subtree counts and ratios (§10.2) |
 
 **New MCP resource `analytics-coverage`** (audit reference; vendor filter): read-only coverage projection. Hub: detections ride the existing `findings-updated` and `url-batch` events (§10.3) — no new event required.
 
@@ -139,9 +140,17 @@ The category **Analytics & Tagging** is additive to the §7.4 taxonomy; suppress
 A new report surface, additive to the §8.2 catalog:
 
 - Container inventory grid (vendor, ID, coverage, placement), virtualized per FS-CRAWL-002 §7.1.
-- Per-URL tag/consent timeline: default consent declarations, updates, and first tag fire on one axis; `gcs`/`gcd` hit markers.
+- **[Amended by CR-035, D-073]** Per-URL consent timeline: label the visit, show observed commands and first observed analytics request on comparable clocks with `gcs`/`gcd` markers. Show untimed declarations separately. A request is not proof of script execution.
 - Coverage treemap by directory (Apache ECharts, FS-CRAWL-002 §8.4); bounded `dataLayer` event inspector.
 - Configuration forms for consent auditing, primary-container override, JSON schema, and custom beacon patterns (Mantine forms, FS-CRAWL-002 §8.2).
+
+#### Evidence, coverage and editing across §§14.1–14.6 [Added by CR-035, D-073]
+
+The [CR-035 requirements and acceptance cases](../changes/CR-035.md) apply to CAP-H-X06 and CAP-A-X19. UI-16 defaults to **No interaction** when available. Switch between that visit, **Consent accepted** and **Consent rejected** as a unit: events, first hit, platform time and sequencing verdict. Show failed or unverified actions as attempts with their outcome. Never substitute visits or interpret unsampled visits as no hits.
+
+Observe runtime defaults and updates at source in order, including early pushes. Keep document order separate. Never time commands from snapshots or correlate by array position, name or values. Independently capture the first recognized platform load and first recognized analytics request, even without parameters. Persist bounded `timelineV1` by state in `consent_state` without replacing legacy data. Apply the §10.2 allowlist only to the new projection. Existing network evidence and findings retain their privacy rules: show the original `/collect` address, `consent=none`, tag-before-consent finding and dataLayer evidence. Never infer legal compliance.
+
+Group inventory also by observed placement (head/body or unknown), never inferred from requests. For the ECharts treemap size by distinct indexable pages and colour by coverage, including zero matches. Use indexed aggregates before paging. Show accessible counts, breadcrumbs and remaining count; a partial page is not the whole tree. Do not add parent totals to children. UI-04 edits name/pattern/target beacon rows, primary container and local schema per §10.2. Preserve drafts on field errors and apply saved settings only to later audits.
 
 **Acceptance hook:** FS-CRAWL-002 §9, criterion #47.
 
@@ -159,6 +168,12 @@ A new report surface, additive to the §8.2 catalog:
 ---
 
 ## Amendment history
+
+### CR-035 (2026-12-23; D-073)
+
+Replaced text in §14.6:
+
+> - Per-URL tag/consent timeline: default consent declarations, updates, and first tag fire on one axis; `gcs`/`gcd` hit markers.
 
 ### CR-032 (2026-12-04; D-041)
 
