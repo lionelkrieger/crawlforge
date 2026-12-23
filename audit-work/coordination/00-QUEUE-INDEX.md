@@ -29,10 +29,22 @@ Lionel can start a fresh LongCat session during an Astra limit: **“Read AGENTS
 | [30](prompt-30-coverage-cell.md) | 2.5 cf-wp-12-12-cell / frontend | Make coverage evidence fit the virtualized grid |
 | [31](prompt-31-schedule-scout.md) **returned** | flash-schedules / read only | [Schedule findings and gates](wp12-10-schedule-checks.md) |
 | [32](prompt-32-retention-scout.md) **returned** | flash-retention-map / read only | FK risk, not reproduced: SchemaCatalog.Baseline:347 vs RetentionPruner:106–108. Do not broaden URL suppressions by nulling IDs or delete them by guess. Per-project bytes not demonstrated. |
-| [33](prompt-33-consent-source.md) **assigned** | flash-consent-source / read only | Map the evidence needed before invoking the sequencing comparator |
-| [34](prompt-34-recovery-types.md) | Flash / read only | Verify recovery diagnostic path and type mismatch |
+| [33](prompt-33-consent-source.md) **returned** | flash-consent-source / read only | Timing sources disagree; see below. Not sufficient to invoke comparator. |
+| [34](prompt-34-recovery-types.md) **assigned** | flash-recovery-types / read only | Verify recovery diagnostic path and type mismatch |
 | [35](prompt-35-preview-isolation.md) | Flash / read only | Trace unsaved rule preview isolation |
 | [36](prompt-36-clients.md) | Flash / read only | Identify client selection and persistence gaps |
+
+### Dispatch check — 34 and consent scout return
+
+- Roster, queue and WP-12-14 quarantine through 1815378: investigate TS2352 at RecoveryView:93 only. No implementation, host run or plugin work.
+- Compare producer/consumer and quarantine diff. Stop on unavailable source. Report missing evidence, not a cast workaround.
+- 33: AuditExecutionEngine:3657,3686–3695 derives timing with a header delay, not request-send ordering. Verify recorder source and ConsentStateProvenance:152–184 before use. Contrary to the broad scout claim, state names **are** present in metric dimensions via :2001,2015–2022; same-visit timestamps and failed vs unknown actions are not thereby proven. Baseline artifacts restored at :2025–2028. Require navigation isolation, completeness/truncation signals, independent custom `/collect` recognition and platform evidence. No platform observation means insufficient, not an invented event.
+
+### WP-12-10 — clients dispatch and dictionary escalation
+
+- Rechecked phase:1335–1347, roster, settings tree clean and clients history cae3039. Dictionary independent review PASS 0d6c691 (22/22 rerun); slot released to cf-wp10-clients, only settings/clientsSurface.test.tsx.
+- ClientsSurface:145–247 keys editor by project and saves overrides; two existing tests do not switch projects. Verify stale A cannot affect B, detach via B with null client id, distinguish inherited vs explicit empty. Stop on production fault. Settings Vitest + build; no mount claim.
+- **D-066/D-072 source defect, not a frontend fix:** 04/02 §7.8:20–21 requires per-language accepted words. UserDictionaryLiveSync:37–39 drops language, ContentQualityAnalyzer:129–131 supplies one collection, HunspellSpellingChecker:64–90 skips any match. Static evidence; independent review and coordinator agree. Obtain Host/Execution + ContentQuality and associated test grants before repair. Prove the token is initially flagged in both supported languages, suppress only in A, preserve B, restart and remove to restore A. Include preferred-language fallback. No product decision to make accepted words global. UI-21 and fixture proof remain open.
 
 ### Dispatch check — 33 and dictionary review
 
