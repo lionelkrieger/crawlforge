@@ -22,7 +22,7 @@ public sealed class IpcContractConformanceTests
 
     private static readonly IReadOnlyDictionary<string, string> BridgeChannels = ParseBridgeChannels();
 
-    /// <summary>The frozen IPC_CHANNELS block carries exactly the nine locked channels.</summary>
+    /// <summary>The frozen IPC_CHANNELS block carries exactly the eleven locked channels.</summary>
     [Fact]
     public void BridgeChannels_FrozenNine_MatchSpec()
     {
@@ -36,16 +36,18 @@ public sealed class IpcContractConformanceTests
             "crawlforge:window-close",
             "crawlforge:backend-restart",
             "crawlforge:diagnostics-purge",
-            "crawlforge:backend-status"
+            "crawlforge:backend-status",
+            "crawlforge:recovery-report",
+            "crawlforge:open-directory"
         };
-        Assert.Equal(9, BridgeChannels.Count);
+        Assert.Equal(11, BridgeChannels.Count);
         Assert.Equal(expected, BridgeChannels.Values.ToHashSet(StringComparer.Ordinal));
         Assert.All(BridgeChannels.Values, channel => Assert.StartsWith("crawlforge:", channel, StringComparison.Ordinal));
     }
 
     /// <summary>
     /// The inline preload uses exactly the frozen bridge channels plus the two
-    /// handshake literals (crawlforge:get-bridge, crawlforge:hydrated) — 11 total.
+    /// handshake literals (crawlforge:get-bridge, crawlforge:hydrated) — 13 total.
     /// </summary>
     [Fact]
     public void PreloadInline_ChannelsMatchBridge()
@@ -54,8 +56,10 @@ public sealed class IpcContractConformanceTests
         var expected = BridgeChannels.Values.ToHashSet(StringComparer.Ordinal);
         expected.Add("crawlforge:get-bridge");
         expected.Add("crawlforge:hydrated");
+        expected.Add("crawlforge:recovery-report");
+        expected.Add("crawlforge:open-directory");
         Assert.Equal(expected, preloadChannels);
-        Assert.Equal(11, preloadChannels.Count);
+        Assert.Equal(13, preloadChannels.Count);
     }
 
     /// <summary>
@@ -161,7 +165,7 @@ public sealed class IpcContractConformanceTests
 
     /// <summary>
     /// The shell surface matches the frozen contract: CrawlForgeShellBridge's
-    /// eight typed members plus the additive onBackendStatus/signalHydrated in
+    /// ten typed members plus the additive onBackendStatus/signalHydrated in
     /// the preload; the core window.crawlForge stays {backendBaseUrl,
     /// getSessionToken} (accepted WP-06-02 contract, zero delta).
     /// </summary>
@@ -173,7 +177,7 @@ public sealed class IpcContractConformanceTests
         var members = Regex.Matches(interfaceMatch.Groups["body"].Value, "^\\s*(\\w+)\\(", RegexOptions.Multiline)
             .Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(
-            new[] { "showFileDialog", "showNotification", "setTaskbarProgress", "minimizeWindow", "maximizeWindow", "closeWindow", "restartBackend", "purgeDiagnostics" },
+            new[] { "showFileDialog", "showNotification", "setTaskbarProgress", "minimizeWindow", "maximizeWindow", "closeWindow", "restartBackend", "purgeDiagnostics", "getRecoveryReport", "openDiagnosticsDirectory" },
             members);
 
         // Preload exposes the eight plus the two additive members.
@@ -181,7 +185,7 @@ public sealed class IpcContractConformanceTests
         Assert.True(exposeMatch.Success, "crawlForgeShell exposure not found");
         var exposed = Regex.Matches(exposeMatch.Groups["body"].Value, "^\\s*(\\w+):", RegexOptions.Multiline)
             .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(10, exposed.Count);
+        Assert.Equal(12, exposed.Count);
         foreach (var member in members)
         {
             Assert.Contains(member, exposed);

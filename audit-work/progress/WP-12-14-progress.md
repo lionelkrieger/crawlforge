@@ -34,15 +34,10 @@ main.ts G2 handlers + payload-inventory.json)**. G7/G8 granted but NOT started
   expectedTotalChannels 11→13; added `crawlforge:recovery-report` and
   `crawlforge:open-directory` entries (JSON validated, 13 channels).
 - `PayloadInventoryTests` now pass (11/11 in the filtered run).
-- **3 sibling tests still fail** because they hardcode the pre-G9 surface and are
-  OUTSIDE the G9 grant (not yet edited):
-  - `IpcContractConformanceTests.BridgeChannels_FrozenNine_MatchSpec`
-    (IpcContractConformanceTests.cs:41 `Assert.Equal(9, ...)`, :29-40 hardcoded set)
-  - `IpcContractConformanceTests.PreloadInline_ChannelsMatchBridge`
-    (IpcContractConformanceTests.cs:58 `Assert.Equal(11, ...)`, :53-57 expected set)
-  - `IpcContractConformanceTests.ShellBridge_MembersMatchContract`
-    (IpcContractConformanceTests.cs:175 member list)
-  Await grant to update these three to 11/13 + the two members.
+- **Stale sibling tests fixed** under the extended grant:
+  `IpcContractConformanceTests.cs` — bridge set/count 9→11 (:29-41), preload set/count
+  11→13 (:53-58), shell member list + exposed count 10→12 (:163-184). Filtered
+  conformance run: **14/14 pass** (PayloadInventoryTests + IpcContractConformanceTests).
 
 ## Verification (exit 0)
 
