@@ -48,11 +48,12 @@ status_summary:
     blocked: 0
     unscheduled: 1
   workpieces:
-    pending: 18   # D-065: WP-12-18 + WP-12-05 re-closed (completed) on the corrected smoke
-    in_progress: 0
+    # 2026-12-23: WP-12-10/12/14 in_progress, WP-12-13 blocked per reports/pre-v3/phase-12-state-check.md; builders unknown; nothing closed
+    pending: 14   # D-065: WP-12-18 + WP-12-05 re-closed (completed) on the corrected smoke
+    in_progress: 3
     verifying: 0
     completed: 52
-    blocked: 0
+    blocked: 1
   acceptance_criteria:
     pending: 49
     completed: 8

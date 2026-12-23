@@ -3,7 +3,7 @@
 | Document control | Value |
 |---|---|
 | Identifier | CF-BUILD-OPS |
-| Version | 2.3 |
+| Version | 2.4 |
 | Applies to | Every agent (orchestrator and builders) dispatching or executing workpieces in `E:\Crawlforge\buildplan\phases\` (phase-08 onward; phases 00–07 are frozen history in `buildplan\v1.1\`) |
 | Build root | `E:\Crawlforge\app\` |
 | Specification root (read-only) | `E:\Crawlforge\architecture\` (26 domain files + README) |
@@ -202,7 +202,7 @@ Workpiece states: `pending → in_progress → verifying → completed | blocked
 5. A phase becomes `completed` in `index.yaml` only when **all** its workpieces are `completed` **and** every wave gate (§5.5) has passed; then recompute `status_summary` and unlock dependent phases.
 
 **Product-truth completion integrity (D-066).** The objective is a working application; gates, tests and the fixture harness are instruments that evidence it, never the goal. `done_when` conditions are read as claims about what a user can do. When an instrument and the observed product behaviour disagree, neither is assumed right: it is a discovery, investigated until the cause is found; a workpiece never closes on the orchestrator's own assessment of the product. A symptom is never suppressed to make a report pass. Two binding mechanisms:
-   a. Any change to the fixture harness, UI walker or verdict logic made in the same work that turns a check from failing to passing is listed separately in the report with its justification, and gets the `tencent/hy4` second review before the workpiece closes.
+   a. Any change to the fixture harness, UI walker or verdict logic made in the same work that turns a check from failing to passing is listed separately in the report with its justification, and gets an independent review by the reviewer named in `buildplan/ROSTER.md` before the workpiece closes.
    b. Classifying a user-visible defect as Tier-2, deferred, or outside the listed criteria requires an owner ruling; the orchestrator may not make that call alone.
 
 ### 5.4 Field discipline
@@ -339,13 +339,13 @@ orchestrator_gates:
 Current roster, per-role models, fallbacks and per-workpiece assignments: `buildplan/ROSTER.md` (the single mutable routing source, D-068). This section states the standing rules only.
 
 - **Never create builders with `spawn_teammate`.** It has no model parameter and every teammate inherits the orchestrator's model. Create every builder with the `subagent` tool and always pass `provider` and `model` explicitly. Only models on the harness `allowedModels` list may be used.
-- **Standard tier** (well-specified surfaces, report views, tests, single-component work; the default for most workpieces): `longcat / LongCat-2.5-Preview`, `subq / subq-savant-1.4`, and the Tencent models `tencent / mimo-v2.6-flash`, `tencent / deepseek/deepseek-flash` and `tencent / glm-5.3-flash` as overflow/escalation; overflow when Tencent quota is low: `alibaba / qwen3.8-flash`. Standard-tier builders never orchestrate, own wiring workpieces or review.
-- **Exclusions (D-037 as amended by D-042):** Kimi K3, GLM-5.2, qwen3.8-max, the lapsed Xiaomi plan and direct DeepSeek routes remain excluded from builders. `longcat / LongCat-2.5-Preview` is a standard-tier builder only — never orchestrator, wiring owner or reviewer.
-- **Complex tier** (tricky engine logic, cross-file work inside one layer, or a workpiece that failed review twice at standard tier): `tencent / hy4`, `tencent / minimax-m3` or `alibaba / qwen3.7-plus`. `tencent / deepseek-v4-pro-202606` only between 16:00 and 02:00 SAST (off-peak rates).
-- **Orchestrator tier (`alibaba / qwen4-max`):** orchestration, brief approval, dispatch, gate sign-off and ledger writing only (D-067). The orchestrator does **no building, fixing or gate-running in its own session**; a wiring workpiece is built by the dispatched builder named in ROSTER.md and gets the orchestrator's review plus a `tencent / hy4` second review.
-- **Review:** the orchestrator reviews every builder diff. Wiring workpieces, security-sensitive work and any workpiece that failed review once also get an independent second review from a `subagent` on `tencent / hy4`.
+- **Standard tier** (well-specified surfaces, report views, tests, single-component work; the default for most workpieces): the models listed for this tier in ROSTER.md. Standard-tier builders never orchestrate or own wiring workpieces, except where ROSTER.md assigns one by name, and never review their own work.
+- **Exclusions:** the models ROSTER.md lists as excluded or not used. `longcat / LongCat-2.5-Preview` is a standard-tier builder only: never orchestrator, wiring owner or reviewer.
+- **Complex tier** (tricky engine logic, cross-file work inside one layer, or a workpiece that failed review twice at standard tier): the models listed for this tier in ROSTER.md.
+- **Orchestrator tier (named in ROSTER.md):** orchestration, brief approval, dispatch, gate sign-off and ledger writing only (D-067). The orchestrator does **no building, fixing or gate-running in its own session**; a wiring workpiece is built by the dispatched builder named in ROSTER.md and is reviewed by the reviewer named there.
+- **Review:** every finished workpiece is reviewed by the reviewer named in ROSTER.md, as a `subagent` in its own session, never by the orchestrator and never by a model that built it. Where this manual says the orchestrator or "the reviewer" checks a builder diff (§5.3 item 4), that reviewer does it. The orchestrator acts on the verdict, and a workpiece never closes with an open change request.
 - **Escalation:** every workpiece starts at the lowest tier that fits it and moves up one tier after two failed reviews. Escalation is recorded in the workpiece report.
-- **Brief preparation:** §5.1 item 6 (D-062) applies to every dispatch. The brief-preparation subagent is named in ROSTER.md, works read-only and never builds the workpiece whose brief it prepared.
+- **Brief preparation:** §5.1 item 6 (D-062) applies to every dispatch. The scout named in ROSTER.md does the reading for steps a and b, read-only; the orchestrator analyses its report and writes the brief (step c). The session that scouted a workpiece never builds it.
 - **Gate and test runs:** executed by a dispatched subagent that reports a summary with the evidence paths; the orchestrator signs off on the summary.
 - **Recording:** each workpiece report states the provider/model of every builder and reviewer used, the number of review rounds, the tier it finished at and wall time. Plan usage is reported at wave gates from the owner's plan dashboards.
 - **Off-peak billing:** when Tencent-hosted builders run, schedule builds insofar as the harness allows in off-peak Tencent billing windows: weekends all day; weekdays outside 09:00–12:00 and 14:00–18:00 Beijing time.
